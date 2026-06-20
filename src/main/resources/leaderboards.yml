@@ -1,0 +1,11 @@
+# Leaderboard rank rewards — polls PlaceholderAPI values for online players and
+# assigns LuckPerms groups to the top players for each configured spot.
+#
+# poll-interval-seconds: how often online player stats are refreshed (default: 5)
+poll-interval-seconds: 5
+
+leaderboards:
+  player-kills:
+    placeholder: "%statistic_player_kills%"
+    ranks:
+      1: "lb1"

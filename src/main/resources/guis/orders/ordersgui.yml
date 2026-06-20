@@ -1,0 +1,67 @@
+
+title: "ᴏʀᴅᴇʀѕ (Page %page%)"
+size: 54
+show-default-items: true
+
+sort-options:
+  most-paid: "Most Paid"
+  most-delivered: "Most Delivered"
+  recently-listed: "Recently Listed"
+  most-money-per-item: "Most Money Per Item"
+
+filter-options:
+  all: "All"
+  blocks: "Blocks"
+  tools: "Tools"
+  food: "Food"
+  combat: "Combat"
+  potions: "Potions"
+  books: "Books"
+  ingredients: "Ingredients"
+  utilities: "Utilities"
+
+slots:
+  sort: 47
+  filter: 48
+  refresh: 49
+  search: 50
+  your-orders: 51
+  next-page: 53
+
+sort-button:
+  material: CAULDRON
+  name: "#00FC88ѕᴏʀᴛ"
+  lore-selected: "#00FC88• %option%"
+  lore-unselected: "#FFFFFF• %option%"
+
+filter-button:
+  material: HOPPER
+  name: "#00FC88ғɪʟᴛᴇʀ"
+  lore-selected: "#00FC88• %option%"
+  lore-unselected: "#FFFFFF• %option%"
+
+refresh-button:
+  material: MAP
+  name: "#00FC88ʀᴇғʀᴇѕʜ"
+  lore:
+    - "#FFFFFFClick to refresh"
+
+search-button:
+  material: OAK_SIGN
+  name: "#00FC88ѕᴇᴀʀᴄʜ"
+  lore:
+    - "#FFFFFFClick to search"
+    - ""
+    - "#AAAAAA(%query%)"
+
+your-orders-button:
+  material: CHEST
+  name: "#00FC88ʏᴏᴜʀ ᴏʀᴅᴇʀѕ"
+  lore:
+    - "#FFFFFFClick to view your orders"
+
+next-button:
+  material: ARROW
+  name: "#00FC88ɴᴇхᴛ"
+  lore:
+    - "#FFFFFFClick to go to the next page"

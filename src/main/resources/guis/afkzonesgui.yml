@@ -1,0 +1,43 @@
+# AFKZones GUI Configuration
+gui:
+  title: "ᴀꜰᴋ ᴀʀᴇᴀѕ"
+  size: 54
+  items-per-page: 44
+
+# Zone item buttons (dynamic per zone)
+zone-item:
+  material: "ITEM_FRAME"
+  material-full: "REDSTONE_BLOCK"
+  name: "#A503FCᴀꜰᴋ %id%"
+  lore:
+    - "#555555%players%/200"
+    - "#AAAAAAClick to go to this"
+    - "#AAAAAAAfk zone area."
+  lore-full:
+    - "#555555%players%/200"
+    - "#FF5555This area is full."
+
+# Navigation buttons
+buttons:
+  back:
+    slot: 45
+    material: "ARROW"
+    name: "#00FC88ʙᴀᴄᴋ"
+    lore:
+      - "#FFFFFFClick to go to the previous page"
+  random:
+    slot: 49
+    material: "AMETHYST_BLOCK"
+    name: "#00FC88ᴀꜰᴋ"
+    lore:
+      - "#FFFFFFClick to teleport to a random afk area"
+  next:
+    slot: 53
+    material: "ARROW"
+    name: "#00FC88ɴᴇхᴛ"
+    lore:
+      - "#FFFFFFClick to go to the next page"
+
+# Messages
+messages:
+  no-available-zones: "&cNo available AFK zones right now!"

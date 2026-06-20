@@ -1,0 +1,504 @@
+name: OpenDonut
+version: '2.2'
+main: gg.drak.opendonut.DonutSMPCore
+api-version: '1.21'
+author: MS STUDIOS
+folia-supported: true
+depend: [packetevents]
+softdepend: [Vault, Essentials, PlaceholderAPI, LuckPerms, FastAsyncWorldEdit, WorldGuard, ProtocolLib, ProtocolSupport, ViaVersion, ViaBackwards, ViaRewind, Geyser-Spigot]
+commands:
+  rtp:
+    description: Random teleport command
+    usage: /rtp
+    permission: donutrtp.use
+    permission-message: You don't have permission to use this command!
+  msg:
+    description: Send a private message to a player.
+    usage: /msg <player> <message>
+    aliases: [ tell, w, whisper, pm, dm ]
+  homes:
+    description: Open your homes GUI
+    usage: /homes
+    aliases: [ home ]
+  sethome:
+    description: Set a new home in the next free slot
+    usage: /sethome
+  delhome:
+    description: Delete a home
+    usage: /delhome <number>
+  ah:
+    description: Opens the auction house
+    usage: /ah
+    aliases: [ auction, auctionhouse ]
+  offend:
+    description: Ban a player with custom reason and duration
+    usage: /offend <player> <reason> [time]
+    permission: donutpunishments.offend
+    permission-message: "&cYou don't have permission!"
+  reply:
+    description: Reply to your last private-message partner.
+    usage: /r <message>
+    aliases: [r]
+  unban:
+    description: Unban a player by name or Ban ID
+    usage: /unban <player | banid>
+    permission: donutpunishments.unban
+    permission-message: "&cYou don't have permission!"
+    aliases: [ unoffend ]
+  team:
+    description: Team management
+    usage: /team
+    aliases: [ t, teams ]
+  billford:
+    description: Opens the Billford GUI or admin commands
+    usage: /billford
+    permission: donutbillford.admin
+    permission-message: "&cNo permission!"
+  spawnbillfordnpc:
+    description: Spawn or move the Billford trader NPC at your location
+    usage: /spawnbillfordnpc
+    permission: donutbillford.npc.admin
+    permission-message: "&cNo permission!"
+  removebillfordnpc:
+    description: Remove the Billford trader NPC
+    usage: /removebillfordnpc
+    permission: donutbillford.npc.admin
+    permission-message: "&cNo permission!"
+  donutwg:
+    description: Donut WorldGuard tool
+    usage: /donutwg
+    permission: donutworldguard.admin
+    permission-message: "&cNo permission!"
+  media:
+    description: Opens the Media Rank information GUI
+    usage: /media
+  spawn:
+    description: Opens the spawns menu
+    usage: /spawn
+  warp:
+    description: Warp to preset locations
+    usage: /warp <destination>
+    aliases: [ warps ]
+  setspawn:
+    description: Admin command to manage spawn locations
+    usage: /setspawn <location|wand> [name]
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+  donutcorewand:
+    description: Gives the spawn selection wand
+    usage: //donutcorewand
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+  shop:
+    description: Opens the server shop
+    usage: /shop
+  shopaddhanditem:
+    description: Add the item in your hand to a shop category
+    usage: /shopaddhanditem
+    permission: donutcore.admin
+  shardshop:
+    description: Opens the shard shop directly
+    usage: /shardshop
+    aliases: [ shards-shop, shardstore ]
+  tpa:
+    description: Send a teleport request to a player
+    usage: /tpa <player>
+  tpaccept:
+    description: Accept a teleport request
+    usage: /tpaccept [player]
+  tpahere:
+    description: Request a player to teleport to you
+    usage: /tpahere <player>
+  tpauto:
+    description: Toggle auto-accept for TPA requests
+    usage: /tpauto
+  tpacancel:
+    description: Cancel your outgoing TPA requests
+    usage: /tpacancel [player]
+  help:
+    description: Opens the server information menu
+    usage: /help
+  donutsmpcore:
+    description: Admin command for OpenDonut
+    usage: /donutsmpcore give <player> amethyst-pickaxe [duration]
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+    aliases: [ dsc ]
+  rtpzone:
+    description: RTP Zone management and selection wand
+    permission: donutcore.admin
+    usage: /rtpzone [delete|reload|info|help]
+  stats:
+    description: View player statistics
+    usage: /stats [player]
+    aliases: [ statistics, stat ]
+  worth:
+    description: View item worth prices
+    usage: /worth
+  sell:
+    description: Open sell GUI to quickly sell items
+    usage: /sell
+  sellmulti:
+    description: View and upgrade your sell multiplier
+    usage: /sellmulti
+  sellhistory:
+    description: View your sell history
+    usage: /sellhistory
+  rules:
+    description: rules
+    usage: /rules
+  leaderboards:
+    description: leaderboards
+    usage: /leaderboards
+  settings:
+    description: Open player settings GUI
+    usage: /settings
+  advent:
+    description: Opens the Advent Calendar
+    usage: /advent
+    aliases: [ adventcalendar ]
+  order:
+    description: Opens the Orders GUI
+    usage: /order
+    aliases: [ orders ]
+  crates:
+    description: Open crates GUI (future use)
+    usage: /crates
+  baltop:
+    description: View the richest players
+    usage: /baltop
+  resetcratesall:
+    description: Resets all crate locations and holograms
+    usage: /resetcratesall
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+  afkzonewand:
+    description: Gives AFK zone selection wand
+    usage: /afkzonewand
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+  afkzone:
+    description: Manage AFK zones
+    usage: /afkzone <setlocation|remove> <id>
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+  afk:
+    description: Open AFK zones GUI
+    usage: /afk
+  shards:
+    description: View shards balance or manage shards (admin)
+    usage: /shards [player] OR /shards <give|take|set|reset> <player> [amount]
+  cratekeys:
+    description: Manage crate keys
+    permission: donutcore.admin
+    usage: /cratekeys <give|take|set|check> <player> <type> [amount]
+  crateadmin:
+    description: Crate admin tools (remove crates, reset keys, editor)
+    permission: donutcore.admin
+    usage: /crateadmin <removecrate|resetkeysall|editor|types> ...
+    aliases: [ ca ]
+  crateeditor:
+    description: Open the in-game crate reward editor
+    permission: donutcore.admin
+    usage: /crateeditor
+  shopeditor:
+    description: Open the in-game shop editor
+    permission: donutcore.admin
+    usage: /shopeditor [shop-file]
+  balance:
+    description: Check your balance
+    aliases: [ bal, money ]
+  pay:
+    description: Pay another player
+  eco:
+    description: Economy admin commands
+    permission: donutcore.admin
+    permission-message: "&cNo permission!"
+    aliases: [ economy ]
+  kill:
+    description: Kill a player (with confirmation GUI)
+    usage: /kill <player>
+    permission: donutsmpcore.kill
+    permission-message: "&cNo permission!"
+  ping:
+    description: Check your ping or another player's ping
+    usage: /ping [player]
+  wipe:
+    description: Open admin wipe GUI to reset player data
+    usage: /wipe <player>
+    permission: donutsmpcore.admin.wipe
+    permission-message: "&cNo permission!"
+  findplayer:
+    description: Find a player's location and teleport to them
+    usage: /findplayer <player>
+    aliases: [ fp, locate, locateplayer ]
+  profile:
+    description: View player profile and homes
+    usage: /profile [player]
+    aliases: [ playerprofile ]
+  clearlag:
+    description: Manage clearlag or force clear items
+    usage: /clearlag [now|reload]
+    permission: donutsmpcore.clearlag
+    permission-message: "&cNo permission!"
+    aliases: [ laggclear, gc ]
+  nv:
+    description: Toggle night vision
+    usage: /nv
+    permission: donutsmpcore.nv
+    permission-message: "&cNo permission!"
+    aliases: [ nightvision ]
+  discord:
+    description: Show Discord server link
+    usage: /discord
+    aliases: [ dc ]
+  bounty:
+    description: Bounty system - view, add, or check bounties
+    usage: /bounty [add <player> <amount>] [player]
+  duel:
+    description: Duel system - challenge players to PvP
+    usage: /duel <player>
+    aliases: [ duels ]
+  leave:
+    description: Leave current duel
+    usage: /leave
+  leaderboard:
+    description: Open leaderboards or manage holograms (admin)
+    usage: /leaderboard [spawn|holotp|remove|refresh|info]
+  queue:
+    description: Join the casual duel queue
+    usage: /queue [leave]
+  spawnstash:
+    description: Spawn a fake stash to bait ESP / Baritone users
+    usage: /spawnstash
+    permission: donutsmpcore.spawnstash
+    permission-message: "&cNo permission!"
+  unspawnstash:
+    description: Remove an active fake stash
+    usage: /unspawnstash
+    permission: donutsmpcore.spawnstash
+    permission-message: "&cNo permission!"
+  reports:
+    description: Report a player to staff
+    usage: /reports <user> <reason>
+  seereports:
+    description: View and manage the player report queue
+    usage: /seereports
+    permission: donutsmpcore.seereports
+    permission-message: "&cNo permission!"
+  heal:
+    description: Heal yourself or another player
+    usage: /heal [player]
+    permission: donutsmpcore.staff.heal
+    permission-message: "&cNo permission!"
+  feed:
+    description: Feed yourself or another player
+    usage: /feed [player]
+    permission: donutsmpcore.staff.feed
+    permission-message: "&cNo permission!"
+  fly:
+    description: Toggle flight for yourself or another player
+    usage: /fly [player]
+    permission: donutsmpcore.staff.fly
+    permission-message: "&cNo permission!"
+  flyspeed:
+    description: Set fly speed (1-10)
+    usage: /flyspeed <1-10> [player]
+    permission: donutsmpcore.staff.flyspeed
+    permission-message: "&cNo permission!"
+  god:
+    description: Toggle god mode for yourself or another player
+    usage: /god [player]
+    permission: donutsmpcore.staff.god
+    permission-message: "&cNo permission!"
+  gmc:
+    description: Set creative gamemode
+    usage: /gmc [player]
+    permission: donutsmpcore.staff.gamemode
+    permission-message: "&cNo permission!"
+  gma:
+    description: Set adventure gamemode
+    usage: /gma [player]
+    permission: donutsmpcore.staff.gamemode
+    permission-message: "&cNo permission!"
+  gmsp:
+    description: Set spectator gamemode
+    usage: /gmsp [player]
+    permission: donutsmpcore.staff.gamemode
+    permission-message: "&cNo permission!"
+  gms:
+    description: Set survival gamemode
+    usage: /gms [player]
+    permission: donutsmpcore.staff.gamemode
+    permission-message: "&cNo permission!"
+  tphere:
+    description: Teleport a player to you
+    usage: /tphere <player>
+    permission: donutsmpcore.staff.tphere
+    permission-message: "&cNo permission!"
+  tp:
+    description: Teleport to a player
+    usage: /tp <target> [player]
+    permission: donutsmpcore.staff.tp
+    permission-message: "&cNo permission!"
+  tppos:
+    description: Teleport to coordinates
+    usage: /tppos <x> <y> <z> [yaw] [pitch] or /tppos <player> <x> <y> <z> [yaw] [pitch]
+    permission: donutsmpcore.staff.tppos
+    permission-message: "&cNo permission!"
+  freeze:
+    description: Freeze or unfreeze a player for staff review
+    usage: /freeze <player>
+    permission: donutsmpcore.staff.freeze
+    permission-message: "&cNo permission!"
+  aliaseditor:
+    description: Manage custom command aliases
+    usage: /aliaseditor [new|remove|reload|list|<alias>]
+    permission: donutalias.admin
+    permission-message: "&cNo permission!"
+  trashcan:
+    description: Open a trash can to dispose items
+    usage: /trashcan
+    aliases: [ trash ]
+    permission: donutsmpcore.trash.use
+    permission-message: "&cNo permission!"
+  i:
+    description: Give yourself or another player items
+    usage: /i <item> [amount] [player]
+    permission: donutsmpcore.staff.item
+    permission-message: "&cNo permission!"
+  jump:
+    description: Teleport to the top of the block you are looking at
+    usage: /jump
+    permission: donutsmpcore.staff.jump
+    permission-message: "&cNo permission!"
+  tags:
+    description: Open the chat tags GUI
+    usage: /tags
+  tag:
+    description: Admin chat tag management
+    usage: /tag <create|grant|group> ...
+    permission: donuttags.admin
+    permission-message: "&cNo permission!"
+  back:
+    description: Teleport to your previous location
+    usage: /back
+    permission: donutback.use.back
+    permission-message: "&cYou don't have permission!"
+  dback:
+    description: Teleport to your last death location
+    usage: /dback
+    permission: donutback.use.death
+    permission-message: "&cYou don't have permission!"
+  donutinvs:
+    description: Admin inventory snapshot restore tools
+    usage: /donutinvs restore <player>
+    permission: donutinvs.restore
+    permission-message: "&cNo permission!"
+  cmihomes:
+    description: View CMI homes from the legacy database
+    usage: /cmihomes [player]
+    permission: donuthomes.cmi.admin
+    permission-message: "&cYou don't have permission!"
+# ─────────────────────────────────────────────────────────────────────────────
+#  PERMISSIONS
+# ─────────────────────────────────────────────────────────────────────────────
+# Permissions declared here override Bukkit's "default = op" rule for any node
+# the plugin checks via Player#hasPermission. Anything NOT listed below still
+# falls back to "op" (i.e. /op gets it for free) — only declare the nodes you
+# specifically don't want OP to auto-grant.
+permissions:
+
+  # Respawn-RTP bypass. When `respawn-rtp.enabled: true` in config.yml,
+  # players who die get teleported to a random location. Holders of this
+  # permission are SKIPPED — they respawn at the normal vanilla spawn.
+  #
+  # default: false — explicit grant required. /op players do NOT auto-bypass.
+  # If you want staff to bypass, give them this node via LuckPerms:
+  #   /lp user <name> permission set donutsmpcore.respawnrtp.bypass true
+  donutsmpcore.respawnrtp.bypass:
+    description: Skip the respawn-RTP teleport on death (vanilla respawn behaviour).
+    default: false
+
+  donutsmpcore.staff.heal:
+    description: Use /heal
+    default: false
+  donutsmpcore.staff.feed:
+    description: Use /feed
+    default: false
+  donutsmpcore.staff.fly:
+    description: Use /fly
+    default: false
+  donutsmpcore.staff.flyspeed:
+    description: Use /flyspeed
+    default: false
+  donutsmpcore.staff.god:
+    description: Use /god
+    default: false
+  donutsmpcore.staff.gamemode:
+    description: Use /gmc, /gma, /gmsp, /gms
+    default: false
+  donutsmpcore.staff.tphere:
+    description: Use /tphere
+    default: false
+  donutsmpcore.staff.tp:
+    description: Use /tp
+    default: false
+  donutsmpcore.staff.tppos:
+    description: Use /tppos
+    default: false
+  donutsmpcore.staff.freeze:
+    description: Use /freeze
+    default: false
+  donutsmpcore.staff.jump:
+    description: Use /jump
+    default: false
+  donutsmpcore.staff.item:
+    description: Use /i to give items
+    default: false
+  donutsmpcore.trash.use:
+    description: Use /trashcan to dispose items
+    default: false
+  donutalias.admin:
+    description: Manage custom aliases with /aliaseditor
+    default: false
+  donuttags.admin:
+    description: Manage chat tags with /tag
+    default: false
+  donutsmpcore.staff.others:
+    description: Target other players with staff commands
+    default: false
+
+  # Home slot limits — grant donuthomes.<N> where N is the max number of homes
+  # (e.g. donuthomes.1 = 1 home, donuthomes.5 = 5 homes). Checked by the homes
+  # command handler; /sethome and /delhome are available whenever homes are enabled.
+  donuthomes.1:
+    description: Allow 1 personal home
+    default: true
+  donuthomes.2:
+    description: Allow 2 personal homes
+    default: false
+  donuthomes.3:
+    description: Allow 3 personal homes
+    default: false
+  donuthomes.4:
+    description: Allow 4 personal homes
+    default: false
+  donuthomes.5:
+    description: Allow 5 personal homes
+    default: false
+  donuthomes.use:
+    description: Legacy homes permission node (no longer gates /sethome)
+    default: true
+  donuthomes.cmi.admin:
+    description: View CMI homes via /cmihomes
+    default: false
+  donutback.use.back:
+    description: Use /back to return to your previous location
+    default: true
+  donutback.use.death:
+    description: Use /dback to return to your last death location
+    default: true
+  donutinvs.restore:
+    description: Use /donutinvs restore to open the inventory snapshot GUI
+    default: false

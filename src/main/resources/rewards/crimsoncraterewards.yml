@@ -1,0 +1,94 @@
+# Crimson Crate Rewards – Fully Configurable
+# Rewards in slots 10-16
+# Armor trims are now configurable! Set any pattern and material:
+#
+# trim-pattern: snout, flow, bolt, coast, dune, eye, host, raiser,
+#               rib, sentry, shaper, silence, spire, tide, vex,
+#               ward, wayfinder, wild
+#
+# trim-material: redstone, gold, diamond, amethyst, copper, emerald,
+#                iron, lapis, netherite, quartz, resin
+#
+# Legacy "apply-trim: true" still works (defaults to redstone + snout)
+
+items:
+  '10':
+    material: NETHERITE_HELMET
+    display-name: "&cCrimson Netherite Helmet"
+    enchants:
+      - "AQUA_AFFINITY:1"
+      - "PROTECTION:4"
+      - "RESPIRATION:3"
+      - "THORNS:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+    trim-pattern: snout
+    trim-material: redstone
+
+  '11':
+    material: NETHERITE_CHESTPLATE
+    display-name: "&cCrimson Netherite Chestplate"
+    enchants:
+      - "PROTECTION:4"
+      - "THORNS:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+    trim-pattern: snout
+    trim-material: redstone
+
+  '12':
+    material: NETHERITE_LEGGINGS
+    display-name: "&cCrimson Netherite Leggings"
+    enchants:
+      - "SWIFT_SNEAK:3"
+      - "PROTECTION:4"
+      - "THORNS:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+    trim-pattern: snout
+    trim-material: redstone
+
+  '13':
+    material: NETHERITE_BOOTS
+    display-name: "&cCrimson Netherite Boots"
+    enchants:
+      - "DEPTH_STRIDER:3"
+      - "FEATHER_FALLING:4"
+      - "PROTECTION:4"
+      - "SOUL_SPEED:3"
+      - "THORNS:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+    trim-pattern: snout
+    trim-material: redstone
+
+  '14':
+    material: NETHERITE_SWORD
+    display-name: "&cCrimson Netherite Sword"
+    enchants:
+      - "KNOCKBACK:2"
+      - "FIRE_ASPECT:2"
+      - "SHARPNESS:5"
+      - "SWEEPING_EDGE:3"
+      - "LOOTING:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '15':
+    material: NETHERITE_AXE
+    display-name: "&cCrimson Netherite Axe"
+    enchants:
+      - "EFFICIENCY:5"
+      - "SILK_TOUCH:1"
+      - "SHARPNESS:5"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '16':
+    material: NETHERITE_PICKAXE
+    display-name: "&cCrimson Netherite Pickaxe"
+    enchants:
+      - "EFFICIENCY:5"
+      - "SILK_TOUCH:1"
+      - "UNBREAKING:3"
+      - "MENDING:1"

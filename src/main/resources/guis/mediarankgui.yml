@@ -1,0 +1,25 @@
+# Media Rank GUI Configuration
+title: "ᴍᴇᴅɪᴀ ʀᴀɴᴋ"
+
+size: 27
+
+items:
+  mediarank:
+    material: LEATHER_HELMET
+    slot: 13
+    name: '#FA409D📽ᴍᴇᴅɪᴀ ʀᴀɴᴋ'
+    lore:
+      - '#FA409DRequirements: (only one needed)'
+      - '#FA409D- #FFFFFF25 average viewers on a Stream'
+      - '#FA409D- #FFFFFF100 average viewers on a Tiktok Stream'
+      - '#FA409D- #FFFFFF5k Views on a YouTube Video'
+      - '#FA409D- #FFFFFF50k views on a TikTok'
+      - '#FA409D- #FFFFFF50k views on a YouTube Short'
+      - '#FA409D- #FFFFFF50k views on a Instagram Reels'
+      - ''
+      - '#FA409DReminders:'
+      - '#555555- #AAAAAAMust have the IP on screen'
+      - '#555555- #AAAAAAMust be from the new season'
+      - '#555555- #AAAAAACreate ticket in discord for the rank'
+      - '#555555- #AAAAAAIt lasts 90 days and has all top rank perks'
+    leather-color: "FA409D"  # Hex without #, will be parsed as RGB

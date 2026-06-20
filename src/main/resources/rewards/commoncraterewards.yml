@@ -1,0 +1,65 @@
+# Feel free to change materials, names, enchants, or add items to any slot (0-26)
+
+items:
+  '10':
+    material: DIAMOND_HELMET
+    display-name: "&bDiamond Helmet"
+    enchants:
+      - "AQUA_AFFINITY:1"
+      - "PROTECTION:1"
+      - "RESPIRATION:2"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '11':
+    material: DIAMOND_CHESTPLATE
+    display-name: "&bDiamond Chestplate"
+    enchants:
+      - "PROTECTION:1"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '12':
+    material: DIAMOND_LEGGINGS
+    display-name: "&bDiamond Leggings"
+    enchants:
+      - "PROTECTION:1"
+      - "SWIFT_SNEAK:2"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '13':
+    material: DIAMOND_BOOTS
+    display-name: "&bDiamond Boots"
+    enchants:
+      - "FEATHER_FALLING:4"
+      - "DEPTH_STRIDER:2"
+      - "PROTECTION:1"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '14':
+    material: DIAMOND_SWORD
+    display-name: "&bDiamond Sword"
+    enchants:
+      - "SHARPNESS:1"
+      - "LOOTING:2"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '15':
+    material: DIAMOND_PICKAXE
+    display-name: "&bDiamond Pickaxe"
+    enchants:
+      - "EFFICIENCY:2"
+      - "FORTUNE:1"
+      - "UNBREAKING:3"
+      - "MENDING:1"
+
+  '16':
+    material: DIAMOND_SHOVEL
+    display-name: "&bDiamond Shovel"
+    enchants:
+      - "EFFICIENCY:3"
+      - "UNBREAKING:3"
+      - "MENDING:1"

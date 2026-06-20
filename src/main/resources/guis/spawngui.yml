@@ -1,0 +1,65 @@
+# Spawn GUI Configuration
+gui:
+  title: "ѕᴘᴀᴡɴѕ"
+  size: 54
+  items-per-page: 45
+
+# Local spawn item
+spawn-item:
+  material: "ITEM_FRAME"
+  material-current: "GLOW_ITEM_FRAME"
+  name: "#38C1FCѕᴘᴀᴡɴ %id%"
+  name-current: "#00FF00ѕᴘᴀᴡɴ %id% #AAAAAA(ʏᴏᴜ ᴀʀᴇ ʜᴇʀᴇ)"
+  lore:
+    - "#555555%players%/%max%"
+    - ""
+    - "#AAAAAAClick to go to this"
+    - "#AAAAAAspawn area."
+  lore-current:
+    - "#555555%players%/%max%"
+    - ""
+    - "#00FF00You are currently in"
+    - "#00FF00this spawn area."
+
+# Remote (cross-server) spawn item
+remote-spawn-item:
+  material: "ENDER_PEARL"
+  name: "#38C1FCѕᴘᴀᴡɴ %id%"
+  lore:
+    - "#8855FFServer: &f%server%"
+    - ""
+    - "#AAAAAAClick to teleport"
+    - "#AAAAAA(cross-server)"
+
+# Navigation buttons
+buttons:
+  back:
+    slot: 45
+    material: "ARROW"
+    name: "#00FC88ʙᴀᴄᴋ"
+    lore:
+      - "#FFFFFFClick to go to the previous page"
+  random:
+    slot: 49
+    material: "LIGHT_BLUE_GLAZED_TERRACOTTA"
+    name: "#00FC88ѕᴘᴀᴡɴ"
+    lore:
+      - "#FFFFFFClick to teleport to a random spawn"
+  next:
+    slot: 53
+    material: "ARROW"
+    name: "#00FC88ɴᴇxᴛ"
+    lore:
+      - "#FFFFFFClick to go to the next page"
+  refresh:
+    slot: 47
+    material: "COMPASS"
+    name: "#00FC88ʀᴇғʀᴇѕʜ"
+    lore:
+      - "#FFFFFFRefresh spawns from all servers"
+
+# Messages
+messages:
+  no-spawns: "&cNo spawns have been set yet!"
+  cross-server-unavailable: "&cCross-server teleport is not available!"
+  spawns-refreshed: "&7Spawns refreshed!"

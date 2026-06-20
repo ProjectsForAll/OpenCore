@@ -1,0 +1,318 @@
+teleport:
+  countdown: "&7Teleporting in #2399FF%seconds%s"
+  cancelled: "&cTeleport cancelled because you moved."
+  cancelled-actionbar: "&cCancelled"
+  teleported-spawn: "&7You teleported to spawn."
+  teleported-spawn-instant: "&7Teleported instantly!"
+  teleported-home: "&7You teleported to your home"
+  teleported-warp: "&7You were warped to #54C0F4%name%&7."
+  teleported-rtp: "&7You teleported to a random location."
+  teleported-afk: "&7Teleported to AFK zone."
+  teleported-team-home: "&7You teleported to team home."
+  rtp-failed: "#FF5555Could not find a safe location. Please try again."
+
+general:
+  no-permission: "&cYou don't have permission to do this."
+  invalid-player: "&cPlayer not found."
+  reload-success: "&fConfiguration reloaded."
+
+auction:
+  sold-notification: "#1FFD98%buyer% &7bought your &f%item% &7for #1FFD98%price%"
+
+orders:
+  item:
+    name: "#00FC88%owner%'s Order"
+    lore:
+      - "#FFFFFF%item_name%"
+      - "#00FC88%price_each% #FFFFFFeach"
+      - ""
+      - "#80802A%delivered%/#008F4D%total% #878787Delivered"
+      - "#80802A%paid%/#008F4D%total_paid% #878787Paid"
+      - ""
+      - "#FFFFFFClick to deliver #00FC88%owner%#FFFFFF %item_name%"
+      - "#555555%expiry% Until Order expires"
+
+chat:
+  hover:
+    - "&7%prefix%%player%"
+    - "&7&m------------"
+    - "#3AFF00&l$ &fMoney #3AFF00%money%"
+    - "#FF1D1D\uD83D\uDDE1 &fKills #FF1D1D%kills%"
+    - "#e4f00c⌚ &fPlaytime #e4f00c%playtime%"
+    - "#fa6502☠ &fDeaths #fa6502%deaths%"
+    - "#8500FF⭐ &fShards #8500FF%shards%"
+    - "&7&m------------"
+
+combat:
+  actionbar-timer: "&7Combat: #2399FF%seconds%&7s"
+  win-message: "&a&lCombat ended — you won!"
+  log-broadcast: "&c%player% logged out during combat and died!"
+  command-blocked: "&cYou cannot use commands during combat!"
+
+economy:
+  balance: "#AAAAAAYou have #00FF00%amount%#AAAAAA."
+  balance-other: "#00A6FF%player% #AAAAAAhas #00FF00%amount%#AAAAAA."
+  pay-success: "#AAAAAAYou paid #00A6FF%player% #00FF00%amount%#AAAAAA."
+  pay-received: "#AAAAAAYou received #00FF00%amount% #AAAAAAfrom #00A6FF%player%#AAAAAA."
+  insufficient: "#FF5555You don't have enough funds to do this."
+
+shards:
+  balance: "&7Your shards: &d%amount%"
+  pay-success: "&aYou sent &d%amount% shards &ato &f%player%"
+  pay-received: "&aYou received &d%amount% shards &afrom &f%player%"
+  insufficient: "&cYou don't have enough Shards! Need: #A503FC%price% Shards"
+  purchase-success: ""  # Leave empty to disable. Example: "#A503FC&lSHARDS → &fYou purchased %item% &ffor #A503FC%price% Shards"
+
+back:
+  no-location: "#FF5555You have no location to go back to."
+  no-death-location: "#FF5555You have no death location to return to."
+  teleported: "#00FC88Teleported to your previous location."
+  teleported-death: "#00FC88Teleported to your last death location."
+  world-unavailable: "#FF5555That world is not loaded."
+  players-only: "#FF5555Only players can use this command."
+
+homes:
+  set: "&7Home set"
+  deleted: "&7Home deleted"
+  limit-reached: "&cYou reached home limits."
+  set-failed: "&cFailed to save home!"
+  delete-failed: "&cFailed to delete home!"
+  delete-confirm: "&cClick again to confirm you want to delete this home."
+  usage-delhome: "&cUsage: /delhome <number>"
+  invalid-number: "&cInvalid home number!"
+  not-exist: "&cHome %number% does not exist!"
+  world-not-loaded: "&cHome world is not loaded on this server!"
+  world-not-found: "&cFailed to teleport - world not found!"
+  cross-server-unavailable: "&cCross-server teleport is not available!"
+  cross-server-teleporting: "&7Teleporting to &f%server%&7..."
+  rename-prompt: "&7Type the new home name in chat"
+  name-empty: "&cName cannot be empty!"
+  name-too-long: "&eName too long! Trimmed to 30 characters."
+  renamed: "&7You renamed your home to #37A2FF%name%"
+  team-home-set: "&7Team home set"
+  team-home-deleted: "&7Team home deleted."
+  team-home-delete-failed: "&cFailed to delete team home!"
+
+msg:
+  format-to-sender: "#00A6FFYOU #A4ABB7-> #00A6FF%target%: #FFFFFF%message%"
+  format-to-target: "#00A6FF%sender% #A4ABB7-> #00A6FFYOU: #FFFFFF%message%"
+  player-not-found: "#FF5555That player is not online."
+  self-message: "#FF5555You can't message yourself."
+  no-reply-target: "#FF5555You have no one to reply to."
+  usage-msg: "#FF5555Usage: /msg <player> <message>"
+  usage-reply: "#FF5555Usage: /r <message>"
+
+tpa:
+  sent: "&aTeleport request sent to &f%player%"
+  received: "&f%player% &awants to teleport to you."
+  accepted: "&aTeleport request accepted!"
+  denied: "&cTeleport request denied."
+  expired: "&7Teleport request expired."
+  no-pending: "&cYou have no pending requests."
+  request-expired: "&cRequest expired or player offline."
+  request-expired-from: "&cTPA request from &f%player% &chas expired."
+  teleporting-to: "&aTeleporting to #2399FF%player%&a..."
+  denied-by: "&c%player% &7denied your TPA request."
+  you-denied: "&7You denied the TPA request."
+  you-denied-from: "&7You denied the TPA request from &f%player%"
+  cancelled-by: "&7%player% &ccancelled their teleport request."
+  cross-server-unavailable: "&cCross-server TPA is not available!"
+  sent-cross-server: "&7TPA request sent to &f%player% &7on &f%server%"
+  received-cross-server: "#2399FF%player% &7(&f%server%&7) sent you a %type% request."
+  accept-hint: "&7Type #2399FF/tpaccept %player% &7to accept"
+  accepted-tpahere: "&7You accepted the tpahere request. &f%player% &7is teleporting to you."
+  teleporting-cross-server: "&7Teleporting to &f%player% &7on &f%server%&7..."
+  tpahere-accepted-by: "&a%player% &7accepted your tpahere request! Teleporting..."
+  tpa-accepted-by: "&a%player% &7accepted your tpa request! They are teleporting to you."
+  world-not-found: "&cFailed to teleport - world not found!"
+  requests-disabled: "&c%player% has disabled %type% requests."
+  sent-request: "#AAAAAAYou sent #38C1FC%player% #AAAAAAa %type% request."
+  sent-request-actionbar: "#AAAAAAYou sent a %type% request."
+  request-received-line1: "#00A6FF%player% #AAAAAAsent you a %type% request."
+  request-received-click: "#00A6FF[CLICK] #AAAAAAor type #00A6FF/tpaccept %player%"
+  request-received-hover: "#00A6FF[CLICK TO ACCEPT]"
+
+teams:
+  created: "&aTeam &f%name% &acreated!"
+  disbanded: "&7Team has been disbanded."
+  joined: "&aYou joined team &f%name%"
+  left: "&7You left the team."
+  kicked: "&cYou have been kicked from the team."
+  invited: "&aYou invited &f%player% &ato your team."
+  not-in-team: "&cYou are not in a team."
+  not-leader: "&cOnly the team leader can do this."
+
+duels:
+  request-sent: "&aDuel request sent to &f%player%"
+  accept-click: "#00A6FF[CLICK TO ACCEPT] "
+  started: "&aFight!"
+  won: "&6&lVICTORY! &aYou won the duel!"
+  lost: "&c&lDEFEAT! &7You lost the duel."
+  commands-blocked: "#FF5555You cannot use commands during a duel!"
+  leave-hint: "#AAAAAAType #00FC88/leave#AAAAAA to forfeit."
+  invite-received: "#38C1FC%player% #AAAAAAinvited you to duel on %arena% %region%"
+  report-hint: "&7Report cheaters by using &f/report <name> <reason>&7"
+  opponent-left: "#AAAAAAYour opponent left. You win!"
+  opponent-disconnected: "#AAAAAAYour opponent disconnected. You win!"
+  collect-loot: "#AAAAAAYou have #38C1FC4 minutes#AAAAAA to collect the loot"
+  invulnerable-hint: "#AAAAAAYou are #00FF00invulnerable#AAAAAA while collecting loot"
+  queue-joined: "&7You joined the casual queue duel"
+
+bounty:
+  placed: "&aYou placed a &f$%amount% &abounty on &f%player%"
+  claimed: "&aYou claimed the &f$%amount% &abounty on &f%player%!"
+  broadcast: "&6&l%killer% &eclaimed the &6$%amount% &ebounty on &6&l%victim%!"
+  usage: "&cUsage: /bounty add <player> <amount>"
+  self-bounty: "#FF5555You cannot add a bounty to yourself."
+  invalid-amount: "#FF5555Invalid amount! Use numbers like 1000, 1K, 1M, 1B"
+  amount-zero: "#FF5555Amount must be greater than 0!"
+  no-bounty: "#FF5555The user does not have a bounty."
+  search-unavailable: "#FF5555Search is not available."
+  economy-unavailable: "#FF5555Economy not available."
+  insufficient-funds: "#FF5555You do not have enough money."
+
+rtp:
+  searching: "&7Searching for a safe location..."
+  teleporting: "&aTeleporting to random location..."
+  failed: "&cCould not find a safe location."
+  cooldown: "&cPlease wait &f%time% &cbefore using RTP again."
+  respawn-failed: "#FF5555Teleport failed. Please try /rtp."
+  world-not-exist: "&cThis world does not exist!"
+  world-config-not-found: "&cWorld configuration not found!"
+
+crates:
+  no-key: "&cYou need a &f%crate% Key &cto open this crate!"
+  opened: "&aYou received: &f%reward%"
+  keys-given: "&aYou received &f%amount%x %crate% Key(s)"
+
+shop:
+  purchased: "&aPurchased &f%amount%x &a%item% &afor %price%"
+  sold: "&aSold &f%amount%x %item% &afor &f$%price%"
+  insufficient-funds: "&cNot enough money."
+  insufficient-funds-need: "&cInsufficient funds! Need: &f%price%"
+  not-configured: "&cThis shop is not configured properly!"
+  no-space: "&cNo inventory space."
+
+afk:
+  title: "#A503FCᴀꜰᴋ"
+  subtitle: "#FFFFFFEarn one shard per minute"
+  actionbar-countdown: "#AAAAAANext shard in #A503FC%seconds%s"
+  reward-message: "#A503FC+1 Shard #AAAAAA(AFK Reward)"
+
+afkzone:
+  no-permission: "&cNo permission!"
+  created-success: "&aAFK Zone created successfully!"
+  removed: "&7Removed AFK zone: &f%id%"
+  not-found: "&cAFK zone '%id%' not found!"
+  usage-main: "&cUsage: /afkzone <setlocation|remove|list>"
+  missing-positions: "&cYou must select both positions with the AFK ZONE WAND first!"
+  use-wand: "&7Use /afkzonewand to get the wand"
+  different-worlds: "&cBoth positions must be in the same world!"
+  created-id: "&7Zone ID: &f%id%"
+  created-spawn: "&7Spawn point set to your current location"
+  usage-remove: "&cUsage: /afkzone remove <id>"
+  example-remove: "&7Example: /afkzone remove afk1"
+  list-empty: "&7No AFK zones defined."
+  list-header: "&7AFK Zones (%size%)"
+  list-entry: "&7- &f%id% %status%"
+  unknown-subcommand: "&cUnknown subcommand. Use: setlocation, remove, list"
+  wand-system-error: "&cAFK Zone system not initialized!"
+  wand-pos1-block: "&aPosition 1 set! &7(%coords%)"
+  wand-pos2-block: "&aPosition 2 set! &7(%coords%)"
+  wand-pos1-air: "&aPosition 1 set at your location!"
+  wand-pos2-air: "&aPosition 2 set at your location!"
+  wand-both-set: "&7Both positions set! Use &f/afkzone setlocation &7to create the zone."
+
+clearlag:
+  warning: "&8[&cClearLag&8] &7Clearing items in &c%seconds% &7seconds..."
+  cleared: "&8[&cClearLag&8] &7Cleared &c%count% &7items."
+
+billford:
+  no-permission: "&cNo permission."
+  no-item-in-hand: "&cYou must hold an item in your hand!"
+  add-required-success: "&7Added item to billford &6REQUIRED"
+  add-reward-success: "&7Added item to billford &5ACQUIRED"
+
+media:
+  click-messages:
+    - ""
+    - "   #2399FFᴊᴏɪɴ ᴛʜᴇ ᴅᴏɴᴜᴛѕᴍᴘ ᴅɪѕᴄᴏʀᴅ ᴄᴏᴍᴍᴜɴɪᴛʏ!"
+    - "   #2399FF● &f&nhttps://discord.gg/donutsmp"
+    - ""
+
+amethyst-tools:
+  # Placeholders: %player%, %duration%
+  # Leave empty "" to disable any message.
+  give:
+    amethyst-pickaxe:
+      sender: "&aGave Amethyst Pickaxe to %player% (expires in %duration%)"
+      receiver: "&5You received a powerful &dAmethyst Pickaxe&5! Use it wisely!"
+    amethyst-axe:
+      sender: "&aGave Amethyst Axe to %player% (expires in %duration%)"
+      receiver: "&5You received a powerful &dAmethyst Axe&5! Chop wisely!"
+    amethyst-sell-axe:
+      sender: "&aGave Amethyst Sell Axe to %player% (expires in %duration%)"
+      receiver: "&5You received a powerful &dAmethyst Sell Axe&5! Sell chests instantly!"
+    amethyst-shovel:
+      sender: "&aGave Amethyst Shovel to %player%"
+      receiver: "&5You received &dAmethyst Shovel&5!"
+    amethyst-bucket:
+      sender: "&aGave Amethyst Bucket to %player%"
+      receiver: "&5You received &dAmethyst Bucket&5!"
+    shard-booster:
+      sender: "&aGave Shard Booster to %player%"
+      receiver: "&5You received a &dShard Booster&5! Right-click to activate 4x shard production!"
+
+feature-disabled: "&cThis feature is disabled."
+
+staff:
+  no-permission: "&cYou don't have permission to do this."
+  invalid-player: "&cPlayer not found."
+  players-only: "#FF5555Only players can use this command."
+  usage-target: "#FF5555Usage: /%command% <player>"
+  heal-self: "#00FC88You have been healed."
+  heal-other: "#00FC88You healed #38C1FC%player%#00FC88."
+  heal-target: "#00FC88You were healed by staff."
+  feed-self: "#00FC88You have been fed."
+  feed-other: "#00FC88You fed #38C1FC%player%#00FC88."
+  feed-target: "#00FC88You were fed by staff."
+  fly-enabled-self: "#00FC88Flight enabled."
+  fly-disabled-self: "#FF5555Flight disabled."
+  fly-enabled-other: "#00FC88You enabled flight for #38C1FC%player%#00FC88."
+  fly-disabled-other: "#FF5555You disabled flight for #38C1FC%player%#FF5555."
+  fly-enabled-target: "#00FC88A staff member enabled your flight."
+  fly-disabled-target: "#FF5555A staff member disabled your flight."
+  flyspeed-usage: "#FF5555Usage: /flyspeed <1-10> [player]"
+  flyspeed-range: "#FF5555Fly speed must be between 1 and 10."
+  flyspeed-self: "#00FC88Fly speed set to #38C1FC%speed%#00FC88."
+  flyspeed-other: "#00FC88Set #38C1FC%player%#00FC88's fly speed to #38C1FC%speed%#00FC88."
+  flyspeed-target: "#00FC88Your fly speed was set to #38C1FC%speed%#00FC88."
+  god-enabled-self: "#00FC88God mode enabled."
+  god-disabled-self: "#FF5555God mode disabled."
+  god-enabled-other: "#00FC88You enabled god mode for #38C1FC%player%#00FC88."
+  god-disabled-other: "#FF5555You disabled god mode for #38C1FC%player%#FF5555."
+  god-enabled-target: "#00FC88A staff member enabled your god mode."
+  god-disabled-target: "#FF5555A staff member disabled your god mode."
+  gamemode-self: "#00FC88Gamemode set to #38C1FC%mode%#00FC88."
+  gamemode-other: "#00FC88Set #38C1FC%player%#00FC88's gamemode to #38C1FC%mode%#00FC88."
+  gamemode-target: "#00FC88Your gamemode was set to #38C1FC%mode%#00FC88."
+  tphere-usage: "#FF5555Usage: /tphere <player>"
+  tphere-staff: "#00FC88Teleported #38C1FC%player%#00FC88 to you."
+  tphere-target: "#AAAAAAA staff member teleported you."
+  tp-usage: "#FF5555Usage: /tp <target> [player]"
+  tp-self: "#00FC88Teleported to #38C1FC%player%#00FC88."
+  tp-other: "#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%target%#00FC88."
+  tp-target: "#AAAAAAA staff member teleported you to #38C1FC%target%#AAAAAA."
+  tppos-usage: "#FF5555Usage: /tppos <x> <y> <z> [yaw] [pitch] or /tppos <player> <x> <y> <z> [yaw] [pitch]"
+  tppos-invalid: "#FF5555Invalid coordinates."
+  tppos-self: "#00FC88Teleported to #38C1FC%coords%#00FC88."
+  tppos-other: "#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%coords%#00FC88."
+  tppos-target: "#AAAAAAA staff member teleported you to #38C1FC%coords%#AAAAAA."
+  freeze-usage: "#FF5555Usage: /freeze <player>"
+  freeze-enabled-staff: "#00FC88You froze #38C1FC%player%#00FC88."
+  freeze-disabled-staff: "#00FC88You unfroze #38C1FC%player%#00FC88."
+  freeze-enabled-target: "#FF5555You have been frozen by staff. Please wait for a staff member."
+  freeze-disabled-target: "#00FC88You have been unfrozen."
+  freeze-blocked: "#FF5555You are frozen and cannot use commands."
+  jump-success: "#00FC88Jumped to the block you were looking at."
+  jump-no-block: "#FF5555No block in range (max 20 blocks)."

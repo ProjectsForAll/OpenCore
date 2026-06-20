@@ -1,0 +1,66 @@
+overworld:
+  world-name: "world"  # Change this to your overworld name (e.g., "Donut")
+  use-world-border: false
+  biomes: []
+  max-radius: 10000
+  min-radius: 500
+  center-x: 0
+  center-z: 0
+  shape: "square"  # square or circle
+  max-y: 320
+  min-y: -64
+
+nether:
+  world-name: "world_nether"  # Change this to your nether name (e.g., "Donut_nether")
+  use-world-border: false
+  biomes: []
+  max-radius: 5000
+  min-radius: 200
+  center-x: 0
+  center-z: 0
+  shape: "square"
+  max-y: 120
+  min-y: 30
+
+end:
+  world-name: "world_the_end"  # Change this to your end name (e.g., "Donut_the_end")
+  use-world-border: false
+  biomes: []
+  max-radius: 8000
+  min-radius: 1000
+  center-x: 0
+  center-z: 0
+  shape: "square"
+  max-y: 256
+  min-y: 0
+
+# Cross-Server Region Selection (optional)
+# When enabled, /rtp shows a region selection GUI before the world selection.
+# Requires Redis to be enabled in config.yml for cross-server transfers.
+# Disabled by default — single-server setups don't need this.
+regions:
+  enabled: false
+  gui-size: 27
+  gui-title: "ʀᴛᴘ -> ꜱᴇʟᴇᴄᴛ ʀᴇɢɪᴏɴ"
+  servers:
+    na:
+      server-id: "survival-na"      # Must match that server's server-id in config.yml
+      name: "#00FC88ɴᴏʀᴛʜ ᴀᴍᴇʀɪᴄᴀ"
+      material: GRASS_BLOCK
+      slot: 11
+      lore:
+        - "#FFFFFFClick to RTP on NA"
+    eu:
+      server-id: "survival-eu"
+      name: "#00FC88ᴇᴜʀᴏᴘᴇ"
+      material: GRASS_BLOCK
+      slot: 13
+      lore:
+        - "#FFFFFFClick to RTP on EU"
+    asia:
+      server-id: "survival-asia"
+      name: "#00FC88ᴀꜱɪᴀ"
+      material: GRASS_BLOCK
+      slot: 15
+      lore:
+        - "#FFFFFFClick to RTP on Asia"

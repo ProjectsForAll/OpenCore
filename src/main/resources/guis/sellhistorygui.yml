@@ -1,0 +1,38 @@
+sell-history:
+  title: "ѕᴇʟʟ ʜɪѕᴛᴏʀʏ (page {page})"
+  size: 54
+
+  item-display:
+    override-display-name: false
+    name: "&f{item_name}"
+    lore:
+      - "&fTotal Price: #2af599{price}"
+      - "&fTotal amount: &f{amount}"
+
+  buttons:
+    previous-page:
+      slot: 45
+      material: ARROW
+      name: "#1FFD98ʙᴀᴄᴋ"
+      lore:
+        - "&fClick to go to the previous page"
+
+    next-page:
+      slot: 53
+      material: ARROW
+      name: "#1FFD98ɴᴇхᴛ"
+      lore:
+        - "&fClick to go to the next page"
+
+    sort:
+      slot: 49
+      material: ANVIL
+      name: "#2ff7a7ѕᴇʟʟ ʜɪѕᴛᴏʀʏ"
+      lore:
+        - "&fClick to sort"
+        - ""
+      sort-options:
+        amount: "&7Amount"
+        name: "&7By name"
+      active-marker: "&7▶ &f"
+      click-sound: UI_BUTTON_CLICK

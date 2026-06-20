@@ -1,0 +1,52 @@
+# Rules GUI Configuration
+title: "ʀᴜʟᴇѕ"
+
+size: 27
+
+items:
+  serverrules:
+    material: KNOWLEDGE_BOOK
+    slot: 12
+    name: '#38C1FCServer Rules'
+    lore:
+      - '#38C1FC⏺ #FFFFFFNo Hacked Clients'
+      - '#38C1FC⏺ #FFFFFFNo Movement Mods'
+      - '#38C1FC⏺ #FFFFFFNo Inventory Mods'
+      - '#38C1FC⏺ #FFFFFFNo Health Indicators'
+      - '#38C1FC⏺ #FFFFFFNo Radar'
+      - '#38C1FC⏺ #FFFFFFNo Freecam'
+      - '#38C1FC⏺ #FFFFFFNo Auto Place'
+      - '#38C1FC⏺ #FFFFFFNo Easy Place'
+      - '#38C1FC⏺ #FFFFFFNo Macros or Scripts'
+      - '#38C1FC⏺ #FFFFFFNo Abusing bugs'
+      - '#38C1FC⏺ #FFFFFFNo Using dupe methods'
+      - '#38C1FC⏺ #FFFFFFNo Irl trading'
+      - '#38C1FC⏺ #FFFFFFNo Invite Rewards'
+      - '#38C1FC⏺ #FFFFFFNo Cross Server Trading'
+      - '#38C1FC⏺ #FFFFFFNo Finding or Using the seed'
+      - '#38C1FC⏺ #FFFFFFNo Using More Than 5 Accounts'
+      - '#38C1FC⏺ #FFFFFFNo Mouse Tweaks / Scrollers'
+      - '#38C1FC⏺ #FFFFFFNo Nitro Boost Rewards'
+      - '#38C1FC⏺ #FFFFFFNo Crafting Modifications'
+      - '#38C1FC⏺ #FFFFFFNo Staff Impersonation'
+      - '#38C1FC⏺ #FFFFFFNo External Gambling'
+      - '#AAAAAAWorth: #00FF00$10'
+
+  chatrules:
+    material: KNOWLEDGE_BOOK
+    slot: 14
+    name: '#38C1FC&lChat Rules'
+    lore:
+      - ''
+      - '#38C1FC⏺ #FFFFFFNo Spamming or getting others to spam'
+      - '#38C1FC⏺ #FFFFFFNo Harassing'
+      - '#38C1FC⏺ #FFFFFFNo Advertising or Promotion'
+      - '#38C1FC⏺ #FFFFFFNo Discrimination or Hate Speech'
+      - '#38C1FC⏺ #FFFFFFNo Death Threats'
+      - '#38C1FC⏺ #FFFFFFNo Sharing Others Private Information'
+      - '#38C1FC⏺ #FFFFFFNo Pretending to be someone else'
+      - '#38C1FC⏺ #FFFFFFNo Ban Evasion'
+      - '#38C1FC⏺ #FFFFFFNo Lying to Staff Members'
+      - '#38C1FC⏺ #FFFFFFReport All Bugs, Glitches, and Cheaters'
+      - '#FFFFFF in the discord #FC7703(#FC7703discord.gg/donutsmp)'
+      - '#AAAAAAWorth: #00FF00$10'

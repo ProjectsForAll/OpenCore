@@ -1,0 +1,55 @@
+# Stats GUI Configuration
+title: "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ"
+
+size: 36
+
+items:
+  money:
+    material: EMERALD
+    slot: 10
+    name: '#00FC88ᴍᴏɴᴇʏ'
+
+  shards:
+    material: AMETHYST_SHARD
+    slot: 11
+    name: '#00FC88ѕʜᴀʀᴅѕ'
+
+  kills:
+    material: DIAMOND_SWORD
+    slot: 12
+    name: '#00FC88ᴋɪʟʟѕ'
+
+  deaths:
+    material: SKELETON_SKULL
+    slot: 13
+    name: '#00FC88ᴅᴇᴀᴛʜѕ'
+
+  playtime:
+    material: CLOCK
+    slot: 14
+    name: '#00FC88ᴘʟᴀʏᴛɪᴍᴇ'
+
+  blocks_placed:
+    material: STONE
+    slot: 15
+    name: '#00FC88ʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ'
+
+  blocks_broken:
+    material: COBBLESTONE
+    slot: 16
+    name: '#00FC88ʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ'
+
+  mob_kills:
+    material: ZOMBIE_HEAD
+    slot: 19
+    name: '#00FC88ᴍᴏʙѕ ᴋɪʟʟᴇᴅ'
+
+  money_spent_shop:
+    material: GOLD_NUGGET
+    slot: 20
+    name: '#00FC88ᴍᴏɴᴇʏ ѕᴘᴇɴᴛ ᴏɴ ѕʜᴏᴘ'
+
+  money_made_sell:
+    material: IRON_NUGGET
+    slot: 21
+    name: '#00FC88ᴍᴏɴᴇʏ ᴍᴀᴅᴇ ᴏɴ /ѕᴇʟʟ'

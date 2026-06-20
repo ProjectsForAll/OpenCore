@@ -1,0 +1,123 @@
+title: "#FF0000ʀᴇᴅѕᴛᴏɴᴇ ѕʜᴏᴘ"
+size: 36
+
+items:
+  piston:
+    material: PISTON
+    slot: 9
+    amount: 1
+    price: 1200
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  sticky_piston:
+    material: STICKY_PISTON
+    slot: 10
+    amount: 1
+    price: 2000
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  slime_block:
+    material: SLIME_BLOCK
+    slot: 11
+    amount: 1
+    price: 2000
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  honey_block:
+    material: HONEY_BLOCK
+    slot: 12
+    amount: 1
+    price: 2500
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  note_block:
+    material: NOTE_BLOCK
+    slot: 13
+    amount: 1
+    price: 160
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  redstone:
+    material: REDSTONE
+    slot: 14
+    amount: 1
+    price: 500
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  redstone_block:
+    material: REDSTONE_BLOCK
+    slot: 15
+    amount: 1
+    price: 300
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  repeater:
+    material: REPEATER
+    slot: 16
+    amount: 1
+    price: 800
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  comparator:
+    material: COMPARATOR
+    slot: 17
+    amount: 1
+    price: 1000
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  observer:
+    material: OBSERVER
+    slot: 18
+    amount: 1
+    price: 1200
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  dropper:
+    material: DROPPER
+    slot: 19
+    amount: 1
+    price: 1000
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  dispenser:
+    material: DISPENSER
+    slot: 20
+    amount: 1
+    price: 1100
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  armor_stand:
+    material: ARMOR_STAND
+    slot: 21
+    amount: 1
+    price: 400
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  chest_minecart:
+    material: CHEST_MINECART
+    slot: 22
+    amount: 1
+    price: 500
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  hopper:
+    material: HOPPER
+    slot: 23
+    amount: 1
+    price: 500
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+  redstone_lamp:
+    material: REDSTONE_LAMP
+    slot: 24
+    amount: 1
+    price: 1100
+    lore:
+      - "#FFFFFFBuy price: #55FF55%price%"
+
+back:
+  material: RED_STAINED_GLASS_PANE
+  slot: 27
+  name: "#FF0000ʙᴀᴄᴋ"
+  lore:
+    - "#FFFFFFClick to return"

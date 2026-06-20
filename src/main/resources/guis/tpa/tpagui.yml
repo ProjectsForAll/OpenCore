@@ -1,0 +1,50 @@
+# TPA GUI Configuration
+
+titles:
+  confirm-request: "ᴄᴏɴꜰɪʀᴍ ʀᴇǫᴜᴇѕᴛ"
+  accept-request: "ᴀᴄᴄᴇᴘᴛ ʀᴇǫᴜᴇsᴛ"
+  accept-tpahere: "ᴀᴄᴄᴇᴘᴛ ᴛᴘᴀʜᴇʀᴇ ʀᴇǫᴜᴇsᴛ"
+
+size: 27
+
+slots:
+  cancel: 10
+  location: 12
+  player-head: 13
+  ping: 14
+  confirm: 16
+
+cancel-button:
+  material: RED_STAINED_GLASS_PANE
+  name: "#FF0000ᴄᴀɴᴄᴇʟ"
+  lore:
+    - "#FFFFFFClick to cancel the teleport"
+
+location-button:
+  name: "#00FC88ʟᴏᴄᴀᴛɪᴏɴ"
+  lore:
+    - "#AAAAAA%location%"
+  materials:
+    overworld: GRASS_BLOCK
+    nether: NETHERRACK
+    end: END_STONE
+    unknown: BARRIER
+
+player-head-button:
+  name: "#00FC88ᴘʟᴀʏᴇʀ"
+  lore:
+    - "#AAAAAA%player%"
+
+ping-button:
+  material: FEATHER
+  name: "#00FC88ʀᴇɢɪᴏɴ"
+  lore:
+    - "#AAAAAANA East (#00A6FF%ping%ms#AAAAAA)"
+
+confirm-button:
+  material: LIME_STAINED_GLASS_PANE
+  name: "#00FF00ᴄᴏɴꜰɪʀᴍ"
+  lore:
+    - "#FFFFFFClick to send %player% a tpa request"
+  lore-accept:
+    - "#FFFFFFClick to accept the request"

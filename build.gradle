@@ -1,0 +1,161 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.5'
+}
+
+group = 'gg.drak.opendonut'
+version = '2.2'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+sourceSets {
+    compileStub {
+        java.srcDir 'src/compileStub/java'
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+    maven { url = 'https://jitpack.io' }
+    maven { url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
+    maven { url = 'https://maven.enginehub.org/repo/' }
+    maven { url = 'https://repo.codemc.io/repository/maven-releases/' }
+    maven { url = 'https://repo.codemc.io/repository/maven-snapshots/' }
+    maven { url = 'https://repo.lucko.me/' }
+}
+
+def shadedRuntimeJar = file('fromjar/DonutSMPCore.jar-out.jar')
+def packeteventsJar = file('libs/packetevents-spigot-2.12.3-SNAPSHOT.jar')
+
+configurations {
+    shaded
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    compileOnly 'com.github.MilkBowl:VaultAPI:1.7.1'
+    compileOnly 'me.clip:placeholderapi:2.11.6'
+    compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.9'
+    compileOnly 'net.luckperms:api:5.4'
+    compileOnly sourceSets.compileStub.output
+
+    if (packeteventsJar.exists()) {
+        compileOnly files(packeteventsJar)
+    } else {
+        compileOnly 'com.github.retrooper:packetevents-spigot:2.12.2'
+    }
+
+    shaded 'com.zaxxer:HikariCP:4.0.3'
+    shaded 'redis.clients:jedis:5.2.0'
+    shaded 'org.mongodb:mongodb-driver-sync:4.11.1'
+    shaded 'org.xerial:sqlite-jdbc:3.45.1.0'
+    shaded 'com.google.code.gson:gson:2.10.1'
+    shaded 'org.apache.commons:commons-pool2:2.12.0'
+    shaded 'org.json:json:20240303'
+    // FastBoard is vendored from MrMicky-FR/FastBoard PR #85 for Paper/Minecraft 26.2 support.
+}
+
+tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
+    archiveClassifier.set('compile-relocated')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    if (shadedRuntimeJar.exists()) {
+        from(zipTree(shadedRuntimeJar)) {
+            include 'org/mz/donutsmpcore/libs/**'
+            include 'skido/**'
+            exclude 'org/mz/donutsmpcore/libs/packetevents/**'
+            exclude 'org/mz/donutsmpcore/libs/fastboard/**'
+        }
+        relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
+        relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
+        relocate 'org.mz.donutsmpcore.libs', 'gg.drak.opendonut.libs'
+    }
+}
+
+if (shadedRuntimeJar.exists()) {
+    dependencies {
+        compileOnly files(tasks.named('compileRelocatedRuntime').flatMap { it.archiveFile })
+    }
+} else {
+    logger.warn('Missing fromjar/DonutSMPCore.jar-out.jar — compile classpath unavailable.')
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('compileCompileStubJava'), tasks.named('compileRelocatedRuntime')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from sourceSets.main.output
+
+    if (shadedRuntimeJar.exists()) {
+        from(zipTree(shadedRuntimeJar)) {
+            exclude 'META-INF/**'
+            exclude 'org/mz/donutsmpcore/DonutSMPCore.class'
+            exclude 'org/mz/donutsmpcore/api/**'
+            exclude 'org/mz/donutsmpcore/bounty/**'
+            exclude 'org/mz/donutsmpcore/chat/**'
+            exclude 'org/mz/donutsmpcore/crates/**'
+            exclude 'org/mz/donutsmpcore/crossserver/**'
+            exclude 'org/mz/donutsmpcore/economy/**'
+            exclude 'org/mz/donutsmpcore/msg/**'
+            exclude 'org/mz/donutsmpcore/teams/**'
+            // Maven-shaded libs below — exclude from runtime jar to avoid duplicate classes.
+            exclude 'org/mz/donutsmpcore/libs/bson/**'
+            exclude 'org/mz/donutsmpcore/libs/hikari/**'
+            exclude 'org/mz/donutsmpcore/libs/jedis/**'
+            exclude 'org/mz/donutsmpcore/libs/mongodb/**'
+            exclude 'org/mz/donutsmpcore/libs/pool2/**'
+            exclude 'org/mz/donutsmpcore/libs/fastboard/**'
+            exclude 'org/mz/donutsmpcore/libs/packetevents/**'
+            // signgui and folialib stay in the runtime jar (no Maven shaded dep).
+            exclude 'gg/drak/opendonut/libs/**'
+            exclude 'com/google/gson/**'
+            exclude 'com/zaxxer/**'
+            exclude 'redis/**'
+            exclude 'org/bson/**'
+            exclude 'org/mongodb/**'
+            exclude 'org/apache/commons/pool2/**'
+            exclude 'fr/mrmicky/fastboard/**'
+            exclude 'org/json/**'
+            exclude 'org/sqlite/**'
+            exclude 'org/slf4j/**'
+        }
+    }
+    configurations = [project.configurations.shaded]
+
+    // Legacy runtime classes reference bundled PE packages — point them at the external plugin API.
+    relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
+    relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
+    relocate 'org.mz.donutsmpcore.libs', 'gg.drak.opendonut.libs'
+    relocate 'org.mz.donutsmpcore', 'gg.drak.opendonut'
+
+    relocate 'com.google.gson', 'gg.drak.opendonut.libs.gson'
+    relocate 'com.zaxxer.hikari', 'gg.drak.opendonut.libs.hikari'
+    relocate 'redis.clients.jedis', 'gg.drak.opendonut.libs.jedis'
+    relocate 'org.mongodb', 'gg.drak.opendonut.libs.mongodb'
+    relocate 'com.mongodb', 'gg.drak.opendonut.libs.mongodb'
+    relocate 'org.bson', 'gg.drak.opendonut.libs.bson'
+    relocate 'org.apache.commons.pool2', 'gg.drak.opendonut.libs.pool2'
+    relocate 'org.json', 'gg.drak.opendonut.libs.json'
+    relocate 'fr.mrmicky.fastboard', 'gg.drak.opendonut.libs.fastboard'
+    relocate 'de.rapha149.signgui', 'gg.drak.opendonut.libs.signgui'
+    relocate 'com.tcoded.folialib', 'gg.drak.opendonut.libs.folialib'
+    relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
+}
+
+tasks.named('build') {
+    dependsOn tasks.shadowJar
+}

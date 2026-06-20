@@ -1,0 +1,161 @@
+
+teleport:
+  countdown: "&7Teletransportándose en #2399FF%seconds%s"
+  cancelled: "&cTeletransporte cancelado porque te moviste."
+  cancelled-actionbar: "&cCancelado"
+  teleported-spawn: "&7Te teletransportaste al spawn."
+  teleported-spawn-instant: "&7¡Teletransportado al instante!"
+  teleported-home: "&7Te teletransportaste a tu hogar"
+  teleported-warp: "&7Fuiste teletransportado a #54C0F4%name%&7."
+  teleported-rtp: "&7Te teletransportaste a una ubicación aleatoria."
+  teleported-afk: "&7Teletransportado a la zona AFK."
+  teleported-team-home: "&7Te teletransportaste al hogar del equipo."
+  rtp-failed: "#FF5555No se pudo encontrar una ubicación segura. Inténtalo de nuevo."
+
+general:
+  no-permission: "&cNo tienes permiso para hacer esto."
+  invalid-player: "&cJugador no encontrado."
+  reload-success: "&f¡Configuración Recargada!"
+
+auction:
+  sold-notification: "#1FFD98%buyer%&7compraste tu&f%item%&7por #1FFD98%price%"
+
+orders:
+  item:
+    name: "Orden #00FC88%owner%"
+    lore:
+      - "#FFFFFF%item_name%"
+      - "#00FC88%price_each% #FFFFFFeach"
+      - ""
+      - "#80802A%delivered%/#008F4D%total% #878787Entregado"
+      - "#80802A%paid%/#008F4D%total_paid% #878787Pagado"
+      - ""
+      - "#FFFFFFHaga clic para entregar #00FC88%owner%#FFFFFF %item_name%"
+      - "#555555%expiry% Hasta que expire el pedido"
+
+chat:
+  hover:
+    - "&7%prefix%%player%"
+    - "&7&m------------"
+    - "#3AFF00&l$&fDinero #3AFF00%money%"
+    - "#FF1D1D\uD83D\uDDE1&fMata a #FF1D1D%kills%"
+    - "#e4f00c⌚&fTiempo de juego #e4f00c%playtime%"
+    - "#fa6502☠&fMuertes #fa6502%deaths%"
+    - "#8500FF⭐&fFragmentos #8500FF%shards%"
+    - "&7&m------------"
+
+combat:
+  actionbar-timer: "&7Combate: #2399FF%seconds%&7s"
+  win-message: "&a&lEl combate terminó: ¡tú ganaste!"
+  log-broadcast: "¡&c%player% se desconectó durante el combate y murió!"
+
+economy:
+  balance: "#AAAAAATienes #00FF00%amount%#AAAAAA."
+  balance-other: "#00A6FF%player% #AAAAAAtiene #00FF00%amount%#AAAAAA."
+  pay-success: "#AAAAAALe pagaste a #00A6FF%player% #00FF00%amount%#AAAAAA."
+  pay-received: "#AAAAAARecibiste #00FF00%amount% #AAAAAAde #00A6FF%player%#AAAAAA."
+  insufficient: "#FF5555No tienes suficientes fondos para hacer esto."
+
+shards:
+  balance: "&7Tus fragmentos:&d%amount%"
+  pay-success: "&aEnviaste&d%amount% fragmentos&aa&f%player%"
+  pay-received: "&aRecibiste&d%amount% fragmentos&ade&f%player%"
+  insufficient: "&cNo tienes suficientes fragmentos."
+
+homes:
+  set: "&aInicio&f%name%&a¡se ha configurado!"
+  deleted: "&7Inicio&f%name%&7ha sido eliminado."
+  teleporting: "&7Teletransportándose a&f%name%&7..."
+  not-found: "&cInicio&f%name%&cno encontrado."
+  limit-reached: "&cHas alcanzado el límite de tu casa."
+  countdown: "&7Teletransportándose en&f%seconds%s&7..."
+  cancelled: "&c¡Teletransporte cancelado!"
+
+tpa:
+  sent: "&aSolicitud de teletransporte enviada a&f%player%"
+  received: "&f%player%&aquiere teletransportarse hacia ti."
+  accepted: "&a¡Solicitud de teletransporte aceptada!"
+  denied: "&cSolicitud de teletransporte denegada."
+  expired: "&7La solicitud de teletransporte expiró."
+  no-pending: "&cNo tienes solicitudes pendientes."
+
+teams:
+  created: "&aEquipo&f%name%&acreado!"
+  disbanded: "&7El equipo se ha disuelto."
+  joined: "&aTe uniste al equipo&f%name%"
+  left: "&7Dejaste el equipo."
+  kicked: "&cTe han expulsado del equipo."
+  invited: "&aInvitaste a&f%player%&aa tu equipo."
+  not-in-team: "&cNo estás en un equipo."
+  not-leader: "&cSolo el líder del equipo puede hacer esto."
+
+duels:
+  request-sent: "&aSolicitud de duelo enviada a&f%player%"
+  accept-click: "#00A6FF[HAGA CLIC PARA ACEPTAR]"
+  started: "&a¡Lucha!"
+  won: "&6&l¡VICTORIA!&a¡Ganaste el duelo!"
+  lost: "&c&l¡DERROTA!&7Perdiste el duelo."
+  commands-blocked: "#FF5555¡No puedes usar comandos durante un duelo!"
+  leave-hint: "#AAAAAAType #00FC88/leave#AAAAAA para perder."
+
+bounty:
+  placed: "&aPusiste una recompensa&f$%amount%&a en&f%player%"
+  claimed: "&a¡Reclamaste la recompensa&f$%amount%&apor&f%player%!"
+  broadcast: "¡&6&l%killer%&ereclamó la recompensa&6$%amount%&epor&6&l%victim%!"
+
+rtp:
+  searching: "&7Buscando un lugar seguro..."
+  teleporting: "&aTeletransportándose a una ubicación aleatoria..."
+  failed: "&cNo se pudo encontrar una ubicación segura."
+  cooldown: "&cEspere&f%time%&cantes de volver a usar RTP."
+
+crates:
+  no-key: "&c¡Necesitas una llave&f%crate%&cpara abrir esta caja!"
+  opened: "&aRecibiste:&f%reward%"
+  keys-given: "&aRecibiste&f%amount%x %crate% Clave(s)"
+
+shop:
+  purchased: "&aCompró&f%amount%x %item%&apor&f$%price%"
+  sold: "&aVendido&f%amount%x %item%&apor&f$%price%"
+  insufficient-funds: "&cNo hay suficiente dinero."
+  no-space: "&cNo hay espacio en el inventario."
+
+afk:
+  title: "#A503FCᴀꜰᴋ"
+  subtitle: "#FFFFFFObtén un fragmento por minuto"
+  actionbar-countdown: "#AAAAAANext fragmento en #A503FC%seconds%s"
+  reward-message: "#A503FC+1 fragmento #AAAAAA (recompensa AFK)"
+
+afkzone:
+  no-permission: "&c¡Sin permiso!"
+  created-success: "&a¡Zona AFK creada exitosamente!"
+  removed: "&7Zona AFK eliminada:&f%id%"
+  not-found: "&cZona AFK '%id%' ¡no encontrada!"
+  usage-main: "&cUso: /afkzone <establecer ubicación|eliminar|lista>"
+  missing-positions: "&c¡Primero debes seleccionar ambas posiciones con AFK ZONE WAND!"
+  use-wand: "&7Usa /afkzonewand para obtener la varita"
+  different-worlds: "&c¡Ambas posiciones deben estar en el mismo mundo!"
+  created-id: "&7ID de zona:&f%id%"
+  created-spawn: "&7Punto de generación establecido en tu ubicación actual"
+  usage-remove: "&cUso: /afkzone eliminar <id>"
+  example-remove: "&7Ejemplo: /afkzone eliminar afk1"
+  list-empty: "&7No hay zonas AFK definidas."
+  list-header: "&7Zonas AFK (%size%)"
+  list-entry: "&7-&f%id% %status%"
+  unknown-subcommand: "&cSubcomando desconocido. Uso: establecer ubicación, eliminar, listar"
+  wand-system-error: "&c¡El sistema de zona AFK no está inicializado!"
+  wand-pos1-block: "&a¡Posición 1 establecida!&7(%coords%)"
+  wand-pos2-block: "&a¡Posición 2 establecida!&7(%coords%)"
+  wand-pos1-air: "&a¡Posición 1 establecida en tu ubicación!"
+  wand-pos2-air: "&a¡Posición 2 establecida en tu ubicación!"
+  wand-both-set: "&7¡Ambas posiciones establecidas! Utilice&f/afkzone setlocation&7para crear la zona."
+
+clearlag:
+  warning: "&8[&cClearLag&8]&7Borrar elementos en&c%seconds%&7segundos..."
+  cleared: "&8[&cClearLag&8]&7Elementos borrados&c%count%&7."
+
+billford:
+  no-permission: "&cSin permiso."
+  no-item-in-hand: "&c¡Debes tener un objeto en tu mano!"
+  add-required-success: "&7Artículo agregado a billford&6REQUIRED"
+  add-reward-success: "&7Artículo agregado a billford&5ADQUIRIDO"

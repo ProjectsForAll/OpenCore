@@ -1,0 +1,98 @@
+package gg.drak.opendonut.inventorybackup;
+
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import skido.KoOKKo0K;
+
+public final class InventoryRestoreGui implements InventoryHolder {
+   private static final DateTimeFormatter FORMATTER =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
+
+   private final Player viewer;
+   private final Player target;
+   private final Inventory inventory;
+   private final Map<Integer, Long> restoreSlots = new HashMap<>();
+
+   public InventoryRestoreGui(Player viewer, Player target, List<SnapshotSummary> summaries) {
+      this.viewer = viewer;
+      this.target = target;
+      String title = KoOKKo0K.color("#38C1FCInv Backups: #FFFFFF" + target.getName());
+      this.inventory = Bukkit.createInventory(this, 54, title);
+      populate(summaries);
+   }
+
+   public void open() {
+      viewer.openInventory(inventory);
+   }
+
+   public Player getTarget() {
+      return target;
+   }
+
+   public Long getSnapshotIdAtSlot(int slot) {
+      return restoreSlots.get(slot);
+   }
+
+   private void populate(List<SnapshotSummary> summaries) {
+      inventory.clear();
+      restoreSlots.clear();
+
+      if (summaries.isEmpty()) {
+         ItemStack empty = new ItemStack(Material.BARRIER);
+         ItemMeta meta = empty.getItemMeta();
+         if (meta != null) {
+            meta.setDisplayName(KoOKKo0K.color("#FF5555No saved inventories"));
+            meta.setLore(List.of(
+               KoOKKo0K.color("#AAAAAAThis player has no snapshots yet.")
+            ));
+            empty.setItemMeta(meta);
+         }
+         inventory.setItem(22, empty);
+         return;
+      }
+
+      int slot = 0;
+      for (SnapshotSummary summary : summaries) {
+         if (slot >= 45) {
+            break;
+         }
+
+         ItemStack restore = new ItemStack(Material.EMERALD);
+         ItemMeta meta = restore.getItemMeta();
+         if (meta != null) {
+            meta.setDisplayName(KoOKKo0K.color("#00FC88Restore Snapshot #" + summary.id()));
+            meta.setLore(List.of(
+               KoOKKo0K.color("#AAAAAAWorld: #FFFFFF" + summary.world()),
+               KoOKKo0K.color("#AAAAAATrigger: #FFFFFF" + summary.trigger().label()),
+               KoOKKo0K.color("#AAAAAATime: #FFFFFF" + FORMATTER.format(Instant.ofEpochMilli(summary.createdAt()))),
+               KoOKKo0K.color("#AAAAAAItems: #FFFFFF" + summary.itemCount()),
+               KoOKKo0K.color("#AAAAAAXP: #FFFFFF" + summary.totalExperience() + " (#FFFFFFLvl " + summary.level() + "#AAAAAA)"),
+               "",
+               KoOKKo0K.color("#00FC88Click #FFFFFF→ restore items only"),
+               KoOKKo0K.color("#00FC88Shift-click #FFFFFF→ restore items + XP")
+            ));
+            restore.setItemMeta(meta);
+         }
+
+         inventory.setItem(slot, restore);
+         restoreSlots.put(slot, summary.id());
+         slot++;
+      }
+   }
+
+   @Override
+   public Inventory getInventory() {
+      return inventory;
+   }
+}
