@@ -44,6 +44,7 @@ import gg.drak.opendonut.api.OpenDonutAPI;
 import gg.drak.opendonut.api.impl.TeamManagerWrapper;
 import gg.drak.opendonut.chat.ChatHoverListener;
 import gg.drak.opendonut.config.ConfigProtection;
+import gg.drak.opendonut.crossserver.CrossServerShutdown;
 import gg.drak.opendonut.crates.CrateRewardConfig;
 import gg.drak.opendonut.crates.CrateAdminCommand;
 import gg.drak.opendonut.crates.CrateEditorListener;
@@ -435,6 +436,7 @@ public final class DonutSMPCore extends JavaPlugin {
       }
 
       oOoOoOo0KoOK.init(legacy());
+      CrossServerShutdown.preloadClasses(this.getClass().getClassLoader());
       this.getServer().getPluginManager().registerEvents(new oOo0KKKoOK(legacy()), this);
       oOoOo0o0oOK.getInstance();
       KKKo0oOK.load();
@@ -1866,8 +1868,9 @@ public final class DonutSMPCore extends JavaPlugin {
          }
 
          try {
-            oOoOoOo0KoOK.shutdown();
-         } catch (Exception var11) {
+            CrossServerShutdown.shutdown(this);
+         } catch (Throwable shutdownError) {
+            this.getLogger().log(java.util.logging.Level.WARNING, "[CrossServer] Shutdown error", shutdownError);
          }
       } else {
          this.getLogger().warning("Database was not initialized ΓÇö skipping save operations.");
