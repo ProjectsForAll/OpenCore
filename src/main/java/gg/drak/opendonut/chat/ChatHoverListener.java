@@ -39,7 +39,6 @@ public class ChatHoverListener implements Listener {
    private final MiniMessage miniMessage;
    private final LegacyComponentSerializer legacySerializer;
    private static final Pattern GRADIENT_SHORTHAND = Pattern.compile("<(#[A-Fa-f0-9]{6})>(.*?)</(#[A-Fa-f0-9]{6})>");
-   private static final Pattern MINIMESSAGE_TAG_PATTERN = Pattern.compile("<(?:/?[a-zA-Z!/#]|#[A-Fa-f0-9]{6})");
    private static final String VALID_CODE_CHARS = "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx";
 
    public ChatHoverListener() {
@@ -136,7 +135,7 @@ public class ChatHoverListener implements Listener {
             String var4 = var2.group(1);
             String var5 = var2.group(2);
             String var6 = var2.group(3);
-            String var7 = this.convertLegacyToMiniMessage(var5);
+            String var7 = LegacyColors.convertLegacyToMiniMessage(var5);
             String var8 = "<gradient:" + var4 + ":" + var6 + ">" + var7 + "</gradient>";
             var2.appendReplacement(var3, Matcher.quoteReplacement(var8));
          }
@@ -149,18 +148,7 @@ public class ChatHoverListener implements Listener {
    private String parseMiniMessage(String var1) {
       if (var1 != null && !var1.isEmpty()) {
          try {
-            String var2 = convertLegacyHexToMiniMessage(var1);
-            String var3 = this.convertGradientShorthand(var2);
-            String var4;
-            if (!this.usesMiniMessageTags(var3)) {
-               var4 = LegacyColors.color(var3);
-               var4 = ChatColor.translateAlternateColorCodes('&', var4);
-            } else {
-               var3 = this.convertLegacyToMiniMessage(var3);
-               Component var5 = this.miniMessage.deserialize(var3);
-               var4 = this.legacySerializer.serialize(var5);
-            }
-
+            String var4 = LegacyColors.toLegacySection(this.convertGradientShorthand(var1));
             return finishLegacyMeta(var1, var4);
          } catch (Exception var6) {
             this.plugin.getLogger().warning("[Chat] Failed to parse MiniMessage: " + var1 + " - " + var6.getMessage());
@@ -199,13 +187,6 @@ public class ChatHoverListener implements Listener {
          || trimmed.endsWith("</reset>");
    }
 
-   private boolean usesMiniMessageTags(String var1) {
-      return var1.contains("<gradient") || var1.contains("<rainbow") || MINIMESSAGE_TAG_PATTERN.matcher(var1).find();
-   }
-
-   private static String convertLegacyHexToMiniMessage(String var0) {
-      return LegacyColors.convertLegacyHexToMiniMessage(var0);
-   }
 
    private static String stripOrphanAmpersands(String var0) {
       if (var0 != null && !var0.isEmpty()) {
@@ -249,47 +230,6 @@ public class ChatHoverListener implements Listener {
          return true;
       } else {
          return false;
-      }
-   }
-
-   private String convertLegacyToMiniMessage(String var1) {
-      if (var1 == null) {
-         return "";
-      } else {
-         var1 = var1.replace("&0", "<black>");
-         var1 = var1.replace("&1", "<dark_blue>");
-         var1 = var1.replace("&2", "<dark_green>");
-         var1 = var1.replace("&3", "<dark_aqua>");
-         var1 = var1.replace("&4", "<dark_red>");
-         var1 = var1.replace("&5", "<dark_purple>");
-         var1 = var1.replace("&6", "<gold>");
-         var1 = var1.replace("&7", "<gray>");
-         var1 = var1.replace("&8", "<dark_gray>");
-         var1 = var1.replace("&9", "<blue>");
-         var1 = var1.replace("&a", "<green>");
-         var1 = var1.replace("&A", "<green>");
-         var1 = var1.replace("&b", "<aqua>");
-         var1 = var1.replace("&B", "<aqua>");
-         var1 = var1.replace("&c", "<red>");
-         var1 = var1.replace("&C", "<red>");
-         var1 = var1.replace("&d", "<light_purple>");
-         var1 = var1.replace("&D", "<light_purple>");
-         var1 = var1.replace("&e", "<yellow>");
-         var1 = var1.replace("&E", "<yellow>");
-         var1 = var1.replace("&f", "<white>");
-         var1 = var1.replace("&F", "<white>");
-         var1 = var1.replace("&l", "<bold>");
-         var1 = var1.replace("&L", "<bold>");
-         var1 = var1.replace("&m", "<strikethrough>");
-         var1 = var1.replace("&M", "<strikethrough>");
-         var1 = var1.replace("&n", "<underlined>");
-         var1 = var1.replace("&N", "<underlined>");
-         var1 = var1.replace("&o", "<italic>");
-         var1 = var1.replace("&O", "<italic>");
-         var1 = var1.replace("&k", "<obfuscated>");
-         var1 = var1.replace("&K", "<obfuscated>");
-         var1 = var1.replace("&r", "<reset>");
-         return var1.replace("&R", "<reset>");
       }
    }
 

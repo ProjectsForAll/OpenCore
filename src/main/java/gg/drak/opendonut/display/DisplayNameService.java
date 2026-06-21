@@ -2,8 +2,6 @@ package gg.drak.opendonut.display;
 
 import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.DonutSMPCore;
-import net.kyori.adventure.text.minimessage.MiniMessage;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.cacheddata.CachedMetaData;
@@ -15,12 +13,6 @@ public final class DisplayNameService {
    private static DisplayNameService instance;
 
    private final DonutSMPCore plugin;
-   private final MiniMessage miniMessage = MiniMessage.miniMessage();
-   private final LegacyComponentSerializer legacySerializer = LegacyComponentSerializer.builder()
-      .character('§')
-      .hexColors()
-      .useUnusualXRepeatedCharacterHexFormat()
-      .build();
    private LuckPerms luckPerms;
 
    public DisplayNameService(DonutSMPCore plugin) {
@@ -113,14 +105,7 @@ public final class DisplayNameService {
       if (input == null || input.isEmpty()) {
          return "";
       }
-      try {
-         String miniInput = LegacyColors.convertLegacyHexToMiniMessage(input);
-         if (miniInput.indexOf('<') >= 0) {
-            return this.legacySerializer.serialize(this.miniMessage.deserialize(miniInput));
-         }
-      } catch (Exception ignored) {
-      }
-      return LegacyColors.color(input);
+      return LegacyColors.toLegacySection(input);
    }
 
    private static String stripLegacyColors(String value) {
