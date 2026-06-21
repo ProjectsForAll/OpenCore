@@ -368,6 +368,11 @@ commands:
     aliases: [ ec, ender ]
     permission: donutsmpcore.enderchest.use
     permission-message: "&cNo permission!"
+  repair:
+    description: Repair held items or all inventory items
+    usage: /repair [all] [player]
+    permission: donutsmpcore.repair.use
+    permission-message: "&cNo permission!"
   i:
     description: Give yourself or another player items
     usage: /i <item> [amount] [player]
@@ -473,6 +478,15 @@ permissions:
   donutsmpcore.enderchest.use:
     description: Open your ender chest with /ec, /ender, or /enderchest
     default: true
+  donutsmpcore.repair.use:
+    description: Repair the item in your hand with /repair
+    default: true
+  donutsmpcore.repair.all:
+    description: Repair all items in your inventory with /repair all
+    default: false
+  donutsmpcore.repair.others:
+    description: Repair another player's items with /repair [all] <player>
+    default: false
   donutalias.admin:
     description: Manage custom aliases with /aliaseditor
     default: false
