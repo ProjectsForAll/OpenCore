@@ -365,7 +365,7 @@ features:
   shop:
     use-real-max-stack-size: true
 
-# Read-only access to legacy CMI homes stored in plugins/CMI/cmi.sqlite.db (/cmihomes).
+# Read-only admin access to legacy CMI homes stored in plugins/CMI/cmi.sqlite.db (/cmihomes).
 cmi-homes:
   database-path: plugins/CMI/cmi.sqlite.db
 

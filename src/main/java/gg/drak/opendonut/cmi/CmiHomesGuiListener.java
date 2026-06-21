@@ -21,6 +21,11 @@ public final class CmiHomesGuiListener implements Listener {
          return;
       }
 
+      if (!player.hasPermission(CmiHomesCommand.PERMISSION)) {
+         player.closeInventory();
+         return;
+      }
+
       int rawSlot = event.getRawSlot();
       if (rawSlot < 0 || rawSlot >= event.getView().getTopInventory().getSize()) {
          return;
