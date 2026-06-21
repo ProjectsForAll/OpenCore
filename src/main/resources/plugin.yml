@@ -367,6 +367,11 @@ commands:
     usage: /i <item> [amount] [player]
     permission: donutsmpcore.staff.item
     permission-message: "&cNo permission!"
+  nick:
+    description: Set your nickname or another player's nickname
+    usage: /nick <display> [player]
+    permission: donutsmpcore.nick.use
+    permission-message: "&cNo permission!"
   jump:
     description: Teleport to the top of the block you are looking at
     usage: /jump
@@ -461,6 +466,12 @@ permissions:
     default: false
   donutalias.admin:
     description: Manage custom aliases with /aliaseditor
+    default: false
+  donutsmpcore.nick.use:
+    description: Set your own nickname with /nick
+    default: false
+  donutsmpcore.nick.others:
+    description: Set another player's nickname with /nick
     default: false
   donuttags.admin:
     description: Manage chat tags with /tag

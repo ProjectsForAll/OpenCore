@@ -1,0 +1,107 @@
+package gg.drak.opendonut.display;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import skido.KoOKKo0K;
+
+public final class NickManager {
+   private static NickManager instance;
+
+   private final NickRepository repository;
+   private final Map<UUID, String> nicknames = new ConcurrentHashMap<>();
+
+   public NickManager(NickRepository repository) {
+      this.repository = repository;
+      instance = this;
+   }
+
+   public static NickManager getInstance() {
+      return instance;
+   }
+
+   public void loadPlayer(UUID uuid) {
+      String nickname = this.repository.loadNickname(uuid);
+      if (nickname == null || nickname.isBlank()) {
+         this.nicknames.remove(uuid);
+      } else {
+         this.nicknames.put(uuid, nickname);
+      }
+   }
+
+   public void unloadPlayer(UUID uuid) {
+      this.nicknames.remove(uuid);
+   }
+
+   public String getNickname(UUID uuid) {
+      return this.nicknames.get(uuid);
+   }
+
+   public String getNicknameOrName(Player player) {
+      String nickname = this.getNickname(player.getUniqueId());
+      return nickname == null || nickname.isBlank() ? player.getName() : nickname;
+   }
+
+   public boolean setNickname(Player target, String nickname) {
+      String sanitized = sanitize(nickname);
+      if (sanitized.isEmpty()) {
+         return this.clearNickname(target);
+      }
+
+      if (!this.repository.saveNickname(target.getUniqueId(), sanitized)) {
+         return false;
+      }
+
+      this.nicknames.put(target.getUniqueId(), sanitized);
+      this.applyNickname(target, sanitized);
+      return true;
+   }
+
+   public boolean clearNickname(Player target) {
+      this.repository.deleteNickname(target.getUniqueId());
+      this.nicknames.remove(target.getUniqueId());
+      this.resetDisplayName(target);
+      return true;
+   }
+
+   public void applyLoadedNickname(Player player) {
+      String nickname = this.getNickname(player.getUniqueId());
+      if (nickname == null || nickname.isBlank()) {
+         this.resetDisplayName(player);
+         return;
+      }
+      this.applyNickname(player, nickname);
+   }
+
+   private void applyNickname(Player player, String nickname) {
+      String colored = KoOKKo0K.color(nickname);
+      player.displayName(LegacyComponentSerializer.legacySection().deserialize(colored));
+      player.playerListName(LegacyComponentSerializer.legacySection().deserialize(colored));
+   }
+
+   private void resetDisplayName(Player player) {
+      player.displayName(LegacyComponentSerializer.legacySection().deserialize(player.getName()));
+      player.playerListName(LegacyComponentSerializer.legacySection().deserialize(player.getName()));
+   }
+
+   public static String sanitize(String nickname) {
+      if (nickname == null) {
+         return "";
+      }
+      String trimmed = nickname.trim().replace('\n', ' ').replace('\r', ' ');
+      if (trimmed.length() > 48) {
+         trimmed = trimmed.substring(0, 48);
+      }
+      return trimmed;
+   }
+
+   public void applyAllOnline() {
+      for (Player online : Bukkit.getOnlinePlayers()) {
+         this.loadPlayer(online.getUniqueId());
+         this.applyLoadedNickname(online);
+      }
+   }
+}

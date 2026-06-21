@@ -32,6 +32,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import gg.drak.opendonut.display.DisplayBootstrap;
 import gg.drak.opendonut.alias.AliasCommands;
 import gg.drak.opendonut.back.BackCommands;
 import gg.drak.opendonut.trash.TrashCommands;
@@ -1560,6 +1561,7 @@ public final class DonutSMPCore extends JavaPlugin {
       TagCommands.register(this);
       TrashCommands.register(this);
       AliasCommands.register(this);
+      DisplayBootstrap.register(this);
       this.getCommand("wipe").setExecutor(new o0oOo0Ko0K());
       this.getCommand("wipe").setTabCompleter(new o0oOo0Ko0K());
       o0oOoOo0K var9 = new o0oOoOo0K();

@@ -500,6 +500,19 @@ chat:
     placeholderapi: true
     format: "%prefix%&f%player%%suffix% &8» &f%message%"
 
+# ============================================================================
+# Display names, nicknames, and join/quit messages
+# ============================================================================
+display-name:
+  # Used to build %opendonut_user_displayname% (PlaceholderAPI).
+  # %prefix% / %suffix% come from LuckPerms when installed.
+  # %nickname% is the player's custom nick from /nick, or their username if unset.
+  format: "%prefix%%nickname%%suffix%"
+
+connection-messages:
+  enabled: true
+  login: "&8[&a+&8] &r%opendonut_user_displayname%"
+  logout: "&8[&c-&8] &r%opendonut_user_displayname%"
 
 anti-health-indicator:
   enabled: true
