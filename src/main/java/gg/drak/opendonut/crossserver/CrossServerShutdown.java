@@ -2,6 +2,8 @@ package gg.drak.opendonut.crossserver;
 
 import gg.drak.opendonut.DonutSMPCore;
 import java.lang.reflect.Method;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -10,6 +12,8 @@ import java.util.logging.Logger;
  * during plugin disable (which can fail with {@link NoClassDefFoundError}).
  */
 public final class CrossServerShutdown {
+   private static final Map<String, Class<?>> PRELOADED = new ConcurrentHashMap<>();
+
    private static final String[] PRELOAD_CLASSES = {
       "skido.oOo0oOoOK",
       "skido.oOoOo0oOoOK",
@@ -42,7 +46,7 @@ public final class CrossServerShutdown {
    public static void preloadClasses(ClassLoader loader) {
       for (String className : PRELOAD_CLASSES) {
          try {
-            Class.forName(className, false, loader);
+            PRELOADED.put(className, Class.forName(className, false, loader));
          } catch (Throwable ignored) {
          }
       }
@@ -50,10 +54,9 @@ public final class CrossServerShutdown {
 
    public static void shutdown(DonutSMPCore plugin) {
       Logger logger = plugin.getLogger();
-      ClassLoader loader = plugin.getClass().getClassLoader();
 
       for (String[] target : INVOKE_TARGETS) {
-         invokeIfLoaded(loader, logger, target[0], target[1]);
+         invokeIfLoaded(logger, target[0], target[1]);
       }
 
       try {
@@ -72,9 +75,9 @@ public final class CrossServerShutdown {
       }
    }
 
-   private static void invokeIfLoaded(ClassLoader loader, Logger logger, String className, String methodName) {
+   private static void invokeIfLoaded(Logger logger, String className, String methodName) {
       try {
-         Class<?> loaded = findLoadedClass(loader, className);
+         Class<?> loaded = PRELOADED.get(className);
          if (loaded == null) {
             return;
          }
@@ -92,16 +95,6 @@ public final class CrossServerShutdown {
             Level.WARNING,
             "[CrossServer] " + simpleName(className) + " " + methodName + " error: " + exception.getMessage()
          );
-      }
-   }
-
-   private static Class<?> findLoadedClass(ClassLoader loader, String className) {
-      try {
-         Method findLoaded = ClassLoader.class.getDeclaredMethod("findLoadedClass", String.class);
-         findLoaded.setAccessible(true);
-         return (Class<?>) findLoaded.invoke(loader, className);
-      } catch (ReflectiveOperationException exception) {
-         return null;
       }
    }
 
