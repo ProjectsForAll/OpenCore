@@ -14,7 +14,7 @@ import skido.KoOKKo0K;
 import skido.oOo0o0oOo0K;
 
 public final class CmiHomesCommand implements CommandExecutor, TabCompleter {
-   public static final String PERMISSION = "donutcore.admin";
+   public static final String PERMISSION = "donuthomes.cmi";
 
    private final CmiHomesService service;
 

@@ -403,7 +403,7 @@ commands:
   cmihomes:
     description: View CMI homes from the legacy database
     usage: /cmihomes [player]
-    permission: donutcore.admin
+    permission: donuthomes.cmi
     permission-message: "&cNo permission!"
 # ─────────────────────────────────────────────────────────────────────────────
 #  PERMISSIONS
@@ -501,8 +501,11 @@ permissions:
   donuthomes.use:
     description: Legacy homes permission node (no longer gates /sethome)
     default: true
+  donuthomes.cmi:
+    description: View and teleport to homes from the legacy CMI database via /cmihomes
+    default: false
   donutcore.admin:
-    description: OpenDonut admin commands such as /cmihomes, /setspawn, and /donutsmpcore
+    description: OpenDonut admin commands such as /setspawn and /donutsmpcore
     default: false
   donutback.use.back:
     description: Use /back to return to your previous location
