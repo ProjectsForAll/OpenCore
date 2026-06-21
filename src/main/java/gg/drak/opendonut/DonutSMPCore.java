@@ -1613,8 +1613,8 @@ public final class DonutSMPCore extends JavaPlugin {
 
       Ko0o0KoOoOK.getInstance().reload();
       if (this.isFeatureEnabled("features.worth-enabled")) {
+         WorthReflectionCompat.ensureInitialized(this.getLogger());
          this.getServer().getPluginManager().registerEvents(new o0KoOKoOK(), this);
-         WorthReflectionCompat.recoverAfterFailedInit(this.getLogger());
       }
 
       if (this.isFeatureEnabled("features.duels-enabled")) {
