@@ -1,5 +1,6 @@
 package gg.drak.opendonut.cmi;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.cmi.CmiHomesRepository.CmiPlayerHomes;
 import java.util.Collections;
 import java.util.List;
@@ -29,12 +30,12 @@ public final class CmiHomesCommand implements CommandExecutor, TabCompleter {
       }
 
       if (!player.hasPermission(PERMISSION)) {
-         player.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+         player.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return true;
       }
 
       if (!service.isAvailable()) {
-         player.sendMessage(KoOKKo0K.color(
+         player.sendMessage(LegacyColors.color(
             "#FF5555CMI homes are unavailable. Install CMI or place cmi.sqlite.db at plugins/CMI/cmi.sqlite.db"
          ));
          return true;
@@ -44,13 +45,13 @@ public final class CmiHomesCommand implements CommandExecutor, TabCompleter {
       if (args.length == 0) {
          homes = service.resolveHomes(player.getUniqueId());
          if (homes.isEmpty()) {
-            player.sendMessage(KoOKKo0K.color("#FF5555No CMI player record found for your account."));
+            player.sendMessage(LegacyColors.color("#FF5555No CMI player record found for your account."));
             return true;
          }
       } else {
          homes = service.resolveHomes(args[0]);
          if (homes.isEmpty()) {
-            player.sendMessage(KoOKKo0K.color("#FF5555No CMI data found for #FFFFFF" + args[0] + "#FF5555."));
+            player.sendMessage(LegacyColors.color("#FF5555No CMI data found for #FFFFFF" + args[0] + "#FF5555."));
             return true;
          }
       }

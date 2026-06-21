@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -24,7 +25,7 @@ public final class ItemCommand implements CommandExecutor, TabCompleter {
          return true;
       }
       if (args.length < 1) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /i <item> [amount] [player]"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /i <item> [amount] [player]"));
          return true;
       }
 
@@ -37,15 +38,15 @@ public final class ItemCommand implements CommandExecutor, TabCompleter {
       parsed.target().getInventory().addItem(stack);
 
       if (sender.equals(parsed.target())) {
-         sender.sendMessage(KoOKKo0K.color(
+         sender.sendMessage(LegacyColors.color(
             "#00FC88Gave yourself #38C1FC" + parsed.amount() + "x " + parsed.material().name().toLowerCase(Locale.ROOT) + "#00FC88."
          ));
       } else {
-         sender.sendMessage(KoOKKo0K.color(
+         sender.sendMessage(LegacyColors.color(
             "#00FC88Gave #38C1FC" + parsed.target().getName() + " #00FC88"
                + parsed.amount() + "x #38C1FC" + parsed.material().name().toLowerCase(Locale.ROOT) + "#00FC88."
          ));
-         parsed.target().sendMessage(KoOKKo0K.color(
+         parsed.target().sendMessage(LegacyColors.color(
             "#AAAAAAA staff member gave you #38C1FC" + parsed.amount() + "x " + parsed.material().name().toLowerCase(Locale.ROOT) + "#AAAAAA."
          ));
       }
@@ -56,7 +57,7 @@ public final class ItemCommand implements CommandExecutor, TabCompleter {
    private ParsedArgs parseArgs(CommandSender sender, String[] args) {
       Material material = resolveMaterial(args[0]);
       if (material == null || material.isAir()) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Unknown item: " + args[0]));
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown item: " + args[0]));
          return null;
       }
 
@@ -87,7 +88,7 @@ public final class ItemCommand implements CommandExecutor, TabCompleter {
 
       Integer amount = parseAmount(args[1]);
       if (amount == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Invalid amount: " + args[1]));
+         sender.sendMessage(LegacyColors.color("#FF5555Invalid amount: " + args[1]));
          return null;
       }
 

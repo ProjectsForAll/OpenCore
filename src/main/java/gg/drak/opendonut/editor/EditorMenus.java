@@ -1,5 +1,6 @@
 package gg.drak.opendonut.editor;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
@@ -60,11 +61,11 @@ public final class EditorMenus {
       ItemStack item = new ItemStack(material);
       ItemMeta meta = item.getItemMeta();
       if (meta != null) {
-         meta.setDisplayName(KoOKKo0K.color(name));
+         meta.setDisplayName(LegacyColors.color(name));
          if (lore != null && !lore.isEmpty()) {
             ArrayList<String> colored = new ArrayList<>(lore.size());
             for (String line : lore) {
-               colored.add(KoOKKo0K.color(line));
+               colored.add(LegacyColors.color(line));
             }
             meta.setLore(colored);
          }

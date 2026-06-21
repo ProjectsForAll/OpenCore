@@ -1,5 +1,6 @@
 package gg.drak.opendonut.crates;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
@@ -287,7 +288,7 @@ public class CrateRewardConfig {
                } else {
                   String var7 = this.config.getString(var2 + ".display-name");
                   if (var7 != null) {
-                     var6.setDisplayName(KoOKKo0K.color(var7));
+                     var6.setDisplayName(LegacyColors.color(var7));
                   }
 
                   List<String> var8 = this.config.getStringList(var2 + ".lore");

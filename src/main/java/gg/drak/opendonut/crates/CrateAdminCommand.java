@@ -1,5 +1,6 @@
 package gg.drak.opendonut.crates;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.util.ChatPromptManager;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,7 +20,7 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission("donutcore.admin")) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555No permission."));
+         sender.sendMessage(LegacyColors.color("#FF5555No permission."));
          return true;
       }
 
@@ -41,7 +42,7 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
          case "editor":
             return handleEditor(sender);
          case "types":
-            sender.sendMessage(KoOKKo0K.color("#00FC88Configured crate types: #FFFFFF" + CrateTypeRegistry.formatTypeList()));
+            sender.sendMessage(LegacyColors.color("#00FC88Configured crate types: #FFFFFF" + CrateTypeRegistry.formatTypeList()));
             return true;
          default:
             sendUsage(sender);
@@ -51,22 +52,22 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
 
    private boolean handleRemoveCrate(CommandSender sender, String[] args) {
       if (args.length != 2) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /crateadmin removecrate <type>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /crateadmin removecrate <type>"));
          return true;
       }
 
       if (!CrateTypeRegistry.isConfigured(args[1])) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Unknown crate type. Configured: " + CrateTypeRegistry.formatTypeList()));
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown crate type. Configured: " + CrateTypeRegistry.formatTypeList()));
          return true;
       }
 
       if (!CrateTypeRegistry.isRuntimeSupported(args[1])) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555That crate type is configured but not supported by the runtime engine."));
+         sender.sendMessage(LegacyColors.color("#FF5555That crate type is configured but not supported by the runtime engine."));
          return true;
       }
 
       CrateAdminService.removeCrate(args[1]);
-      sender.sendMessage(KoOKKo0K.color("#00FC88Removed crate location and hologram for #FFFFFF" + args[1].toLowerCase()));
+      sender.sendMessage(LegacyColors.color("#00FC88Removed crate location and hologram for #FFFFFF" + args[1].toLowerCase()));
       return true;
    }
 
@@ -79,19 +80,19 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
       }
 
       if (!types.get(0).equals("all") && !CrateTypeRegistry.isConfigured(types.get(0))) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Unknown crate type. Use 'all' or one of: " + CrateTypeRegistry.formatTypeList()));
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown crate type. Use 'all' or one of: " + CrateTypeRegistry.formatTypeList()));
          return true;
       }
 
       int affected = CrateAdminService.resetKeysForAllPlayers(types);
       String target = types.get(0).equals("all") ? "all configured crate types" : types.get(0);
-      sender.sendMessage(KoOKKo0K.color("#00FC88Reset crate keys for #FFFFFF" + target + "#00FC88. Touched approximately #FFFFFF" + affected + "#00FC88 player records."));
+      sender.sendMessage(LegacyColors.color("#00FC88Reset crate keys for #FFFFFF" + target + "#00FC88. Touched approximately #FFFFFF" + affected + "#00FC88 player records."));
       return true;
    }
 
    private boolean handleEditor(CommandSender sender) {
       if (!(sender instanceof Player player)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Only players can open the crate editor."));
+         sender.sendMessage(LegacyColors.color("#FF5555Only players can open the crate editor."));
          return true;
       }
 
@@ -101,10 +102,10 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
    }
 
    private void sendUsage(CommandSender sender) {
-      sender.sendMessage(KoOKKo0K.color("#38C1FC/crateadmin removecrate <type>"));
-      sender.sendMessage(KoOKKo0K.color("#38C1FC/crateadmin resetkeysall [type|all]"));
-      sender.sendMessage(KoOKKo0K.color("#38C1FC/crateadmin editor"));
-      sender.sendMessage(KoOKKo0K.color("#38C1FC/crateadmin types"));
+      sender.sendMessage(LegacyColors.color("#38C1FC/crateadmin removecrate <type>"));
+      sender.sendMessage(LegacyColors.color("#38C1FC/crateadmin resetkeysall [type|all]"));
+      sender.sendMessage(LegacyColors.color("#38C1FC/crateadmin editor"));
+      sender.sendMessage(LegacyColors.color("#38C1FC/crateadmin types"));
    }
 
    @Override
@@ -139,7 +140,7 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
       ItemStack item = new ItemStack(material);
       ItemMeta meta = item.getItemMeta();
       if (meta != null) {
-         meta.setDisplayName(KoOKKo0K.color(name));
+         meta.setDisplayName(LegacyColors.color(name));
          if (lore != null) {
             meta.setLore(lore.stream().map(KoOKKo0K::color).toList());
          }

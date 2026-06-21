@@ -1,5 +1,6 @@
 package gg.drak.opendonut.tags;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import skido.KoOKKo0K;
 
 public final class TagsGui implements InventoryHolder {
-   public static final String TITLE = KoOKKo0K.color("#38C1FCChat Tags");
+   public static final String TITLE = LegacyColors.color("#38C1FCChat Tags");
    private static final int CLEAR_SLOT = 49;
 
    private final Player player;
@@ -49,13 +50,13 @@ public final class TagsGui implements InventoryHolder {
          ItemStack item = new ItemStack(active ? Material.LIME_DYE : Material.NAME_TAG);
          ItemMeta meta = item.getItemMeta();
          if (meta != null) {
-            meta.setDisplayName(KoOKKo0K.color(display));
+            meta.setDisplayName(LegacyColors.color(display));
             meta.setLore(List.of(
-               KoOKKo0K.color("#AAAAAAId: &f" + tagId),
+               LegacyColors.color("#AAAAAAId: &f" + tagId),
                "",
                active
-                  ? KoOKKo0K.color("#00FC88Currently active")
-                  : KoOKKo0K.color("#38C1FCClick to activate")
+                  ? LegacyColors.color("#00FC88Currently active")
+                  : LegacyColors.color("#38C1FCClick to activate")
             ));
             item.setItemMeta(meta);
          }
@@ -69,11 +70,11 @@ public final class TagsGui implements InventoryHolder {
          ItemStack empty = new ItemStack(Material.BARRIER);
          ItemMeta meta = empty.getItemMeta();
          if (meta != null) {
-            meta.setDisplayName(KoOKKo0K.color("#FF5555No tags available"));
+            meta.setDisplayName(LegacyColors.color("#FF5555No tags available"));
             meta.setLore(List.of(
-               KoOKKo0K.color("#AAAAAAAsk staff for a tag grant,"),
-               KoOKKo0K.color("#AAAAAAor get permission nodes like"),
-               KoOKKo0K.color("#AAAAAAdonuttags.tag.<tag-id>")
+               LegacyColors.color("#AAAAAAAsk staff for a tag grant,"),
+               LegacyColors.color("#AAAAAAor get permission nodes like"),
+               LegacyColors.color("#AAAAAAdonuttags.tag.<tag-id>")
             ));
             empty.setItemMeta(meta);
          }
@@ -83,8 +84,8 @@ public final class TagsGui implements InventoryHolder {
       ItemStack clear = new ItemStack(Material.GRAY_DYE);
       ItemMeta clearMeta = clear.getItemMeta();
       if (clearMeta != null) {
-         clearMeta.setDisplayName(KoOKKo0K.color("#FF5555Clear Tag"));
-         clearMeta.setLore(List.of(KoOKKo0K.color("#AAAAAAClick to remove your active tag")));
+         clearMeta.setDisplayName(LegacyColors.color("#FF5555Clear Tag"));
+         clearMeta.setLore(List.of(LegacyColors.color("#AAAAAAClick to remove your active tag")));
          clear.setItemMeta(clearMeta);
       }
       this.inventory.setItem(CLEAR_SLOT, clear);

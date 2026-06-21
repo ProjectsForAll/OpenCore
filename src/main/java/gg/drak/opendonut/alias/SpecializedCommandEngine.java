@@ -1,5 +1,6 @@
 package gg.drak.opendonut.alias;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.DonutSMPCore;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -152,12 +153,12 @@ public final class SpecializedCommandEngine {
 
       switch (parsed.actionType()) {
          case MSG -> sendMessage(parseTargetAndMessage(commandText, context), context);
-         case BROADCAST -> Bukkit.broadcastMessage(KoOKKo0K.color(stripLeadingBang(commandText)));
-         case ACTIONBAR -> sendActionBar(context, KoOKKo0K.color(stripLeadingBang(commandText)));
-         case TITLE -> sendTitle(context, KoOKKo0K.color(stripLeadingBang(commandText)), null);
-         case SUBTITLE -> sendTitle(context, null, KoOKKo0K.color(stripLeadingBang(commandText)));
+         case BROADCAST -> Bukkit.broadcastMessage(LegacyColors.color(stripLeadingBang(commandText)));
+         case ACTIONBAR -> sendActionBar(context, LegacyColors.color(stripLeadingBang(commandText)));
+         case TITLE -> sendTitle(context, LegacyColors.color(stripLeadingBang(commandText)), null);
+         case SUBTITLE -> sendTitle(context, null, LegacyColors.color(stripLeadingBang(commandText)));
          case KICKALL -> {
-            String message = KoOKKo0K.color(stripLeadingBang(commandText));
+            String message = LegacyColors.color(stripLeadingBang(commandText));
             for (Player online : Bukkit.getOnlinePlayers()) {
                online.kickPlayer(message);
             }
@@ -603,7 +604,7 @@ public final class SpecializedCommandEngine {
    }
 
    private static void sendConditionFailure(CommandSender sender, ConditionToken token) {
-      sender.sendMessage(KoOKKo0K.color("#FF5555You do not meet the requirements for that command."));
+      sender.sendMessage(LegacyColors.color("#FF5555You do not meet the requirements for that command."));
    }
 
    private static String parseTargetAndMessage(String commandText, ExecutionContext context) {
@@ -616,7 +617,7 @@ public final class SpecializedCommandEngine {
       String message = trimmed.substring(space + 1);
       Player target = Bukkit.getPlayer(targetName);
       if (target != null) {
-         target.sendMessage(KoOKKo0K.color(message.startsWith("!") ? message.substring(1) : message));
+         target.sendMessage(LegacyColors.color(message.startsWith("!") ? message.substring(1) : message));
       }
       return trimmed;
    }

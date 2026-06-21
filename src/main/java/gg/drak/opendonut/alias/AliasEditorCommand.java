@@ -1,5 +1,6 @@
 package gg.drak.opendonut.alias;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -19,13 +20,13 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission(PERMISSION)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return true;
       }
 
       AliasManager manager = AliasManager.getInstance();
       if (manager == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Alias manager is not available."));
+         sender.sendMessage(LegacyColors.color("#FF5555Alias manager is not available."));
          return true;
       }
 
@@ -44,7 +45,7 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
          case "remove", "delete" -> handleRemove(sender, manager, args);
          case "reload" -> {
             manager.reloadFromDatabase();
-            sender.sendMessage(KoOKKo0K.color("#00FC88Reloaded custom aliases from the database."));
+            sender.sendMessage(LegacyColors.color("#00FC88Reloaded custom aliases from the database."));
             yield true;
          }
          case "list" -> {
@@ -70,13 +71,13 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
 
    private boolean handleNew(CommandSender sender, AliasManager manager, String[] args) {
       if (args.length < 2) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /aliaseditor new <alias>-<command...> or /aliaseditor new <alias> <branch>-<command...>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor new <alias>-<command...> or /aliaseditor new <alias> <branch>-<command...>"));
          return true;
       }
 
       ParsedNewAlias parsed = parseNewAlias(args);
       if (parsed == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Could not parse alias. Example: /aliaseditor new h-heal [playerName] $1-"));
+         sender.sendMessage(LegacyColors.color("#FF5555Could not parse alias. Example: /aliaseditor new h-heal [playerName] $1-"));
          return true;
       }
 
@@ -108,35 +109,35 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
          .build();
 
       if (manager.saveAlias(alias)) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Saved alias #38C1FC/" + parsed.aliasName() + "#00FC88."));
+         sender.sendMessage(LegacyColors.color("#00FC88Saved alias #38C1FC/" + parsed.aliasName() + "#00FC88."));
       } else {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Failed to save alias."));
+         sender.sendMessage(LegacyColors.color("#FF5555Failed to save alias."));
       }
       return true;
    }
 
    private boolean handleRemove(CommandSender sender, AliasManager manager, String[] args) {
       if (args.length < 2) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /aliaseditor remove <alias>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor remove <alias>"));
          return true;
       }
       if (manager.deleteAlias(args[1])) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Removed alias #38C1FC/" + args[1].toLowerCase(Locale.ROOT) + "#00FC88."));
+         sender.sendMessage(LegacyColors.color("#00FC88Removed alias #38C1FC/" + args[1].toLowerCase(Locale.ROOT) + "#00FC88."));
       } else {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Alias not found."));
+         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
       }
       return true;
    }
 
    private boolean handleAddCommand(CommandSender sender, AliasManager manager, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /aliaseditor addcmd <alias> <command line>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor addcmd <alias> <command line>"));
          return true;
       }
       String aliasName = args[1].toLowerCase(Locale.ROOT);
       CustomAlias existing = manager.getAlias(aliasName);
       if (existing == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Alias not found."));
+         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
          return true;
       }
 
@@ -158,18 +159,18 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
          .branches(branches)
          .build();
       manager.saveAlias(updated);
-      sender.sendMessage(KoOKKo0K.color("#00FC88Added command to #38C1FC/" + aliasName + "#00FC88."));
+      sender.sendMessage(LegacyColors.color("#00FC88Added command to #38C1FC/" + aliasName + "#00FC88."));
       return true;
    }
 
    private boolean handleSetPermission(CommandSender sender, AliasManager manager, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /aliaseditor setperm <alias> <permission|none>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor setperm <alias> <permission|none>"));
          return true;
       }
       CustomAlias existing = manager.getAlias(args[1]);
       if (existing == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Alias not found."));
+         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
          return true;
       }
       String permission = "none".equalsIgnoreCase(args[2]) ? null : args[2];
@@ -180,18 +181,18 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
          .branches(existing.branches())
          .build();
       manager.saveAlias(updated);
-      sender.sendMessage(KoOKKo0K.color("#00FC88Updated permission for #38C1FC/" + existing.name() + "#00FC88."));
+      sender.sendMessage(LegacyColors.color("#00FC88Updated permission for #38C1FC/" + existing.name() + "#00FC88."));
       return true;
    }
 
    private boolean handleSetTab(CommandSender sender, AliasManager manager, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /aliaseditor settab <alias> <tab line>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor settab <alias> <tab line>"));
          return true;
       }
       CustomAlias existing = manager.getAlias(args[1]);
       if (existing == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Alias not found."));
+         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
          return true;
       }
       String tabLine = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
@@ -204,7 +205,7 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
          .branches(existing.branches())
          .build();
       manager.saveAlias(updated);
-      sender.sendMessage(KoOKKo0K.color("#00FC88Added custom tab complete line."));
+      sender.sendMessage(LegacyColors.color("#00FC88Added custom tab complete line."));
       return true;
    }
 
@@ -248,17 +249,17 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
 
    private static void sendList(CommandSender sender, AliasManager manager) {
       if (manager.getAliases().isEmpty()) {
-         sender.sendMessage(KoOKKo0K.color("#AAAAAANo custom aliases configured."));
+         sender.sendMessage(LegacyColors.color("#AAAAAANo custom aliases configured."));
          return;
       }
-      sender.sendMessage(KoOKKo0K.color("#38C1FCCustom Aliases:"));
+      sender.sendMessage(LegacyColors.color("#38C1FCCustom Aliases:"));
       for (CustomAlias alias : manager.getAliases().values()) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88- /" + alias.name() + " #AAAAAA(" + alias.branches().size() + " branches)"));
+         sender.sendMessage(LegacyColors.color("#00FC88- /" + alias.name() + " #AAAAAA(" + alias.branches().size() + " branches)"));
       }
    }
 
    private static void sendUsage(CommandSender sender) {
-      sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /aliaseditor [list|new|remove|reload|addcmd|setperm|settab|<alias>]"));
+      sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor [list|new|remove|reload|addcmd|setperm|settab|<alias>]"));
    }
 
    @Override

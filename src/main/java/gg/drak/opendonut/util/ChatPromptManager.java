@@ -1,5 +1,6 @@
 package gg.drak.opendonut.util;
 
+import gg.drak.opendonut.util.LegacyColors;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Map;
 import java.util.UUID;
@@ -37,8 +38,8 @@ public final class ChatPromptManager implements Listener {
 
    public void prompt(Player player, String instruction, Consumer<String> callback) {
       this.pending.put(player.getUniqueId(), new PromptSession(callback));
-      player.sendMessage(KoOKKo0K.color(instruction));
-      player.sendMessage(KoOKKo0K.color("#AAAAAAType your value in chat, or 'cancel' to abort."));
+      player.sendMessage(LegacyColors.color(instruction));
+      player.sendMessage(LegacyColors.color("#AAAAAAType your value in chat, or 'cancel' to abort."));
    }
 
    public void cancel(Player player) {
@@ -60,7 +61,7 @@ public final class ChatPromptManager implements Listener {
       String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
       Bukkit.getScheduler().runTask(this.plugin, () -> {
          if ("cancel".equalsIgnoreCase(message)) {
-            event.getPlayer().sendMessage(KoOKKo0K.color("#FF5555Cancelled."));
+            event.getPlayer().sendMessage(LegacyColors.color("#FF5555Cancelled."));
             return;
          }
          session.callback().accept(message);

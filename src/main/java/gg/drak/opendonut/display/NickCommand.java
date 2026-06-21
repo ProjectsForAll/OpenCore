@@ -1,5 +1,6 @@
 package gg.drak.opendonut.display;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +20,7 @@ public final class NickCommand implements CommandExecutor, TabCompleter {
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (args.length < 1) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /nick <display> [player] or /nick reset [player]"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /nick <display> [player] or /nick reset [player]"));
          return true;
       }
 
@@ -44,11 +45,11 @@ public final class NickCommand implements CommandExecutor, TabCompleter {
       }
 
       if (!(sender instanceof Player player)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Only players can use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555Only players can use this command."));
          return null;
       }
       if (!sender.hasPermission(USE_PERMISSION)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return null;
       }
       return new ResolvedTarget(player, joinArgs(args, 0, args.length));
@@ -57,61 +58,61 @@ public final class NickCommand implements CommandExecutor, TabCompleter {
    private boolean handleReset(CommandSender sender, String[] args) {
       NickManager manager = NickManager.getInstance();
       if (manager == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Nick system is unavailable."));
+         sender.sendMessage(LegacyColors.color("#FF5555Nick system is unavailable."));
          return true;
       }
 
       if (args.length == 1) {
          if (!(sender instanceof Player player)) {
-            sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /nick reset <player>"));
+            sender.sendMessage(LegacyColors.color("#FF5555Usage: /nick reset <player>"));
             return true;
          }
          if (!sender.hasPermission(USE_PERMISSION)) {
-            sender.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+            sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
             return true;
          }
          manager.clearNickname(player);
-         sender.sendMessage(KoOKKo0K.color("#00FC88Your nickname has been cleared."));
+         sender.sendMessage(LegacyColors.color("#00FC88Your nickname has been cleared."));
          return true;
       }
 
       if (!sender.hasPermission(OTHERS_PERMISSION)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to change other players' nicks."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to change other players' nicks."));
          return true;
       }
 
       Player target = findOnlinePlayer(args[1]);
       if (target == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555That player is not online."));
+         sender.sendMessage(LegacyColors.color("#FF5555That player is not online."));
          return true;
       }
 
       manager.clearNickname(target);
-      sender.sendMessage(KoOKKo0K.color("#00FC88Cleared nickname for #38C1FC" + target.getName() + "#00FC88."));
-      target.sendMessage(KoOKKo0K.color("#AAAAAAA staff member cleared your nickname."));
+      sender.sendMessage(LegacyColors.color("#00FC88Cleared nickname for #38C1FC" + target.getName() + "#00FC88."));
+      target.sendMessage(LegacyColors.color("#AAAAAAA staff member cleared your nickname."));
       return true;
    }
 
    private boolean setNickname(CommandSender sender, Player target, String display) {
       NickManager manager = NickManager.getInstance();
       if (manager == null) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Nick system is unavailable."));
+         sender.sendMessage(LegacyColors.color("#FF5555Nick system is unavailable."));
          return true;
       }
 
       if (!manager.setNickname(target, display)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Failed to set nickname."));
+         sender.sendMessage(LegacyColors.color("#FF5555Failed to set nickname."));
          return true;
       }
 
-      String colored = KoOKKo0K.color(display);
+      String colored = LegacyColors.color(display);
       if (sender.equals(target)) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Nickname set to " + colored + "#00FC88."));
+         sender.sendMessage(LegacyColors.color("#00FC88Nickname set to " + colored + "#00FC88."));
       } else {
-         sender.sendMessage(KoOKKo0K.color(
+         sender.sendMessage(LegacyColors.color(
             "#00FC88Set #38C1FC" + target.getName() + "#00FC88's nickname to " + colored + "#00FC88."
          ));
-         target.sendMessage(KoOKKo0K.color("#AAAAAAA staff member set your nickname to " + colored + "#AAAAAA."));
+         target.sendMessage(LegacyColors.color("#AAAAAAA staff member set your nickname to " + colored + "#AAAAAA."));
       }
       return true;
    }

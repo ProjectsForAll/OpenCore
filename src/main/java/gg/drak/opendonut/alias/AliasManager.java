@@ -1,5 +1,6 @@
 package gg.drak.opendonut.alias;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -77,14 +78,14 @@ public final class AliasManager {
       }
 
       if (alias.permission() != null && !alias.permission().isBlank() && !sender.hasPermission(alias.permission())) {
-         sender.sendMessage(skido.KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return true;
       }
 
       Player contextPlayer = sender instanceof Player player ? player : null;
       List<String> lines = alias.resolveBranchCommands(args);
       if (lines.isEmpty()) {
-         sender.sendMessage(skido.KoOKKo0K.color("#FF5555This alias has no commands configured."));
+         sender.sendMessage(LegacyColors.color("#FF5555This alias has no commands configured."));
          return true;
       }
 

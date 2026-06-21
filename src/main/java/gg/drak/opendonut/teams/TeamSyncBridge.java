@@ -1,5 +1,6 @@
 package gg.drak.opendonut.teams;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.UUID;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -97,7 +98,7 @@ public final class TeamSyncBridge {
                String var6 = "#2399FF" + var0;
                String var7 = "#2399FF" + var5.getName();
                TextComponent var8 = new TextComponent(
-                  TextComponent.fromLegacyText(KoOKKo0K.color(var6 + " &7invited you to the team " + var7 + " &8[CLICK TO ACCEPT]"))
+                  TextComponent.fromLegacyText(LegacyColors.color(var6 + " &7invited you to the team " + var7 + " &8[CLICK TO ACCEPT]"))
                );
                var8.setClickEvent(new ClickEvent(Action.RUN_COMMAND, "/team accept"));
                var3.spigot().sendMessage(var8);

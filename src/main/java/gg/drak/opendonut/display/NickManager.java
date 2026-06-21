@@ -1,5 +1,6 @@
 package gg.drak.opendonut.display;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -77,7 +78,7 @@ public final class NickManager {
    }
 
    private void applyNickname(Player player, String nickname) {
-      String colored = KoOKKo0K.color(nickname);
+      String colored = LegacyColors.color(nickname);
       player.displayName(LegacyComponentSerializer.legacySection().deserialize(colored));
       player.playerListName(LegacyComponentSerializer.legacySection().deserialize(colored));
    }

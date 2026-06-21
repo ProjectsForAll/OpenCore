@@ -1,5 +1,6 @@
 package gg.drak.opendonut.display;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.DonutSMPCore;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -9,7 +10,6 @@ import net.luckperms.api.cacheddata.CachedMetaData;
 import net.luckperms.api.model.user.User;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
 
 public final class DisplayNameService {
    private static DisplayNameService instance;
@@ -56,7 +56,7 @@ public final class DisplayNameService {
          .replace("%nickname%", nickname)
          .replace("%player%", player.getName());
 
-      return KoOKKo0K.color(resolved);
+      return LegacyColors.color(resolved);
    }
 
    public String resolvePlain(Player player) {
@@ -114,12 +114,13 @@ public final class DisplayNameService {
          return "";
       }
       try {
-         if (input.indexOf('<') >= 0) {
-            return this.legacySerializer.serialize(this.miniMessage.deserialize(input));
+         String miniInput = LegacyColors.convertLegacyHexToMiniMessage(input);
+         if (miniInput.indexOf('<') >= 0) {
+            return this.legacySerializer.serialize(this.miniMessage.deserialize(miniInput));
          }
       } catch (Exception ignored) {
       }
-      return KoOKKo0K.color(input);
+      return LegacyColors.color(input);
    }
 
    private static String stripLegacyColors(String value) {

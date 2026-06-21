@@ -1,5 +1,6 @@
 package gg.drak.opendonut.shop;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.util.ChatPromptManager;
 import java.util.Collections;
 import java.util.List;
@@ -18,7 +19,7 @@ public final class ShopEditorCommand implements CommandExecutor, TabCompleter {
          return true;
       }
       if (!player.hasPermission("donutcore.admin")) {
-         player.sendMessage(KoOKKo0K.color("#FF5555No permission."));
+         player.sendMessage(LegacyColors.color("#FF5555No permission."));
          return true;
       }
 

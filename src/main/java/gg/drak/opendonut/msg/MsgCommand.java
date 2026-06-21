@@ -1,5 +1,6 @@
 package gg.drak.opendonut.msg;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -78,7 +79,7 @@ public final class MsgCommand implements CommandExecutor, TabCompleter {
       try {
          return oOo0o0o0KoOK.get(key, fallback);
       } catch (Throwable ignored) {
-         return KoOKKo0K.color(fallback);
+         return LegacyColors.color(fallback);
       }
    }
 

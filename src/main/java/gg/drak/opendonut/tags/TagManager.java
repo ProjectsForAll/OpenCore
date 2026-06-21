@@ -1,5 +1,6 @@
 package gg.drak.opendonut.tags;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -222,7 +223,7 @@ public final class TagManager {
          return "";
       }
       String display = this.getDisplay(tagId);
-      return display == null ? "" : KoOKKo0K.color(display);
+      return display == null ? "" : LegacyColors.color(display);
    }
 
    public boolean setActiveTag(Player player, String tagId) {

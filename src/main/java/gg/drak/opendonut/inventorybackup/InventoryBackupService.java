@@ -1,5 +1,6 @@
 package gg.drak.opendonut.inventorybackup;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -82,7 +83,7 @@ public final class InventoryBackupService {
                return;
             }
             if (!target.isOnline()) {
-               admin.sendMessage(KoOKKo0K.color("#FF5555That player is no longer online."));
+               admin.sendMessage(LegacyColors.color("#FF5555That player is no longer online."));
                return;
             }
             new InventoryRestoreGui(admin, target, summaries).open();
@@ -118,7 +119,7 @@ public final class InventoryBackupService {
             String expSuffix = includeExperience ? " and XP" : "";
             notify(notifier, "#00FC88Restored inventory" + expSuffix + " for #38C1FC" + target.getName() + "#00FC88.");
             if (notifier != null && !notifier.getUniqueId().equals(targetId)) {
-               target.sendMessage(KoOKKo0K.color("#00FC88Your inventory" + expSuffix + " was restored by staff."));
+               target.sendMessage(LegacyColors.color("#00FC88Your inventory" + expSuffix + " was restored by staff."));
             }
          });
       });
@@ -130,7 +131,7 @@ public final class InventoryBackupService {
 
    private void notify(Player player, String message) {
       if (player != null && player.isOnline()) {
-         player.sendMessage(KoOKKo0K.color(message));
+         player.sendMessage(LegacyColors.color(message));
       }
    }
 

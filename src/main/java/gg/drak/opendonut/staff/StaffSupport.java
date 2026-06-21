@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -45,14 +46,14 @@ final class StaffSupport {
    }
 
    static String color(String message) {
-      return KoOKKo0K.color(message);
+      return LegacyColors.color(message);
    }
 
    static String getMessage(String key, String fallback) {
       try {
          return oOo0o0o0KoOK.get(key, fallback);
       } catch (Throwable ignored) {
-         return KoOKKo0K.color(fallback);
+         return LegacyColors.color(fallback);
       }
    }
 

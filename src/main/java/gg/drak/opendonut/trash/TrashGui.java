@@ -1,5 +1,6 @@
 package gg.drak.opendonut.trash;
 
+import gg.drak.opendonut.util.LegacyColors;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -7,7 +8,7 @@ import org.bukkit.inventory.InventoryHolder;
 import skido.KoOKKo0K;
 
 public final class TrashGui implements InventoryHolder {
-   public static final String TITLE = KoOKKo0K.color("#FF5555Trash Can");
+   public static final String TITLE = LegacyColors.color("#FF5555Trash Can");
 
    private final Player player;
    private final Inventory inventory;

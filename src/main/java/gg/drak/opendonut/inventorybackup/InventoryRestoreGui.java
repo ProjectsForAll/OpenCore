@@ -1,5 +1,6 @@
 package gg.drak.opendonut.inventorybackup;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -27,7 +28,7 @@ public final class InventoryRestoreGui implements InventoryHolder {
    public InventoryRestoreGui(Player viewer, Player target, List<SnapshotSummary> summaries) {
       this.viewer = viewer;
       this.target = target;
-      String title = KoOKKo0K.color("#38C1FCInv Backups: #FFFFFF" + target.getName());
+      String title = LegacyColors.color("#38C1FCInv Backups: #FFFFFF" + target.getName());
       this.inventory = Bukkit.createInventory(this, 54, title);
       populate(summaries);
    }
@@ -52,9 +53,9 @@ public final class InventoryRestoreGui implements InventoryHolder {
          ItemStack empty = new ItemStack(Material.BARRIER);
          ItemMeta meta = empty.getItemMeta();
          if (meta != null) {
-            meta.setDisplayName(KoOKKo0K.color("#FF5555No saved inventories"));
+            meta.setDisplayName(LegacyColors.color("#FF5555No saved inventories"));
             meta.setLore(List.of(
-               KoOKKo0K.color("#AAAAAAThis player has no snapshots yet.")
+               LegacyColors.color("#AAAAAAThis player has no snapshots yet.")
             ));
             empty.setItemMeta(meta);
          }
@@ -71,16 +72,16 @@ public final class InventoryRestoreGui implements InventoryHolder {
          ItemStack restore = new ItemStack(Material.EMERALD);
          ItemMeta meta = restore.getItemMeta();
          if (meta != null) {
-            meta.setDisplayName(KoOKKo0K.color("#00FC88Restore Snapshot #" + summary.id()));
+            meta.setDisplayName(LegacyColors.color("#00FC88Restore Snapshot #" + summary.id()));
             meta.setLore(List.of(
-               KoOKKo0K.color("#AAAAAAWorld: #FFFFFF" + summary.world()),
-               KoOKKo0K.color("#AAAAAATrigger: #FFFFFF" + summary.trigger().label()),
-               KoOKKo0K.color("#AAAAAATime: #FFFFFF" + FORMATTER.format(Instant.ofEpochMilli(summary.createdAt()))),
-               KoOKKo0K.color("#AAAAAAItems: #FFFFFF" + summary.itemCount()),
-               KoOKKo0K.color("#AAAAAAXP: #FFFFFF" + summary.totalExperience() + " (#FFFFFFLvl " + summary.level() + "#AAAAAA)"),
+               LegacyColors.color("#AAAAAAWorld: #FFFFFF" + summary.world()),
+               LegacyColors.color("#AAAAAATrigger: #FFFFFF" + summary.trigger().label()),
+               LegacyColors.color("#AAAAAATime: #FFFFFF" + FORMATTER.format(Instant.ofEpochMilli(summary.createdAt()))),
+               LegacyColors.color("#AAAAAAItems: #FFFFFF" + summary.itemCount()),
+               LegacyColors.color("#AAAAAAXP: #FFFFFF" + summary.totalExperience() + " (#FFFFFFLvl " + summary.level() + "#AAAAAA)"),
                "",
-               KoOKKo0K.color("#00FC88Click #FFFFFF→ restore items only"),
-               KoOKKo0K.color("#00FC88Shift-click #FFFFFF→ restore items + XP")
+               LegacyColors.color("#00FC88Click #FFFFFF→ restore items only"),
+               LegacyColors.color("#00FC88Shift-click #FFFFFF→ restore items + XP")
             ));
             restore.setItemMeta(meta);
          }

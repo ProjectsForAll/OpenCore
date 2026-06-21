@@ -1,5 +1,6 @@
 package gg.drak.opendonut.chat;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -38,8 +39,6 @@ public class ChatHoverListener implements Listener {
    private final MiniMessage miniMessage;
    private final LegacyComponentSerializer legacySerializer;
    private static final Pattern GRADIENT_SHORTHAND = Pattern.compile("<(#[A-Fa-f0-9]{6})>(.*?)</(#[A-Fa-f0-9]{6})>");
-   private static final Pattern LEGACY_HEX_PATTERN = Pattern.compile("[&§]x(?:[&§][0-9A-Fa-f]){6}");
-   private static final Pattern AMPERSAND_HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
    private static final Pattern MINIMESSAGE_TAG_PATTERN = Pattern.compile("<(?:/?[a-zA-Z!/#]|#[A-Fa-f0-9]{6})");
    private static final String VALID_CODE_CHARS = "0123456789AaBbCcDdEeFfKkLlMmNnOoRrXx";
 
@@ -72,7 +71,7 @@ public class ChatHoverListener implements Listener {
          String var7 = var3.getString("chat.custom-format.format", "%prefix%&f%player%%suffix% &8» &f%message%");
          String var8 = this.getPrefix(var2);
          String var9 = this.getSuffix(var2);
-         var7 = KoOKKo0K.color(var7);
+         var7 = LegacyColors.color(var7);
          var7 = var7.replace("%prefix%", var8);
          var7 = var7.replace("%suffix%", var9);
          var7 = var7.replace("%player%", var2.getName());
@@ -86,7 +85,7 @@ public class ChatHoverListener implements Listener {
 
          var7 = var7.replace("%message%", var1.getMessage());
          String var6 = ChatColor.translateAlternateColorCodes('&', var7);
-         var6 = KoOKKo0K.color(var6);
+         var6 = LegacyColors.color(var6);
          String playerName = var2.getName();
          int nameIndex = var6.indexOf(playerName);
          if (nameIndex == -1) {
@@ -111,7 +110,7 @@ public class ChatHoverListener implements Listener {
                var28.addExtra(var15);
             }
 
-            var28.setHoverEvent(new HoverEvent(Action.SHOW_TEXT, TextComponent.fromLegacyText(KoOKKo0K.color(var5))));
+            var28.setHoverEvent(new HoverEvent(Action.SHOW_TEXT, TextComponent.fromLegacyText(LegacyColors.color(var5))));
             var28.setClickEvent(new ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND, "/msg " + playerName));
             var11.addExtra(var28);
             if (!afterName.isEmpty()) {
@@ -154,7 +153,7 @@ public class ChatHoverListener implements Listener {
             String var3 = this.convertGradientShorthand(var2);
             String var4;
             if (!this.usesMiniMessageTags(var3)) {
-               var4 = KoOKKo0K.color(var3);
+               var4 = LegacyColors.color(var3);
                var4 = ChatColor.translateAlternateColorCodes('&', var4);
             } else {
                var3 = this.convertLegacyToMiniMessage(var3);
@@ -165,7 +164,7 @@ public class ChatHoverListener implements Listener {
             return finishLegacyMeta(var1, var4);
          } catch (Exception var6) {
             this.plugin.getLogger().warning("[Chat] Failed to parse MiniMessage: " + var1 + " - " + var6.getMessage());
-            String fallback = ChatColor.translateAlternateColorCodes('&', KoOKKo0K.color(var1));
+            String fallback = ChatColor.translateAlternateColorCodes('&', LegacyColors.color(var1));
             return finishLegacyMeta(var1, fallback);
          }
       } else {
@@ -205,49 +204,7 @@ public class ChatHoverListener implements Listener {
    }
 
    private static String convertLegacyHexToMiniMessage(String var0) {
-      if (var0 != null && !var0.isEmpty()) {
-         String var1 = var0;
-         if (var0.indexOf(38) >= 0 && var0.indexOf(35) >= 0) {
-            Matcher var2 = AMPERSAND_HEX_PATTERN.matcher(var0);
-            StringBuffer var3 = new StringBuffer(var0.length());
-
-            while (var2.find()) {
-               var2.appendReplacement(var3, Matcher.quoteReplacement("<#" + var2.group(1) + ">"));
-            }
-
-            var2.appendTail(var3);
-            var1 = var3.toString();
-         }
-
-         if (var1.indexOf(120) < 0 && var1.indexOf(88) < 0) {
-            return var1;
-         } else {
-            Matcher var4 = LEGACY_HEX_PATTERN.matcher(var1);
-            if (!var4.find()) {
-               return var1;
-            } else {
-               var4.reset();
-               StringBuffer var5 = new StringBuffer(var1.length());
-
-               while (var4.find()) {
-                  String var6 = var4.group();
-                  StringBuilder var7 = new StringBuilder("<#");
-
-                  for (byte var8 = 3; var8 < var6.length(); var8 += 2) {
-                     var7.append(var6.charAt(var8));
-                  }
-
-                  var7.append('>');
-                  var4.appendReplacement(var5, Matcher.quoteReplacement(var7.toString()));
-               }
-
-               var4.appendTail(var5);
-               return var5.toString();
-            }
-         }
-      } else {
-         return var0;
-      }
+      return LegacyColors.convertLegacyHexToMiniMessage(var0);
    }
 
    private static String stripOrphanAmpersands(String var0) {

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.crates;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorMenus;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -48,7 +49,7 @@ public final class CrateEditorGui implements InventoryHolder {
    }
 
    public void openTypeList() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, KoOKKo0K.color("#FFED6A&lCrate Editor"));
+      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lCrate Editor"));
       this.editableSlots.clear();
       this.listSlots.clear();
 
@@ -88,7 +89,7 @@ public final class CrateEditorGui implements InventoryHolder {
    }
 
    public void openRewardLayout() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, KoOKKo0K.color("#FFED6A&lRewards: " + this.crateType));
+      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lRewards: " + this.crateType));
       this.editableSlots.clear();
       this.listSlots.clear();
 
@@ -130,7 +131,7 @@ public final class CrateEditorGui implements InventoryHolder {
    }
 
    public void openRewardOptions() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_OPTIONS, KoOKKo0K.color("#FFED6A&lReward Options"));
+      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_OPTIONS, LegacyColors.color("#FFED6A&lReward Options"));
       this.editableSlots.clear();
       this.listSlots.clear();
 

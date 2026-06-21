@@ -1,5 +1,6 @@
 package gg.drak.opendonut;
 
+import gg.drak.opendonut.util.LegacyColors;
 /**
  * Main OpenDonut plugin entry point.
  * <p>
@@ -459,7 +460,7 @@ public final class DonutSMPCore extends JavaPlugin {
 
                   OfflinePlayer var7x = Bukkit.getOfflinePlayer(var5x);
                   if (!var7x.hasPlayedBefore() && !var7x.isOnline()) {
-                     var4x.sendMessage(KoOKKo0K.color("#FF5555User does not exist"));
+                     var4x.sendMessage(LegacyColors.color("#FF5555User does not exist"));
                   } else {
                      new oOKoOKoOoOK(var4x, var7x).open();
                   }
@@ -489,7 +490,7 @@ public final class DonutSMPCore extends JavaPlugin {
                var0.sendMessage("Only players can use this command!");
                return true;
             } else if (var3x.length == 0) {
-               var4x.sendMessage(KoOKKo0K.color("&cUsage: /tpa <player>"));
+               var4x.sendMessage(LegacyColors.color("&cUsage: /tpa <player>"));
                return true;
             } else {
                Player var5x = Bukkit.getPlayer(var3x[0]);
@@ -536,11 +537,11 @@ public final class DonutSMPCore extends JavaPlugin {
                }
 
                if (var5x == 0 && var3x.length > 0) {
-                  var4x.sendMessage(KoOKKo0K.color("&cYou don't have a pending request to that player."));
+                  var4x.sendMessage(LegacyColors.color("&cYou don't have a pending request to that player."));
                   return true;
                } else {
                   String var7x = "&7You canceled your tpa requests.";
-                  var4x.sendMessage(KoOKKo0K.color("&7You canceled your tpa requests."));
+                  var4x.sendMessage(LegacyColors.color("&7You canceled your tpa requests."));
                   KoOKKo0K.sendActionBar(var4x, "&7You canceled your tpa requests.");
                   return true;
                }
@@ -560,7 +561,7 @@ public final class DonutSMPCore extends JavaPlugin {
                var0.sendMessage("Only players!");
                return true;
             } else if (var3x.length == 0) {
-               var4x.sendMessage(KoOKKo0K.color("&cUsage: /tpahere <player>"));
+               var4x.sendMessage(LegacyColors.color("&cUsage: /tpahere <player>"));
                return true;
             } else {
                Player var5x = Bukkit.getPlayer(var3x[0]);
@@ -605,7 +606,7 @@ public final class DonutSMPCore extends JavaPlugin {
                   o0oOo0oOoOK.getInstance().acceptRequest(var4x);
                   return true;
                } else {
-                  var4x.sendMessage(KoOKKo0K.color("&cYou have no pending TPA request or it expired."));
+                  var4x.sendMessage(LegacyColors.color("&cYou have no pending TPA request or it expired."));
                   return true;
                }
             }
@@ -777,12 +778,12 @@ public final class DonutSMPCore extends JavaPlugin {
                   if (var4x.length > 0) {
                      if (var4x[0].equalsIgnoreCase("setcrate")) {
                         if (!var5x) {
-                           var1x.sendMessage(KoOKKo0K.color("&cThis command can only be used by players."));
+                           var1x.sendMessage(LegacyColors.color("&cThis command can only be used by players."));
                            return true;
                         }
 
                         if (var4x.length != 2) {
-                           var6x.sendMessage(KoOKKo0K.color("&cUsage: /donutsmpcore setcrate <type>"));
+                           var6x.sendMessage(LegacyColors.color("&cUsage: /donutsmpcore setcrate <type>"));
                            return true;
                         }
 
@@ -793,7 +794,7 @@ public final class DonutSMPCore extends JavaPlugin {
 
                         oOo0o0o0o0K crateType = CrateTypeRegistry.resolveRuntimeType(var4x[1]);
                         if (crateType == null) {
-                           var6x.sendMessage(KoOKKo0K.color("&cInvalid crate type! Configured: " + CrateTypeRegistry.formatTypeList()));
+                           var6x.sendMessage(LegacyColors.color("&cInvalid crate type! Configured: " + CrateTypeRegistry.formatTypeList()));
                            return true;
                         }
 
@@ -808,7 +809,7 @@ public final class DonutSMPCore extends JavaPlugin {
                         }
 
                         KoOKo0o0K.getInstance().removeAllCrates();
-                        var6x.sendMessage(KoOKKo0K.color("&aAll crates have been reset! Locations cleared and holograms removed."));
+                        var6x.sendMessage(LegacyColors.color("&aAll crates have been reset! Locations cleared and holograms removed."));
                         return true;
                      }
 
@@ -819,14 +820,14 @@ public final class DonutSMPCore extends JavaPlugin {
                         }
 
                         if (var4x.length != 2) {
-                           var6x.sendMessage(KoOKKo0K.color("&cUsage: /donutsmpcore removecrate <type>"));
+                           var6x.sendMessage(LegacyColors.color("&cUsage: /donutsmpcore removecrate <type>"));
                            return true;
                         }
 
                         if (gg.drak.opendonut.crates.CrateAdminService.removeCrate(var4x[1])) {
-                           var6x.sendMessage(KoOKKo0K.color("&aRemoved crate location for &f" + var4x[1].toLowerCase()));
+                           var6x.sendMessage(LegacyColors.color("&aRemoved crate location for &f" + var4x[1].toLowerCase()));
                         } else {
-                           var6x.sendMessage(KoOKKo0K.color("&cInvalid or unsupported crate type. Configured: " + CrateTypeRegistry.formatTypeList()));
+                           var6x.sendMessage(LegacyColors.color("&cInvalid or unsupported crate type. Configured: " + CrateTypeRegistry.formatTypeList()));
                         }
                         return true;
                      }
@@ -839,19 +840,19 @@ public final class DonutSMPCore extends JavaPlugin {
 
                         java.util.List<String> resetTypes = var4x.length >= 2 ? java.util.List.of(var4x[1].toLowerCase()) : java.util.List.of("all");
                         int affected = gg.drak.opendonut.crates.CrateAdminService.resetKeysForAllPlayers(resetTypes);
-                        var6x.sendMessage(KoOKKo0K.color("&aReset crate keys for &f" + resetTypes.get(0) + "&a. Touched approximately &f" + affected + "&a records."));
+                        var6x.sendMessage(LegacyColors.color("&aReset crate keys for &f" + resetTypes.get(0) + "&a. Touched approximately &f" + affected + "&a records."));
                         return true;
                      }
 
                      if (var4x[0].equalsIgnoreCase("givekey")) {
                         if (!var5x) {
-                           var1x.sendMessage(KoOKKo0K.color("&cThis command can only be used by players."));
+                           var1x.sendMessage(LegacyColors.color("&cThis command can only be used by players."));
                            return true;
                         }
 
                         if (var4x.length != 4) {
-                           var6x.sendMessage(KoOKKo0K.color("&cUsage: /donutsmpcore givekey <player> <type> <amount>"));
-                           var6x.sendMessage(KoOKKo0K.color("&7Types: &f" + CrateTypeRegistry.formatTypeList()));
+                           var6x.sendMessage(LegacyColors.color("&cUsage: /donutsmpcore givekey <player> <type> <amount>"));
+                           var6x.sendMessage(LegacyColors.color("&7Types: &f" + CrateTypeRegistry.formatTypeList()));
                            return true;
                         }
 
@@ -868,7 +869,7 @@ public final class DonutSMPCore extends JavaPlugin {
 
                         oOo0o0o0o0K var22 = CrateTypeRegistry.resolveRuntimeType(var4x[2]);
                         if (var22 == null) {
-                           var6x.sendMessage(KoOKKo0K.color("&cInvalid crate type! Configured: " + CrateTypeRegistry.formatTypeList()));
+                           var6x.sendMessage(LegacyColors.color("&cInvalid crate type! Configured: " + CrateTypeRegistry.formatTypeList()));
                            return true;
                         }
 
@@ -879,16 +880,16 @@ public final class DonutSMPCore extends JavaPlugin {
                               throw new Exception();
                            }
                         } catch (Exception var16x) {
-                           var6x.sendMessage(KoOKKo0K.color("&cInvalid amount! Must be a positive number."));
+                           var6x.sendMessage(LegacyColors.color("&cInvalid amount! Must be a positive number."));
                            return true;
                         }
 
                         KoOo0KKoOK.getInstance().addKeys(var19x, var22, var23);
                         String var10x = var22.getHologramName().replace(" ß┤ä╩Çß┤Çß┤¢ß┤ç", "");
                         String var24 = "&aYou've received " + var23 + "x " + var22.getColor() + var10x + " Key" + (var23 > 1 ? "s" : "") + "&a!";
-                        var19x.sendMessage(KoOKKo0K.color(var24));
+                        var19x.sendMessage(LegacyColors.color(var24));
                         var6x.sendMessage(
-                           KoOKKo0K.color("&aGave " + var23 + "x " + var22.getHologramName() + " &aKey" + (var23 > 1 ? "s" : "") + " to " + var19x.getName())
+                           LegacyColors.color("&aGave " + var23 + "x " + var22.getHologramName() + " &aKey" + (var23 > 1 ? "s" : "") + " to " + var19x.getName())
                         );
                         return true;
                      }
@@ -896,7 +897,7 @@ public final class DonutSMPCore extends JavaPlugin {
 
                   if (var4x.length > 0 && var4x[0].equalsIgnoreCase("addorderhanditem")) {
                      if (!var5x) {
-                        var1x.sendMessage(KoOKKo0K.color("&cThis command can only be used by players."));
+                        var1x.sendMessage(LegacyColors.color("&cThis command can only be used by players."));
                         return true;
                      } else if (!var6x.hasPermission("donutcore.admin")) {
                         var6x.sendMessage(oOo0o0o0KoOK.get("general.no-permission"));
@@ -904,14 +905,14 @@ public final class DonutSMPCore extends JavaPlugin {
                      } else {
                         ItemStack var18x = var6x.getInventory().getItemInMainHand();
                         if (var18x.getType().isAir()) {
-                           var6x.sendMessage(KoOKKo0K.color("&cYou must hold an item in your hand!"));
+                           var6x.sendMessage(LegacyColors.color("&cYou must hold an item in your hand!"));
                            return true;
                         } else {
                            String var21 = Ko0oOK.getInstance().addItem(var18x);
                            if (var21 != null) {
-                              var6x.sendMessage(KoOKKo0K.color("&fAdded hand item to the select item on the order gui"));
+                              var6x.sendMessage(LegacyColors.color("&fAdded hand item to the select item on the order gui"));
                            } else {
-                              var6x.sendMessage(KoOKKo0K.color("&cFailed to add item!"));
+                              var6x.sendMessage(LegacyColors.color("&cFailed to add item!"));
                            }
 
                            return true;
@@ -924,15 +925,15 @@ public final class DonutSMPCore extends JavaPlugin {
                      } else {
                         String var17x = var4x[1];
                         if (Ko0oOK.getInstance().removeItem(var17x)) {
-                           var1x.sendMessage(KoOKKo0K.color("&fRemoved order item: " + var17x));
+                           var1x.sendMessage(LegacyColors.color("&fRemoved order item: " + var17x));
                         } else {
-                           var1x.sendMessage(KoOKKo0K.color("&cItem not found: " + var17x));
+                           var1x.sendMessage(LegacyColors.color("&cItem not found: " + var17x));
                         }
 
                         return true;
                      }
                   } else if (var4x.length == 1 && var4x[0].equalsIgnoreCase("removeorderitem")) {
-                     var1x.sendMessage(KoOKKo0K.color("&cUsage: /donutsmpcore removeorderitem <key>"));
+                     var1x.sendMessage(LegacyColors.color("&cUsage: /donutsmpcore removeorderitem <key>"));
                      return true;
                   } else if (var4x.length >= 3 && var4x[0].equalsIgnoreCase("give")) {
                      if (var5x && !var6x.hasPermission("donutcore.admin")) {
@@ -950,7 +951,7 @@ public final class DonutSMPCore extends JavaPlugin {
                               try {
                                  var9x = this.parseDuration(var4x[3]);
                               } catch (Exception var15x) {
-                                 var1x.sendMessage(KoOKKo0K.color("&cInvalid duration! Use e.g. 7d, 12h, 30m"));
+                                 var1x.sendMessage(LegacyColors.color("&cInvalid duration! Use e.g. 7d, 12h, 30m"));
                                  return true;
                               }
                            }
@@ -1051,7 +1052,7 @@ public final class DonutSMPCore extends JavaPlugin {
                            } else {
                               if (!var8x.equals("shard-booster")) {
                                  var1x.sendMessage(
-                                    KoOKKo0K.color(
+                                    LegacyColors.color(
                                        "&cInvalid tool! Available: amethyst-pickaxe, amethyst-axe, amethyst-sell-axe, amethyst-shovel, amethyst-bucket, shard-booster"
                                     )
                                  );
@@ -1082,9 +1083,9 @@ public final class DonutSMPCore extends JavaPlugin {
                      }
                   } else {
                      if (var5x) {
-                        var6x.sendMessage(KoOKKo0K.color("&cUsage: /donutsmpcore <reload|setcrate|removecrate|resetallcrates|resetkeysall|givekey|give|addorderhanditem|removeorderitem> ..."));
+                        var6x.sendMessage(LegacyColors.color("&cUsage: /donutsmpcore <reload|setcrate|removecrate|resetallcrates|resetkeysall|givekey|give|addorderhanditem|removeorderitem> ..."));
                      } else {
-                        var1x.sendMessage(KoOKKo0K.color("&cConsole usage: /donutsmpcore <reload|give> ..."));
+                        var1x.sendMessage(LegacyColors.color("&cConsole usage: /donutsmpcore <reload|give> ..."));
                      }
 
                      return true;
@@ -1244,18 +1245,18 @@ public final class DonutSMPCore extends JavaPlugin {
             } else if (var3x.length == 2 && var3x[0].equalsIgnoreCase("sell")) {
                ItemStack var5x = var4x.getInventory().getItemInMainHand();
                if (var5x.getType().isAir()) {
-                  var4x.sendMessage(KoOKKo0K.color("&cYou must hold an item."));
+                  var4x.sendMessage(LegacyColors.color("&cYou must hold an item."));
                   return true;
                } else {
                   double var6x;
                   try {
                      var6x = KoOKKo0K.parseFormattedPrice(var3x[1]);
                      if (var6x <= 0.0) {
-                        var4x.sendMessage(KoOKKo0K.color("&cPrice must be greater than 0!"));
+                        var4x.sendMessage(LegacyColors.color("&cPrice must be greater than 0!"));
                         return true;
                      }
                   } catch (NumberFormatException var9x) {
-                     var4x.sendMessage(KoOKKo0K.color("&cInvalid price format! Try: 500, 1k, 50M"));
+                     var4x.sendMessage(LegacyColors.color("&cInvalid price format! Try: 500, 1k, 50M"));
                      return true;
                   }
 

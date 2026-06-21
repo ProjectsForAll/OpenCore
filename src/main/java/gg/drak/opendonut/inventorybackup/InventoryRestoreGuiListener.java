@@ -1,5 +1,6 @@
 package gg.drak.opendonut.inventorybackup;
 
+import gg.drak.opendonut.util.LegacyColors;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -39,7 +40,7 @@ public final class InventoryRestoreGuiListener implements Listener {
 
       Player target = gui.getTarget();
       if (!target.isOnline()) {
-         admin.sendMessage(KoOKKo0K.color("#FF5555That player is no longer online."));
+         admin.sendMessage(LegacyColors.color("#FF5555That player is no longer online."));
          admin.closeInventory();
          return;
       }

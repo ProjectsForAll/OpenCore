@@ -1,5 +1,6 @@
 package gg.drak.opendonut.bounty;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -81,7 +82,7 @@ public final class BountySyncBridge {
 
          if (var11 != null && var11.isOnline()) {
             String var8 = "#00A6FF" + var4 + " #AAAAAAadded #FF0000" + KoOKKo0K.formatPrice(var5) + " #AAAAAAto your bounty.";
-            var11.sendMessage(KoOKKo0K.color(var8));
+            var11.sendMessage(LegacyColors.color(var8));
             KoOKKo0K.sendActionBar(var11, var8);
          }
       }
@@ -91,7 +92,7 @@ public final class BountySyncBridge {
       String var4 = "#FF0000☠ " + var0 + " was slain by " + (var1 != null && !var1.isEmpty() ? var1 : "unknown");
 
       for (Player var6 : Bukkit.getOnlinePlayers()) {
-         var6.sendMessage(KoOKKo0K.color(var4));
+         var6.sendMessage(LegacyColors.color(var4));
       }
 
       try {

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.tags;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -22,7 +23,7 @@ public final class TagCommand implements CommandExecutor, TabCompleter {
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission(ADMIN_PERMISSION)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return true;
       }
 
@@ -47,118 +48,118 @@ public final class TagCommand implements CommandExecutor, TabCompleter {
 
    private boolean handleCreate(CommandSender sender, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag create <tag-id> \"<tag display>\""));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag create <tag-id> \"<tag display>\""));
          return true;
       }
 
       String tagId = args[1].toLowerCase(Locale.ROOT);
       if (!tagId.matches("[a-z0-9_-]+")) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Tag id must use lowercase letters, numbers, underscores, or hyphens."));
+         sender.sendMessage(LegacyColors.color("#FF5555Tag id must use lowercase letters, numbers, underscores, or hyphens."));
          return true;
       }
 
       String display = parseQuotedDisplay(args, 2);
       if (display.isEmpty()) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Tag display cannot be empty."));
+         sender.sendMessage(LegacyColors.color("#FF5555Tag display cannot be empty."));
          return true;
       }
 
       TagManager manager = TagManager.getInstance();
       if (manager.tagExists(tagId)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555A tag with that id already exists."));
+         sender.sendMessage(LegacyColors.color("#FF5555A tag with that id already exists."));
          return true;
       }
 
       if (manager.createTag(tagId, display)) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Created tag &f" + tagId + " #00FC88with display " + KoOKKo0K.color(display)));
+         sender.sendMessage(LegacyColors.color("#00FC88Created tag &f" + tagId + " #00FC88with display " + LegacyColors.color(display)));
       } else {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Failed to create tag."));
+         sender.sendMessage(LegacyColors.color("#FF5555Failed to create tag."));
       }
       return true;
    }
 
    private boolean handleSet(CommandSender sender, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag set <tag-id> \"<tag display>\""));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag set <tag-id> \"<tag display>\""));
          return true;
       }
 
       String tagId = args[1].toLowerCase(Locale.ROOT);
       String display = parseQuotedDisplay(args, 2);
       if (display.isEmpty()) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Tag display cannot be empty."));
+         sender.sendMessage(LegacyColors.color("#FF5555Tag display cannot be empty."));
          return true;
       }
 
       TagManager manager = TagManager.getInstance();
       if (!manager.tagExists(tagId)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag id."));
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown tag id."));
          return true;
       }
 
       if (manager.setTagDisplay(tagId, display)) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Updated tag &f" + tagId + " #00FC88display to " + KoOKKo0K.color(display)));
+         sender.sendMessage(LegacyColors.color("#00FC88Updated tag &f" + tagId + " #00FC88display to " + LegacyColors.color(display)));
       } else {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Failed to update tag."));
+         sender.sendMessage(LegacyColors.color("#FF5555Failed to update tag."));
       }
       return true;
    }
 
    private boolean handleRemove(CommandSender sender, String[] args) {
       if (args.length < 2) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag remove <tag-id>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag remove <tag-id>"));
          return true;
       }
 
       String tagId = args[1].toLowerCase(Locale.ROOT);
       TagManager manager = TagManager.getInstance();
       if (!manager.tagExists(tagId)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag id."));
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown tag id."));
          return true;
       }
 
       if (manager.removeTag(tagId)) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Removed tag &f" + tagId));
+         sender.sendMessage(LegacyColors.color("#00FC88Removed tag &f" + tagId));
       } else {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Failed to remove tag."));
+         sender.sendMessage(LegacyColors.color("#FF5555Failed to remove tag."));
       }
       return true;
    }
 
    private boolean handleGrant(CommandSender sender, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag grant <player> <tag-id>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag grant <player> <tag-id>"));
          return true;
       }
 
       OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
       if (!target.hasPlayedBefore() && !target.isOnline()) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Player not found."));
+         sender.sendMessage(LegacyColors.color("#FF5555Player not found."));
          return true;
       }
 
       String tagId = args[2].toLowerCase(Locale.ROOT);
       TagManager manager = TagManager.getInstance();
       if (!manager.tagExists(tagId)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag id."));
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown tag id."));
          return true;
       }
 
       int result = manager.grantTag(target.getUniqueId(), tagId);
       if (result == 1) {
-         sender.sendMessage(KoOKKo0K.color("#00FC88Granted tag &f" + tagId + " #00FC88to &f" + target.getName()));
+         sender.sendMessage(LegacyColors.color("#00FC88Granted tag &f" + tagId + " #00FC88to &f" + target.getName()));
          if (target.isOnline() && target.getPlayer() != null) {
-            target.getPlayer().sendMessage(KoOKKo0K.color("#00FC88You received a new chat tag. Use &f/tags #00FC88to equip it."));
+            target.getPlayer().sendMessage(LegacyColors.color("#00FC88You received a new chat tag. Use &f/tags #00FC88to equip it."));
          }
       } else {
-         sender.sendMessage(KoOKKo0K.color("#FFAA00That player already has that tag granted."));
+         sender.sendMessage(LegacyColors.color("#FFAA00That player already has that tag granted."));
       }
       return true;
    }
 
    private boolean handleGroup(CommandSender sender, String[] args) {
       if (args.length < 3) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag group <create|add|remove|grant> ..."));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag group <create|add|remove|grant> ..."));
          return true;
       }
 
@@ -168,78 +169,78 @@ public final class TagCommand implements CommandExecutor, TabCompleter {
       return switch (action) {
          case "create" -> {
             if (args.length < 3) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag group create <tag-group-id>"));
+               sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag group create <tag-group-id>"));
                yield true;
             }
             String groupId = args[2].toLowerCase(Locale.ROOT);
             if (!groupId.matches("[a-z0-9_-]+")) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Group id must use lowercase letters, numbers, underscores, or hyphens."));
+               sender.sendMessage(LegacyColors.color("#FF5555Group id must use lowercase letters, numbers, underscores, or hyphens."));
                yield true;
             }
             if (manager.groupExists(groupId)) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555A group with that id already exists."));
+               sender.sendMessage(LegacyColors.color("#FF5555A group with that id already exists."));
                yield true;
             }
             if (manager.createGroup(groupId)) {
-               sender.sendMessage(KoOKKo0K.color("#00FC88Created tag group &f" + groupId));
+               sender.sendMessage(LegacyColors.color("#00FC88Created tag group &f" + groupId));
             } else {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Failed to create tag group."));
+               sender.sendMessage(LegacyColors.color("#FF5555Failed to create tag group."));
             }
             yield true;
          }
          case "add", "remove" -> {
             if (args.length < 4) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag group " + action + " <tag-group-id> <tag-id>"));
+               sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag group " + action + " <tag-group-id> <tag-id>"));
                yield true;
             }
             String groupId = args[2].toLowerCase(Locale.ROOT);
             String tagId = args[3].toLowerCase(Locale.ROOT);
             if (!manager.groupExists(groupId)) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag group."));
+               sender.sendMessage(LegacyColors.color("#FF5555Unknown tag group."));
                yield true;
             }
             if (!manager.tagExists(tagId)) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag id."));
+               sender.sendMessage(LegacyColors.color("#FF5555Unknown tag id."));
                yield true;
             }
             boolean success = action.equals("add")
                ? manager.addTagToGroup(groupId, tagId)
                : manager.removeTagFromGroup(groupId, tagId);
             if (success) {
-               sender.sendMessage(KoOKKo0K.color("#00FC88" + (action.equals("add") ? "Added" : "Removed") + " tag &f" + tagId + " #00FC88"
+               sender.sendMessage(LegacyColors.color("#00FC88" + (action.equals("add") ? "Added" : "Removed") + " tag &f" + tagId + " #00FC88"
                   + (action.equals("add") ? "to" : "from") + " group &f" + groupId));
             } else {
-               sender.sendMessage(KoOKKo0K.color("#FFAA00No change made (tag may already be " + (action.equals("add") ? "in" : "absent from") + " that group)."));
+               sender.sendMessage(LegacyColors.color("#FFAA00No change made (tag may already be " + (action.equals("add") ? "in" : "absent from") + " that group)."));
             }
             yield true;
          }
          case "grant" -> {
             if (args.length < 4) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Usage: /tag group grant <player> <tag-group-id>"));
+               sender.sendMessage(LegacyColors.color("#FF5555Usage: /tag group grant <player> <tag-group-id>"));
                yield true;
             }
             OfflinePlayer target = Bukkit.getOfflinePlayer(args[2]);
             if (!target.hasPlayedBefore() && !target.isOnline()) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Player not found."));
+               sender.sendMessage(LegacyColors.color("#FF5555Player not found."));
                yield true;
             }
             String groupId = args[3].toLowerCase(Locale.ROOT);
             if (!manager.groupExists(groupId)) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag group."));
+               sender.sendMessage(LegacyColors.color("#FF5555Unknown tag group."));
                yield true;
             }
             int granted = manager.grantGroup(target.getUniqueId(), groupId);
             if (granted == 0) {
-               sender.sendMessage(KoOKKo0K.color("#FF5555Unknown tag group."));
+               sender.sendMessage(LegacyColors.color("#FF5555Unknown tag group."));
             } else if (granted == -2) {
-               sender.sendMessage(KoOKKo0K.color("#FFAA00That group has no tags to grant."));
+               sender.sendMessage(LegacyColors.color("#FFAA00That group has no tags to grant."));
             } else if (granted > 0) {
-               sender.sendMessage(KoOKKo0K.color("#00FC88Granted &f" + granted + " #00FC88tag(s) from group &f" + groupId + " #00FC88to &f" + target.getName()));
+               sender.sendMessage(LegacyColors.color("#00FC88Granted &f" + granted + " #00FC88tag(s) from group &f" + groupId + " #00FC88to &f" + target.getName()));
                if (target.isOnline() && target.getPlayer() != null) {
-                  target.getPlayer().sendMessage(KoOKKo0K.color("#00FC88You received new chat tags. Use &f/tags #00FC88to equip one."));
+                  target.getPlayer().sendMessage(LegacyColors.color("#00FC88You received new chat tags. Use &f/tags #00FC88to equip one."));
                }
             } else {
-               sender.sendMessage(KoOKKo0K.color("#FFAA00That player already has all tags from that group."));
+               sender.sendMessage(LegacyColors.color("#FFAA00That player already has all tags from that group."));
             }
             yield true;
          }
@@ -263,14 +264,14 @@ public final class TagCommand implements CommandExecutor, TabCompleter {
    }
 
    private void sendUsage(CommandSender sender) {
-      sender.sendMessage(KoOKKo0K.color("#FF5555Tag admin commands:"));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag create <tag-id> \"<tag display>\""));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag set <tag-id> \"<tag display>\""));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag remove <tag-id>"));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag grant <player> <tag-id>"));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag group create <tag-group-id>"));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag group add|remove <tag-group-id> <tag-id>"));
-      sender.sendMessage(KoOKKo0K.color("#AAAAAA/tag group grant <player> <tag-group-id>"));
+      sender.sendMessage(LegacyColors.color("#FF5555Tag admin commands:"));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag create <tag-id> \"<tag display>\""));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag set <tag-id> \"<tag display>\""));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag remove <tag-id>"));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag grant <player> <tag-id>"));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag group create <tag-group-id>"));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag group add|remove <tag-group-id> <tag-id>"));
+      sender.sendMessage(LegacyColors.color("#AAAAAA/tag group grant <player> <tag-group-id>"));
    }
 
    @Override

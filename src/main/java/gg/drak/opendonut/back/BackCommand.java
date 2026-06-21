@@ -1,5 +1,6 @@
 package gg.drak.opendonut.back;
 
+import gg.drak.opendonut.util.LegacyColors;
 import org.bukkit.Location;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -65,7 +66,7 @@ public final class BackCommand implements CommandExecutor {
       try {
          return oOo0o0o0KoOK.get(key, fallback);
       } catch (Throwable ignored) {
-         return KoOKKo0K.color(fallback);
+         return LegacyColors.color(fallback);
       }
    }
 }

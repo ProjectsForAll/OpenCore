@@ -1,5 +1,6 @@
 package gg.drak.opendonut.inventorybackup;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Collections;
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -28,22 +29,22 @@ public final class InventoryBackupCommand implements CommandExecutor, TabComplet
       }
 
       if (!admin.hasPermission(PERMISSION)) {
-         admin.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to do this."));
+         admin.sendMessage(LegacyColors.color("#FF5555You don't have permission to do this."));
          return true;
       }
 
       if (args.length < 2 || !args[0].equalsIgnoreCase("restore")) {
-         admin.sendMessage(KoOKKo0K.color("#FF5555Usage: /donutinvs restore <player>"));
+         admin.sendMessage(LegacyColors.color("#FF5555Usage: /donutinvs restore <player>"));
          return true;
       }
 
       if (!service.isEnabled()) {
-         admin.sendMessage(KoOKKo0K.color("#FF5555Inventory backup saving is disabled — only existing snapshots can be restored."));
+         admin.sendMessage(LegacyColors.color("#FF5555Inventory backup saving is disabled — only existing snapshots can be restored."));
       }
 
       Player target = Bukkit.getPlayer(args[1]);
       if (target == null || !target.isOnline()) {
-         admin.sendMessage(KoOKKo0K.color("#FF5555Player not found."));
+         admin.sendMessage(LegacyColors.color("#FF5555Player not found."));
          return true;
       }
 

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.tags;
 
+import gg.drak.opendonut.util.LegacyColors;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -28,7 +29,7 @@ public final class TagsGuiListener implements Listener {
       TagManager manager = TagManager.getInstance();
       if (rawSlot == gui.getClearSlot()) {
          manager.clearActiveTag(player);
-         player.sendMessage(KoOKKo0K.color("#00FC88Your chat tag has been cleared."));
+         player.sendMessage(LegacyColors.color("#00FC88Your chat tag has been cleared."));
          new TagsGui(player).open();
          return;
       }
@@ -40,10 +41,10 @@ public final class TagsGuiListener implements Listener {
 
       if (manager.setActiveTag(player, tagId)) {
          String display = manager.getDisplay(tagId);
-         player.sendMessage(KoOKKo0K.color("#00FC88Active tag set to " + KoOKKo0K.color(display == null ? tagId : display)));
+         player.sendMessage(LegacyColors.color("#00FC88Active tag set to " + LegacyColors.color(display == null ? tagId : display)));
          new TagsGui(player).open();
       } else {
-         player.sendMessage(KoOKKo0K.color("#FF5555You no longer have access to that tag."));
+         player.sendMessage(LegacyColors.color("#FF5555You no longer have access to that tag."));
       }
    }
 }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.shop;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorMenus;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -51,7 +52,7 @@ public final class ShopEditorGui implements InventoryHolder {
    }
 
    public void openShopList() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, KoOKKo0K.color("#FFED6A&lShop Editor"));
+      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lShop Editor"));
       this.editableSlots.clear();
       this.listSlots.clear();
 
@@ -91,7 +92,7 @@ public final class ShopEditorGui implements InventoryHolder {
    public void openShopLayout() {
       this.layoutSize = ShopYamlStore.getShopSize(this.shopId);
       int backSlot = ShopYamlStore.getBackSlot(this.shopId);
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, KoOKKo0K.color("#FFED6A&lShop: " + this.shopId));
+      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lShop: " + this.shopId));
       this.editableSlots.clear();
       this.listSlots.clear();
 
@@ -143,7 +144,7 @@ public final class ShopEditorGui implements InventoryHolder {
    }
 
    public void openProductOptions() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_OPTIONS, KoOKKo0K.color("#FFED6A&lProduct Options"));
+      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_OPTIONS, LegacyColors.color("#FFED6A&lProduct Options"));
       this.editableSlots.clear();
       this.listSlots.clear();
 
@@ -152,7 +153,7 @@ public final class ShopEditorGui implements InventoryHolder {
 
       ShopYamlStore.ShopItemEntry entry = ShopYamlStore.getItemBySlot(this.shopId, this.productSlot);
       if (entry == null) {
-         this.player.sendMessage(KoOKKo0K.color("#ff6a6aNo product in that slot."));
+         this.player.sendMessage(LegacyColors.color("#ff6a6aNo product in that slot."));
          ShopEditorGui.shopLayout(this.player, this.shopId).openShopLayout();
          return;
       }
@@ -211,13 +212,13 @@ public final class ShopEditorGui implements InventoryHolder {
       icon.setAmount(Math.max(1, Math.min(entry.amount(), icon.getMaxStackSize())));
       ItemMeta meta = icon.getItemMeta();
       if (meta != null) {
-         meta.setDisplayName(KoOKKo0K.color(entry.displayName() == null ? "#FFFFFF" + entry.key() : entry.displayName()));
+         meta.setDisplayName(LegacyColors.color(entry.displayName() == null ? "#FFFFFF" + entry.key() : entry.displayName()));
          meta.setLore(List.of(
-            KoOKKo0K.color("#bdc8c9Slot: #ffed6a" + entry.slot()),
-            KoOKKo0K.color("#bdc8c9Price: #bbff6a" + entry.price()),
+            LegacyColors.color("#bdc8c9Slot: #ffed6a" + entry.slot()),
+            LegacyColors.color("#bdc8c9Price: #bbff6a" + entry.price()),
             entry.giveCommand() == null
-               ? KoOKKo0K.color("#bdc8c9Drag to replace, right-click for options")
-               : KoOKKo0K.color("#bdc8c9Command: #ffed6a" + entry.giveCommand())
+               ? LegacyColors.color("#bdc8c9Drag to replace, right-click for options")
+               : LegacyColors.color("#bdc8c9Command: #ffed6a" + entry.giveCommand())
          ));
          icon.setItemMeta(meta);
       }

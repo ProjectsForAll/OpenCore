@@ -1,5 +1,6 @@
 package gg.drak.opendonut.cmi;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,7 @@ public final class CmiHomesGui implements InventoryHolder {
    public CmiHomesGui(Player viewer, String targetName, List<CmiHome> homes) {
       this.viewer = viewer;
       this.targetName = targetName;
-      String title = KoOKKo0K.color("#37A2FFCMI Homes: #FFFFFF" + targetName);
+      String title = LegacyColors.color("#37A2FFCMI Homes: #FFFFFF" + targetName);
       this.inventory = Bukkit.createInventory(this, 54, title);
       populate(homes);
    }
@@ -42,9 +43,9 @@ public final class CmiHomesGui implements InventoryHolder {
          ItemStack empty = new ItemStack(Material.BARRIER);
          ItemMeta meta = empty.getItemMeta();
          if (meta != null) {
-            meta.setDisplayName(KoOKKo0K.color("#FF5555No CMI homes"));
+            meta.setDisplayName(LegacyColors.color("#FF5555No CMI homes"));
             meta.setLore(List.of(
-               KoOKKo0K.color("#AAAAAA" + targetName + " has no homes in the CMI database.")
+               LegacyColors.color("#AAAAAA" + targetName + " has no homes in the CMI database.")
             ));
             empty.setItemMeta(meta);
          }
@@ -63,16 +64,16 @@ public final class CmiHomesGui implements InventoryHolder {
          ItemMeta meta = item.getItemMeta();
          if (meta != null) {
             String displayName = home.isBedHome()
-               ? KoOKKo0K.color("#FF5555Bed Home")
-               : KoOKKo0K.color("#37A2FF" + home.name());
+               ? LegacyColors.color("#FF5555Bed Home")
+               : LegacyColors.color("#37A2FF" + home.name());
             meta.setDisplayName(displayName);
             meta.setLore(List.of(
-               KoOKKo0K.color("#AAAAAAWorld: #FFFFFF" + home.worldName()),
-               KoOKKo0K.color("#AAAAAAX: #FFFFFF" + formatCoord(home.x())),
-               KoOKKo0K.color("#AAAAAAY: #FFFFFF" + formatCoord(home.y())),
-               KoOKKo0K.color("#AAAAAAZ: #FFFFFF" + formatCoord(home.z())),
+               LegacyColors.color("#AAAAAAWorld: #FFFFFF" + home.worldName()),
+               LegacyColors.color("#AAAAAAX: #FFFFFF" + formatCoord(home.x())),
+               LegacyColors.color("#AAAAAAY: #FFFFFF" + formatCoord(home.y())),
+               LegacyColors.color("#AAAAAAZ: #FFFFFF" + formatCoord(home.z())),
                "",
-               KoOKKo0K.color("#00FC88Click #FFFFFF→ teleport here")
+               LegacyColors.color("#00FC88Click #FFFFFF→ teleport here")
             ));
             item.setItemMeta(meta);
          }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.trash;
 
+import gg.drak.opendonut.util.LegacyColors;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -16,11 +17,11 @@ public final class TrashCommand implements CommandExecutor, TabCompleter {
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission(PERMISSION)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555You don't have permission to use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return true;
       }
       if (!(sender instanceof Player player)) {
-         sender.sendMessage(KoOKKo0K.color("#FF5555Only players can use this command."));
+         sender.sendMessage(LegacyColors.color("#FF5555Only players can use this command."));
          return true;
       }
 

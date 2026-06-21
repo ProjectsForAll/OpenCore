@@ -1,5 +1,6 @@
 package gg.drak.opendonut.display;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.DonutSMPCore;
 import me.clip.placeholderapi.PlaceholderAPI;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -98,6 +99,6 @@ public final class ConnectionMessageListener implements Listener {
             resolved = resolved.replace("%opendonut_user_nickname%", nickManager.getNicknameOrName(player));
          }
       }
-      return KoOKKo0K.color(resolved);
+      return LegacyColors.color(resolved);
    }
 }

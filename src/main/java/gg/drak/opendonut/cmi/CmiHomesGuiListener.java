@@ -1,5 +1,6 @@
 package gg.drak.opendonut.cmi;
 
+import gg.drak.opendonut.util.LegacyColors;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -38,12 +39,12 @@ public final class CmiHomesGuiListener implements Listener {
 
       var location = home.toLocation();
       if (location == null || location.getWorld() == null) {
-         player.sendMessage(KoOKKo0K.color("#FF5555That home world is not loaded on this server."));
+         player.sendMessage(LegacyColors.color("#FF5555That home world is not loaded on this server."));
          return;
       }
 
       oOKoOoOK.getInstance().teleportAsync(player, location);
-      player.sendMessage(KoOKKo0K.color(
+      player.sendMessage(LegacyColors.color(
          "#00FC88Teleported to #FFFFFF" + (home.isBedHome() ? "bed home" : home.name())
             + " #00FC88in #FFFFFF" + home.worldName()
             + " #00FC88(" + formatCoord(home.x()) + ", " + formatCoord(home.y()) + ", " + formatCoord(home.z()) + ")"

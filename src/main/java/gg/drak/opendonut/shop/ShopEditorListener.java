@@ -1,5 +1,6 @@
 package gg.drak.opendonut.shop;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorDragDrop;
 import gg.drak.opendonut.editor.EditorMenus;
 import gg.drak.opendonut.util.ChatPromptManager;
@@ -67,7 +68,7 @@ public final class ShopEditorListener implements Listener {
             ChatPromptManager.getInstance().cancel(player);
             new ShopEditorGui(player).openShopList();
          } else if (rawSlot == EditorMenus.CREATE_SLOT) {
-            player.sendMessage(KoOKKo0K.color("#FFED6A&lDrag an item into a shop slot to add it."));
+            player.sendMessage(LegacyColors.color("#FFED6A&lDrag an item into a shop slot to add it."));
          }
          return;
       }
@@ -158,7 +159,7 @@ public final class ShopEditorListener implements Listener {
                double price = Double.parseDouble(input);
                this.saveProduct(player, gui, slot, item, price, null, existing == null ? null : existing.key());
             } catch (NumberFormatException exception) {
-               player.sendMessage(KoOKKo0K.color("#ff6a6aInvalid price."));
+               player.sendMessage(LegacyColors.color("#ff6a6aInvalid price."));
                ShopEditorGui.shopLayout(player, gui.getShopId()).openShopLayout();
             }
          }
@@ -184,10 +185,10 @@ public final class ShopEditorListener implements Listener {
          );
          ShopYamlStore.saveItem(gui.getShopId(), entry);
          ShopYamlStore.reloadRuntimeShop();
-         player.sendMessage(KoOKKo0K.color("#bbff6aSaved product #ffed6a" + key + "#bbff6a in slot #ffed6a" + slot + "#bbff6a."));
+         player.sendMessage(LegacyColors.color("#bbff6aSaved product #ffed6a" + key + "#bbff6a in slot #ffed6a" + slot + "#bbff6a."));
          ShopEditorGui.shopLayout(player, gui.getShopId()).openShopLayout();
       } catch (IOException exception) {
-         player.sendMessage(KoOKKo0K.color("#ff6a6aFailed to save product: " + exception.getMessage()));
+         player.sendMessage(LegacyColors.color("#ff6a6aFailed to save product: " + exception.getMessage()));
       }
    }
 
@@ -213,7 +214,7 @@ public final class ShopEditorListener implements Listener {
                   double price = Double.parseDouble(input);
                   this.saveUpdatedEntry(player, gui, entry.withPrice(price));
                } catch (NumberFormatException exception) {
-                  player.sendMessage(KoOKKo0K.color("#ff6a6aInvalid price."));
+                  player.sendMessage(LegacyColors.color("#ff6a6aInvalid price."));
                   ShopEditorGui.productOptions(player, gui.getShopId(), gui.getProductSlot()).openProductOptions();
                }
             }
@@ -238,10 +239,10 @@ public final class ShopEditorListener implements Listener {
          try {
             ShopYamlStore.removeItem(gui.getShopId(), entry.key());
             ShopYamlStore.reloadRuntimeShop();
-            player.sendMessage(KoOKKo0K.color("#ff6a6aDeleted product #ffed6a" + entry.key() + "#ff6a6a."));
+            player.sendMessage(LegacyColors.color("#ff6a6aDeleted product #ffed6a" + entry.key() + "#ff6a6a."));
             ShopEditorGui.shopLayout(player, gui.getShopId()).openShopLayout();
          } catch (IOException exception) {
-            player.sendMessage(KoOKKo0K.color("#ff6a6aFailed to delete product: " + exception.getMessage()));
+            player.sendMessage(LegacyColors.color("#ff6a6aFailed to delete product: " + exception.getMessage()));
          }
       }
    }
@@ -250,10 +251,10 @@ public final class ShopEditorListener implements Listener {
       try {
          ShopYamlStore.saveItem(gui.getShopId(), entry);
          ShopYamlStore.reloadRuntimeShop();
-         player.sendMessage(KoOKKo0K.color("#bbff6aUpdated product #ffed6a" + entry.key() + "#bbff6a."));
+         player.sendMessage(LegacyColors.color("#bbff6aUpdated product #ffed6a" + entry.key() + "#bbff6a."));
          ShopEditorGui.productOptions(player, gui.getShopId(), gui.getProductSlot()).openProductOptions();
       } catch (IOException exception) {
-         player.sendMessage(KoOKKo0K.color("#ff6a6aFailed to save product: " + exception.getMessage()));
+         player.sendMessage(LegacyColors.color("#ff6a6aFailed to save product: " + exception.getMessage()));
       }
    }
 }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.msg;
 
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
@@ -156,7 +157,7 @@ public final class MsgManager {
       try {
          return oOo0o0o0KoOK.get(key, fallback);
       } catch (Throwable ignored) {
-         return KoOKKo0K.color(fallback);
+         return LegacyColors.color(fallback);
       }
    }
 }

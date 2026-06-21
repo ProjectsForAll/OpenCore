@@ -1,5 +1,6 @@
 package gg.drak.opendonut.crates;
 
+import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorDragDrop;
 import gg.drak.opendonut.editor.EditorMenus;
 import gg.drak.opendonut.util.ChatPromptManager;
@@ -66,7 +67,7 @@ public final class CrateEditorListener implements Listener {
             ChatPromptManager.getInstance().cancel(player);
             new CrateEditorGui(player).openTypeList();
          } else if (rawSlot == EditorMenus.CREATE_SLOT) {
-            player.sendMessage(KoOKKo0K.color("#FFED6A&lDrag an item into slots 0-26 to set rewards."));
+            player.sendMessage(LegacyColors.color("#FFED6A&lDrag an item into slots 0-26 to set rewards."));
          }
          return;
       }
@@ -146,7 +147,7 @@ public final class CrateEditorListener implements Listener {
       CrateRewardConfig config = CrateRewardConfig.getOrCreate(gui.getCrateType());
       Map<String, Object> values = RewardItemSerializer.toRewardMap(item);
       config.saveSlot(slot, values);
-      player.sendMessage(KoOKKo0K.color("#bbff6aSaved reward slot #ffed6a" + slot + "#bbff6a."));
+      player.sendMessage(LegacyColors.color("#bbff6aSaved reward slot #ffed6a" + slot + "#bbff6a."));
       gui.refresh();
    }
 
@@ -166,7 +167,7 @@ public final class CrateEditorListener implements Listener {
                } else {
                   config.setCommand(gui.getRewardSlot(), input);
                }
-               player.sendMessage(KoOKKo0K.color("#bbff6aCommand reward updated."));
+               player.sendMessage(LegacyColors.color("#bbff6aCommand reward updated."));
                CrateEditorGui.rewardOptions(player, gui.getCrateType(), gui.getRewardSlot()).openRewardOptions();
             }
          );
@@ -176,7 +177,7 @@ public final class CrateEditorListener implements Listener {
       if (rawSlot == EditorMenus.OPTIONS_DELETE_SLOT || click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
          config.clearSlot(gui.getRewardSlot());
          config.setCommand(gui.getRewardSlot(), null);
-         player.sendMessage(KoOKKo0K.color("#ff6a6aReset slot #ffed6a" + gui.getRewardSlot() + "#ff6a6a."));
+         player.sendMessage(LegacyColors.color("#ff6a6aReset slot #ffed6a" + gui.getRewardSlot() + "#ff6a6a."));
          CrateEditorGui.rewardLayout(player, gui.getCrateType()).openRewardLayout();
       }
    }
