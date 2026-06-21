@@ -375,7 +375,7 @@ inventory-backup:
   # Maximum snapshots kept per player (oldest are deleted).
   max-snapshots-per-player: 100
   # If non-empty, ONLY these worlds are tracked. If empty, all worlds except blacklist are tracked.
-  world-whitelist: []
+  # world-whitelist: (leave unset for all worlds)
   world-blacklist:
     - spawn
     - lobby
@@ -452,9 +452,7 @@ respawn-rtp:
   # 8 is a good default.
   pool-size: 8
   # World whitelist - if not empty, only deaths in these worlds trigger RTP
-  # Leave empty to allow all worlds
-  world-whitelist: []
-  # World blacklist - deaths in these worlds will NOT trigger RTP
+  # Leave unset to allow all worlds
   world-blacklist:
     - "spawn"
     - "lobby"
@@ -539,7 +537,7 @@ border-bridge:
   target-server: ""
   trigger-distance: 2.0
   cooldown-seconds: 5
-  enabled-worlds: []
+  # enabled-worlds: (leave unset for all worlds)
   bypass-permission: "donutsmpcore.borderbridge.bypass"
   respect-combat-tag: true
 

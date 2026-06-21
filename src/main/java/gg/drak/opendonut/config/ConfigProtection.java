@@ -2,11 +2,16 @@ package gg.drak.opendonut.config;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.logging.Level;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -65,7 +70,7 @@ public final class ConfigProtection {
          return saved;
       }
 
-      YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
+      YamlConfiguration config = loadConfigurationSafely(plugin, configFile);
       for (String section : PROTECTED_SECTIONS) {
          ConfigurationSection configurationSection = config.getConfigurationSection(section);
          if (configurationSection != null) {
@@ -96,7 +101,12 @@ public final class ConfigProtection {
       }
 
       File configFile = new File(plugin.getDataFolder(), CONFIG_FILE);
-      YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
+      YamlConfiguration config = loadConfigurationSafely(plugin, configFile);
+      if (!configFile.exists() || config.getKeys(false).isEmpty()) {
+         plugin.getLogger().warning("[Config] config.yml was missing or invalid after update — restoring jar defaults.");
+         config = loadDefaultConfiguration(plugin);
+      }
+
       for (Map.Entry<String, Object> entry : savedSections.entrySet()) {
          config.set(entry.getKey(), entry.getValue());
       }
@@ -107,5 +117,37 @@ public final class ConfigProtection {
       } catch (IOException exception) {
          plugin.getLogger().severe("[Config] Failed to restore protected config sections: " + exception.getMessage());
       }
+   }
+
+   private static YamlConfiguration loadConfigurationSafely(JavaPlugin plugin, File configFile) {
+      YamlConfiguration config = new YamlConfiguration();
+      if (!configFile.exists()) {
+         return config;
+      }
+
+      try {
+         config.load(configFile);
+         return config;
+      } catch (IOException | InvalidConfigurationException exception) {
+         plugin.getLogger().log(
+            Level.WARNING,
+            "[Config] Could not parse " + configFile.getPath() + ": " + exception.getMessage()
+         );
+         return new YamlConfiguration();
+      }
+   }
+
+   private static YamlConfiguration loadDefaultConfiguration(JavaPlugin plugin) {
+      YamlConfiguration config = new YamlConfiguration();
+      try (InputStream stream = plugin.getResource(CONFIG_FILE)) {
+         if (stream == null) {
+            plugin.getLogger().warning("[Config] Default " + CONFIG_FILE + " missing from plugin jar.");
+            return config;
+         }
+         config.load(new InputStreamReader(stream, StandardCharsets.UTF_8));
+      } catch (IOException | InvalidConfigurationException exception) {
+         plugin.getLogger().log(Level.SEVERE, "[Config] Failed to load default " + CONFIG_FILE, exception);
+      }
+      return config;
    }
 }
