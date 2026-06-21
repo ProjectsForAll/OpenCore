@@ -37,6 +37,7 @@ import gg.drak.opendonut.display.DisplayBootstrap;
 import gg.drak.opendonut.alias.AliasCommands;
 import gg.drak.opendonut.back.BackCommands;
 import gg.drak.opendonut.trash.TrashCommands;
+import gg.drak.opendonut.enderchest.EnderChestCommands;
 import gg.drak.opendonut.cmi.CmiHomesBootstrap;
 import gg.drak.opendonut.worth.WorthReflectionCompat;
 import gg.drak.opendonut.inventorybackup.InventoryBackupBootstrap;
@@ -1563,6 +1564,7 @@ public final class DonutSMPCore extends JavaPlugin {
       this.getServer().getPluginManager().registerEvents(new DoubleJumpListener(this), this);
       TagCommands.register(this);
       TrashCommands.register(this);
+      EnderChestCommands.register(this);
       AliasCommands.register(this);
       DisplayBootstrap.register(this);
       this.getCommand("wipe").setExecutor(new o0oOo0Ko0K());

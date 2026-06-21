@@ -362,6 +362,12 @@ commands:
     aliases: [ trash ]
     permission: donutsmpcore.trash.use
     permission-message: "&cNo permission!"
+  enderchest:
+    description: Open your ender chest
+    usage: /enderchest
+    aliases: [ ec, ender ]
+    permission: donutsmpcore.enderchest.use
+    permission-message: "&cNo permission!"
   i:
     description: Give yourself or another player items
     usage: /i <item> [amount] [player]
@@ -464,6 +470,9 @@ permissions:
   donutsmpcore.trash.use:
     description: Use /trashcan to dispose items
     default: false
+  donutsmpcore.enderchest.use:
+    description: Open your ender chest with /ec, /ender, or /enderchest
+    default: true
   donutalias.admin:
     description: Manage custom aliases with /aliaseditor
     default: false
