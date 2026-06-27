@@ -24,9 +24,15 @@ public final class AliasRepository {
             + "alias_name VARCHAR(64) PRIMARY KEY,"
             + "permission_node VARCHAR(128),"
             + "tab_completes TEXT,"
-            + "add_tab TINYINT NOT NULL DEFAULT 0"
+            + "add_tab TINYINT NOT NULL DEFAULT 0,"
+            + "requires_perm TINYINT NOT NULL DEFAULT 0,"
+            + "tab_complete TINYINT NOT NULL DEFAULT 1,"
+            + "exact_match TINYINT NOT NULL DEFAULT 0"
             + ")"
       );
+      this.execute("ALTER TABLE donut_custom_aliases ADD COLUMN requires_perm TINYINT NOT NULL DEFAULT 0");
+      this.execute("ALTER TABLE donut_custom_aliases ADD COLUMN tab_complete TINYINT NOT NULL DEFAULT 1");
+      this.execute("ALTER TABLE donut_custom_aliases ADD COLUMN exact_match TINYINT NOT NULL DEFAULT 0");
       this.execute(
          "CREATE TABLE IF NOT EXISTS donut_custom_alias_commands ("
             + "alias_name VARCHAR(64) NOT NULL,"
@@ -55,7 +61,7 @@ public final class AliasRepository {
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT alias_name, permission_node, tab_completes, add_tab FROM donut_custom_aliases ORDER BY alias_name"
+            "SELECT alias_name, permission_node, tab_completes, add_tab, requires_perm, tab_complete, exact_match FROM donut_custom_aliases ORDER BY alias_name"
          );
          ResultSet result = statement.executeQuery()
       ) {
@@ -65,6 +71,9 @@ public final class AliasRepository {
                aliasName,
                CustomAlias.builder(aliasName)
                   .permission(result.getString("permission_node"))
+                  .requiresPerm(readBooleanColumn(result, "requires_perm"))
+                  .tabComplete(readBooleanColumn(result, "tab_complete", true))
+                  .exact(readBooleanColumn(result, "exact_match"))
                   .tabCompletes(parseTabCompletes(result.getString("tab_completes")))
                   .addTab(result.getInt("add_tab") == 1)
             );
@@ -126,12 +135,15 @@ public final class AliasRepository {
             this.deleteAliasInternal(connection, aliasName);
 
             try (PreparedStatement statement = connection.prepareStatement(
-               "INSERT INTO donut_custom_aliases (alias_name, permission_node, tab_completes, add_tab) VALUES (?, ?, ?, ?)"
+               "INSERT INTO donut_custom_aliases (alias_name, permission_node, tab_completes, add_tab, requires_perm, tab_complete, exact_match) VALUES (?, ?, ?, ?, ?, ?, ?)"
             )) {
                statement.setString(1, aliasName);
                statement.setString(2, alias.permission());
                statement.setString(3, serializeTabCompletes(alias.tabCompletes()));
                statement.setInt(4, alias.addTab() ? 1 : 0);
+               statement.setInt(5, alias.requiresPerm() ? 1 : 0);
+               statement.setInt(6, alias.tabComplete() ? 1 : 0);
+               statement.setInt(7, alias.exact() ? 1 : 0);
                statement.executeUpdate();
             }
 
@@ -205,6 +217,18 @@ public final class AliasRepository {
          }
       }
       return result;
+   }
+
+   private static boolean readBooleanColumn(ResultSet result, String column) throws SQLException {
+      return readBooleanColumn(result, column, false);
+   }
+
+   private static boolean readBooleanColumn(ResultSet result, String column, boolean defaultValue) throws SQLException {
+      try {
+         return result.getInt(column) == 1;
+      } catch (SQLException exception) {
+         return defaultValue;
+      }
    }
 
    private static String serializeTabCompletes(List<String> tabCompletes) {

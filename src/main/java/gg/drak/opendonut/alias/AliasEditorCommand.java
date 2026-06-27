@@ -6,13 +6,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
 
 public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
    private static final String PERMISSION = "donutalias.admin";
@@ -31,223 +29,336 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 0) {
+         return openList(sender, 1);
+      }
+
+      if (args.length == 1) {
+         Integer page = tryParsePage(args[0]);
+         if (page != null) {
+            return openList(sender, page);
+         }
+         if ("add".equalsIgnoreCase(args[0])) {
+            return beginAddAlias(sender);
+         }
+         if ("reload".equalsIgnoreCase(args[0])) {
+            manager.reloadFromDatabase();
+            sender.sendMessage(LegacyColors.color("#00FC88Reloaded custom aliases from the database."));
+            return true;
+         }
+         if ("list".equalsIgnoreCase(args[0])) {
+            sendTextList(sender, manager);
+            return true;
+         }
+         CustomAlias alias = AliasEditorChatGui.resolveAlias(args[0]);
+         if (alias != null && sender instanceof Player player) {
+            AliasEditorChatGui.openCommands(player, alias);
+            return true;
+         }
+      }
+
+      if (args.length >= 1 && "add".equalsIgnoreCase(args[0])) {
+         return createAlias(sender, manager, joinArgs(args, 1));
+      }
+
+      if (args.length >= 2 && "new".equalsIgnoreCase(args[0])
+         && !"commands".equalsIgnoreCase(args[1])
+         && !"remove".equalsIgnoreCase(args[1])) {
+         return handleQuickNew(sender, manager, joinArgs(args, 1));
+      }
+
+      CustomAlias alias = args.length > 0 ? AliasEditorChatGui.resolveAlias(args[0]) : null;
+      if (alias == null) {
+         sendUsage(sender);
+         return true;
+      }
+
+      String token = AliasEditorMessages.aliasCommandToken(alias.name());
+      if (args.length == 1) {
          if (sender instanceof Player player) {
-            new AliasEditorGui(player).openList();
-         } else {
-            sendList(sender, manager);
+            AliasEditorChatGui.openCommands(player, alias);
          }
          return true;
       }
 
-      String sub = args[0].toLowerCase(Locale.ROOT);
-      return switch (sub) {
-         case "new" -> handleNew(sender, manager, args);
-         case "remove", "delete" -> handleRemove(sender, manager, args);
-         case "reload" -> {
-            manager.reloadFromDatabase();
-            sender.sendMessage(LegacyColors.color("#00FC88Reloaded custom aliases from the database."));
-            yield true;
-         }
-         case "list" -> {
-            sendList(sender, manager);
-            yield true;
-         }
-         case "addcmd" -> handleAddCommand(sender, manager, args);
-         case "setperm" -> handleSetPermission(sender, manager, args);
-         case "settab" -> handleSetTab(sender, manager, args);
-         default -> {
+      return switch (args[1].toLowerCase(Locale.ROOT)) {
+         case "commands" -> {
             if (sender instanceof Player player) {
-               CustomAlias alias = manager.getAlias(sub);
-               if (alias != null) {
-                  new AliasEditorGui(player, alias).openCommands();
-                  yield true;
+               AliasEditorChatGui.openCommands(player, alias);
+            }
+            yield true;
+         }
+         case "customtab" -> handleCustomTab(sender, manager, alias, token, args);
+         case "file" -> {
+            if (sender instanceof Player player) {
+               player.sendMessage(LegacyColors.color("#AAAAAACurrent destination: database"));
+               AliasEditorChatGui.openCommands(player, alias);
+            } else {
+               sender.sendMessage(LegacyColors.color("Located at: database"));
+            }
+            yield true;
+         }
+         case "add" -> {
+            if (args.length >= 3) {
+               yield appendCommand(sender, manager, alias, joinArgs(args, 2));
+            }
+            if (sender instanceof Player player) {
+               AliasEditorChatGui.promptAddCommand(player, alias);
+            }
+            yield true;
+         }
+         case "remove" -> {
+            manager.deleteAlias(alias.name());
+            yield openList(sender, 1);
+         }
+         case "confirmdelete" -> {
+            if (sender instanceof Player player) {
+               AliasEditorChatGui.confirmDeleteAlias(player, alias);
+            }
+            yield true;
+         }
+         case "toggle" -> handleToggle(sender, manager, alias, args);
+         case "deleteline" -> {
+            if (args.length >= 3 && sender instanceof Player player) {
+               AliasEditorChatGui.confirmDeleteLine(player, alias, parseIndex(args[2]));
+            }
+            yield true;
+         }
+         case "removeline" -> removeCommandLine(sender, manager, alias, args);
+         case "moveup" -> moveCommandLine(sender, manager, alias, args, -1);
+         case "movedown" -> moveCommandLine(sender, manager, alias, args, 1);
+         case "editline" -> {
+            if (sender instanceof Player player && args.length >= 3) {
+               int index = parseIndex(args[2]);
+               List<String> commands = alias.editableCommands();
+               if (index >= 0 && index < commands.size()) {
+                  AliasEditorChatGui.promptEditCommand(player, alias, index, commands.get(index));
                }
             }
+            yield true;
+         }
+         case "setline" -> setCommandLine(sender, manager, alias, args);
+         default -> {
             sendUsage(sender);
             yield true;
          }
       };
    }
 
-   private boolean handleNew(CommandSender sender, AliasManager manager, String[] args) {
-      if (args.length < 2) {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor new <alias>-<command...> or /aliaseditor new <alias> <branch>-<command...>"));
+   private boolean handleCustomTab(CommandSender sender, AliasManager manager, CustomAlias alias, String token, String[] args) {
+      if (args.length >= 3) {
+         return switch (args[2].toLowerCase(Locale.ROOT)) {
+            case "add" -> {
+               if (args.length >= 4) {
+                  List<String> tabs = new ArrayList<>(alias.tabCompletes());
+                  tabs.add(joinArgs(args, 3));
+                  saveCustomTab(sender, manager, alias.toBuilder().tabCompletes(tabs).build());
+                  yield true;
+               }
+               if (sender instanceof Player player) {
+                  String prefix = AliasEditorMessages.commandRoot() + " " + token + " customtab add ";
+                  AliasEditorChatInput.getInstance().begin(player, prefix, message ->
+                     player.performCommand("aliaseditor " + token + " customtab add " + message));
+                  player.sendMessage(AliasEditorMessages.addInfo());
+               }
+               yield true;
+            }
+            case "deleteline" -> {
+               if (sender instanceof Player player && args.length >= 4) {
+                  AliasEditorChatGui.confirmDeleteTabLine(player, alias, parseIndex(args[3]));
+               }
+               yield true;
+            }
+            case "removeline" -> {
+               if (args.length >= 4) {
+                  int index = parseIndex(args[3]);
+                  List<String> tabs = new ArrayList<>(alias.tabCompletes());
+                  if (index >= 0 && index < tabs.size()) {
+                     tabs.remove(index);
+                     saveCustomTab(sender, manager, alias.toBuilder().tabCompletes(tabs).build());
+                  }
+               }
+               yield true;
+            }
+            default -> true;
+         };
+      }
+      if (sender instanceof Player player) {
+         AliasEditorChatGui.openCustomTab(player, alias);
+      }
+      return true;
+   }
+
+   private boolean handleToggle(CommandSender sender, AliasManager manager, CustomAlias alias, String[] args) {
+      if (args.length < 3) {
          return true;
       }
-
-      ParsedNewAlias parsed = parseNewAlias(args);
-      if (parsed == null) {
-         sender.sendMessage(LegacyColors.color("#FF5555Could not parse alias. Example: /aliaseditor new h-heal [playerName] $1-"));
-         return true;
-      }
-
-      CustomAlias existing = manager.getAlias(parsed.aliasName());
-      List<CustomAlias.Branch> branches = existing == null
-         ? new ArrayList<>()
-         : new ArrayList<>(existing.branches());
-
-      boolean replaced = false;
-      for (int i = 0; i < branches.size(); i++) {
-         CustomAlias.Branch branch = branches.get(i);
-         if (matchesBranchKey(branch.matchKey(), parsed.branchKey())) {
-            List<String> commands = new ArrayList<>(branch.commands());
-            commands.add(parsed.commandLine());
-            branches.set(i, new CustomAlias.Branch(branch.matchKey(), commands));
-            replaced = true;
-            break;
+      CustomAlias.Builder builder = alias.toBuilder();
+      switch (args[2].toLowerCase(Locale.ROOT)) {
+         case "perm" -> builder.requiresPerm(!alias.requiresPerm());
+         case "tab" -> builder.tabComplete(!alias.tabComplete());
+         case "addtab" -> builder.addTab(!alias.addTab());
+         case "exact" -> builder.exact(!alias.exact());
+         default -> {
+            return true;
          }
       }
-      if (!replaced) {
-         branches.add(new CustomAlias.Branch(parsed.branchKey(), List.of(parsed.commandLine())));
-      }
-
-      CustomAlias alias = CustomAlias.builder(parsed.aliasName())
-         .permission(existing == null ? null : existing.permission())
-         .tabCompletes(existing == null ? List.of() : existing.tabCompletes())
-         .addTab(existing != null && existing.addTab())
-         .branches(branches)
-         .build();
-
-      if (manager.saveAlias(alias)) {
-         sender.sendMessage(LegacyColors.color("#00FC88Saved alias #38C1FC/" + parsed.aliasName() + "#00FC88."));
-      } else {
-         sender.sendMessage(LegacyColors.color("#FF5555Failed to save alias."));
-      }
+      saveAlias(sender, manager, builder.build());
       return true;
    }
 
-   private boolean handleRemove(CommandSender sender, AliasManager manager, String[] args) {
-      if (args.length < 2) {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor remove <alias>"));
-         return true;
+   private boolean handleQuickNew(CommandSender sender, AliasManager manager, String joined) {
+      if (!joined.contains("-")) {
+         return false;
       }
-      if (manager.deleteAlias(args[1])) {
-         sender.sendMessage(LegacyColors.color("#00FC88Removed alias #38C1FC/" + args[1].toLowerCase(Locale.ROOT) + "#00FC88."));
-      } else {
-         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
-      }
-      return true;
-   }
-
-   private boolean handleAddCommand(CommandSender sender, AliasManager manager, String[] args) {
-      if (args.length < 3) {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor addcmd <alias> <command line>"));
-         return true;
-      }
-      String aliasName = args[1].toLowerCase(Locale.ROOT);
-      CustomAlias existing = manager.getAlias(aliasName);
-      if (existing == null) {
-         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
-         return true;
-      }
-
-      String commandLine = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-      List<CustomAlias.Branch> branches = new ArrayList<>(existing.branches());
-      if (branches.isEmpty()) {
-         branches.add(new CustomAlias.Branch("", List.of(commandLine)));
-      } else {
-         CustomAlias.Branch first = branches.get(0);
-         List<String> commands = new ArrayList<>(first.commands());
-         commands.add(commandLine);
-         branches.set(0, new CustomAlias.Branch(first.matchKey(), commands));
-      }
-
-      CustomAlias updated = CustomAlias.builder(aliasName)
-         .permission(existing.permission())
-         .tabCompletes(existing.tabCompletes())
-         .addTab(existing.addTab())
-         .branches(branches)
-         .build();
-      manager.saveAlias(updated);
-      sender.sendMessage(LegacyColors.color("#00FC88Added command to #38C1FC/" + aliasName + "#00FC88."));
-      return true;
-   }
-
-   private boolean handleSetPermission(CommandSender sender, AliasManager manager, String[] args) {
-      if (args.length < 3) {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor setperm <alias> <permission|none>"));
-         return true;
-      }
-      CustomAlias existing = manager.getAlias(args[1]);
-      if (existing == null) {
-         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
-         return true;
-      }
-      String permission = "none".equalsIgnoreCase(args[2]) ? null : args[2];
-      CustomAlias updated = CustomAlias.builder(existing.name())
-         .permission(permission)
-         .tabCompletes(existing.tabCompletes())
-         .addTab(existing.addTab())
-         .branches(existing.branches())
-         .build();
-      manager.saveAlias(updated);
-      sender.sendMessage(LegacyColors.color("#00FC88Updated permission for #38C1FC/" + existing.name() + "#00FC88."));
-      return true;
-   }
-
-   private boolean handleSetTab(CommandSender sender, AliasManager manager, String[] args) {
-      if (args.length < 3) {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor settab <alias> <tab line>"));
-         return true;
-      }
-      CustomAlias existing = manager.getAlias(args[1]);
-      if (existing == null) {
-         sender.sendMessage(LegacyColors.color("#FF5555Alias not found."));
-         return true;
-      }
-      String tabLine = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
-      List<String> tabs = new ArrayList<>(existing.tabCompletes());
-      tabs.add(tabLine);
-      CustomAlias updated = CustomAlias.builder(existing.name())
-         .permission(existing.permission())
-         .tabCompletes(tabs)
-         .addTab(existing.addTab())
-         .branches(existing.branches())
-         .build();
-      manager.saveAlias(updated);
-      sender.sendMessage(LegacyColors.color("#00FC88Added custom tab complete line."));
-      return true;
-   }
-
-   private static ParsedNewAlias parseNewAlias(String[] args) {
-      String joined = String.join(" ", Arrays.copyOfRange(args, 1, args.length)).trim();
       int dash = joined.indexOf('-');
-      if (dash <= 0) {
-         return null;
+      String aliasName = joined.substring(0, dash).trim();
+      String commandLine = joined.substring(dash + 1).trim();
+      if (aliasName.isBlank() || commandLine.isBlank()) {
+         return false;
       }
-
-      String aliasPart = joined.substring(0, dash).trim();
-      String remainder = joined.substring(dash + 1).trim();
-      if (remainder.isEmpty()) {
-         return null;
+      CustomAlias alias = CustomAlias.builder(aliasName.toLowerCase(Locale.ROOT))
+         .branches(CustomAlias.defaultBranch(List.of(commandLine)))
+         .build();
+      manager.saveAlias(alias);
+      if (sender instanceof Player player) {
+         AliasEditorChatGui.openCommands(player, alias);
       }
+      return true;
+   }
 
-      String aliasName;
-      String branchKey = "";
-      String commandLine;
-
-      int space = aliasPart.lastIndexOf(' ');
-      if (space > 0) {
-         aliasName = aliasPart.substring(0, space).trim().toLowerCase(Locale.ROOT);
-         branchKey = aliasPart.substring(space + 1).trim();
-      } else {
-         aliasName = aliasPart.toLowerCase(Locale.ROOT);
-      }
-
-      commandLine = remainder;
+   private boolean createAlias(CommandSender sender, AliasManager manager, String aliasName) {
       if (aliasName.isBlank()) {
+         sender.sendMessage(LegacyColors.color("#FF5555Could not parse alias name."));
+         return true;
+      }
+      CustomAlias alias = CustomAlias.builder(aliasName.toLowerCase(Locale.ROOT)).build();
+      manager.saveAlias(alias);
+      if (sender instanceof Player player) {
+         AliasEditorChatGui.openCommands(player, alias);
+      }
+      return true;
+   }
+
+   private boolean beginAddAlias(CommandSender sender) {
+      if (!(sender instanceof Player player)) {
+         sender.sendMessage(LegacyColors.color("#FF5555This editor requires a player."));
+         return true;
+      }
+      AliasEditorChatGui.promptNewAlias(player);
+      return true;
+   }
+
+   private boolean appendCommand(CommandSender sender, AliasManager manager, CustomAlias alias, String commandLine) {
+      List<String> commands = new ArrayList<>(alias.editableCommands());
+      commands.add(commandLine);
+      saveAlias(sender, manager, alias.withEditableCommands(commands));
+      return true;
+   }
+
+   private boolean setCommandLine(CommandSender sender, AliasManager manager, CustomAlias alias, String[] args) {
+      if (args.length < 4) {
+         return true;
+      }
+      int index = parseIndex(args[2]);
+      String commandLine = joinArgs(args, 3);
+      List<String> commands = new ArrayList<>(alias.editableCommands());
+      while (commands.size() <= index) {
+         commands.add("");
+      }
+      commands.set(index, commandLine);
+      saveAlias(sender, manager, alias.withEditableCommands(commands));
+      return true;
+   }
+
+   private boolean removeCommandLine(CommandSender sender, AliasManager manager, CustomAlias alias, String[] args) {
+      if (args.length < 3) {
+         return true;
+      }
+      int index = parseIndex(args[2]);
+      List<String> commands = new ArrayList<>(alias.editableCommands());
+      if (index >= 0 && index < commands.size()) {
+         commands.remove(index);
+         saveAlias(sender, manager, alias.withEditableCommands(commands));
+      }
+      return true;
+   }
+
+   private boolean moveCommandLine(CommandSender sender, AliasManager manager, CustomAlias alias, String[] args, int direction) {
+      if (args.length < 3) {
+         return true;
+      }
+      int from = parseIndex(args[2]);
+      int to = from + direction;
+      List<String> commands = new ArrayList<>(alias.editableCommands());
+      if (from < 0 || from >= commands.size() || to < 0 || to >= commands.size()) {
+         if (sender instanceof Player player) {
+            AliasEditorChatGui.openCommands(player, alias);
+         }
+         return true;
+      }
+      String temp = commands.get(from);
+      commands.set(from, commands.get(to));
+      commands.set(to, temp);
+      saveAlias(sender, manager, alias.withEditableCommands(commands));
+      return true;
+   }
+
+   private void saveAlias(CommandSender sender, AliasManager manager, CustomAlias alias) {
+      manager.saveAlias(alias);
+      if (sender instanceof Player player) {
+         CustomAlias refreshed = manager.getAlias(alias.name());
+         if (refreshed != null) {
+            AliasEditorChatGui.openCommands(player, refreshed);
+         }
+      }
+   }
+
+   private void saveCustomTab(CommandSender sender, AliasManager manager, CustomAlias alias) {
+      manager.saveAlias(alias);
+      if (sender instanceof Player player) {
+         CustomAlias refreshed = manager.getAlias(alias.name());
+         if (refreshed != null) {
+            AliasEditorChatGui.openCustomTab(player, refreshed);
+         }
+      }
+   }
+
+   private boolean openList(CommandSender sender, int page) {
+      if (sender instanceof Player player) {
+         AliasEditorChatGui.openList(player, page);
+         return true;
+      }
+      AliasManager manager = AliasManager.getInstance();
+      if (manager != null) {
+         sendTextList(sender, manager);
+      }
+      return true;
+   }
+
+   private static Integer tryParsePage(String value) {
+      try {
+         return Integer.parseInt(value);
+      } catch (NumberFormatException exception) {
          return null;
       }
-      return new ParsedNewAlias(aliasName, branchKey, commandLine);
    }
 
-   private static boolean matchesBranchKey(String existing, String requested) {
-      String left = existing == null ? "" : existing;
-      String right = requested == null ? "" : requested;
-      return left.equalsIgnoreCase(right);
+   private static int parseIndex(String value) {
+      try {
+         return Integer.parseInt(value);
+      } catch (NumberFormatException exception) {
+         return -1;
+      }
    }
 
-   private static void sendList(CommandSender sender, AliasManager manager) {
+   private static String joinArgs(String[] args, int start) {
+      if (start >= args.length) {
+         return "";
+      }
+      return String.join(" ", Arrays.copyOfRange(args, start, args.length)).trim();
+   }
+
+   private static void sendTextList(CommandSender sender, AliasManager manager) {
       if (manager.getAliases().isEmpty()) {
          sender.sendMessage(LegacyColors.color("#AAAAAANo custom aliases configured."));
          return;
@@ -259,7 +370,7 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
    }
 
    private static void sendUsage(CommandSender sender) {
-      sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor [list|new|remove|reload|addcmd|setperm|settab|<alias>]"));
+      sender.sendMessage(LegacyColors.color("#FF5555Usage: /aliaseditor [page|add|new|reload|list|<alias> [commands|customtab|add|remove|toggle ...]]"));
    }
 
    @Override
@@ -273,13 +384,19 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 1) {
-         List<String> options = new ArrayList<>(List.of("new", "remove", "reload", "list", "addcmd", "setperm", "settab"));
-         options.addAll(manager.getAliases().keySet());
+         List<String> options = new ArrayList<>(List.of("add", "new", "reload", "list", "1", "2", "3"));
+         options.addAll(manager.getAliases().keySet().stream().map(AliasEditorMessages::encodeAlias).toList());
          return filter(options, args[0]);
       }
 
-      if (args.length == 2 && List.of("remove", "delete", "addcmd", "setperm", "settab").contains(args[0].toLowerCase(Locale.ROOT))) {
-         return filter(new ArrayList<>(manager.getAliases().keySet()), args[1]);
+      if (args.length == 2) {
+         List<String> options = new ArrayList<>(List.of("commands", "customtab", "file", "add", "remove", "toggle"));
+         options.addAll(manager.getAliases().keySet());
+         return filter(options, args[1]);
+      }
+
+      if (args.length == 3 && "toggle".equalsIgnoreCase(args[1])) {
+         return filter(List.of("perm", "tab", "addtab", "exact"), args[2]);
       }
 
       return Collections.emptyList();
@@ -288,8 +405,5 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
    private static List<String> filter(List<String> options, String prefix) {
       String lower = prefix.toLowerCase(Locale.ROOT);
       return options.stream().filter(value -> value.toLowerCase(Locale.ROOT).startsWith(lower)).sorted().toList();
-   }
-
-   private record ParsedNewAlias(String aliasName, String branchKey, String commandLine) {
    }
 }

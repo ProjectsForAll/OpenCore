@@ -77,7 +77,7 @@ public final class AliasManager {
          return false;
       }
 
-      if (alias.permission() != null && !alias.permission().isBlank() && !sender.hasPermission(alias.permission())) {
+      if (alias.effectivePermission() != null && !sender.hasPermission(alias.effectivePermission())) {
          sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to use this command."));
          return true;
       }

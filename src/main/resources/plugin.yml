@@ -378,7 +378,7 @@ commands:
     permission-message: "&cNo permission!"
   aliaseditor:
     description: Manage custom command aliases
-    usage: /aliaseditor [new|remove|reload|list|<alias>]
+    usage: /aliaseditor [page|add|new|reload|<alias> [commands|customtab|add|remove|toggle ...]]
     permission: donutalias.admin
     permission-message: "&cNo permission!"
   trashcan:

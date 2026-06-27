@@ -15,7 +15,7 @@ public final class AliasTabCompleter {
    }
 
    public static List<String> complete(CustomAlias alias, CommandSender sender, String[] args) {
-      if (alias == null) {
+      if (alias == null || !alias.tabComplete()) {
          return List.of();
       }
 

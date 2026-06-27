@@ -11,7 +11,8 @@ public final class AliasCommands {
       AliasRepository repository = new AliasRepository();
       new AliasManager(plugin, repository);
 
-      plugin.getServer().getPluginManager().registerEvents(new AliasEditorGuiListener(), plugin);
+      AliasEditorChatInput.register(plugin);
+      AliasEditorChatGui.bindChatInput(AliasEditorChatInput.getInstance());
 
       AliasEditorCommand editorCommand = new AliasEditorCommand();
       bind(plugin, "aliaseditor", editorCommand, editorCommand);

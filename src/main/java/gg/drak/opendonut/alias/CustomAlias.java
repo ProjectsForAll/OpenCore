@@ -7,13 +7,28 @@ import java.util.List;
 public final class CustomAlias {
    private final String name;
    private final String permission;
+   private final boolean requiresPerm;
+   private final boolean tabComplete;
+   private final boolean exact;
    private final List<String> tabCompletes;
    private final boolean addTab;
    private final List<Branch> branches;
 
-   public CustomAlias(String name, String permission, List<String> tabCompletes, boolean addTab, List<Branch> branches) {
+   public CustomAlias(
+      String name,
+      String permission,
+      boolean requiresPerm,
+      boolean tabComplete,
+      boolean exact,
+      List<String> tabCompletes,
+      boolean addTab,
+      List<Branch> branches
+   ) {
       this.name = name;
       this.permission = permission;
+      this.requiresPerm = requiresPerm;
+      this.tabComplete = tabComplete;
+      this.exact = exact;
       this.tabCompletes = tabCompletes == null ? List.of() : List.copyOf(tabCompletes);
       this.addTab = addTab;
       this.branches = branches == null ? List.of() : List.copyOf(branches);
@@ -27,6 +42,18 @@ public final class CustomAlias {
       return this.permission;
    }
 
+   public boolean requiresPerm() {
+      return this.requiresPerm;
+   }
+
+   public boolean tabComplete() {
+      return this.tabComplete;
+   }
+
+   public boolean exact() {
+      return this.exact;
+   }
+
    public List<String> tabCompletes() {
       return this.tabCompletes;
    }
@@ -37,6 +64,36 @@ public final class CustomAlias {
 
    public List<Branch> branches() {
       return this.branches;
+   }
+
+   public List<String> editableCommands() {
+      for (Branch branch : this.branches) {
+         return new ArrayList<>(branch.commands());
+      }
+      return new ArrayList<>();
+   }
+
+   public CustomAlias withEditableCommands(List<String> commands) {
+      List<String> normalized = commands == null ? List.of() : List.copyOf(commands);
+      List<Branch> updatedBranches;
+      if (this.branches.isEmpty()) {
+         updatedBranches = List.of(new Branch("", normalized));
+      } else {
+         Branch first = this.branches.get(0);
+         updatedBranches = new ArrayList<>(this.branches);
+         updatedBranches.set(0, new Branch(first.matchKey(), normalized));
+      }
+      return this.toBuilder().branches(updatedBranches).build();
+   }
+
+   public String effectivePermission() {
+      if (!this.requiresPerm) {
+         return null;
+      }
+      if (this.permission != null && !this.permission.isBlank()) {
+         return this.permission;
+      }
+      return "donutalias.use." + this.name.toLowerCase();
    }
 
    public List<String> commandsForTab() {
@@ -93,9 +150,23 @@ public final class CustomAlias {
       return new Builder(name);
    }
 
+   public Builder toBuilder() {
+      return builder(this.name)
+         .permission(this.permission)
+         .requiresPerm(this.requiresPerm)
+         .tabComplete(this.tabComplete)
+         .exact(this.exact)
+         .tabCompletes(this.tabCompletes)
+         .addTab(this.addTab)
+         .branches(this.branches);
+   }
+
    public static final class Builder {
       private final String name;
       private String permission;
+      private boolean requiresPerm;
+      private boolean tabComplete = true;
+      private boolean exact;
       private final List<String> tabCompletes = new ArrayList<>();
       private boolean addTab;
       private final List<Branch> branches = new ArrayList<>();
@@ -106,6 +177,21 @@ public final class CustomAlias {
 
       public Builder permission(String permission) {
          this.permission = permission;
+         return this;
+      }
+
+      public Builder requiresPerm(boolean requiresPerm) {
+         this.requiresPerm = requiresPerm;
+         return this;
+      }
+
+      public Builder tabComplete(boolean tabComplete) {
+         this.tabComplete = tabComplete;
+         return this;
+      }
+
+      public Builder exact(boolean exact) {
+         this.exact = exact;
          return this;
       }
 
@@ -131,7 +217,7 @@ public final class CustomAlias {
       }
 
       public CustomAlias build() {
-         return new CustomAlias(this.name, this.permission, this.tabCompletes, this.addTab, this.branches);
+         return new CustomAlias(this.name, this.permission, this.requiresPerm, this.tabComplete, this.exact, this.tabCompletes, this.addTab, this.branches);
       }
    }
 
