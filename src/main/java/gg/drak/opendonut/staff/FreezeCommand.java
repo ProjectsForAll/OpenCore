@@ -7,7 +7,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.oOo0o0oOo0K;
 
 public final class FreezeCommand implements CommandExecutor, TabCompleter {
    private final PlayerFreezeManager freezeManager = PlayerFreezeManager.getInstance();
@@ -23,15 +22,25 @@ public final class FreezeCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      Player target = StaffSupport.findOnlinePlayer(args[0]).orElse(null);
+      StaffTarget target = StaffSupport.resolvePlayer(args[0]).orElse(null);
       if (target == null) {
+         StaffSupport.sendInvalidPlayer(sender);
+         return true;
+      }
+      if (!target.isOnline()) {
+         sender.sendMessage(StaffMessages.get("staff.online-only", "#FF5555That player must be online for this command."));
+         return true;
+      }
+
+      Player onlineTarget = target.player().orElse(null);
+      if (onlineTarget == null) {
          StaffSupport.sendInvalidPlayer(sender);
          return true;
       }
 
       String staffName = sender.getName();
-      boolean frozen = freezeManager.toggleFreeze(target, staffName);
-      String name = target.getName();
+      boolean frozen = freezeManager.toggleFreeze(onlineTarget, staffName);
+      String name = target.name();
 
       if (frozen) {
          sender.sendMessage(StaffSupport.replace(
@@ -39,7 +48,7 @@ public final class FreezeCommand implements CommandExecutor, TabCompleter {
             "%player%",
             name
          ));
-         target.sendMessage(StaffMessages.get(
+         onlineTarget.sendMessage(StaffMessages.get(
             "staff.freeze-enabled-target",
             "#FF5555You have been frozen by staff. Please wait for a staff member."
          ));
@@ -49,7 +58,7 @@ public final class FreezeCommand implements CommandExecutor, TabCompleter {
             "%player%",
             name
          ));
-         target.sendMessage(StaffMessages.get("staff.freeze-disabled-target", "#00FC88You have been unfrozen."));
+         onlineTarget.sendMessage(StaffMessages.get("staff.freeze-disabled-target", "#00FC88You have been unfrozen."));
       }
 
       return true;
@@ -58,7 +67,7 @@ public final class FreezeCommand implements CommandExecutor, TabCompleter {
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (args.length == 1) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[0]);
+         return StaffSupport.tabCompletePlayerNames(sender, args[0]);
       }
       return Collections.emptyList();
    }

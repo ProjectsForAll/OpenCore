@@ -47,24 +47,36 @@ public final class NickManager {
    }
 
    public boolean setNickname(Player target, String nickname) {
+      return setNickname(target.getUniqueId(), nickname, target);
+   }
+
+   public boolean setNickname(UUID uuid, String nickname, Player onlineTarget) {
       String sanitized = sanitize(nickname);
       if (sanitized.isEmpty()) {
-         return this.clearNickname(target);
+         return clearNickname(uuid, onlineTarget);
       }
 
-      if (!this.repository.saveNickname(target.getUniqueId(), sanitized)) {
+      if (!this.repository.saveNickname(uuid, sanitized)) {
          return false;
       }
 
-      this.nicknames.put(target.getUniqueId(), sanitized);
-      this.applyNickname(target, sanitized);
+      this.nicknames.put(uuid, sanitized);
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         this.applyNickname(onlineTarget, sanitized);
+      }
       return true;
    }
 
    public boolean clearNickname(Player target) {
-      this.repository.deleteNickname(target.getUniqueId());
-      this.nicknames.remove(target.getUniqueId());
-      this.resetDisplayName(target);
+      return clearNickname(target.getUniqueId(), target);
+   }
+
+   public boolean clearNickname(UUID uuid, Player onlineTarget) {
+      this.repository.deleteNickname(uuid);
+      this.nicknames.remove(uuid);
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         this.resetDisplayName(onlineTarget);
+      }
       return true;
    }
 

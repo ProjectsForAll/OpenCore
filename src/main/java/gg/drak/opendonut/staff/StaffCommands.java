@@ -1,5 +1,8 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.invsee.InvSeeCommand;
+import gg.drak.opendonut.staff.invsee.InvSeeGuiListener;
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -8,9 +11,13 @@ public final class StaffCommands {
    }
 
    public static void register(JavaPlugin plugin) {
+      new StaffOfflineService(plugin);
+
       GodCommand godCommand = new GodCommand();
+      InvSeeGuiListener invSeeListener = new InvSeeGuiListener(plugin);
       plugin.getServer().getPluginManager().registerEvents(new PlayerFreezeListener(), plugin);
       plugin.getServer().getPluginManager().registerEvents(godCommand, plugin);
+      plugin.getServer().getPluginManager().registerEvents(invSeeListener, plugin);
 
       bind(plugin, "heal", new HealFeedCommand(true));
       bind(plugin, "feed", new HealFeedCommand(false));
@@ -24,9 +31,14 @@ public final class StaffCommands {
       bind(plugin, "tp", new TpCommand());
       bind(plugin, "tphere", new TeleportStaffCommand(true));
       bind(plugin, "tppos", new TeleportStaffCommand(false));
+      bind(plugin, "tpo", new TpCommand());
+      bind(plugin, "tpohere", new TeleportStaffCommand(true));
+      bind(plugin, "tpopos", new TeleportStaffCommand(false));
       bind(plugin, "i", new ItemCommand());
       bind(plugin, "freeze", new FreezeCommand());
       bind(plugin, "jump", new JumpCommand());
+      bind(plugin, "air", new AirCommand());
+      bind(plugin, "invsee", new InvSeeCommand());
    }
 
    private static void bind(JavaPlugin plugin, String name, Object handler) {

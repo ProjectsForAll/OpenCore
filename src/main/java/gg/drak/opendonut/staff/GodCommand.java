@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -15,7 +16,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import skido.oOo0o0oOo0K;
 
 public final class GodCommand implements CommandExecutor, TabCompleter, Listener {
    private static final Set<UUID> GOD_PLAYERS = ConcurrentHashMap.newKeySet();
@@ -26,27 +26,33 @@ public final class GodCommand implements CommandExecutor, TabCompleter, Listener
          return true;
       }
 
-      Player target;
+      StaffTarget target;
       if (args.length >= 1) {
-         if (!StaffSupport.hasPermission(sender, "donutsmpcore.staff.others")) {
-            return true;
-         }
-         target = StaffSupport.findOnlinePlayer(args[0]).orElse(null);
+         target = StaffSupport.resolveTarget(sender, args[0], sender.hasPermission("donutsmpcore.staff.others")).orElse(null);
          if (target == null) {
-            StaffSupport.sendInvalidPlayer(sender);
+            if (sender.hasPermission("donutsmpcore.staff.others")) {
+               StaffSupport.sendInvalidPlayer(sender);
+            }
             return true;
          }
       } else if (sender instanceof Player player) {
-         target = player;
+         target = new StaffTarget(player, player);
       } else {
          sender.sendMessage(StaffMessages.get("staff.usage-target", "#FF5555Usage: /god <player>"));
          return true;
       }
 
-      boolean enabled = toggleGod(target);
-      String name = target.getName();
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService == null) {
+         sender.sendMessage(StaffMessages.get("staff.unavailable", "#FF5555Staff services are unavailable."));
+         return true;
+      }
 
-      if (sender.equals(target)) {
+      boolean enabled = offlineService.toggleGod(target);
+      String name = target.name();
+      boolean self = sender instanceof Player player && player.getUniqueId().equals(target.uuid());
+
+      if (self) {
          sender.sendMessage(StaffMessages.get(
             enabled ? "staff.god-enabled-self" : "staff.god-disabled-self",
             enabled ? "#00FC88God mode enabled." : "#FF5555God mode disabled."
@@ -60,25 +66,28 @@ public final class GodCommand implements CommandExecutor, TabCompleter, Listener
             "%player%",
             name
          ));
-         target.sendMessage(StaffMessages.get(
-            enabled ? "staff.god-enabled-target" : "staff.god-disabled-target",
-            enabled ? "#00FC88A staff member enabled your god mode." : "#FF5555A staff member disabled your god mode."
-         ));
+         if (target.isOnline()) {
+            target.player().ifPresent(player -> player.sendMessage(StaffMessages.get(
+               enabled ? "staff.god-enabled-target" : "staff.god-disabled-target",
+               enabled ? "#00FC88A staff member enabled your god mode." : "#FF5555A staff member disabled your god mode."
+            )));
+         } else {
+            StaffSupport.sendOfflineApplied(sender, name);
+         }
       }
 
       return true;
    }
 
-   private static boolean toggleGod(Player player) {
+   public static void applyGodState(Player player, boolean enabled) {
       UUID uuid = player.getUniqueId();
-      if (GOD_PLAYERS.remove(uuid)) {
+      if (enabled) {
+         GOD_PLAYERS.add(uuid);
+         player.setInvulnerable(true);
+      } else {
+         GOD_PLAYERS.remove(uuid);
          player.setInvulnerable(false);
-         return false;
       }
-
-      GOD_PLAYERS.add(uuid);
-      player.setInvulnerable(true);
-      return true;
    }
 
    static void clearOnQuit(Player player) {
@@ -100,7 +109,7 @@ public final class GodCommand implements CommandExecutor, TabCompleter, Listener
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (args.length == 1 && sender.hasPermission("donutsmpcore.staff.others")) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[0]);
+         return StaffSupport.tabCompletePlayerNames(sender, args[0]);
       }
       return Collections.emptyList();
    }

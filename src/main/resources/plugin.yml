@@ -346,6 +346,31 @@ commands:
     usage: /tppos <x> <y> <z> [yaw] [pitch] or /tppos <player> <x> <y> <z> [yaw] [pitch]
     permission: donutsmpcore.staff.tppos
     permission-message: "&cNo permission!"
+  tpo:
+    description: Force teleport to a player
+    usage: /tpo <target> [player]
+    permission: donutsmpcore.staff.tp
+    permission-message: "&cNo permission!"
+  tpohere:
+    description: Force teleport a player to you
+    usage: /tpohere <player>
+    permission: donutsmpcore.staff.tphere
+    permission-message: "&cNo permission!"
+  tpopos:
+    description: Force teleport to coordinates
+    usage: /tpopos <x> <y> <z> [yaw] [pitch] or /tpopos <player> <x> <y> <z> [yaw] [pitch]
+    permission: donutsmpcore.staff.tppos
+    permission-message: "&cNo permission!"
+  air:
+    description: Restore air for yourself or another player
+    usage: /air [player]
+    permission: donutsmpcore.staff.air
+    permission-message: "&cNo permission!"
+  invsee:
+    description: View and edit a player's inventory
+    usage: /invsee <player>
+    permission: donutsmpcore.staff.invsee
+    permission-message: "&cNo permission!"
   freeze:
     description: Freeze or unfreeze a player for staff review
     usage: /freeze <player>
@@ -363,8 +388,8 @@ commands:
     permission: donutsmpcore.trash.use
     permission-message: "&cNo permission!"
   enderchest:
-    description: Open your ender chest
-    usage: /enderchest
+    description: Open your ender chest or another player's ender chest
+    usage: /enderchest [player]
     aliases: [ ec, ender ]
     permission: donutsmpcore.enderchest.use
     permission-message: "&cNo permission!"

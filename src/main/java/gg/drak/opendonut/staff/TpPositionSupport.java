@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.util.Collections;
 import java.util.List;
 import org.bukkit.Location;
@@ -36,9 +37,9 @@ public final class TpPositionSupport {
          return true;
       }
 
-      Player target = resolved.target();
+      StaffTarget target = resolved.target();
       String[] coordArgs = resolved.coordArgs();
-      Location base = target.getLocation();
+      Location base = resolved.baseLocation();
       World world = base.getWorld();
       if (world == null) {
          sender.sendMessage(StaffMessages.get("staff.tppos-invalid", "#FF5555Invalid coordinates."));
@@ -52,10 +53,17 @@ public final class TpPositionSupport {
       }
 
       Location location = new Location(world, position.x(), position.y(), position.z(), position.yaw(), position.pitch());
-      StaffSupport.teleport(target, location);
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService == null) {
+         sender.sendMessage(StaffMessages.get("staff.unavailable", "#FF5555Staff services are unavailable."));
+         return true;
+      }
+
+      offlineService.teleportOffline(target, location);
 
       String coords = formatCoord(position.x()) + ", " + formatCoord(position.y()) + ", " + formatCoord(position.z());
-      if (sender.equals(target)) {
+      boolean self = sender instanceof Player player && player.getUniqueId().equals(target.uuid());
+      if (self) {
          sender.sendMessage(StaffSupport.replace(
             StaffMessages.get("staff.tppos-self", "#00FC88Teleported to #38C1FC%coords%#00FC88."),
             "%coords%",
@@ -66,16 +74,20 @@ public final class TpPositionSupport {
             StaffSupport.replace(
                StaffMessages.get("staff.tppos-other", "#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%coords%#00FC88."),
                "%player%",
-               target.getName()
+               target.name()
             ),
             "%coords%",
             coords
          ));
-         target.sendMessage(StaffSupport.replace(
-            StaffMessages.get("staff.tppos-target", "#AAAAAAA staff member teleported you to #38C1FC%coords%#AAAAAA."),
-            "%coords%",
-            coords
-         ));
+         if (target.isOnline()) {
+            target.player().ifPresent(player -> player.sendMessage(StaffSupport.replace(
+               StaffMessages.get("staff.tppos-target", "#AAAAAAA staff member teleported you to #38C1FC%coords%#AAAAAA."),
+               "%coords%",
+               coords
+            )));
+         } else {
+            StaffSupport.sendOfflineApplied(sender, target.name());
+         }
       }
 
       return true;
@@ -83,7 +95,7 @@ public final class TpPositionSupport {
 
    public static List<String> tabComplete(CommandSender sender, String[] args) {
       if (args.length == 1 && !isCoordToken(args[0])) {
-         return skido.oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[0]);
+         return StaffSupport.tabCompletePlayerNames(sender, args[0]);
       }
       return Collections.emptyList();
    }
@@ -93,26 +105,33 @@ public final class TpPositionSupport {
          if (!StaffSupport.hasPermission(sender, "donutsmpcore.staff.others")) {
             return null;
          }
-         Player target = StaffSupport.findOnlinePlayer(args[0]).orElse(null);
+         StaffTarget target = StaffSupport.resolvePlayer(args[0]).orElse(null);
          if (target == null) {
             StaffSupport.sendInvalidPlayer(sender);
             return null;
          }
-         return new ResolvedTarget(target, slice(args, 1));
+         Location base = StaffOfflineService.getInstance() == null
+            ? target.player().map(Player::getLocation).orElse(null)
+            : StaffOfflineService.getInstance().resolveLocation(target).orElse(null);
+         if (base == null) {
+            sender.sendMessage(StaffMessages.get("staff.offline-location-unavailable", "#FF5555Could not resolve that player's location."));
+            return null;
+         }
+         return new ResolvedTarget(target, slice(args, 1), base);
       }
 
       if (defaultTarget == null) {
          sender.sendMessage(StaffMessages.get("staff.players-only", "#FF5555Only players can use this command."));
          return null;
       }
-      return new ResolvedTarget(defaultTarget, args);
+      return new ResolvedTarget(new StaffTarget(defaultTarget, defaultTarget), args, defaultTarget.getLocation());
    }
 
    private static boolean looksLikePlayerTarget(String[] args) {
       if (args.length < 2 || isCoordToken(args[0])) {
          return false;
       }
-      if (StaffSupport.findOnlinePlayer(args[0]).isEmpty()) {
+      if (StaffSupport.resolvePlayer(args[0]).isEmpty()) {
          return false;
       }
       if (args.length == 2) {
@@ -296,7 +315,7 @@ public final class TpPositionSupport {
       ));
    }
 
-   private record ResolvedTarget(Player target, String[] coordArgs) {
+   private record ResolvedTarget(StaffTarget target, String[] coordArgs, Location baseLocation) {
    }
 
    private record ParsedPosition(double x, double y, double z, float yaw, float pitch) {

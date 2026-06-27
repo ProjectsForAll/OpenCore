@@ -1,14 +1,13 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.util.Collections;
 import java.util.List;
-import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.oOo0o0oOo0K;
 
 public final class FlyCommand implements CommandExecutor, TabCompleter {
    @Override
@@ -17,27 +16,33 @@ public final class FlyCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      Player target;
+      StaffTarget target;
       if (args.length >= 1) {
-         if (!StaffSupport.hasPermission(sender, "donutsmpcore.staff.others")) {
-            return true;
-         }
-         target = StaffSupport.findOnlinePlayer(args[0]).orElse(null);
+         target = StaffSupport.resolveTarget(sender, args[0], sender.hasPermission("donutsmpcore.staff.others")).orElse(null);
          if (target == null) {
-            StaffSupport.sendInvalidPlayer(sender);
+            if (sender.hasPermission("donutsmpcore.staff.others")) {
+               StaffSupport.sendInvalidPlayer(sender);
+            }
             return true;
          }
       } else if (sender instanceof Player player) {
-         target = player;
+         target = new StaffTarget(player, player);
       } else {
          sender.sendMessage(StaffMessages.get("staff.usage-target", "#FF5555Usage: /fly <player>"));
          return true;
       }
 
-      boolean enabled = toggleFlight(target);
-      String name = target.getName();
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService == null) {
+         sender.sendMessage(StaffMessages.get("staff.unavailable", "#FF5555Staff services are unavailable."));
+         return true;
+      }
 
-      if (sender.equals(target)) {
+      boolean enabled = offlineService.toggleFly(target);
+      String name = target.name();
+      boolean self = sender instanceof Player player && player.getUniqueId().equals(target.uuid());
+
+      if (self) {
          sender.sendMessage(StaffMessages.get(
             enabled ? "staff.fly-enabled-self" : "staff.fly-disabled-self",
             enabled ? "#00FC88Flight enabled." : "#FF5555Flight disabled."
@@ -51,29 +56,23 @@ public final class FlyCommand implements CommandExecutor, TabCompleter {
             "%player%",
             name
          ));
-         target.sendMessage(StaffMessages.get(
-            enabled ? "staff.fly-enabled-target" : "staff.fly-disabled-target",
-            enabled ? "#00FC88A staff member enabled your flight." : "#FF5555A staff member disabled your flight."
-         ));
+         if (target.isOnline()) {
+            target.player().ifPresent(player -> player.sendMessage(StaffMessages.get(
+               enabled ? "staff.fly-enabled-target" : "staff.fly-disabled-target",
+               enabled ? "#00FC88A staff member enabled your flight." : "#FF5555A staff member disabled your flight."
+            )));
+         } else {
+            StaffSupport.sendOfflineApplied(sender, name);
+         }
       }
 
       return true;
    }
 
-   static boolean toggleFlight(Player player) {
-      boolean enabled = !player.getAllowFlight();
-      player.setAllowFlight(enabled);
-      player.setFlying(enabled);
-      if (!enabled && player.getGameMode() == GameMode.SURVIVAL) {
-         player.setFlying(false);
-      }
-      return enabled;
-   }
-
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (args.length == 1 && sender.hasPermission("donutsmpcore.staff.others")) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[0]);
+         return StaffSupport.tabCompletePlayerNames(sender, args[0]);
       }
       return Collections.emptyList();
    }

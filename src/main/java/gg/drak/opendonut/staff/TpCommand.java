@@ -1,13 +1,14 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.util.Collections;
 import java.util.List;
+import org.bukkit.Location;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.oOo0o0oOo0K;
 
 public final class TpCommand implements CommandExecutor, TabCompleter {
    @Override
@@ -30,9 +31,21 @@ public final class TpCommand implements CommandExecutor, TabCompleter {
          return TpPositionSupport.teleport(sender, args);
       }
 
-      Player destination = StaffSupport.findOnlinePlayer(args[0]).orElse(null);
+      StaffTarget destination = StaffSupport.resolvePlayer(args[0]).orElse(null);
       if (destination == null) {
          StaffSupport.sendInvalidPlayer(sender);
+         return true;
+      }
+
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService == null) {
+         sender.sendMessage(StaffMessages.get("staff.unavailable", "#FF5555Staff services are unavailable."));
+         return true;
+      }
+
+      Location destinationLocation = offlineService.resolveLocation(destination).orElse(null);
+      if (destinationLocation == null || destinationLocation.getWorld() == null) {
+         sender.sendMessage(StaffMessages.get("staff.offline-location-unavailable", "#FF5555Could not resolve that player's location."));
          return true;
       }
 
@@ -41,11 +54,11 @@ public final class TpCommand implements CommandExecutor, TabCompleter {
             return true;
          }
          Player mover = (Player) sender;
-         StaffSupport.teleport(mover, destination.getLocation());
+         StaffSupport.teleport(mover, destinationLocation);
          sender.sendMessage(StaffSupport.replace(
             StaffMessages.get("staff.tp-self", "#00FC88Teleported to #38C1FC%player%#00FC88."),
             "%player%",
-            destination.getName()
+            destination.name()
          ));
          return true;
       }
@@ -54,34 +67,38 @@ public final class TpCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      Player mover = StaffSupport.findOnlinePlayer(args[1]).orElse(null);
+      StaffTarget mover = StaffSupport.resolvePlayer(args[1]).orElse(null);
       if (mover == null) {
          StaffSupport.sendInvalidPlayer(sender);
          return true;
       }
 
-      StaffSupport.teleport(mover, destination.getLocation());
-      if (sender.equals(mover)) {
+      offlineService.teleportOffline(mover, destinationLocation);
+      if (sender instanceof Player player && player.getUniqueId().equals(mover.uuid())) {
          sender.sendMessage(StaffSupport.replace(
             StaffMessages.get("staff.tp-self", "#00FC88Teleported to #38C1FC%player%#00FC88."),
             "%player%",
-            destination.getName()
+            destination.name()
          ));
       } else {
          sender.sendMessage(StaffSupport.replace(
             StaffSupport.replace(
                StaffMessages.get("staff.tp-other", "#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%target%#00FC88."),
                "%player%",
-               mover.getName()
+               mover.name()
             ),
             "%target%",
-            destination.getName()
+            destination.name()
          ));
-         mover.sendMessage(StaffSupport.replace(
-            StaffMessages.get("staff.tp-target", "#AAAAAAA staff member teleported you to #38C1FC%target%#AAAAAA."),
-            "%target%",
-            destination.getName()
-         ));
+         if (mover.isOnline()) {
+            mover.player().ifPresent(player -> player.sendMessage(StaffSupport.replace(
+               StaffMessages.get("staff.tp-target", "#AAAAAAA staff member teleported you to #38C1FC%target%#AAAAAA."),
+               "%target%",
+               destination.name()
+            )));
+         } else {
+            StaffSupport.sendOfflineApplied(sender, mover.name());
+         }
       }
 
       return true;
@@ -93,7 +110,7 @@ public final class TpCommand implements CommandExecutor, TabCompleter {
          return TpPositionSupport.tabComplete(sender, args);
       }
       if (args.length == 1 || (args.length == 2 && sender.hasPermission("donutsmpcore.staff.others"))) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[args.length - 1]);
+         return StaffSupport.tabCompletePlayerNames(sender, args[args.length - 1]);
       }
       return Collections.emptyList();
    }

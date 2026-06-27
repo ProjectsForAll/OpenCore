@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.util.Collections;
 import java.util.List;
 import org.bukkit.command.Command;
@@ -7,7 +8,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.oOo0o0oOo0K;
 
 public final class FlyspeedCommand implements CommandExecutor, TabCompleter {
    @Override
@@ -34,27 +34,33 @@ public final class FlyspeedCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      Player target;
+      StaffTarget target;
       if (args.length >= 2) {
-         if (!StaffSupport.hasPermission(sender, "donutsmpcore.staff.others")) {
-            return true;
-         }
-         target = StaffSupport.findOnlinePlayer(args[1]).orElse(null);
+         target = StaffSupport.resolveTarget(sender, args[1], sender.hasPermission("donutsmpcore.staff.others")).orElse(null);
          if (target == null) {
-            StaffSupport.sendInvalidPlayer(sender);
+            if (sender.hasPermission("donutsmpcore.staff.others")) {
+               StaffSupport.sendInvalidPlayer(sender);
+            }
             return true;
          }
       } else if (sender instanceof Player player) {
-         target = player;
+         target = new StaffTarget(player, player);
       } else {
          sender.sendMessage(StaffMessages.get("staff.flyspeed-usage", "#FF5555Usage: /flyspeed <1-10> [player]"));
          return true;
       }
 
-      target.setFlySpeed(speed);
-      String speedLabel = args[0];
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService == null) {
+         sender.sendMessage(StaffMessages.get("staff.unavailable", "#FF5555Staff services are unavailable."));
+         return true;
+      }
 
-      if (sender.equals(target)) {
+      offlineService.setFlySpeed(target, speed);
+      String speedLabel = args[0];
+      boolean self = sender instanceof Player player && player.getUniqueId().equals(target.uuid());
+
+      if (self) {
          sender.sendMessage(StaffSupport.replace(
             StaffMessages.get("staff.flyspeed-self", "#00FC88Fly speed set to #38C1FC%speed%#00FC88."),
             "%speed%",
@@ -65,16 +71,20 @@ public final class FlyspeedCommand implements CommandExecutor, TabCompleter {
             StaffSupport.replace(
                StaffMessages.get("staff.flyspeed-other", "#00FC88Set #38C1FC%player%#00FC88's fly speed to #38C1FC%speed%#00FC88."),
                "%player%",
-               target.getName()
+               target.name()
             ),
             "%speed%",
             speedLabel
          ));
-         target.sendMessage(StaffSupport.replace(
-            StaffMessages.get("staff.flyspeed-target", "#00FC88Your fly speed was set to #38C1FC%speed%#00FC88."),
-            "%speed%",
-            speedLabel
-         ));
+         if (target.isOnline()) {
+            target.player().ifPresent(player -> player.sendMessage(StaffSupport.replace(
+               StaffMessages.get("staff.flyspeed-target", "#00FC88Your fly speed was set to #38C1FC%speed%#00FC88."),
+               "%speed%",
+               speedLabel
+            )));
+         } else {
+            StaffSupport.sendOfflineApplied(sender, target.name());
+         }
       }
 
       return true;
@@ -86,7 +96,7 @@ public final class FlyspeedCommand implements CommandExecutor, TabCompleter {
          return List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
       }
       if (args.length == 2 && sender.hasPermission("donutsmpcore.staff.others")) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[1]);
+         return StaffSupport.tabCompletePlayerNames(sender, args[1]);
       }
       return Collections.emptyList();
    }

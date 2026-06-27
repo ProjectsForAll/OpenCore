@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.util.Collections;
 import java.util.List;
 import org.bukkit.command.Command;
@@ -7,7 +8,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.oOo0o0oOo0K;
 
 public final class TeleportStaffCommand implements CommandExecutor, TabCompleter {
    private final boolean tpHere;
@@ -38,20 +38,32 @@ public final class TeleportStaffCommand implements CommandExecutor, TabCompleter
          return true;
       }
 
-      Player staff = (Player) sender;
-      Player target = StaffSupport.findOnlinePlayer(args[0]).orElse(null);
+      StaffTarget target = StaffSupport.resolvePlayer(args[0]).orElse(null);
       if (target == null) {
          StaffSupport.sendInvalidPlayer(sender);
          return true;
       }
 
-      StaffSupport.teleport(target, staff.getLocation());
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService == null) {
+         sender.sendMessage(StaffMessages.get("staff.unavailable", "#FF5555Staff services are unavailable."));
+         return true;
+      }
+
+      Player staff = (Player) sender;
+      offlineService.teleportOffline(target, staff.getLocation());
       sender.sendMessage(StaffSupport.replace(
          StaffMessages.get("staff.tphere-staff", "#00FC88Teleported #38C1FC%player%#00FC88 to you."),
          "%player%",
-         target.getName()
+         target.name()
       ));
-      target.sendMessage(StaffMessages.get("staff.tphere-target", "#AAAAAAA staff member teleported you."));
+      if (target.isOnline()) {
+         target.player().ifPresent(player ->
+            player.sendMessage(StaffMessages.get("staff.tphere-target", "#AAAAAAA staff member teleported you."))
+         );
+      } else {
+         StaffSupport.sendOfflineApplied(sender, target.name());
+      }
       return true;
    }
 
@@ -59,7 +71,7 @@ public final class TeleportStaffCommand implements CommandExecutor, TabCompleter
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (tpHere) {
          if (args.length == 1) {
-            return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[0]);
+            return StaffSupport.tabCompletePlayerNames(sender, args[0]);
          }
          return Collections.emptyList();
       }
