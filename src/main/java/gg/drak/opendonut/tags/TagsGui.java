@@ -15,7 +15,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class TagsGui extends AbstractInventoryGui {
    public static final String TITLE_RAW = "#38C1FCChat Tags";
    public static final String TITLE = LegacyColors.color(TITLE_RAW);
-   private static final int CLEAR_SLOT = 49;
+   private static final int CLEAR_SLOT = GuiLayout.defaultBackSlot(GuiLayout.SIZE_LARGE);
 
    private final Map<Integer, String> slotTags = new HashMap<>();
 
@@ -37,11 +37,10 @@ public final class TagsGui extends AbstractInventoryGui {
       List<String> accessible = manager.getAccessibleTagIds(this.player);
       String activeId = manager.getActiveTagId(this.player.getUniqueId());
 
-      int slot = 0;
-      for (String tagId : accessible) {
-         if (slot >= 45) {
-            break;
-         }
+      int[] contentSlots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      for (int i = 0; i < accessible.size() && i < contentSlots.length; i++) {
+         String tagId = accessible.get(i);
+         int slot = contentSlots[i];
 
          String display = manager.getDisplay(tagId);
          boolean active = tagId.equals(activeId);
@@ -61,7 +60,6 @@ public final class TagsGui extends AbstractInventoryGui {
 
          contents[slot] = item;
          this.slotTags.put(slot, tagId);
-         slot++;
       }
 
       if (accessible.isEmpty()) {

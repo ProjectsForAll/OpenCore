@@ -49,11 +49,10 @@ public final class CmiHomesGui extends AbstractInventoryGui {
          return;
       }
 
-      int slot = 0;
-      for (CmiHome home : homes) {
-         if (slot >= 45) {
-            break;
-         }
+      int[] contentSlots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      for (int i = 0; i < homes.size() && i < contentSlots.length; i++) {
+         CmiHome home = homes.get(i);
+         int slot = contentSlots[i];
 
          Material material = home.isBedHome() ? Material.RED_BED : Material.LIGHT_BLUE_BED;
          ItemStack item = new ItemStack(material);
@@ -76,7 +75,6 @@ public final class CmiHomesGui extends AbstractInventoryGui {
 
          contents[slot] = item;
          this.homeSlots.put(slot, home);
-         slot++;
       }
 
       this.inventory.setContents(contents);

@@ -50,7 +50,7 @@ public final class CrateEditorGui extends EditorInventoryGui {
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#FFED6A&lCrate Editor");
 
       List<String> types = CrateTypeRegistry.getConfiguredTypes();
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
       for (int i = 0; i < types.size() && i < slots.length; i++) {
          String type = types.get(i);
          boolean supported = CrateTypeRegistry.isRuntimeSupported(type);
@@ -163,7 +163,7 @@ public final class CrateEditorGui extends EditorInventoryGui {
          )
       );
 
-      contents[GuiLayout.OPTIONS_RETURN_SLOT] = GuiItems.returnButton();
+      this.placeReturnButton(contents);
       this.finishAndOpen(contents);
    }
 
@@ -192,7 +192,7 @@ public final class CrateEditorGui extends EditorInventoryGui {
          return null;
       }
       int index = -1;
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
       for (int i = 0; i < slots.length; i++) {
          if (slots[i] == slot) {
             index = i;

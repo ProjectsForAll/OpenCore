@@ -2,7 +2,7 @@ package gg.drak.opendonut.crates;
 
 import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorDragDrop;
-import gg.drak.opendonut.editor.EditorMenus;
+import gg.drak.opendonut.gui.GuiLayout;
 import gg.drak.opendonut.util.ChatPromptManager;
 import java.util.Map;
 import org.bukkit.entity.Player;
@@ -36,7 +36,7 @@ public final class CrateEditorListener implements Listener {
          if (!topInventory) {
             return;
          }
-         if (rawSlot == EditorMenus.RETURN_SLOT) {
+         if (rawSlot == gui.getBackSlot()) {
             player.closeInventory();
             return;
          }
@@ -61,12 +61,12 @@ public final class CrateEditorListener implements Listener {
          return;
       }
 
-      if (topInventory && (rawSlot == EditorMenus.RETURN_SLOT || rawSlot == EditorMenus.HELP_SLOT || rawSlot == EditorMenus.CREATE_SLOT)) {
+      if (topInventory && (rawSlot == gui.getBackSlot() || rawSlot == GuiLayout.HELP_SLOT || rawSlot == GuiLayout.CREATE_SLOT)) {
          event.setCancelled(true);
-         if (rawSlot == EditorMenus.RETURN_SLOT) {
+         if (rawSlot == gui.getBackSlot()) {
             ChatPromptManager.getInstance().cancel(player);
             new CrateEditorGui(player).openTypeList();
-         } else if (rawSlot == EditorMenus.CREATE_SLOT) {
+         } else if (rawSlot == GuiLayout.CREATE_SLOT) {
             player.sendMessage(LegacyColors.color("#FFED6A&lDrag an item into slots 0-26 to set rewards."));
          }
          return;
@@ -153,11 +153,11 @@ public final class CrateEditorListener implements Listener {
 
    private void handleRewardOptionsClick(Player player, CrateEditorGui gui, int rawSlot, ClickType click) {
       CrateRewardConfig config = CrateRewardConfig.getOrCreate(gui.getCrateType());
-      if (rawSlot == EditorMenus.OPTIONS_RETURN_SLOT || rawSlot == EditorMenus.OPTIONS_SECONDARY_SLOT) {
+      if (rawSlot == gui.getBackSlot() || rawSlot == GuiLayout.OPTIONS_SECONDARY_SLOT) {
          CrateEditorGui.rewardLayout(player, gui.getCrateType()).openRewardLayout();
          return;
       }
-      if (rawSlot == EditorMenus.OPTIONS_PRIMARY_SLOT) {
+      if (rawSlot == GuiLayout.OPTIONS_PRIMARY_SLOT) {
          ChatPromptManager.getInstance().prompt(
             player,
             "#FFED6AEnter command for slot #ffed6a" + gui.getRewardSlot() + "#FFED6A (%player% supported, 'none' to clear):",
@@ -174,7 +174,7 @@ public final class CrateEditorListener implements Listener {
          player.closeInventory();
          return;
       }
-      if (rawSlot == EditorMenus.OPTIONS_DELETE_SLOT || click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
+      if (rawSlot == GuiLayout.OPTIONS_DELETE_SLOT || click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
          config.clearSlot(gui.getRewardSlot());
          config.setCommand(gui.getRewardSlot(), null);
          player.sendMessage(LegacyColors.color("#ff6a6aReset slot #ffed6a" + gui.getRewardSlot() + "#ff6a6a."));

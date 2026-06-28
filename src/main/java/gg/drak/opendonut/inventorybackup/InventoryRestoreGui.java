@@ -59,11 +59,10 @@ public final class InventoryRestoreGui extends AbstractInventoryGui {
          return;
       }
 
-      int slot = 0;
-      for (SnapshotSummary summary : summaries) {
-         if (slot >= 45) {
-            break;
-         }
+      int[] contentSlots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      for (int i = 0; i < summaries.size() && i < contentSlots.length; i++) {
+         SnapshotSummary summary = summaries.get(i);
+         int slot = contentSlots[i];
 
          ItemStack restore = new ItemStack(Material.EMERALD);
          ItemMeta meta = restore.getItemMeta();
@@ -84,7 +83,6 @@ public final class InventoryRestoreGui extends AbstractInventoryGui {
 
          contents[slot] = restore;
          this.restoreSlots.put(slot, summary.id());
-         slot++;
       }
 
       this.inventory.setContents(contents);

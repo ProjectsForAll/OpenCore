@@ -10,21 +10,23 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Base inventory GUI: air interior, colored corner panes, shared slot-key binding.
+ * Base inventory GUI: black border, colored corner panes, air interior, shared slot-key binding.
  */
 public abstract class AbstractInventoryGui implements InventoryHolder {
    protected final Player player;
+   protected final GuiConfig config;
    protected final CornerColor cornerColor;
    protected Inventory inventory;
    protected final Map<Integer, String> slotKeys = new HashMap<>();
 
    protected AbstractInventoryGui(Player player, CornerColor cornerColor) {
-      this.player = player;
-      this.cornerColor = cornerColor == null ? CornerColor.YELLOW : cornerColor;
+      this(GuiConfig.builder(player).cornerColor(cornerColor).build());
    }
 
    protected AbstractInventoryGui(GuiConfig config) {
-      this(config.player(), config.cornerColor());
+      this.player = config.player();
+      this.config = config;
+      this.cornerColor = config.cornerColor() == null ? CornerColor.YELLOW : config.cornerColor();
    }
 
    protected ItemStack[] beginShell(int size, String title) {
@@ -44,12 +46,24 @@ public abstract class AbstractInventoryGui implements InventoryHolder {
       this.player.openInventory(this.inventory);
    }
 
+   protected int resolveBackSlot(int size) {
+      return this.config.resolveBackSlot(size);
+   }
+
+   protected void placeBalanceHeader(ItemStack[] contents, String formattedBalance) {
+      contents[GuiLayout.defaultBalanceSlot(contents.length)] = GuiItems.balanceButton(formattedBalance);
+   }
+
    protected void bindSlot(int slot, String key) {
       this.slotKeys.put(slot, key);
    }
 
    public String getKeyAtSlot(int slot) {
       return this.slotKeys.get(slot);
+   }
+
+   public int getBackSlot() {
+      return this.inventory == null ? GuiLayout.defaultBackSlot(GuiLayout.SIZE_LARGE) : this.resolveBackSlot(this.inventory.getSize());
    }
 
    public Player getPlayer() {
@@ -61,14 +75,20 @@ public abstract class AbstractInventoryGui implements InventoryHolder {
       return this.inventory;
    }
 
-   public record GuiConfig(Player player, CornerColor cornerColor) {
+   public record GuiConfig(Player player, CornerColor cornerColor, Integer backSlot, String balanceText) {
       public static Builder builder(Player player) {
          return new Builder(player);
+      }
+
+      public int resolveBackSlot(int size) {
+         return this.backSlot != null ? this.backSlot : GuiLayout.defaultBackSlot(size);
       }
 
       public static final class Builder {
          private final Player player;
          private CornerColor cornerColor = CornerColor.YELLOW;
+         private Integer backSlot;
+         private String balanceText;
 
          private Builder(Player player) {
             this.player = player;
@@ -84,8 +104,18 @@ public abstract class AbstractInventoryGui implements InventoryHolder {
             return this;
          }
 
+         public Builder backSlot(int backSlot) {
+            this.backSlot = backSlot;
+            return this;
+         }
+
+         public Builder balanceText(String balanceText) {
+            this.balanceText = balanceText;
+            return this;
+         }
+
          public GuiConfig build() {
-            return new GuiConfig(this.player, this.cornerColor);
+            return new GuiConfig(this.player, this.cornerColor, this.backSlot, this.balanceText);
          }
       }
    }

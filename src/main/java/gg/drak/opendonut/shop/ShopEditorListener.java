@@ -2,7 +2,7 @@ package gg.drak.opendonut.shop;
 
 import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorDragDrop;
-import gg.drak.opendonut.editor.EditorMenus;
+import gg.drak.opendonut.gui.GuiLayout;
 import gg.drak.opendonut.util.ChatPromptManager;
 import java.io.IOException;
 import java.util.List;
@@ -37,7 +37,7 @@ public final class ShopEditorListener implements Listener {
          if (!topInventory) {
             return;
          }
-         if (rawSlot == EditorMenus.RETURN_SLOT) {
+         if (rawSlot == gui.getBackSlot()) {
             player.closeInventory();
             return;
          }
@@ -62,12 +62,12 @@ public final class ShopEditorListener implements Listener {
          return;
       }
 
-      if (topInventory && (rawSlot == EditorMenus.RETURN_SLOT || rawSlot == EditorMenus.HELP_SLOT || rawSlot == EditorMenus.CREATE_SLOT)) {
+      if (topInventory && (rawSlot == gui.getBackSlot() || rawSlot == GuiLayout.HELP_SLOT || rawSlot == GuiLayout.CREATE_SLOT)) {
          event.setCancelled(true);
-         if (rawSlot == EditorMenus.RETURN_SLOT) {
+         if (rawSlot == gui.getBackSlot()) {
             ChatPromptManager.getInstance().cancel(player);
             new ShopEditorGui(player).openShopList();
-         } else if (rawSlot == EditorMenus.CREATE_SLOT) {
+         } else if (rawSlot == GuiLayout.CREATE_SLOT) {
             player.sendMessage(LegacyColors.color("#FFED6A&lDrag an item into a shop slot to add it."));
          }
          return;
@@ -199,12 +199,12 @@ public final class ShopEditorListener implements Listener {
          return;
       }
 
-      if (rawSlot == EditorMenus.OPTIONS_RETURN_SLOT) {
+      if (rawSlot == gui.getBackSlot()) {
          ShopEditorGui.shopLayout(player, gui.getShopId()).openShopLayout();
          return;
       }
 
-      if (rawSlot == EditorMenus.OPTIONS_PRIMARY_SLOT) {
+      if (rawSlot == GuiLayout.OPTIONS_PRIMARY_SLOT) {
          player.closeInventory();
          ChatPromptManager.getInstance().prompt(
             player,
@@ -222,7 +222,7 @@ public final class ShopEditorListener implements Listener {
          return;
       }
 
-      if (rawSlot == EditorMenus.OPTIONS_SECONDARY_SLOT) {
+      if (rawSlot == GuiLayout.OPTIONS_SECONDARY_SLOT) {
          player.closeInventory();
          ChatPromptManager.getInstance().prompt(
             player,
@@ -235,7 +235,7 @@ public final class ShopEditorListener implements Listener {
          return;
       }
 
-      if (rawSlot == EditorMenus.OPTIONS_DELETE_SLOT || click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
+      if (rawSlot == GuiLayout.OPTIONS_DELETE_SLOT || click == ClickType.DROP || click == ClickType.CONTROL_DROP) {
          try {
             ShopYamlStore.removeItem(gui.getShopId(), entry.key());
             ShopYamlStore.reloadRuntimeShop();

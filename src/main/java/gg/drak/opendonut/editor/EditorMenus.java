@@ -16,6 +16,8 @@ public final class EditorMenus {
    public static final int SIZE_LARGE = GuiLayout.SIZE_LARGE;
    public static final int SIZE_OPTIONS = GuiLayout.SIZE_MEDIUM;
 
+   /** @deprecated Use {@link GuiLayout#defaultBackSlot(int)} instead. */
+   @Deprecated
    public static final int RETURN_SLOT = GuiLayout.RETURN_SLOT;
    public static final int CREATE_SLOT = GuiLayout.CREATE_SLOT;
    public static final int HELP_SLOT = GuiLayout.HELP_SLOT;
@@ -24,21 +26,31 @@ public final class EditorMenus {
    public static final int OPTIONS_PRIMARY_SLOT = GuiLayout.OPTIONS_PRIMARY_SLOT;
    public static final int OPTIONS_SECONDARY_SLOT = GuiLayout.OPTIONS_SECONDARY_SLOT;
    public static final int OPTIONS_DELETE_SLOT = GuiLayout.OPTIONS_DELETE_SLOT;
+   /** @deprecated Use {@link GuiLayout#defaultBackSlot(int)} instead. */
+   @Deprecated
    public static final int OPTIONS_RETURN_SLOT = GuiLayout.OPTIONS_RETURN_SLOT;
 
    private EditorMenus() {
+   }
+
+   public static int returnSlot(int size) {
+      return GuiLayout.defaultBackSlot(size);
    }
 
    public static int[] listContentSlots() {
       return GuiLayout.listContentSlots();
    }
 
+   public static int[] listContentSlots(int size) {
+      return GuiLayout.listContentSlots(size);
+   }
+
    /**
-    * @deprecated Use {@link GuiLayout#fillCorners(ItemStack[], int, CornerColor)} instead.
+    * @deprecated Use {@link GuiLayout#fillShell(ItemStack[], int, CornerColor)} instead.
     */
    @Deprecated
    public static void fillBorder(ItemStack[] contents, int size, ItemStack filler) {
-      GuiLayout.fillCorners(contents, size, CornerColor.YELLOW);
+      GuiLayout.fillShell(contents, size, CornerColor.YELLOW);
    }
 
    public static ItemStack filler(Material material) {

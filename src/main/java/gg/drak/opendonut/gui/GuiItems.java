@@ -44,13 +44,37 @@ public final class GuiItems {
 
    public static ItemStack returnButton() {
       return button(
-         Material.ARROW,
+         Material.OAK_DOOR,
          "#FFED6A&lBack",
          List.of(
             "#bdc8c9Return to the previous menu.",
             "",
             "#bbff6a? #bdc8c9Click: #bbff6aBack"
          )
+      );
+   }
+
+   public static ItemStack pagePreviousButton(int displayPage) {
+      return button(
+         Material.OAK_BUTTON,
+         "#FFED6APrevious Page",
+         List.of("#bdc8c9Page " + displayPage)
+      );
+   }
+
+   public static ItemStack pageNextButton(int displayPage) {
+      return button(
+         Material.OAK_BUTTON,
+         "#FFED6ANext Page",
+         List.of("#bdc8c9Page " + displayPage)
+      );
+   }
+
+   public static ItemStack balanceButton(String formattedBalance) {
+      return button(
+         Material.GOLD_NUGGET,
+         "#FFD700&lYour Credits",
+         List.of("#AAAAAABalance: #FFD700" + formattedBalance)
       );
    }
 

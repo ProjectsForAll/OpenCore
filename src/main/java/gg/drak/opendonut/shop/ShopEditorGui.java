@@ -55,7 +55,7 @@ public final class ShopEditorGui extends EditorInventoryGui {
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#FFED6A&lShop Editor");
 
       List<String> shops = ShopYamlStore.listCategoryShops();
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
       for (int i = 0; i < shops.size() && i < slots.length; i++) {
          String shop = shops.get(i);
          contents[slots[i]] = GuiItems.button(
@@ -174,7 +174,7 @@ public final class ShopEditorGui extends EditorInventoryGui {
             "#bbff6a? #bdc8c9Click: #bbff6aDelete"
          )
       );
-      contents[GuiLayout.OPTIONS_RETURN_SLOT] = GuiItems.returnButton();
+      this.placeReturnButton(contents);
       this.finishAndOpen(contents);
    }
 

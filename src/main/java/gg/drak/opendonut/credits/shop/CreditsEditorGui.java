@@ -127,9 +127,10 @@ public final class CreditsEditorGui extends EditorInventoryGui {
       ArrayList<String> tagIds = new ArrayList<>(tags.getAllTagIds());
       tagIds.sort(String::compareToIgnoreCase);
 
-      int start = this.page * PER_PAGE;
-      int end = Math.min(start + PER_PAGE, tagIds.size());
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      int perPage = slots.length;
+      int start = this.page * perPage;
+      int end = Math.min(start + perPage, tagIds.size());
 
       for (int i = start; i < end; i++) {
          String tagIdValue = tagIds.get(i);
@@ -167,8 +168,7 @@ public final class CreditsEditorGui extends EditorInventoryGui {
       TagShopEntry entry = CreditsShopManager.getInstance().getTagEntry(this.tagId);
       long price = entry == null ? 0L : entry.price();
       this.fillPriceControls(contents, price);
-      contents[GuiLayout.OPTIONS_RETURN_SLOT] = GuiItems.returnButton();
-      this.bindSlot(GuiLayout.OPTIONS_RETURN_SLOT, "__back_tag_list__");
+      this.placeReturnButton(contents, "__back_tag_list__");
       this.finishAndOpen(contents);
    }
 
@@ -176,9 +176,10 @@ public final class CreditsEditorGui extends EditorInventoryGui {
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#FFED6A&lCredits Editor - Custom");
 
       List<PackageEntry> allPackages = CreditsShopManager.getInstance().getAllPackages();
-      int start = this.page * PER_PAGE;
-      int end = Math.min(start + PER_PAGE, allPackages.size());
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      int perPage = slots.length;
+      int start = this.page * perPage;
+      int end = Math.min(start + perPage, allPackages.size());
 
       for (int i = start; i < end; i++) {
          PackageEntry entry = allPackages.get(i);
@@ -234,7 +235,7 @@ public final class CreditsEditorGui extends EditorInventoryGui {
       this.bindSlot(ADD_COMMAND, "__add_command__");
 
       List<CommandEntry> commands = CreditsShopManager.getInstance().getCommands(this.packageId);
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
       for (int i = 0; i < commands.size() && i < slots.length; i++) {
          CommandEntry command = commands.get(i);
          int slot = slots[i];

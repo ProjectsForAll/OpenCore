@@ -21,10 +21,8 @@ public final class CreditsShopGui extends EditorInventoryGui {
    }
 
    private static final int MAIN_SIZE = GuiLayout.SIZE_SMALL;
-   private static final int MAIN_CREDITS_SLOT = 4;
    private static final int MAIN_TAGS_SLOT = 11;
    private static final int MAIN_CUSTOM_SLOT = 15;
-   private static final int MAIN_RETURN_SLOT = 22;
 
    private final Mode mode;
    private final int page;
@@ -59,11 +57,7 @@ public final class CreditsShopGui extends EditorInventoryGui {
       ItemStack[] contents = this.beginShell(MAIN_SIZE, "#FFD700&lCredits Shop");
 
       CreditsManager credits = CreditsManager.getInstance();
-      contents[MAIN_CREDITS_SLOT] = GuiItems.button(
-         Material.GOLD_INGOT,
-         "#FFD700&lYour Credits",
-         List.of("#AAAAAABalance: #FFD700" + credits.format(credits.getBalance(this.player)))
-      );
+      this.placeBalanceHeader(contents, credits.format(credits.getBalance(this.player)) + " credits");
 
       contents[MAIN_TAGS_SLOT] = GuiItems.button(
          Material.NAME_TAG,
@@ -87,19 +81,23 @@ public final class CreditsShopGui extends EditorInventoryGui {
       );
       this.bindSlot(MAIN_CUSTOM_SLOT, "__custom__");
 
-      contents[MAIN_RETURN_SLOT] = GuiItems.returnButton();
+      this.placeReturnButton(contents);
       this.finishAndOpen(contents);
    }
 
    private void openTags() {
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#38C1FC&lCredits Shop - Tags");
 
+      CreditsManager credits = CreditsManager.getInstance();
+      this.placeBalanceHeader(contents, credits.format(credits.getBalance(this.player)) + " credits");
+
       CreditsShopManager shop = CreditsShopManager.getInstance();
       TagManager tags = TagManager.getInstance();
       List<TagShopEntry> entries = shop.getEnabledTagsForSale();
-      int start = this.page * PER_PAGE;
-      int end = Math.min(start + PER_PAGE, entries.size());
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(contents.length);
+      int perPage = slots.length;
+      int start = this.page * perPage;
+      int end = Math.min(start + perPage, entries.size());
 
       for (int i = start; i < end; i++) {
          TagShopEntry entry = entries.get(i);
@@ -127,11 +125,15 @@ public final class CreditsShopGui extends EditorInventoryGui {
    private void openCustom() {
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#FFED6A&lCredits Shop - Custom");
 
+      CreditsManager credits = CreditsManager.getInstance();
+      this.placeBalanceHeader(contents, credits.format(credits.getBalance(this.player)) + " credits");
+
       CreditsShopManager shop = CreditsShopManager.getInstance();
       List<PackageEntry> entries = shop.getEnabledPackages();
-      int start = this.page * PER_PAGE;
-      int end = Math.min(start + PER_PAGE, entries.size());
-      int[] slots = GuiLayout.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots(contents.length);
+      int perPage = slots.length;
+      int start = this.page * perPage;
+      int end = Math.min(start + perPage, entries.size());
 
       for (int i = start; i < end; i++) {
          PackageEntry entry = entries.get(i);
