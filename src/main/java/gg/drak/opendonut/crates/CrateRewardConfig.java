@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -293,7 +294,15 @@ public class CrateRewardConfig {
 
                   List<String> var8 = this.config.getStringList(var2 + ".lore");
                   if (!var8.isEmpty()) {
-                     var6.setLore(var8.stream().map(KoOKKo0K::color).toList());
+                     var6.setLore(
+                        var8.stream()
+                           .filter(line -> {
+                              String plain = ChatColor.stripColor(line);
+                              return plain == null || !plain.toLowerCase().contains("filler slot");
+                           })
+                           .map(KoOKKo0K::color)
+                           .toList()
+                     );
                   }
 
                   for (String var11 : this.config.getStringList(var2 + ".enchants")) {

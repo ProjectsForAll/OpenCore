@@ -18,11 +18,7 @@ public final class RewardItemSerializer {
 
    public static Map<String, Object> toRewardMap(ItemStack item) {
       if (item == null || item.getType().isAir()) {
-         return Map.of(
-            "material", Material.GRAY_STAINED_GLASS_PANE.name(),
-            "display-name", " ",
-            "lore", List.of("#AAAAAAFiller slot")
-         );
+         return fillerMap(null);
       }
 
       HashMap<String, Object> map = new HashMap<>();
@@ -54,10 +50,14 @@ public final class RewardItemSerializer {
    }
 
    public static Map<String, Object> fillerMap(String loreLine) {
-      return Map.of(
-         "material", Material.GRAY_STAINED_GLASS_PANE.name(),
-         "display-name", " ",
-         "lore", loreLine == null ? List.of("#AAAAAAFiller slot") : List.of(loreLine)
-      );
+      HashMap<String, Object> map = new HashMap<>();
+      map.put("material", Material.GRAY_STAINED_GLASS_PANE.name());
+      map.put("display-name", " ");
+      if (loreLine != null && !loreLine.isBlank()) {
+         map.put("lore", List.of(loreLine));
+      } else {
+         map.put("lore", Collections.emptyList());
+      }
+      return map;
    }
 }

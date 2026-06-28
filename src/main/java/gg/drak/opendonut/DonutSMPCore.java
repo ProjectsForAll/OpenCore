@@ -59,6 +59,7 @@ import gg.drak.opendonut.util.ChatPromptManager;
 import gg.drak.opendonut.economy.DonutEconomy;
 import gg.drak.opendonut.fixes.ChainmailRespawnListener;
 import gg.drak.opendonut.fixes.GuiFilterDirectionListener;
+import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
 import gg.drak.opendonut.leaderboards.LeaderboardRankManager;
 import com.github.retrooper.packetevents.PacketEvents;
@@ -1405,6 +1406,7 @@ public final class DonutSMPCore extends JavaPlugin {
       this.getServer().getPluginManager().registerEvents(new o0oOKo0K(), this);
       this.getServer().getPluginManager().registerEvents(new ChainmailRespawnListener(), this);
       this.getServer().getPluginManager().registerEvents(new GuiFilterDirectionListener(), this);
+      this.getServer().getPluginManager().registerEvents(new RuntimeGuiShellListener(), this);
       if (this.isFeatureEnabled("features.orders-enabled")) {
          this.getCommand("order").setExecutor((var0, var1x, var2x, var3x) -> {
             if (var0 instanceof Player var4x) {

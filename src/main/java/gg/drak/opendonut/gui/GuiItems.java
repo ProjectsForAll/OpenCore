@@ -78,6 +78,17 @@ public final class GuiItems {
       );
    }
 
+   public static ItemStack crateInfoButton() {
+      return button(
+         Material.BOOK,
+         "#FFED6A&lCrate Info",
+         List.of(
+            "#AAAAAAIf you have a key, you can choose",
+            "#AAAAAAan item you want from this crate!"
+         )
+      );
+   }
+
    public static ItemStack helpButton(String... lines) {
       ArrayList<String> lore = new ArrayList<>();
       lore.add("#bdc8c9Drag items from your inventory");

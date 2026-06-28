@@ -77,8 +77,8 @@ items:
       - "#FFFFFFBuy price: #55FF55%price%"
 
 back:
-  material: RED_STAINED_GLASS_PANE
-  slot: 18
+  material: OAK_DOOR
+  slot: 22
   name: "#FF0000ʙᴀᴄᴋ"
   lore:
     - "#FFFFFFClick to return"
