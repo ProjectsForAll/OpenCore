@@ -369,6 +369,7 @@ commands:
   invsee:
     description: View and edit a player's inventory
     usage: /invsee <player>
+    aliases: [ inv, cinv, oi ]
     permission: donutsmpcore.staff.invsee
     permission-message: "&cNo permission!"
   freeze:
@@ -508,6 +509,18 @@ permissions:
     default: false
   donutsmpcore.staff.item:
     description: Use /i to give items
+    default: false
+  donutsmpcore.staff.invsee:
+    description: Open another player's inventory with /invsee
+    default: false
+  donutsmpcore.staff.invsee.edit:
+    description: Edit inventories opened through /invsee
+    default: false
+  donutsmpcore.staff.invsee.preventmodify:
+    description: Prevent other staff from editing your inventory through /invsee
+    default: false
+  donutsmpcore.staff.invsee.location:
+    description: View location info and teleport from the /invsee GUI map button
     default: false
   donutsmpcore.trash.use:
     description: Use /trashcan to dispose items

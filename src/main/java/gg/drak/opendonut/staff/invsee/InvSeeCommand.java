@@ -23,7 +23,13 @@ public final class InvSeeCommand implements CommandExecutor, TabCompleter {
          return true;
       }
       if (args.length < 1) {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /invsee <player>"));
+         sender.sendMessage(LegacyColors.color("#FF5555Usage: /" + label + " <player>"));
+         return true;
+      }
+
+      Player viewer = (Player) sender;
+      if (viewer.getName().equalsIgnoreCase(args[0])) {
+         sender.sendMessage(LegacyColors.color("#FF5555You cannot open your own inventory with this command."));
          return true;
       }
 
@@ -33,18 +39,13 @@ public final class InvSeeCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      Player viewer = (Player) sender;
       InvSeeGuiListener listener = InvSeeGuiListener.getInstance();
       if (listener == null || !listener.open(viewer, target)) {
          sender.sendMessage(LegacyColors.color("#FF5555Unable to open inventory for that player."));
          return true;
       }
 
-      if (!target.isOnline()) {
-         sender.sendMessage(LegacyColors.color("#AAAAAAOpened offline inventory for #38C1FC" + target.name() + "#AAAAAA."));
-      } else {
-         sender.sendMessage(LegacyColors.color("#00FC88Opened inventory for #38C1FC" + target.name() + "#00FC88."));
-      }
+      sender.sendMessage(LegacyColors.color("#00FC88You are editing #38C1FC" + target.name() + "#00FC88 inventory."));
       return true;
    }
 
