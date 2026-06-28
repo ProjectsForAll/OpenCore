@@ -496,13 +496,14 @@ chat:
     # and PAPI is installed. e.g. %deluxetags_tag% (DeluxeTags), %vault_eco_balance%,
     # %player_world%, %essentials_afk%, etc.
     placeholderapi: true
-    format: "%prefix%&f%player%%suffix% &8» &f%message%"
+    format: "%opendonut_user_displayname%%tag-left% &8» &r%message%"
 
 # ============================================================================
 # Display names, nicknames, and join/quit messages
 # ============================================================================
 display-name:
   # Used to build %opendonut_user_displayname% (PlaceholderAPI).
+  # %opendonut_credits% returns the player's credit balance.
   # %prefix% / %suffix% come from LuckPerms when installed.
   # %nickname% is the player's custom nick from /nick, or their username if unset.
   format: "%prefix%%nickname%%suffix%"
@@ -516,6 +517,13 @@ anti-health-indicator:
   enabled: true
   debug: false
   fake-health: 20.0
+
+# ============================================================================
+# Credits (real-money currency, admin-granted only)
+# ============================================================================
+credits:
+  enabled: true
+  payment-request-timeout-seconds: 60
 
 # ============================================================================
 # PlaceholderAPI auto-install

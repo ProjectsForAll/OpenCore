@@ -421,6 +421,18 @@ commands:
     usage: /tag <create|grant|group> ...
     permission: donuttags.admin
     permission-message: "&cNo permission!"
+  credits:
+    description: View or manage credits
+    usage: /credits [get|pay|ask|accept|deny|set|add|remove] ...
+    aliases: [ credit ]
+  creditshop:
+    description: Open the credits shop
+    usage: /creditshop
+  creditseditor:
+    description: Admin credits shop editor
+    usage: /creditseditor
+    permission: donutcredits.admin
+    permission-message: "&cNo permission!"
   back:
     description: Teleport to your previous location
     usage: /back
@@ -523,6 +535,15 @@ permissions:
     default: false
   donuttags.admin:
     description: Manage chat tags with /tag
+    default: false
+  donutcredits.use:
+    description: View credits balance and open /creditshop
+    default: true
+  donutcredits.pay:
+    description: Pay or request credits from other players
+    default: true
+  donutcredits.admin:
+    description: Manage credits balances and edit the credits shop
     default: false
   donutsmpcore.staff.others:
     description: Target other players with staff commands

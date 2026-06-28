@@ -1,6 +1,7 @@
 package gg.drak.opendonut.display;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.credits.CreditsManager;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
@@ -38,7 +39,19 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
 
    @Override
    public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
-      if (player == null || !player.isOnline()) {
+      if (player == null) {
+         return "";
+      }
+
+      if (params.equalsIgnoreCase("credits")) {
+         CreditsManager manager = CreditsManager.getInstance();
+         if (manager == null) {
+            return "0";
+         }
+         return manager.format(manager.getBalance(player));
+      }
+
+      if (!player.isOnline()) {
          return "";
       }
 
