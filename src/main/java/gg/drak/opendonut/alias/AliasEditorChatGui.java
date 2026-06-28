@@ -106,10 +106,13 @@ final class AliasEditorChatGui {
    }
 
    static void promptNewAlias(Player player) {
-      if (chatInput != null) {
-         chatInput.begin(player, AliasEditorMessages.commandRoot() + " add ", message -> {
-            Bukkit.dispatchCommand(player, "aliaseditor add " + message);
-         });
+      if (chatInput == null) {
+         return;
+      }
+      if (!chatInput.begin(player, AliasEditorMessages.commandRoot() + " add ", message -> {
+         Bukkit.dispatchCommand(player, "aliaseditor add " + message);
+      })) {
+         return;
       }
       ClickableRawMessage message = new ClickableRawMessage();
       message.addText(AliasEditorMessages.newAliasInfo());
@@ -118,10 +121,13 @@ final class AliasEditorChatGui {
 
    static void promptAddCommand(Player player, CustomAlias alias) {
       String token = AliasEditorMessages.aliasCommandToken(alias.name());
-      if (chatInput != null) {
-         chatInput.begin(player, AliasEditorMessages.commandRoot() + " " + token + " add ", message -> {
-            Bukkit.dispatchCommand(player, "aliaseditor " + token + " add " + message);
-         });
+      if (chatInput == null) {
+         return;
+      }
+      if (!chatInput.begin(player, AliasEditorMessages.commandRoot() + " " + token + " add ", message -> {
+         Bukkit.dispatchCommand(player, "aliaseditor " + token + " add " + message);
+      })) {
+         return;
       }
       ClickableRawMessage message = new ClickableRawMessage();
       message
@@ -140,13 +146,15 @@ final class AliasEditorChatGui {
 
       if (chatInput != null) {
          String token = AliasEditorMessages.aliasCommandToken(alias.name());
-         chatInput.begin(player, AliasEditorMessages.commandRoot() + " " + token + " setline " + index + " ", typed -> {
+         if (!chatInput.begin(player, AliasEditorMessages.commandRoot() + " " + token + " setline " + index + " ", typed -> {
             if ("remove".equalsIgnoreCase(typed)) {
                Bukkit.dispatchCommand(player, "aliaseditor " + token + " removeline " + index);
                return;
             }
             Bukkit.dispatchCommand(player, "aliaseditor " + token + " setline " + index + " " + typed);
-         });
+         })) {
+            return;
+         }
       }
    }
 

@@ -3,6 +3,7 @@ package gg.drak.opendonut.util;
 import gg.drak.opendonut.util.LegacyColors;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -12,14 +13,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import skido.KoOKKo0K;
 
 public final class ChatPromptManager implements Listener {
    private static ChatPromptManager instance;
 
    private final JavaPlugin plugin;
    private final Map<UUID, PromptSession> pending = new ConcurrentHashMap<>();
+   private final Set<UUID> recentlyHandled = ConcurrentHashMap.newKeySet();
 
    private ChatPromptManager(JavaPlugin plugin) {
       this.plugin = plugin;
@@ -37,7 +39,12 @@ public final class ChatPromptManager implements Listener {
    }
 
    public void prompt(Player player, String instruction, Consumer<String> callback) {
-      this.pending.put(player.getUniqueId(), new PromptSession(callback));
+      UUID uuid = player.getUniqueId();
+      if (this.pending.containsKey(uuid)) {
+         player.sendMessage(LegacyColors.color("#FF5555You already have a pending prompt. Type #FFD700cancel #FF5555or finish it first."));
+         return;
+      }
+      this.pending.put(uuid, new PromptSession(callback));
       player.sendMessage(LegacyColors.color(instruction));
       player.sendMessage(LegacyColors.color("#AAAAAAType your value in chat, or 'cancel' to abort."));
    }
@@ -52,20 +59,41 @@ public final class ChatPromptManager implements Listener {
 
    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
    public void onAsyncChat(AsyncChatEvent event) {
-      PromptSession session = this.pending.remove(event.getPlayer().getUniqueId());
-      if (session == null) {
-         return;
+      String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
+      if (this.tryHandle(event.getPlayer(), message)) {
+         event.setCancelled(true);
+      }
+   }
+
+   @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+   public void onLegacyChat(AsyncPlayerChatEvent event) {
+      if (this.tryHandle(event.getPlayer(), event.getMessage().trim())) {
+         event.setCancelled(true);
+      }
+   }
+
+   private boolean tryHandle(Player player, String message) {
+      UUID uuid = player.getUniqueId();
+      if (this.recentlyHandled.remove(uuid)) {
+         return true;
       }
 
-      event.setCancelled(true);
-      String message = PlainTextComponentSerializer.plainText().serialize(event.message()).trim();
+      PromptSession session = this.pending.remove(uuid);
+      if (session == null) {
+         return false;
+      }
+
+      this.recentlyHandled.add(uuid);
+      Bukkit.getScheduler().runTaskLater(this.plugin, () -> this.recentlyHandled.remove(uuid), 1L);
+
       Bukkit.getScheduler().runTask(this.plugin, () -> {
          if ("cancel".equalsIgnoreCase(message)) {
-            event.getPlayer().sendMessage(LegacyColors.color("#FF5555Cancelled."));
+            player.sendMessage(LegacyColors.color("#FF5555Cancelled."));
             return;
          }
          session.callback().accept(message);
       });
+      return true;
    }
 
    private record PromptSession(Consumer<String> callback) {

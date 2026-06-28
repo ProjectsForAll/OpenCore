@@ -156,8 +156,10 @@ public final class AliasEditorCommand implements CommandExecutor, TabCompleter {
                }
                if (sender instanceof Player player) {
                   String prefix = AliasEditorMessages.commandRoot() + " " + token + " customtab add ";
-                  AliasEditorChatInput.getInstance().begin(player, prefix, message ->
-                     player.performCommand("aliaseditor " + token + " customtab add " + message));
+                  if (!AliasEditorChatInput.getInstance().begin(player, prefix, message ->
+                     player.performCommand("aliaseditor " + token + " customtab add " + message))) {
+                     yield true;
+                  }
                   player.sendMessage(AliasEditorMessages.addInfo());
                }
                yield true;

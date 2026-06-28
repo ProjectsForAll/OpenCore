@@ -90,7 +90,7 @@ final class AliasEditorMessages {
    }
 
    static String newAliasInfo() {
-      return cmi("&eEnter new alias command name and press enter");
+      return cmi("&eEnter new alias command name and press enter. Type &6cancel &eto cancel");
    }
 
    static String addInfo() {
