@@ -1,9 +1,13 @@
 package gg.drak.opendonut.alias;
 
+import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.command.Command;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.PluginIdentifiableCommand;
+import org.bukkit.command.SimpleCommandMap;
 import org.bukkit.plugin.Plugin;
 
 public final class AliasDynamicCommand extends Command implements PluginIdentifiableCommand {
@@ -32,10 +36,27 @@ public final class AliasDynamicCommand extends Command implements PluginIdentifi
       return this.plugin;
    }
 
-   public void unregisterFromMap(org.bukkit.command.CommandMap commandMap) {
+   public void unregisterFromMap(CommandMap commandMap) {
       if (commandMap == null) {
          return;
       }
-      commandMap.getKnownCommands().entrySet().removeIf(entry -> entry.getValue() == this);
+
+      if (this.unregister(commandMap)) {
+         return;
+      }
+
+      this.unregisterViaReflection(commandMap);
+   }
+
+   private void unregisterViaReflection(CommandMap commandMap) {
+      try {
+         Field field = SimpleCommandMap.class.getDeclaredField("knownCommands");
+         field.setAccessible(true);
+         @SuppressWarnings("unchecked")
+         Map<String, Command> knownCommands = (Map<String, Command>) field.get(commandMap);
+         knownCommands.entrySet().removeIf(entry -> entry.getValue() == this);
+      } catch (ReflectiveOperationException exception) {
+         this.plugin.getLogger().warning("[Aliases] Failed to unregister /" + this.getName() + ": " + exception.getMessage());
+      }
    }
 }
