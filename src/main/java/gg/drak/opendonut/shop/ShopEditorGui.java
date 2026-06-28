@@ -1,39 +1,36 @@
 package gg.drak.opendonut.shop;
 
-import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.editor.EditorMenus;
-import java.util.Arrays;
+import gg.drak.opendonut.gui.CornerColor;
+import gg.drak.opendonut.gui.EditorInventoryGui;
+import gg.drak.opendonut.gui.GuiItems;
+import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import skido.KoOKKo0K;
 
-public final class ShopEditorGui implements InventoryHolder {
+public final class ShopEditorGui extends EditorInventoryGui {
    public enum Mode {
       SHOP_LIST,
       SHOP_LAYOUT,
       PRODUCT_OPTIONS
    }
 
-   private final Player player;
    private final Mode mode;
    private final String shopId;
    private final int productSlot;
-   private Inventory inventory;
    private final Set<Integer> editableSlots = new HashSet<>();
    private final Set<Integer> listSlots = new HashSet<>();
    private int layoutSize = 27;
 
    private ShopEditorGui(Player player, Mode mode, String shopId, int productSlot) {
-      this.player = player;
+      super(player, CornerColor.YELLOW);
       this.mode = mode;
       this.shopId = shopId;
       this.productSlot = productSlot;
@@ -52,21 +49,16 @@ public final class ShopEditorGui implements InventoryHolder {
    }
 
    public void openShopList() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lShop Editor"));
       this.editableSlots.clear();
       this.listSlots.clear();
 
-      ItemStack[] contents = new ItemStack[EditorMenus.SIZE_LARGE];
-      ItemStack border = EditorMenus.filler(Material.BLACK_STAINED_GLASS_PANE);
-      ItemStack inner = EditorMenus.filler(Material.GRAY_STAINED_GLASS_PANE);
-      Arrays.fill(contents, inner);
-      EditorMenus.fillBorder(contents, EditorMenus.SIZE_LARGE, border);
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#FFED6A&lShop Editor");
 
       List<String> shops = ShopYamlStore.listCategoryShops();
-      int[] slots = EditorMenus.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots();
       for (int i = 0; i < shops.size() && i < slots.length; i++) {
          String shop = shops.get(i);
-         contents[slots[i]] = EditorMenus.button(
+         contents[slots[i]] = GuiItems.button(
             Material.CHEST,
             "#FFED6A&l" + shop,
             List.of(
@@ -79,33 +71,28 @@ public final class ShopEditorGui implements InventoryHolder {
          this.listSlots.add(slots[i]);
       }
 
-      contents[EditorMenus.RETURN_SLOT] = EditorMenus.returnButton();
-      contents[EditorMenus.HELP_SLOT] = EditorMenus.helpButton(
+      this.placeReturnButton(contents);
+      this.placeHelpButton(
+         contents,
          "#bbff6a? #bdc8c9Drag items into shop slots",
          "#bbff6a? #bdc8c9Right-click products for options"
       );
-
-      this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      this.finishAndOpen(contents);
    }
 
    public void openShopLayout() {
       this.layoutSize = ShopYamlStore.getShopSize(this.shopId);
       int backSlot = ShopYamlStore.getBackSlot(this.shopId);
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lShop: " + this.shopId));
       this.editableSlots.clear();
       this.listSlots.clear();
 
-      ItemStack[] contents = new ItemStack[EditorMenus.SIZE_LARGE];
-      ItemStack border = EditorMenus.filler(Material.BLACK_STAINED_GLASS_PANE);
-      ItemStack inner = EditorMenus.filler(Material.GRAY_STAINED_GLASS_PANE);
-      Arrays.fill(contents, inner);
-      EditorMenus.fillBorder(contents, EditorMenus.SIZE_LARGE, border);
+      String title = "#FFED6A&lShop: " + this.shopId;
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, title, CornerColor.fromDisplayText(title));
 
       Map<String, ShopYamlStore.ShopItemEntry> items = ShopYamlStore.loadItems(this.shopId);
       for (int slot = 0; slot < this.layoutSize; slot++) {
          if (slot == backSlot) {
-            contents[slot] = EditorMenus.button(
+            contents[slot] = GuiItems.button(
                Material.RED_STAINED_GLASS_PANE,
                "#FF6A6A&lBack Button",
                List.of("#bdc8c9Reserved shop back button slot.")
@@ -116,14 +103,12 @@ public final class ShopEditorGui implements InventoryHolder {
          ShopYamlStore.ShopItemEntry entry = findEntryAtSlot(items, slot);
          if (entry != null) {
             contents[slot] = toDisplayItem(entry);
-         } else {
-            contents[slot] = EditorMenus.filler(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
          }
          this.editableSlots.add(slot);
       }
 
-      contents[EditorMenus.RETURN_SLOT] = EditorMenus.returnButton();
-      contents[EditorMenus.CREATE_SLOT] = EditorMenus.button(
+      this.placeReturnButton(contents);
+      contents[GuiLayout.CREATE_SLOT] = GuiItems.button(
          Material.DROPPER,
          "#FFED6A&lQuick Create",
          List.of(
@@ -134,22 +119,17 @@ public final class ShopEditorGui implements InventoryHolder {
             "#bbff6a? #bdc8c9Right-Click product: #bbff6aOptions"
          )
       );
-      contents[EditorMenus.HELP_SLOT] = EditorMenus.helpButton(
+      this.placeHelpButton(
+         contents,
          "#bbff6a? #bdc8c9Matches live shop layout",
          "#bbff6a? #bdc8c9Slot " + backSlot + " is reserved for back"
       );
-
-      this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      this.finishAndOpen(contents);
    }
 
    public void openProductOptions() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_OPTIONS, LegacyColors.color("#FFED6A&lProduct Options"));
       this.editableSlots.clear();
       this.listSlots.clear();
-
-      ItemStack[] contents = new ItemStack[EditorMenus.SIZE_OPTIONS];
-      Arrays.fill(contents, EditorMenus.filler(Material.GRAY_STAINED_GLASS_PANE));
 
       ShopYamlStore.ShopItemEntry entry = ShopYamlStore.getItemBySlot(this.shopId, this.productSlot);
       if (entry == null) {
@@ -158,8 +138,11 @@ public final class ShopEditorGui implements InventoryHolder {
          return;
       }
 
-      contents[EditorMenus.OPTIONS_PREVIEW_SLOT] = toDisplayItem(entry);
-      contents[EditorMenus.OPTIONS_PRIMARY_SLOT] = EditorMenus.button(
+      String title = "#FFED6A&lProduct Options";
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_MEDIUM, title, CornerColor.fromDisplayText(title));
+
+      contents[GuiLayout.OPTIONS_PREVIEW_SLOT] = toDisplayItem(entry);
+      contents[GuiLayout.OPTIONS_PRIMARY_SLOT] = GuiItems.button(
          Material.GOLD_INGOT,
          "#FFED6A&lBuy Price",
          List.of(
@@ -170,7 +153,7 @@ public final class ShopEditorGui implements InventoryHolder {
             "#bbff6a? #bdc8c9Click: #bbff6aChange price"
          )
       );
-      contents[EditorMenus.OPTIONS_SECONDARY_SLOT] = EditorMenus.button(
+      contents[GuiLayout.OPTIONS_SECONDARY_SLOT] = GuiItems.button(
          Material.COMMAND_BLOCK,
          "#FFED6A&lGive Command",
          List.of(
@@ -181,7 +164,7 @@ public final class ShopEditorGui implements InventoryHolder {
             "#bbff6a? #bdc8c9Click: #bbff6aEdit command"
          )
       );
-      contents[EditorMenus.OPTIONS_DELETE_SLOT] = EditorMenus.button(
+      contents[GuiLayout.OPTIONS_DELETE_SLOT] = GuiItems.button(
          Material.BARRIER,
          "#FF6A6A&lDelete Product",
          List.of(
@@ -191,10 +174,8 @@ public final class ShopEditorGui implements InventoryHolder {
             "#bbff6a? #bdc8c9Click: #bbff6aDelete"
          )
       );
-      contents[EditorMenus.OPTIONS_RETURN_SLOT] = EditorMenus.returnButton();
-
-      this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      contents[GuiLayout.OPTIONS_RETURN_SLOT] = GuiItems.returnButton();
+      this.finishAndOpen(contents);
    }
 
    private ShopYamlStore.ShopItemEntry findEntryAtSlot(Map<String, ShopYamlStore.ShopItemEntry> items, int slot) {
@@ -274,10 +255,5 @@ public final class ShopEditorGui implements InventoryHolder {
          case SHOP_LAYOUT -> this.openShopLayout();
          case PRODUCT_OPTIONS -> this.openProductOptions();
       }
-   }
-
-   @Override
-   public Inventory getInventory() {
-      return this.inventory;
    }
 }

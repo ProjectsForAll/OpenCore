@@ -1,43 +1,38 @@
 package gg.drak.opendonut.cmi;
 
+import gg.drak.opendonut.gui.AbstractInventoryGui;
+import gg.drak.opendonut.gui.GuiLayout;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import skido.KoOKKo0K;
 
-public final class CmiHomesGui implements InventoryHolder {
-   private final Player viewer;
+public final class CmiHomesGui extends AbstractInventoryGui {
    private final String targetName;
-   private final Inventory inventory;
    private final Map<Integer, CmiHome> homeSlots = new HashMap<>();
 
    public CmiHomesGui(Player viewer, String targetName, List<CmiHome> homes) {
-      this.viewer = viewer;
+      super(GuiConfig.builder(viewer).cornerColorFromTitle("#37A2FFCMI Homes").build());
       this.targetName = targetName;
-      String title = LegacyColors.color("#37A2FFCMI Homes: #FFFFFF" + targetName);
-      this.inventory = Bukkit.createInventory(this, 54, title);
-      populate(homes);
+      this.populate(homes);
    }
 
    public void open() {
-      viewer.openInventory(inventory);
+      this.player.openInventory(this.inventory);
    }
 
    public CmiHome getHomeAtSlot(int slot) {
-      return homeSlots.get(slot);
+      return this.homeSlots.get(slot);
    }
 
    private void populate(List<CmiHome> homes) {
-      inventory.clear();
-      homeSlots.clear();
+      this.homeSlots.clear();
+      String title = "#37A2FFCMI Homes: #FFFFFF" + this.targetName;
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, title);
 
       if (homes.isEmpty()) {
          ItemStack empty = new ItemStack(Material.BARRIER);
@@ -45,11 +40,12 @@ public final class CmiHomesGui implements InventoryHolder {
          if (meta != null) {
             meta.setDisplayName(LegacyColors.color("#FF5555No CMI homes"));
             meta.setLore(List.of(
-               LegacyColors.color("#AAAAAA" + targetName + " has no homes in the CMI database.")
+               LegacyColors.color("#AAAAAA" + this.targetName + " has no homes in the CMI database.")
             ));
             empty.setItemMeta(meta);
          }
-         inventory.setItem(22, empty);
+         contents[22] = empty;
+         this.inventory.setContents(contents);
          return;
       }
 
@@ -78,21 +74,15 @@ public final class CmiHomesGui implements InventoryHolder {
             item.setItemMeta(meta);
          }
 
-         inventory.setItem(slot, item);
-         homeSlots.put(slot, home);
+         contents[slot] = item;
+         this.homeSlots.put(slot, home);
          slot++;
       }
+
+      this.inventory.setContents(contents);
    }
 
    private static String formatCoord(double value) {
-      if (Math.rint(value) == value) {
-         return String.valueOf((long) value);
-      }
-      return String.format("%.2f", value);
-   }
-
-   @Override
-   public Inventory getInventory() {
-      return inventory;
+      return String.format("%.1f", value);
    }
 }

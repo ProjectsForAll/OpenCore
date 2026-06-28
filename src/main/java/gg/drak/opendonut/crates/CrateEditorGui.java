@@ -1,36 +1,31 @@
 package gg.drak.opendonut.crates;
 
-import gg.drak.opendonut.util.LegacyColors;
-import gg.drak.opendonut.editor.EditorMenus;
-import java.util.Arrays;
+import gg.drak.opendonut.gui.CornerColor;
+import gg.drak.opendonut.gui.EditorInventoryGui;
+import gg.drak.opendonut.gui.GuiItems;
+import gg.drak.opendonut.gui.GuiLayout;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import skido.KoOKKo0K;
 
-public final class CrateEditorGui implements InventoryHolder {
+public final class CrateEditorGui extends EditorInventoryGui {
    public enum Mode {
       TYPE_LIST,
       REWARD_LAYOUT,
       REWARD_OPTIONS
    }
 
-   private final Player player;
    private final Mode mode;
    private final String crateType;
    private final int rewardSlot;
-   private Inventory inventory;
    private final Set<Integer> editableSlots = new HashSet<>();
    private final Set<Integer> listSlots = new HashSet<>();
 
    private CrateEditorGui(Player player, Mode mode, String crateType, int rewardSlot) {
-      this.player = player;
+      super(player, CornerColor.YELLOW);
       this.mode = mode;
       this.crateType = crateType;
       this.rewardSlot = rewardSlot;
@@ -49,22 +44,17 @@ public final class CrateEditorGui implements InventoryHolder {
    }
 
    public void openTypeList() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lCrate Editor"));
       this.editableSlots.clear();
       this.listSlots.clear();
 
-      ItemStack[] contents = new ItemStack[EditorMenus.SIZE_LARGE];
-      ItemStack border = EditorMenus.filler(Material.BLACK_STAINED_GLASS_PANE);
-      ItemStack inner = EditorMenus.filler(Material.GRAY_STAINED_GLASS_PANE);
-      Arrays.fill(contents, inner);
-      EditorMenus.fillBorder(contents, EditorMenus.SIZE_LARGE, border);
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, "#FFED6A&lCrate Editor");
 
       List<String> types = CrateTypeRegistry.getConfiguredTypes();
-      int[] slots = EditorMenus.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots();
       for (int i = 0; i < types.size() && i < slots.length; i++) {
          String type = types.get(i);
          boolean supported = CrateTypeRegistry.isRuntimeSupported(type);
-         contents[slots[i]] = EditorMenus.button(
+         contents[slots[i]] = GuiItems.button(
             supported ? Material.CHEST : Material.BARRIER,
             "#FFED6A&l" + type,
             List.of(
@@ -78,39 +68,33 @@ public final class CrateEditorGui implements InventoryHolder {
          this.listSlots.add(slots[i]);
       }
 
-      contents[EditorMenus.RETURN_SLOT] = EditorMenus.returnButton();
-      contents[EditorMenus.HELP_SLOT] = EditorMenus.helpButton(
+      this.placeReturnButton(contents);
+      this.placeHelpButton(
+         contents,
          "#bbff6a? #bdc8c9Add types under #ffed6adonutcrates",
          "#bbff6a? #bdc8c9in config.yml"
       );
-
-      this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      this.finishAndOpen(contents);
    }
 
    public void openRewardLayout() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_LARGE, LegacyColors.color("#FFED6A&lRewards: " + this.crateType));
       this.editableSlots.clear();
       this.listSlots.clear();
 
-      ItemStack[] contents = new ItemStack[EditorMenus.SIZE_LARGE];
-      ItemStack border = EditorMenus.filler(Material.BLACK_STAINED_GLASS_PANE);
-      ItemStack inner = EditorMenus.filler(Material.GRAY_STAINED_GLASS_PANE);
-      Arrays.fill(contents, inner);
-      EditorMenus.fillBorder(contents, EditorMenus.SIZE_LARGE, border);
+      String title = "#FFED6A&lRewards: " + this.crateType;
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, title, CornerColor.fromDisplayText(title));
 
       CrateRewardConfig config = CrateRewardConfig.getOrCreate(this.crateType);
       for (int slot = 0; slot <= 26; slot++) {
          ItemStack preview = config.getItem(slot);
-         if (preview == null) {
-            preview = EditorMenus.filler(Material.LIGHT_GRAY_STAINED_GLASS_PANE);
+         if (preview != null) {
+            contents[slot] = preview;
          }
-         contents[slot] = preview;
          this.editableSlots.add(slot);
       }
 
-      contents[EditorMenus.RETURN_SLOT] = EditorMenus.returnButton();
-      contents[EditorMenus.CREATE_SLOT] = EditorMenus.button(
+      this.placeReturnButton(contents);
+      contents[GuiLayout.CREATE_SLOT] = GuiItems.button(
          Material.DROPPER,
          "#FFED6A&lQuick Create",
          List.of(
@@ -121,33 +105,30 @@ public final class CrateEditorGui implements InventoryHolder {
             "#bbff6a? #bdc8c9Right-Click slot: #bbff6aOptions"
          )
       );
-      contents[EditorMenus.HELP_SLOT] = EditorMenus.helpButton(
+      this.placeHelpButton(
+         contents,
          "#bbff6a? #bdc8c9Slots 10-16 are player rewards",
-         "#bbff6a? #bdc8c9Other slots are filler panes"
+         "#bbff6a? #bdc8c9Empty slots are air"
       );
-
-      this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      this.finishAndOpen(contents);
    }
 
    public void openRewardOptions() {
-      this.inventory = Bukkit.createInventory(this, EditorMenus.SIZE_OPTIONS, LegacyColors.color("#FFED6A&lReward Options"));
       this.editableSlots.clear();
       this.listSlots.clear();
 
-      ItemStack[] contents = new ItemStack[EditorMenus.SIZE_OPTIONS];
-      ItemStack inner = EditorMenus.filler(Material.GRAY_STAINED_GLASS_PANE);
-      Arrays.fill(contents, inner);
+      String title = "#FFED6A&lReward Options";
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_MEDIUM, title, CornerColor.fromDisplayText(title));
 
       CrateRewardConfig config = CrateRewardConfig.getOrCreate(this.crateType);
       ItemStack preview = config.getItem(this.rewardSlot);
       if (preview == null) {
-         preview = EditorMenus.filler(Material.BARRIER);
+         preview = GuiItems.filler(Material.BARRIER);
       }
-      contents[EditorMenus.OPTIONS_PREVIEW_SLOT] = preview;
+      contents[GuiLayout.OPTIONS_PREVIEW_SLOT] = preview;
 
       String command = config.getCommand(this.rewardSlot);
-      contents[EditorMenus.OPTIONS_PRIMARY_SLOT] = EditorMenus.button(
+      contents[GuiLayout.OPTIONS_PRIMARY_SLOT] = GuiItems.button(
          Material.COMMAND_BLOCK,
          "#FFED6A&lCommand Reward",
          List.of(
@@ -160,7 +141,7 @@ public final class CrateEditorGui implements InventoryHolder {
          )
       );
 
-      contents[EditorMenus.OPTIONS_SECONDARY_SLOT] = EditorMenus.button(
+      contents[GuiLayout.OPTIONS_SECONDARY_SLOT] = GuiItems.button(
          Material.ANVIL,
          "#FFED6A&lReplace Item",
          List.of(
@@ -171,20 +152,19 @@ public final class CrateEditorGui implements InventoryHolder {
          )
       );
 
-      contents[EditorMenus.OPTIONS_DELETE_SLOT] = EditorMenus.button(
+      contents[GuiLayout.OPTIONS_DELETE_SLOT] = GuiItems.button(
          Material.BARRIER,
          "#FF6A6A&lReset Slot",
          List.of(
-            "#bdc8c9Reset this slot to filler glass.",
+            "#bdc8c9Reset this slot to empty.",
             "",
             "#bbff6a? #bdc8c9Drop [Q]: #bbff6aReset",
             "#bbff6a? #bdc8c9Click: #bbff6aReset"
          )
       );
 
-      contents[EditorMenus.OPTIONS_RETURN_SLOT] = EditorMenus.returnButton();
-      this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      contents[GuiLayout.OPTIONS_RETURN_SLOT] = GuiItems.returnButton();
+      this.finishAndOpen(contents);
    }
 
    public Mode getMode() {
@@ -197,10 +177,6 @@ public final class CrateEditorGui implements InventoryHolder {
 
    public int getRewardSlot() {
       return this.rewardSlot;
-   }
-
-   public Player getPlayer() {
-      return this.player;
    }
 
    public Set<Integer> getEditableSlots() {
@@ -216,7 +192,7 @@ public final class CrateEditorGui implements InventoryHolder {
          return null;
       }
       int index = -1;
-      int[] slots = EditorMenus.listContentSlots();
+      int[] slots = GuiLayout.listContentSlots();
       for (int i = 0; i < slots.length; i++) {
          if (slots[i] == slot) {
             index = i;
@@ -236,10 +212,5 @@ public final class CrateEditorGui implements InventoryHolder {
          case REWARD_LAYOUT -> this.openRewardLayout();
          case REWARD_OPTIONS -> this.openRewardOptions();
       }
-   }
-
-   @Override
-   public Inventory getInventory() {
-      return this.inventory;
    }
 }

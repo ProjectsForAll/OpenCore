@@ -1,5 +1,7 @@
 package gg.drak.opendonut.tags;
 
+import gg.drak.opendonut.gui.AbstractInventoryGui;
+import gg.drak.opendonut.gui.GuiLayout;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
 import java.util.List;
@@ -7,33 +9,29 @@ import java.util.Map;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import skido.KoOKKo0K;
 
-public final class TagsGui implements InventoryHolder {
-   public static final String TITLE = LegacyColors.color("#38C1FCChat Tags");
+public final class TagsGui extends AbstractInventoryGui {
+   public static final String TITLE_RAW = "#38C1FCChat Tags";
+   public static final String TITLE = LegacyColors.color(TITLE_RAW);
    private static final int CLEAR_SLOT = 49;
 
-   private final Player player;
-   private final Inventory inventory;
    private final Map<Integer, String> slotTags = new HashMap<>();
 
    public TagsGui(Player player) {
-      this.player = player;
-      this.inventory = Bukkit.createInventory(this, 54, TITLE);
+      super(AbstractInventoryGui.GuiConfig.builder(player).cornerColorFromTitle(TITLE_RAW).build());
       this.populate();
    }
 
    public void open() {
+      this.populate();
       this.player.openInventory(this.inventory);
    }
 
    private void populate() {
-      this.inventory.clear();
       this.slotTags.clear();
+      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, TITLE_RAW);
 
       TagManager manager = TagManager.getInstance();
       List<String> accessible = manager.getAccessibleTagIds(this.player);
@@ -61,7 +59,7 @@ public final class TagsGui implements InventoryHolder {
             item.setItemMeta(meta);
          }
 
-         this.inventory.setItem(slot, item);
+         contents[slot] = item;
          this.slotTags.put(slot, tagId);
          slot++;
       }
@@ -78,7 +76,7 @@ public final class TagsGui implements InventoryHolder {
             ));
             empty.setItemMeta(meta);
          }
-         this.inventory.setItem(22, empty);
+         contents[22] = empty;
       }
 
       ItemStack clear = new ItemStack(Material.GRAY_DYE);
@@ -88,7 +86,8 @@ public final class TagsGui implements InventoryHolder {
          clearMeta.setLore(List.of(LegacyColors.color("#AAAAAAClick to remove your active tag")));
          clear.setItemMeta(clearMeta);
       }
-      this.inventory.setItem(CLEAR_SLOT, clear);
+      contents[CLEAR_SLOT] = clear;
+      this.inventory.setContents(contents);
    }
 
    public String getTagAtSlot(int slot) {
@@ -97,10 +96,5 @@ public final class TagsGui implements InventoryHolder {
 
    public int getClearSlot() {
       return CLEAR_SLOT;
-   }
-
-   @Override
-   public Inventory getInventory() {
-      return this.inventory;
    }
 }

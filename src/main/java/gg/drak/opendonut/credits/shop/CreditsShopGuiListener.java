@@ -36,8 +36,8 @@ public final class CreditsShopGuiListener implements Listener {
          case "__tags__" -> CreditsShopGui.tags(player, 0).open();
          case "__custom__" -> CreditsShopGui.custom(player, 0).open();
          case "__back_main__" -> CreditsShopGui.main(player).open();
-         case "__page_prev__" -> this.changePage(player, gui, gui.getPage() - 1);
-         case "__page_next__" -> this.changePage(player, gui, gui.getPage() + 1);
+         case "__page__prev" -> this.changePage(player, gui, gui.getPage() - 1);
+         case "__page__next" -> this.changePage(player, gui, gui.getPage() + 1);
          default -> this.handlePurchase(player, gui, key);
       }
    }

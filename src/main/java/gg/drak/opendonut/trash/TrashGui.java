@@ -1,29 +1,20 @@
 package gg.drak.opendonut.trash;
 
+import gg.drak.opendonut.gui.AbstractInventoryGui;
+import gg.drak.opendonut.gui.GuiLayout;
 import gg.drak.opendonut.util.LegacyColors;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryHolder;
-import skido.KoOKKo0K;
 
-public final class TrashGui implements InventoryHolder {
-   public static final String TITLE = LegacyColors.color("#FF5555Trash Can");
-
-   private final Player player;
-   private final Inventory inventory;
+public final class TrashGui extends AbstractInventoryGui {
+   public static final String TITLE_RAW = "#FF5555Trash Can";
+   public static final String TITLE = LegacyColors.color(TITLE_RAW);
 
    public TrashGui(Player player) {
-      this.player = player;
-      this.inventory = Bukkit.createInventory(this, 54, TITLE);
+      super(AbstractInventoryGui.GuiConfig.builder(player).cornerColorFromTitle(TITLE_RAW).build());
+      this.beginShell(GuiLayout.SIZE_LARGE, TITLE_RAW);
    }
 
    public void open() {
       this.player.openInventory(this.inventory);
-   }
-
-   @Override
-   public Inventory getInventory() {
-      return this.inventory;
    }
 }
