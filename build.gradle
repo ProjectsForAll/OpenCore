@@ -60,7 +60,53 @@ dependencies {
     // FastBoard is vendored from MrMicky-FR/FastBoard PR #85 for Paper/Minecraft 26.2 support.
 }
 
-tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
+def configureLibRelocations = { task ->
+    task.relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
+    task.relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
+    task.relocate 'org.mz.donutsmpcore.libs', 'gg.drak.opendonut.libs'
+    task.relocate 'com.google.gson', 'gg.drak.opendonut.libs.gson'
+    task.relocate 'com.zaxxer.hikari', 'gg.drak.opendonut.libs.hikari'
+    task.relocate 'redis.clients.jedis', 'gg.drak.opendonut.libs.jedis'
+    task.relocate 'org.mongodb', 'gg.drak.opendonut.libs.mongodb'
+    task.relocate 'com.mongodb', 'gg.drak.opendonut.libs.mongodb'
+    task.relocate 'org.bson', 'gg.drak.opendonut.libs.bson'
+    task.relocate 'org.apache.commons.pool2', 'gg.drak.opendonut.libs.pool2'
+    task.relocate 'org.json', 'gg.drak.opendonut.libs.json'
+    task.relocate 'fr.mrmicky.fastboard', 'gg.drak.opendonut.libs.fastboard'
+    task.relocate 'de.rapha149.signgui', 'gg.drak.opendonut.libs.signgui'
+    task.relocate 'com.tcoded.folialib', 'gg.drak.opendonut.libs.folialib'
+    task.relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
+}
+
+def configureRuntimeLibExcludes = { spec ->
+    spec.exclude 'org/mz/donutsmpcore/libs/bson/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/hikari/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/jedis/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/mongodb/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/pool2/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/fastboard/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/packetevents/**'
+    spec.exclude 'org/mz/donutsmpcore/libs/**'
+    spec.exclude 'de/rapha149/signgui/**'
+    spec.exclude 'com/tcoded/folialib/**'
+    spec.exclude 'com/tchristofferson/configupdater/**'
+    spec.exclude 'gg/drak/opendonut/libs/**'
+    spec.exclude 'com/google/gson/**'
+    spec.exclude 'com/zaxxer/**'
+    spec.exclude 'redis/**'
+    spec.exclude 'org/bson/**'
+    spec.exclude 'org/mongodb/**'
+    spec.exclude 'org/apache/commons/pool2/**'
+    spec.exclude 'fr/mrmicky/**'
+    spec.exclude 'org/json/**'
+    spec.exclude 'org/sqlite/**'
+    spec.exclude 'org/slf4j/**'
+    spec.exclude 'com/google/**'
+    spec.exclude 'net/kyori/**'
+    spec.exclude 'assets/**'
+}
+
+tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { compileRelocatedRuntimeTask ->
     archiveClassifier.set('compile-relocated')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
@@ -71,9 +117,7 @@ tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.sh
             exclude 'org/mz/donutsmpcore/libs/packetevents/**'
             exclude 'org/mz/donutsmpcore/libs/fastboard/**'
         }
-        relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
-        relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
-        relocate 'org.mz.donutsmpcore.libs', 'gg.drak.opendonut.libs'
+        configureLibRelocations(compileRelocatedRuntimeTask)
     }
 }
 
@@ -94,11 +138,44 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { libsJarTask ->
+    archiveClassifier.set('libs')
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    configurations = [project.configurations.shaded]
+
+    from(sourceSets.main.output) {
+        include 'fr/mrmicky/fastboard/**'
+    }
+
+    if (shadedRuntimeJar.exists()) {
+        from(zipTree(shadedRuntimeJar)) {
+            include 'org/mz/donutsmpcore/libs/**'
+            include 'de/rapha149/signgui/**'
+            include 'com/tcoded/folialib/**'
+            include 'com/tchristofferson/configupdater/**'
+            exclude 'org/mz/donutsmpcore/libs/packetevents/**'
+            exclude 'org/mz/donutsmpcore/libs/fastboard/**'
+        }
+    }
+
+    configureLibRelocations(libsJarTask)
+}
+
 shadowJar {
     archiveClassifier.set('')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
-    from sourceSets.main.output
+    exclude 'fr/mrmicky/**'
+    exclude 'org/intellij/**'
+    exclude 'org/jetbrains/**'
+
+    from(sourceSets.main.output) {
+        exclude 'fr/mrmicky/**'
+    }
 
     if (shadedRuntimeJar.exists()) {
         from(zipTree(shadedRuntimeJar)) {
@@ -112,50 +189,16 @@ shadowJar {
             exclude 'org/mz/donutsmpcore/economy/**'
             exclude 'org/mz/donutsmpcore/msg/**'
             exclude 'org/mz/donutsmpcore/teams/**'
-            // Maven-shaded libs below — exclude from runtime jar to avoid duplicate classes.
-            exclude 'org/mz/donutsmpcore/libs/bson/**'
-            exclude 'org/mz/donutsmpcore/libs/hikari/**'
-            exclude 'org/mz/donutsmpcore/libs/jedis/**'
-            exclude 'org/mz/donutsmpcore/libs/mongodb/**'
-            exclude 'org/mz/donutsmpcore/libs/pool2/**'
-            exclude 'org/mz/donutsmpcore/libs/fastboard/**'
-            exclude 'org/mz/donutsmpcore/libs/packetevents/**'
-            // signgui and folialib stay in the runtime jar (no Maven shaded dep).
-            exclude 'gg/drak/opendonut/libs/**'
-            exclude 'com/google/gson/**'
-            exclude 'com/zaxxer/**'
-            exclude 'redis/**'
-            exclude 'org/bson/**'
-            exclude 'org/mongodb/**'
-            exclude 'org/apache/commons/pool2/**'
-            exclude 'fr/mrmicky/fastboard/**'
-            exclude 'org/json/**'
-            exclude 'org/sqlite/**'
-            exclude 'org/slf4j/**'
+            configureRuntimeLibExcludes(delegate)
         }
     }
-    configurations = [project.configurations.shaded]
 
     // Legacy runtime classes reference bundled PE packages — point them at the external plugin API.
     relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
     relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
-    relocate 'org.mz.donutsmpcore.libs', 'gg.drak.opendonut.libs'
     relocate 'org.mz.donutsmpcore', 'gg.drak.opendonut'
-
-    relocate 'com.google.gson', 'gg.drak.opendonut.libs.gson'
-    relocate 'com.zaxxer.hikari', 'gg.drak.opendonut.libs.hikari'
-    relocate 'redis.clients.jedis', 'gg.drak.opendonut.libs.jedis'
-    relocate 'org.mongodb', 'gg.drak.opendonut.libs.mongodb'
-    relocate 'com.mongodb', 'gg.drak.opendonut.libs.mongodb'
-    relocate 'org.bson', 'gg.drak.opendonut.libs.bson'
-    relocate 'org.apache.commons.pool2', 'gg.drak.opendonut.libs.pool2'
-    relocate 'org.json', 'gg.drak.opendonut.libs.json'
-    relocate 'fr.mrmicky.fastboard', 'gg.drak.opendonut.libs.fastboard'
-    relocate 'de.rapha149.signgui', 'gg.drak.opendonut.libs.signgui'
-    relocate 'com.tcoded.folialib', 'gg.drak.opendonut.libs.folialib'
-    relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
 }
 
 tasks.named('build') {
-    dependsOn tasks.shadowJar
+    dependsOn tasks.shadowJar, tasks.named('libsJar')
 }
