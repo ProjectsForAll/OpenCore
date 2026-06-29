@@ -1,0 +1,9 @@
+name: OpenDonut-Libs
+version: '2.2'
+main: gg.drak.opendonut.core.OpenDonutLibsPlugin
+api-version: '1.21'
+author: MS STUDIOS
+folia-supported: true
+load: STARTUP
+loadbefore: [OpenDonut]
+description: Core libraries for OpenDonut.

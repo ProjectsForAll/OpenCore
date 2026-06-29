@@ -16,6 +16,10 @@ sourceSets {
     compileStub {
         java.srcDir 'src/compileStub/java'
     }
+    libsPlugin {
+        java.setSrcDirs(['src/libsPlugin/java'])
+        resources.setSrcDirs(['src/libsPlugin/resources'])
+    }
 }
 
 repositories {
@@ -38,6 +42,7 @@ configurations {
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+    libsPluginCompileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
     compileOnly 'com.github.MilkBowl:VaultAPI:1.7.1'
     compileOnly 'me.clip:placeholderapi:2.11.6'
     compileOnly 'com.sk89q.worldguard:worldguard-bukkit:7.0.9'
@@ -147,6 +152,7 @@ tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.Shado
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shaded]
 
+    from(sourceSets.libsPlugin.output)
     from(sourceSets.main.output) {
         include 'fr/mrmicky/fastboard/**'
     }
@@ -203,14 +209,8 @@ tasks.register('assembleDist', Copy) {
     dependsOn tasks.shadowJar, tasks.named('libsJar')
     into layout.buildDirectory.dir('dist')
 
-    from(tasks.shadowJar) {
-        into '.'
-    }
-
-    from(tasks.named('libsJar')) {
-        into 'OpenDonut/lib'
-        rename { 'OpenDonut-Libs.jar' }
-    }
+    from(tasks.named('libsJar'))
+    from(tasks.shadowJar)
 }
 
 tasks.named('build') {

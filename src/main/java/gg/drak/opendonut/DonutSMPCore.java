@@ -47,7 +47,6 @@ import gg.drak.opendonut.inventorybackup.InventoryBackupService;
 import gg.drak.opendonut.api.OpenDonutAPI;
 import gg.drak.opendonut.api.impl.TeamManagerWrapper;
 import gg.drak.opendonut.chat.ChatHoverListener;
-import gg.drak.opendonut.bootstrap.LibLoader;
 import gg.drak.opendonut.config.ConfigProtection;
 import gg.drak.opendonut.crossserver.CrossServerShutdown;
 import gg.drak.opendonut.crates.CrateRewardConfig;
@@ -372,7 +371,6 @@ public final class DonutSMPCore extends JavaPlugin {
    }
 
    public void onLoad() {
-      LibLoader.inject(this);
       DoubleJumpWorldGuard.registerFlag();
    }
 
