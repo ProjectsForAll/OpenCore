@@ -1,5 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -101,12 +102,25 @@ public final class LeaderboardRankManager {
       oOKoOoOK.getInstance().runGlobal(() -> {
          Map<String, Map<UUID, LeaderboardPlayerValue>> polledValues = this.pollOnlinePlayers();
          oOKoOoOK.getInstance().runAsync(() -> {
+            Map<String, List<LeaderboardPlayerValue>> topPlayersByLeaderboard;
             try {
-               this.persistPolledValues(polledValues);
-               this.applyRankUpdates();
-            } finally {
+               topPlayersByLeaderboard = this.repository.persistPolledValuesAndLoadTops(
+                  polledValues,
+                  this.config.getLeaderboards()
+               );
+            } catch (SQLException exception) {
+               this.plugin.getLogger().warning("[LeaderboardRanks] Failed to persist stats: " + exception.getMessage());
                this.tickInProgress.set(false);
+               return;
             }
+
+            oOKoOoOK.getInstance().runGlobal(() -> {
+               try {
+                  this.applyRankUpdates(topPlayersByLeaderboard);
+               } finally {
+                  this.tickInProgress.set(false);
+               }
+            });
          });
       });
    }
@@ -176,18 +190,11 @@ public final class LeaderboardRankManager {
       }
    }
 
-   private void persistPolledValues(Map<String, Map<UUID, LeaderboardPlayerValue>> polledValues) {
-      for (Map.Entry<String, Map<UUID, LeaderboardPlayerValue>> entry : polledValues.entrySet()) {
-         this.repository.upsertValues(entry.getKey(), entry.getValue());
-      }
-   }
-
-   private void applyRankUpdates() {
+   private void applyRankUpdates(Map<String, List<LeaderboardPlayerValue>> topPlayersByLeaderboard) {
       Map<UUID, Set<String>> desiredRanksByPlayer = new HashMap<>();
 
       for (LeaderboardDefinition leaderboard : this.config.getLeaderboards().values()) {
-         int limit = leaderboard.maxRankPosition();
-         List<LeaderboardPlayerValue> topPlayers = this.repository.getTopPlayers(leaderboard.id(), limit);
+         List<LeaderboardPlayerValue> topPlayers = topPlayersByLeaderboard.getOrDefault(leaderboard.id(), List.of());
 
          for (Map.Entry<Integer, String> rankEntry : leaderboard.ranksByPosition().entrySet()) {
             int position = rankEntry.getKey();
