@@ -1,10 +1,8 @@
 package gg.drak.opendonut.staff;
 
 import gg.drak.opendonut.util.LegacyColors;
-import java.util.ArrayList;
-import java.util.Collections;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -98,31 +96,7 @@ public final class StaffSupport {
    }
 
    public static List<String> tabCompletePlayerNames(CommandSender sender, String prefix) {
-      String lowerPrefix = prefix == null ? "" : prefix.toLowerCase(Locale.ROOT);
-      ArrayList<String> names = new ArrayList<>();
-      for (Player online : Bukkit.getOnlinePlayers()) {
-         String name = online.getName();
-         if (name != null && name.toLowerCase(Locale.ROOT).startsWith(lowerPrefix)) {
-            names.add(name);
-         }
-      }
-      for (OfflinePlayer offline : Bukkit.getOfflinePlayers()) {
-         String name = offline.getName();
-         if (name == null || !offline.hasPlayedBefore()) {
-            continue;
-         }
-         if (name.toLowerCase(Locale.ROOT).startsWith(lowerPrefix) && !names.contains(name)) {
-            names.add(name);
-         }
-      }
-      if (sender instanceof Player player) {
-         String self = player.getName();
-         if (self != null && self.toLowerCase(Locale.ROOT).startsWith(lowerPrefix) && !names.contains(self)) {
-            names.add(self);
-         }
-      }
-      Collections.sort(names, String.CASE_INSENSITIVE_ORDER);
-      return names;
+      return PlayerTabCompletion.onlineNames(prefix);
    }
 
    static String color(String message) {

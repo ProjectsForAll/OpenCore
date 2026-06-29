@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -14,8 +15,6 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import skido.KoOKKo0K;
-import skido.oOo0o0oOo0K;
-
 public final class ItemCommand implements CommandExecutor, TabCompleter {
    private static final String PERMISSION = "donutsmpcore.staff.item";
 
@@ -153,12 +152,12 @@ public final class ItemCommand implements CommandExecutor, TabCompleter {
             return List.of("1", "16", "32", "64");
          }
          if (sender.hasPermission("donutsmpcore.staff.others")) {
-            return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[1]);
+            return PlayerTabCompletion.onlineNamesIncludingSender(sender, args[1]);
          }
       }
 
       if (args.length == 3 && sender.hasPermission("donutsmpcore.staff.others")) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[2]);
+         return PlayerTabCompletion.onlineNamesIncludingSender(sender, args[2]);
       }
 
       return Collections.emptyList();

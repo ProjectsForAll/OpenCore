@@ -1,6 +1,7 @@
 package gg.drak.opendonut.cmi;
 
 import gg.drak.opendonut.util.LegacyColors;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import gg.drak.opendonut.cmi.CmiHomesRepository.CmiPlayerHomes;
 import java.util.Collections;
 import java.util.List;
@@ -11,8 +12,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import skido.KoOKKo0K;
-import skido.oOo0o0oOo0K;
-
 public final class CmiHomesCommand implements CommandExecutor, TabCompleter {
    public static final String PERMISSION = "donuthomes.cmi";
 
@@ -66,6 +65,6 @@ public final class CmiHomesCommand implements CommandExecutor, TabCompleter {
       if (!sender.hasPermission(PERMISSION) || args.length != 1) {
          return Collections.emptyList();
       }
-      return oOo0o0oOo0K.allOnlineNamesExcludingSender(sender, args[0]);
+      return PlayerTabCompletion.onlineNamesExcludingSender(sender, args[0]);
    }
 }

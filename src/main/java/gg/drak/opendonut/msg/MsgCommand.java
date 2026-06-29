@@ -11,7 +11,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import skido.KoOKKo0K;
 import skido.oOo0o0o0KoOK;
-import skido.oOo0o0oOo0K;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 
 /**
  * Command handler for /msg and /reply (aliases: tell, r, whisper, etc.).
@@ -91,7 +91,7 @@ public final class MsgCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 1) {
-         return oOo0o0oOo0K.allOnlineNamesExcludingSender(sender, args[0]);
+         return PlayerTabCompletion.onlineNamesExcludingSender(sender, args[0]);
       }
 
       return Collections.emptyList();

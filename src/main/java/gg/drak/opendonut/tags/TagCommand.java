@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -15,8 +16,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import skido.KoOKKo0K;
-import skido.oOo0o0oOo0K;
-
 public final class TagCommand implements CommandExecutor, TabCompleter {
    private static final String ADMIN_PERMISSION = "donuttags.admin";
 
@@ -295,7 +294,7 @@ public final class TagCommand implements CommandExecutor, TabCompleter {
       }
       if (sub.equals("grant")) {
          if (args.length == 2) {
-            return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[1]);
+            return PlayerTabCompletion.onlineNamesIncludingSender(sender, args[1]);
          }
          if (args.length == 3) {
             return filter(new ArrayList<>(manager.getAllTagIds()), args[2]);
@@ -316,7 +315,7 @@ public final class TagCommand implements CommandExecutor, TabCompleter {
             return filter(new ArrayList<>(manager.getAllTagIds()), args[3]);
          }
          if (action.equals("grant") && args.length == 3) {
-            return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[2]);
+            return PlayerTabCompletion.onlineNamesIncludingSender(sender, args[2]);
          }
          if (action.equals("grant") && args.length == 4) {
             return filter(new ArrayList<>(manager.getAllGroupIds()), args[3]);

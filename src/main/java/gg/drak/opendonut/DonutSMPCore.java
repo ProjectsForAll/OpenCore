@@ -11,6 +11,7 @@ import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -225,7 +226,6 @@ import skido.oOo0o0o0K;
 import skido.oOo0o0o0KoOK;
 import skido.oOo0o0o0o0K;
 import skido.oOo0o0o0oOK;
-import skido.oOo0o0oOo0K;
 import skido.oOo0oOK;
 import skido.oOo0oOKKoOK;
 import skido.oOo0oOo0oOK;
@@ -616,7 +616,7 @@ public final class DonutSMPCore extends JavaPlugin {
             }
          });
          TabCompleter var2 = (var0, var1x, var2x, var3x) -> var3x.length == 1
-               ? oOo0o0oOo0K.allOnlineNamesExcludingSender(var0, var3x[0])
+               ? PlayerTabCompletion.onlineNamesExcludingSender(var0, var3x[0])
                : Collections.emptyList();
          if (this.getCommand("tpa") != null) {
             this.getCommand("tpa").setTabCompleter(var2);

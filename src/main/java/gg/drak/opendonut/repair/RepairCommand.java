@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -12,8 +13,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import skido.oOo0o0oOo0K;
-
 public final class RepairCommand implements CommandExecutor, TabCompleter {
    public static final String PERMISSION_USE = "donutsmpcore.repair.use";
    public static final String PERMISSION_ALL = "donutsmpcore.repair.all";
@@ -117,13 +116,13 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
             suggestions.add("all");
          }
          if (sender.hasPermission(PERMISSION_OTHERS)) {
-            suggestions.addAll(oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[0]));
+            suggestions.addAll(PlayerTabCompletion.onlineNamesIncludingSender(sender, args[0]));
          }
          return suggestions;
       }
 
       if (args.length == 2 && "all".equalsIgnoreCase(args[0])) {
-         return oOo0o0oOo0K.allOnlineNamesIncludingSender(sender, args[1]);
+         return PlayerTabCompletion.onlineNamesIncludingSender(sender, args[1]);
       }
 
       return Collections.emptyList();

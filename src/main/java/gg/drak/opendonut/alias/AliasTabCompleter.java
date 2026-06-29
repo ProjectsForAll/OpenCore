@@ -4,11 +4,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
 
 public final class AliasTabCompleter {
    private AliasTabCompleter() {
@@ -57,7 +57,7 @@ public final class AliasTabCompleter {
 
    private static List<String> resolveToken(String token, CommandSender sender) {
       return switch (token.toLowerCase()) {
-         case "[playername]", "[allplayername]" -> Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+         case "[playername]", "[allplayername]" -> PlayerTabCompletion.onlineNames("");
          case "[gamemode]" -> List.of("survival", "creative", "adventure", "spectator");
          case "[worlds]" -> Bukkit.getWorlds().stream().map(World::getName).toList();
          case "[itemname]" -> Arrays.stream(Material.values())

@@ -3,6 +3,7 @@ package gg.drak.opendonut.inventorybackup;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.Collections;
 import java.util.List;
+import gg.drak.opendonut.util.PlayerTabCompletion;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -10,8 +11,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import skido.KoOKKo0K;
-import skido.oOo0o0oOo0K;
-
 public final class InventoryBackupCommand implements CommandExecutor, TabCompleter {
    private static final String PERMISSION = "donutinvs.restore";
 
@@ -63,7 +62,7 @@ public final class InventoryBackupCommand implements CommandExecutor, TabComplet
       }
 
       if (args.length == 2 && args[0].equalsIgnoreCase("restore")) {
-         return oOo0o0oOo0K.allOnlineNamesExcludingSender(sender, args[1]);
+         return PlayerTabCompletion.onlineNamesExcludingSender(sender, args[1]);
       }
 
       return Collections.emptyList();
