@@ -31,7 +31,7 @@ public final class BackListener implements Listener {
       if (to == null || from.getWorld() == null || to.getWorld() == null) {
          return;
       }
-      if (from.distanceSquared(to) < MIN_DISTANCE_SQUARED) {
+      if (from.getWorld().equals(to.getWorld()) && from.distanceSquared(to) < MIN_DISTANCE_SQUARED) {
          return;
       }
 
