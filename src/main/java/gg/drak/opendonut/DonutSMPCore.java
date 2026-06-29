@@ -372,7 +372,7 @@ public final class DonutSMPCore extends JavaPlugin {
    }
 
    public void onLoad() {
-      LibLoader.inject(this, this.getFile());
+      LibLoader.inject(this);
       DoubleJumpWorldGuard.registerFlag();
    }
 

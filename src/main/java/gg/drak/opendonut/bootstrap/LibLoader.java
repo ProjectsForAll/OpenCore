@@ -8,20 +8,24 @@ import java.util.logging.Level;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Injects the companion {@code *-libs.jar} into the plugin classloader during {@code onLoad}.
+ * Injects the companion libs jar into the plugin classloader during {@code onLoad}.
+ * <p>
+ * The libs jar must live under {@code plugins/OpenDonut/lib/} so Paper/Leaf does not
+ * attempt to load it as a separate plugin from the {@code plugins/} root.
  */
 public final class LibLoader {
+   private static final String LIBS_FILE_NAME = "OpenDonut-Libs.jar";
+
    private LibLoader() {
    }
 
-   public static void inject(JavaPlugin plugin, File pluginJar) {
-      if (pluginJar == null || !pluginJar.isFile()) {
-         return;
-      }
-
-      File libsJar = resolveLibsJar(pluginJar);
+   public static void inject(JavaPlugin plugin) {
+      File libsJar = resolveLibsJar(plugin);
       if (!libsJar.isFile()) {
-         plugin.getLogger().warning("[LibLoader] Missing libs jar: " + libsJar.getPath());
+         plugin.getLogger().warning(
+            "[LibLoader] Missing libs jar at " + libsJar.getPath()
+               + " — place " + LIBS_FILE_NAME + " in plugins/OpenDonut/lib/"
+         );
          return;
       }
 
@@ -37,29 +41,21 @@ public final class LibLoader {
       }
    }
 
-   private static File resolveLibsJar(File pluginJar) {
-      String pluginName = pluginJar.getName();
-      if (pluginName.endsWith(".jar")) {
-         File versioned = new File(pluginJar.getParentFile(), pluginName.substring(0, pluginName.length() - 4) + "-libs.jar");
+   private static File resolveLibsJar(JavaPlugin plugin) {
+      File libDir = new File(plugin.getDataFolder(), "lib");
+      File primary = new File(libDir, LIBS_FILE_NAME);
+      if (primary.isFile()) {
+         return primary;
+      }
+
+      String version = plugin.getDescription().getVersion();
+      if (version != null && !version.isBlank()) {
+         File versioned = new File(libDir, "OpenDonut-" + version + "-libs.jar");
          if (versioned.isFile()) {
             return versioned;
          }
       }
 
-      File sibling = new File(pluginJar.getParentFile(), "OpenDonut-Libs.jar");
-      if (sibling.isFile()) {
-         return sibling;
-      }
-
-      File nested = new File(pluginJar.getParentFile(), "OpenDonut/libs/OpenDonut-Libs.jar");
-      if (nested.isFile()) {
-         return nested;
-      }
-
-      if (pluginName.endsWith(".jar")) {
-         return new File(pluginJar.getParentFile(), pluginName.substring(0, pluginName.length() - 4) + "-libs.jar");
-      }
-
-      return new File(pluginJar.getParentFile(), "OpenDonut-Libs.jar");
+      return primary;
    }
 }

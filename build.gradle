@@ -199,6 +199,20 @@ shadowJar {
     relocate 'org.mz.donutsmpcore', 'gg.drak.opendonut'
 }
 
-tasks.named('build') {
+tasks.register('assembleDist', Copy) {
     dependsOn tasks.shadowJar, tasks.named('libsJar')
+    into layout.buildDirectory.dir('dist')
+
+    from(tasks.shadowJar) {
+        into '.'
+    }
+
+    from(tasks.named('libsJar')) {
+        into 'OpenDonut/lib'
+        rename { 'OpenDonut-Libs.jar' }
+    }
+}
+
+tasks.named('build') {
+    dependsOn tasks.shadowJar, tasks.named('libsJar'), tasks.named('assembleDist')
 }
