@@ -1787,6 +1787,13 @@ public final class DonutSMPCore extends JavaPlugin {
 
    public void onDisable() {
       try {
+         if (this.inventoryBackupService != null) {
+            this.inventoryBackupService.shutdown();
+         }
+      } catch (Throwable ignored) {
+      }
+
+      try {
          if (this.respawnRTPPool != null) {
             this.respawnRTPPool.stop();
          }

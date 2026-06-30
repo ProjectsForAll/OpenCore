@@ -87,12 +87,14 @@ public final class LeaderboardStatRepository {
    ) throws SQLException {
       Map<String, List<LeaderboardPlayerValue>> topsByLeaderboard = new HashMap<>();
 
-      try (Connection connection = o0KoOo0o0K.getConnection()) {
-         for (Map.Entry<String, Map<UUID, LeaderboardPlayerValue>> entry : polledValues.entrySet()) {
-            this.upsertValues(connection, entry.getKey(), entry.getValue());
+      for (Map.Entry<String, Map<UUID, LeaderboardPlayerValue>> entry : polledValues.entrySet()) {
+         LeaderboardDefinition leaderboard = leaderboards.get(entry.getKey());
+         if (leaderboard == null) {
+            continue;
          }
 
-         for (LeaderboardDefinition leaderboard : leaderboards.values()) {
+         try (Connection connection = o0KoOo0o0K.getConnection()) {
+            this.upsertValues(connection, entry.getKey(), entry.getValue());
             topsByLeaderboard.put(
                leaderboard.id(),
                this.getTopPlayers(connection, leaderboard.id(), leaderboard.maxRankPosition())

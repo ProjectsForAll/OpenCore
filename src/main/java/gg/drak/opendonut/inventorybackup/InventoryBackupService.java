@@ -6,18 +6,19 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
 import skido.oOKoOoOK;
 
 public final class InventoryBackupService {
    private static InventoryBackupService instance;
 
    private final InventoryBackupRepository repository;
+   private final InventoryBackupWriter writer;
    private InventoryBackupConfig config;
    private final Set<UUID> applyingRestore = ConcurrentHashMap.newKeySet();
 
    public InventoryBackupService(InventoryBackupRepository repository) {
       this.repository = repository;
+      this.writer = new InventoryBackupWriter(repository);
       this.config = InventoryBackupConfig.load();
       instance = this;
    }
@@ -34,6 +35,10 @@ public final class InventoryBackupService {
       this.config = InventoryBackupConfig.load();
    }
 
+   public void shutdown() {
+      this.writer.shutdown();
+   }
+
    public boolean isEnabled() {
       return config.isEnabled();
    }
@@ -48,14 +53,15 @@ public final class InventoryBackupService {
       }
 
       InventorySnapshot snapshot = InventorySnapshot.capture(player);
-      String world = player.getWorld().getName();
       UUID uuid = player.getUniqueId();
-      int maxSnapshots = config.maxSnapshotsPerPlayer();
-
-      oOKoOoOK.getInstance().runAsync(() -> {
-         repository.save(uuid, world, trigger, snapshot);
-         repository.trimOldSnapshots(uuid, maxSnapshots);
-      });
+      writer.enqueue(
+         uuid,
+         player.getWorld().getName(),
+         trigger,
+         snapshot,
+         config.maxSnapshotsPerPlayer(),
+         shouldTrim(trigger, force)
+      );
    }
 
    public void saveDelayed(Player player, SaveTrigger trigger, long delayTicks) {
@@ -143,5 +149,15 @@ public final class InventoryBackupService {
          return false;
       }
       return config.isWorldTracked(player.getWorld().getName());
+   }
+
+   private static boolean shouldTrim(SaveTrigger trigger, boolean force) {
+      if (force) {
+         return true;
+      }
+      return switch (trigger) {
+         case JOIN, LEAVE, DEATH -> true;
+         default -> false;
+      };
    }
 }

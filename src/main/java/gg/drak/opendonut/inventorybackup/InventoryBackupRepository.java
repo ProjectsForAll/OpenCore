@@ -67,6 +67,17 @@ public final class InventoryBackupRepository {
    }
 
    public void save(UUID uuid, String world, SaveTrigger trigger, InventorySnapshot snapshot) {
+      saveAndTrim(uuid, world, trigger, snapshot, Integer.MAX_VALUE, false);
+   }
+
+   public void saveAndTrim(
+      UUID uuid,
+      String world,
+      SaveTrigger trigger,
+      InventorySnapshot snapshot,
+      int maxSnapshots,
+      boolean trim
+   ) {
       if (snapshot == null) {
          return;
       }
@@ -99,6 +110,10 @@ public final class InventoryBackupRepository {
          statement.setInt(7, snapshot.itemCount());
          statement.setLong(8, System.currentTimeMillis());
          statement.executeUpdate();
+
+         if (trim) {
+            trimOldSnapshots(connection, uuid, maxSnapshots);
+         }
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning(
             "[InventoryBackup] Failed to save snapshot for " + uuid + ": " + exception.getMessage()
@@ -111,6 +126,20 @@ public final class InventoryBackupRepository {
          return;
       }
 
+      try (Connection connection = o0KoOo0o0K.getConnection()) {
+         trimOldSnapshots(connection, uuid, maxSnapshots);
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[InventoryBackup] Failed to trim snapshots for " + uuid + ": " + exception.getMessage()
+         );
+      }
+   }
+
+   private void trimOldSnapshots(Connection connection, UUID uuid, int maxSnapshots) throws SQLException {
+      if (maxSnapshots <= 0) {
+         return;
+      }
+
       String sql = o0KoOo0o0K.isMySql()
          ? "DELETE FROM donut_inventory_snapshots WHERE uuid = ? AND id NOT IN ("
             + "SELECT id FROM (SELECT id FROM donut_inventory_snapshots WHERE uuid = ? "
@@ -119,18 +148,11 @@ public final class InventoryBackupRepository {
             + "SELECT id FROM donut_inventory_snapshots WHERE uuid = ? "
             + "ORDER BY created_at DESC LIMIT ?)";
 
-      try (
-         Connection connection = o0KoOo0o0K.getConnection();
-         PreparedStatement statement = connection.prepareStatement(sql)
-      ) {
+      try (PreparedStatement statement = connection.prepareStatement(sql)) {
          statement.setString(1, uuid.toString());
          statement.setString(2, uuid.toString());
          statement.setInt(3, maxSnapshots);
          statement.executeUpdate();
-      } catch (SQLException exception) {
-         DonutSMPCore.getInstance().getLogger().warning(
-            "[InventoryBackup] Failed to trim snapshots for " + uuid + ": " + exception.getMessage()
-         );
       }
    }
 
