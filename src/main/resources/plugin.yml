@@ -396,7 +396,7 @@ commands:
     permission-message: "&cNo permission!"
   repair:
     description: Repair held items or all inventory items
-    usage: /repair [all] [player]
+    usage: /repair [hand|all] [player]
     permission: donutsmpcore.repair.use
     permission-message: "&cNo permission!"
   i:
@@ -535,7 +535,7 @@ permissions:
     description: Repair all items in your inventory with /repair all
     default: false
   donutsmpcore.repair.others:
-    description: Repair another player's items with /repair [all] <player>
+    description: Repair another player's items with /repair [hand|all] <player>
     default: false
   donutalias.admin:
     description: Manage custom aliases with /aliaseditor

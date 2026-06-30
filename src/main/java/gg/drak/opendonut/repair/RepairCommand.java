@@ -20,10 +20,22 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
 
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-      boolean repairAll = args.length >= 1 && "all".equalsIgnoreCase(args[0]);
-      String targetName = repairAll
-         ? (args.length >= 2 ? args[1] : null)
-         : (args.length >= 1 ? args[0] : null);
+      boolean repairAll;
+      String targetName;
+
+      if (args.length == 0) {
+         repairAll = false;
+         targetName = null;
+      } else if ("all".equalsIgnoreCase(args[0])) {
+         repairAll = true;
+         targetName = args.length >= 2 ? args[1] : null;
+      } else if ("hand".equalsIgnoreCase(args[0])) {
+         repairAll = false;
+         targetName = args.length >= 2 ? args[1] : null;
+      } else {
+         repairAll = false;
+         targetName = args[0];
+      }
 
       String permission = repairAll ? PERMISSION_ALL : PERMISSION_USE;
       if (!sender.hasPermission(permission)) {
@@ -34,7 +46,7 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
       Player target;
       if (targetName == null) {
          if (!(sender instanceof Player player)) {
-            sender.sendMessage(LegacyColors.color("#FF5555Usage: /repair [all] [player]"));
+            sender.sendMessage(LegacyColors.color("#FF5555Usage: /repair [hand|all] [player]"));
             return true;
          }
          target = player;
@@ -112,6 +124,9 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
       if (args.length == 1) {
          String prefix = args[0].toLowerCase(Locale.ROOT);
          List<String> suggestions = new ArrayList<>();
+         if (sender.hasPermission(PERMISSION_USE) && "hand".startsWith(prefix)) {
+            suggestions.add("hand");
+         }
          if (sender.hasPermission(PERMISSION_ALL) && "all".startsWith(prefix)) {
             suggestions.add("all");
          }
@@ -121,7 +136,7 @@ public final class RepairCommand implements CommandExecutor, TabCompleter {
          return suggestions;
       }
 
-      if (args.length == 2 && "all".equalsIgnoreCase(args[0])) {
+      if (args.length == 2 && ("all".equalsIgnoreCase(args[0]) || "hand".equalsIgnoreCase(args[0]))) {
          return PlayerTabCompletion.onlineNamesIncludingSender(sender, args[1]);
       }
 
