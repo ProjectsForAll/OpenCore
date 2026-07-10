@@ -45,6 +45,8 @@ economy:
 
 tpa:
   request-timeout: 60
+  # Stand-still warmup (seconds) before home/warp/spawn/TPA teleports.
+  # Set to 0 or below to teleport immediately (no warmup).
   teleport-countdown: 5
 
 double-jump:

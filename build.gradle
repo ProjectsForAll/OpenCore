@@ -34,7 +34,14 @@ repositories {
 }
 
 def shadedRuntimeJar = file('fromjar/DonutSMPCore.jar-out.jar')
+def patchedRuntimeJar = layout.buildDirectory.file('tmp/DonutSMPCore-warmup-patched.jar')
 def packeteventsJar = file('libs/packetevents-spigot-2.12.3-SNAPSHOT.jar')
+def skidoWarmupOverrides = [
+    'skido/Ko0KKKoOK.class',
+    'skido/o0oOKo0KoOK.class',
+    'skido/o0oOoOo0oOK.class',
+    'skido/Ko0Ko0KoOK.class',
+]
 
 configurations {
     shaded
@@ -111,16 +118,82 @@ def configureRuntimeLibExcludes = { spec ->
     spec.exclude 'assets/**'
 }
 
+tasks.register('patchTeleportWarmupJar') {
+    group = 'build'
+    description = 'Redirect cross-server teleport warmups to the configurable helper.'
+    onlyIf { shadedRuntimeJar.exists() }
+    inputs.file(shadedRuntimeJar)
+    outputs.file(patchedRuntimeJar)
+    doLast {
+        gg.drak.opendonut.build.TeleportWarmupClassPatcher.patchJar(
+            shadedRuntimeJar.toPath(),
+            patchedRuntimeJar.get().asFile.toPath()
+        )
+    }
+}
+
+tasks.register('embedTeleportWarmupOverrides') {
+    group = 'build'
+    description = 'Embed configurable warmup classes into the final plugin jar.'
+    dependsOn tasks.named('shadowJar'), tasks.named('compileJava')
+    onlyIf { shadedRuntimeJar.exists() }
+    def shadowJarFile = tasks.named('shadowJar').flatMap { it.archiveFile }
+    inputs.file(shadowJarFile)
+    inputs.files(skidoWarmupOverrides.collect { layout.buildDirectory.file("classes/java/main/${it}") })
+    outputs.file(shadowJarFile)
+    doLast {
+        def pluginJar = shadowJarFile.get().asFile
+        def classesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
+        def overrides = skidoWarmupOverrides.collect { new File(classesDir, it) }
+        overrides.each { file ->
+            if (!file.exists()) {
+                throw new GradleException("Missing warmup override class: ${file}")
+            }
+        }
+
+        def tempJar = new File(pluginJar.parentFile, "${pluginJar.name}.warmup")
+        new java.util.zip.ZipOutputStream(tempJar.newOutputStream()).withCloseable { zipOut ->
+            new java.util.zip.ZipFile(pluginJar).withCloseable { zipIn ->
+                zipIn.entries().each { entry ->
+                    if (skidoWarmupOverrides.contains(entry.name)) {
+                        return
+                    }
+                    zipOut.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+                    zipIn.getInputStream(entry).transferTo(zipOut)
+                    zipOut.closeEntry()
+                }
+            }
+            overrides.each { file ->
+                zipOut.putNextEntry(new java.util.zip.ZipEntry('skido/' + file.name))
+                file.withInputStream { it.transferTo(zipOut) }
+                zipOut.closeEntry()
+            }
+        }
+        java.nio.file.Files.move(
+            tempJar.toPath(),
+            pluginJar.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+    }
+}
+
+def runtimeJarFile = {
+    def patched = patchedRuntimeJar.get().asFile
+    return patched.exists() ? patched : shadedRuntimeJar
+}
+
 tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { compileRelocatedRuntimeTask ->
     archiveClassifier.set('compile-relocated')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn tasks.named('patchTeleportWarmupJar')
 
     if (shadedRuntimeJar.exists()) {
-        from(zipTree(shadedRuntimeJar)) {
+        from({ zipTree(runtimeJarFile()) }) {
             include 'org/mz/donutsmpcore/libs/**'
             include 'skido/**'
             exclude 'org/mz/donutsmpcore/libs/packetevents/**'
             exclude 'org/mz/donutsmpcore/libs/fastboard/**'
+            skidoWarmupOverrides.each { exclude it }
         }
         configureLibRelocations(compileRelocatedRuntimeTask)
     }
@@ -174,6 +247,7 @@ tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.Shado
 shadowJar {
     archiveClassifier.set('')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn tasks.named('patchTeleportWarmupJar')
 
     exclude 'fr/mrmicky/**'
     exclude 'org/intellij/**'
@@ -181,10 +255,11 @@ shadowJar {
 
     from(sourceSets.main.output) {
         exclude 'fr/mrmicky/**'
+        skidoWarmupOverrides.each { exclude it }
     }
 
     if (shadedRuntimeJar.exists()) {
-        from(zipTree(shadedRuntimeJar)) {
+        from({ zipTree(runtimeJarFile()) }) {
             exclude 'META-INF/**'
             exclude 'org/mz/donutsmpcore/DonutSMPCore.class'
             exclude 'org/mz/donutsmpcore/api/**'
@@ -195,6 +270,7 @@ shadowJar {
             exclude 'org/mz/donutsmpcore/economy/**'
             exclude 'org/mz/donutsmpcore/msg/**'
             exclude 'org/mz/donutsmpcore/teams/**'
+            skidoWarmupOverrides.each { exclude it }
             configureRuntimeLibExcludes(delegate)
         }
     }
@@ -206,13 +282,13 @@ shadowJar {
 }
 
 tasks.register('assembleDist', Copy) {
-    dependsOn tasks.shadowJar, tasks.named('libsJar')
+    dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar')
     into layout.buildDirectory.dir('dist')
 
     from(tasks.named('libsJar'))
-    from(tasks.shadowJar)
+    from(tasks.named('shadowJar'))
 }
 
 tasks.named('build') {
-    dependsOn tasks.shadowJar, tasks.named('libsJar'), tasks.named('assembleDist')
+    dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar'), tasks.named('assembleDist')
 }
