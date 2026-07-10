@@ -1,5 +1,5 @@
-# Build outputs
-build/
+﻿# Build outputs
+/build/
 out/
 target/
 bin/
@@ -9,6 +9,8 @@ bin/
 .gradle/
 gradle-app.setting
 !gradle-wrapper.jar
+buildSrc/.gradle/
+buildSrc/build/
 
 # IDE
 .idea/
