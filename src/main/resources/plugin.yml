@@ -17,15 +17,15 @@ commands:
     usage: /msg <player> <message>
     aliases: [ tell, w, whisper, pm, dm ]
   homes:
-    description: Open your homes GUI
+    description: Open your homes GUI, or teleport with /home <name>
     usage: /homes
     aliases: [ home ]
   sethome:
-    description: Set a new home in the next free slot
-    usage: /sethome
+    description: Set a home in the next free slot, optionally with a name
+    usage: /sethome [name]
   delhome:
-    description: Delete a home
-    usage: /delhome <number>
+    description: Delete a home by number or name
+    usage: /delhome <number|name>
   ah:
     description: Opens the auction house
     usage: /ah

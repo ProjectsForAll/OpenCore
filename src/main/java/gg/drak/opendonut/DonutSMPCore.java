@@ -43,6 +43,7 @@ import gg.drak.opendonut.enderchest.EnderChestCommands;
 import gg.drak.opendonut.repair.RepairCommands;
 import gg.drak.opendonut.cmi.CmiHomesBootstrap;
 import gg.drak.opendonut.worth.WorthReflectionCompat;
+import gg.drak.opendonut.homes.HomeCommands;
 import gg.drak.opendonut.inventorybackup.InventoryBackupBootstrap;
 import gg.drak.opendonut.inventorybackup.InventoryBackupService;
 import gg.drak.opendonut.api.OpenDonutAPI;
@@ -182,7 +183,6 @@ import skido.o0oOo0KKoOK;
 import skido.o0oOo0Ko0K;
 import skido.o0oOo0KoOoOK;
 import skido.o0oOo0o0K;
-import skido.o0oOo0o0KoOK;
 import skido.o0oOo0o0oOK;
 import skido.o0oOo0oOoOK;
 import skido.o0oOoOK;
@@ -222,7 +222,6 @@ import skido.oOo0KoOoOK;
 import skido.oOo0o0K;
 import skido.oOo0o0Ko0K;
 import skido.oOo0o0KoOoOK;
-import skido.oOo0o0o0K;
 import skido.oOo0o0o0KoOK;
 import skido.oOo0o0o0o0K;
 import skido.oOo0o0o0oOK;
@@ -232,7 +231,6 @@ import skido.oOo0oOo0oOK;
 import skido.oOo0oOoOo0K;
 import skido.oOoOK;
 import skido.oOoOKKKoOK;
-import skido.oOoOKoOoOK;
 import skido.oOoOo0Ko0K;
 import skido.oOoOo0KoOK;
 import skido.oOoOo0o0K;
@@ -430,12 +428,7 @@ public final class DonutSMPCore extends JavaPlugin {
       KKKoOoOK.getInstance().registerCommand("rtp", new o0o0o0o0K());
       if (this.isFeatureEnabled("features.homes-enabled")) {
          o0KoOo0KoOK.init(legacy());
-         this.getCommand("sethome").setExecutor(new oOoOKoOoOK());
-         this.getCommand("homes").setExecutor(new oOo0o0o0K());
-         this.getCommand("delhome").setExecutor(new o0oOo0o0KoOK());
-         this.getCommand("home").setTabCompleter(new oOoOKoOoOK());
-         this.getCommand("homes").setTabCompleter(new oOoOKoOoOK());
-         this.getCommand("delhome").setTabCompleter(new o0oOo0o0KoOK());
+         HomeCommands.register(this);
       } else {
          this.unregisterCommand("homes", "home", "sethome", "delhome");
       }
