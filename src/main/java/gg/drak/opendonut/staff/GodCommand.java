@@ -90,13 +90,14 @@ public final class GodCommand implements CommandExecutor, TabCompleter, Listener
       }
    }
 
-   static void clearOnQuit(Player player) {
-      GOD_PLAYERS.remove(player.getUniqueId());
-   }
-
    @EventHandler
    public void onQuit(PlayerQuitEvent event) {
-      clearOnQuit(event.getPlayer());
+      StaffOfflineService offlineService = StaffOfflineService.getInstance();
+      if (offlineService != null) {
+         offlineService.clearGodOnQuit(event.getPlayer());
+      } else {
+         applyGodState(event.getPlayer(), false);
+      }
    }
 
    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

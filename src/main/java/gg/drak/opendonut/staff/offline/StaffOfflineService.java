@@ -40,6 +40,12 @@ public final class StaffOfflineService {
       return enabled;
    }
 
+   /** Clears persisted god mode so it does not return on the next join. */
+   public void clearGodOnQuit(Player player) {
+      repository.saveGodMode(player.getUniqueId(), false);
+      GodCommand.applyGodState(player, false);
+   }
+
    public boolean toggleFly(StaffTarget target) {
       boolean enabled = !repository.loadFlyEnabled(target.uuid()).orElse(false);
       repository.saveFlyEnabled(target.uuid(), enabled);
@@ -133,9 +139,9 @@ public final class StaffOfflineService {
    public void applyOnJoin(Player player) {
       UUID uuid = player.getUniqueId();
 
-      repository.loadGodMode(uuid).filter(Boolean::booleanValue).ifPresent(enabled ->
-         GodCommand.applyGodState(player, enabled)
-      );
+      // Always sync (including false) so a leftover Invulnerable NBT flag
+      // from a previous session cannot stick after god was turned off.
+      GodCommand.applyGodState(player, repository.loadGodMode(uuid).orElse(false));
 
       repository.loadFlyEnabled(uuid).ifPresent(enabled ->
          StaffSupport.applyFlightState(player, enabled)
