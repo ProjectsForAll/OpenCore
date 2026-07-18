@@ -65,6 +65,47 @@ public final class LandsCommand implements CommandExecutor, TabCompleter {
          this.rentService.handleCommand(player, Arrays.copyOfRange(args, 1, args.length));
          return true;
       }
+      if ("promote".equals(sub) || "demote".equals(sub)) {
+         if (args.length < 2) {
+            player.sendMessage(LegacyColors.color("#FF5555Usage: /lands " + sub + " <player>"));
+            return true;
+         }
+         ITeam team = LandScoreHelper.resolveTeam(player.getUniqueId());
+         if (team == null) {
+            player.sendMessage(LegacyColors.color("#FF5555You must be in a team."));
+            return true;
+         }
+         if (!service.hasFlag(player, team.getName(), ClaimFlag.SET_ROLE)) {
+            player.sendMessage(LegacyColors.color("#FF5555You cannot change roles."));
+            return true;
+         }
+         OfflinePlayer target = Bukkit.getOfflinePlayer(args[1]);
+         boolean ok = "promote".equals(sub)
+            ? service.promoteMember(team.getName(), target.getUniqueId())
+            : service.demoteMember(team.getName(), target.getUniqueId());
+         player.sendMessage(LegacyColors.color(ok
+            ? "#00FC88Updated role for #FFFFFF" + args[1] + "#00FC88."
+            : "#FF5555Could not " + sub + " that player."));
+         return true;
+      }
+      if ("upkeep".equals(sub) || "taxes".equals(sub) || "tax".equals(sub)) {
+         ClaimEconomyService economy = ClaimEconomyService.getInstance();
+         if (economy == null) {
+            player.sendMessage(LegacyColors.color("#FF5555Claim economy is unavailable."));
+            return true;
+         }
+         economy.handleCommand(player, sub, Arrays.copyOfRange(args, 1, args.length));
+         return true;
+      }
+      if ("deposit".equals(sub) || "withdraw".equals(sub) || "balance".equals(sub) || "bank".equals(sub)) {
+         ClaimEconomyService economy = ClaimEconomyService.getInstance();
+         if (economy == null) {
+            player.sendMessage(LegacyColors.color("#FF5555Claim economy is unavailable."));
+            return true;
+         }
+         economy.handleBankCommand(player, sub, Arrays.copyOfRange(args, 1, args.length));
+         return true;
+      }
 
       player.sendMessage(LegacyColors.color("#FF5555Unknown subcommand. Use #38C1FC/lands help#FF5555."));
       return true;
@@ -78,8 +119,11 @@ public final class LandsCommand implements CommandExecutor, TabCompleter {
       player.sendMessage(LegacyColors.color("#AAAAAA/lands role set <player> <roleId>"));
       player.sendMessage(LegacyColors.color("#AAAAAA/lands role list"));
       player.sendMessage(LegacyColors.color("#AAAAAA/lands role flags <roleId> <flag> [on|off]"));
+      player.sendMessage(LegacyColors.color("#AAAAAA/lands promote|demote <player>"));
       player.sendMessage(LegacyColors.color("#AAAAAA/lands rent create <price> <days>"));
       player.sendMessage(LegacyColors.color("#AAAAAA/lands rent list"));
+      player.sendMessage(LegacyColors.color("#AAAAAA/lands bank|deposit|withdraw|balance"));
+      player.sendMessage(LegacyColors.color("#AAAAAA/lands upkeep|taxes"));
    }
 
    private void handleRole(Player player, ClaimsService service, String[] args) {
@@ -181,7 +225,10 @@ public final class LandsCommand implements CommandExecutor, TabCompleter {
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (args.length == 1) {
-         return filter(List.of("help", "gui", "role", "rent"), args[0]);
+         return filter(List.of(
+            "help", "gui", "role", "rent", "promote", "demote", "upkeep", "taxes", "tax",
+            "deposit", "withdraw", "balance", "bank"
+         ), args[0]);
       }
       if (args.length == 2 && "role".equalsIgnoreCase(args[0])) {
          return filter(List.of("create", "delete", "set", "list", "flags"), args[1]);

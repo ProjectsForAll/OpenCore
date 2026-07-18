@@ -402,6 +402,22 @@ public final class ClaimsRepository {
       return 0.0;
    }
 
+   public void setBankBalance(String teamName, double balance) {
+      String upsert = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_claim_bank (team_name, balance) VALUES (?, ?) ON DUPLICATE KEY UPDATE balance = VALUES(balance)"
+         : "INSERT INTO donut_claim_bank (team_name, balance) VALUES (?, ?) ON CONFLICT(team_name) DO UPDATE SET balance = excluded.balance";
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(upsert)
+      ) {
+         statement.setString(1, teamName);
+         statement.setDouble(2, balance);
+         statement.executeUpdate();
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Claims] Failed to save bank: " + exception.getMessage());
+      }
+   }
+
    public int getStoredLandLevel(String teamName) {
       try (
          Connection connection = o0KoOo0o0K.getConnection();

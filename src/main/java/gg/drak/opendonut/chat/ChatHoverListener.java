@@ -70,7 +70,16 @@ public class ChatHoverListener implements Listener {
          String var7 = var3.getString("chat.custom-format.format", "%prefix%&f%player%%suffix% &8» &f%message%");
          String var8 = this.getPrefix(var2);
          String var9 = this.getSuffix(var2);
+         String starPrefix = gg.drak.opendonut.progression.ProgressionChatFormatter.getChatPrefix(var2);
+         if (starPrefix == null) {
+            starPrefix = "";
+         }
          var7 = LegacyColors.color(var7);
+         boolean hasStarsPlaceholder = var7.contains("%stars%");
+         var7 = var7.replace("%stars%", starPrefix);
+         if (!starPrefix.isEmpty() && !hasStarsPlaceholder && !var8.contains(starPrefix)) {
+            var8 = starPrefix + (var8.isEmpty() ? "" : " ") + var8;
+         }
          var7 = var7.replace("%prefix%", var8);
          var7 = var7.replace("%suffix%", var9);
          var7 = var7.replace("%player%", var2.getName());

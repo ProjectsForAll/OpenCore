@@ -59,8 +59,13 @@ import gg.drak.opendonut.shop.ShopEditorCommand;
 import gg.drak.opendonut.shop.ShopEditorListener;
 import gg.drak.opendonut.util.ChatPromptManager;
 import gg.drak.opendonut.economy.DonutEconomy;
+import gg.drak.opendonut.claims.ClaimsBootstrap;
+import gg.drak.opendonut.collections.CollectionsBootstrap;
 import gg.drak.opendonut.fixes.ChainmailRespawnListener;
 import gg.drak.opendonut.fixes.GuiFilterDirectionListener;
+import gg.drak.opendonut.fixes.RespawnKitStripListener;
+import gg.drak.opendonut.progression.ProgressionBootstrap;
+import gg.drak.opendonut.workbench.WorkbenchCommands;
 import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
 import gg.drak.opendonut.leaderboards.LeaderboardRankManager;
@@ -448,15 +453,22 @@ public final class DonutSMPCore extends JavaPlugin {
                if (var3x.length == 0) {
                   new oOKoOKoOoOK(var4x, var4x).open();
                } else {
+                  if (!var4x.hasPermission("donutsmpcore.stats.others") && !var4x.hasPermission("donutsmpcore.staff.others")) {
+                     var4x.sendMessage(LegacyColors.color("#FF5555You don't have permission to view other players' stats."));
+                     return true;
+                  }
                   String var5x = var3x[0];
-                  Player var6x = Bukkit.getPlayer(var5x);
+                  Player var6x = Bukkit.getPlayerExact(var5x);
+                  if (var6x == null) {
+                     var6x = Bukkit.getPlayer(var5x);
+                  }
                   if (var6x != null) {
                      new oOKoOKoOoOK(var4x, var6x).open();
                      return true;
                   }
 
                   OfflinePlayer var7x = Bukkit.getOfflinePlayer(var5x);
-                  if (!var7x.hasPlayedBefore() && !var7x.isOnline()) {
+                  if (var7x.getUniqueId() == null || (!var7x.hasPlayedBefore() && !var7x.isOnline())) {
                      var4x.sendMessage(LegacyColors.color("#FF5555User does not exist"));
                   } else {
                      new oOKoOKoOoOK(var4x, var7x).open();
@@ -1396,8 +1408,13 @@ public final class DonutSMPCore extends JavaPlugin {
          }
       });
       oOoOoOoOK.init();
-      this.getServer().getPluginManager().registerEvents(new o0oOKo0K(), this);
-      this.getServer().getPluginManager().registerEvents(new ChainmailRespawnListener(), this);
+      if (this.isFeatureEnabled("features.respawn-kit-enabled")) {
+         this.getServer().getPluginManager().registerEvents(new o0oOKo0K(), this);
+         this.getServer().getPluginManager().registerEvents(new ChainmailRespawnListener(), this);
+      } else {
+         this.getServer().getPluginManager().registerEvents(new RespawnKitStripListener(), this);
+         this.getLogger().info("Respawn kit disabled via features.respawn-kit-enabled");
+      }
       this.getServer().getPluginManager().registerEvents(new GuiFilterDirectionListener(), this);
       this.getServer().getPluginManager().registerEvents(new RuntimeGuiShellListener(), this);
       if (this.isFeatureEnabled("features.orders-enabled")) {
@@ -1555,6 +1572,16 @@ public final class DonutSMPCore extends JavaPlugin {
       KKKoOoOK.getInstance().registerCommand("kill", new KoOoOoOoOK(), new KoOoOoOoOK());
       KKKoOoOK.getInstance().registerCommand("ping", new o0o0KKoOK(), new o0o0KKoOK());
       StaffCommands.register(this);
+      WorkbenchCommands.register(this);
+      if (!this.isFeatureEnabled("features.workbenches-enabled")) {
+         this.unregisterCommand(
+            "workbench", "workbenches", "craft", "wb", "anvil", "stonecutter", "smith", "smithing",
+            "grindstone", "loom", "cartography", "enchanting", "etable"
+         );
+      }
+      ClaimsBootstrap.register(this);
+      ProgressionBootstrap.register(this);
+      CollectionsBootstrap.register(this);
       BackCommands.register(this);
       this.inventoryBackupService = InventoryBackupBootstrap.register(this);
       CmiHomesBootstrap.register(this);

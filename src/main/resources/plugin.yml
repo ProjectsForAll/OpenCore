@@ -454,6 +454,92 @@ commands:
     usage: /cmihomes [player]
     permission: donuthomes.cmi
     permission-message: "&cNo permission!"
+  workbench:
+    description: Open a virtual workbench by type
+    usage: /workbench <type>
+    aliases: [ workbenches ]
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  craft:
+    description: Open a crafting table
+    usage: /craft
+    aliases: [ wb ]
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  anvil:
+    description: Open an anvil
+    usage: /anvil
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  stonecutter:
+    description: Open a stonecutter
+    usage: /stonecutter
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  smith:
+    description: Open a smithing table
+    usage: /smith
+    aliases: [ smithing ]
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  grindstone:
+    description: Open a grindstone
+    usage: /grindstone
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  loom:
+    description: Open a loom
+    usage: /loom
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  cartography:
+    description: Open a cartography table
+    usage: /cartography
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  enchanting:
+    description: Open an enchanting table
+    usage: /enchanting
+    aliases: [ etable ]
+    permission: donutsmpcore.workbench
+    permission-message: "&cNo permission!"
+  claim:
+    description: Claim the chunk you are standing in for your team
+    usage: /claim
+    permission: donutsmpcore.claims.claim
+    permission-message: "&cNo permission!"
+  unclaim:
+    description: Unclaim the chunk you are standing in
+    usage: /unclaim
+    permission: donutsmpcore.claims.unclaim
+    permission-message: "&cNo permission!"
+  lands:
+    description: Open the lands / claims menu for your team
+    usage: /lands
+    aliases: [ land, l ]
+    permission: donutsmpcore.claims.use
+    permission-message: "&cNo permission!"
+  map:
+    description: Show a chat map of nearby claims
+    usage: /map
+    permission: donutsmpcore.claims.map
+    permission-message: "&cNo permission!"
+  progression:
+    description: View or manage cosmetic progression stars
+    usage: /progression [stars|skills|gui] ...
+    aliases: [ prog ]
+  collections:
+    description: Open Hypixel-style collections menu
+    usage: /collections [player]
+    aliases: [ collection, col ]
+  nations:
+    description: Nation management
+    usage: /nations
+    aliases: [ nation, n ]
+  wars:
+    description: War management
+    usage: /wars
+    aliases: [ war ]
 # ─────────────────────────────────────────────────────────────────────────────
 #  PERMISSIONS
 # ─────────────────────────────────────────────────────────────────────────────
@@ -525,6 +611,36 @@ permissions:
   donutsmpcore.trash.use:
     description: Use /trashcan to dispose items
     default: false
+  donutsmpcore.workbench:
+    description: Open virtual workbenches (/anvil, /craft, /workbench, etc.)
+    default: true
+  donutsmpcore.claims.use:
+    description: Use lands / claims menus
+    default: true
+  donutsmpcore.claims.claim:
+    description: Claim chunks for your team
+    default: true
+  donutsmpcore.claims.unclaim:
+    description: Unclaim team chunks
+    default: true
+  donutsmpcore.claims.map:
+    description: View the claim chat map
+    default: true
+  donutsmpcore.claims.admin:
+    description: Bypass claim protection and admin claim tools
+    default: false
+  donutsmpcore.progression.admin:
+    description: Admin progression star/skill management
+    default: false
+  donutsmpcore.stats.others:
+    description: View another player's /stats
+    default: true
+  donutsmpcore.collections:
+    description: Open the collections menu
+    default: true
+  donutsmpcore.collections.others:
+    description: View another player's collections
+    default: true
   donutsmpcore.enderchest.use:
     description: Open your ender chest with /ec, /ender, or /enderchest
     default: true

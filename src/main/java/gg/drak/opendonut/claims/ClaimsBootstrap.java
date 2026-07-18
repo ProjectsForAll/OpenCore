@@ -28,6 +28,10 @@ public final class ClaimsBootstrap {
       new NationService(repository);
       new WarService(repository);
       RentService rentService = new RentService(repository);
+      new ClaimEconomyService(plugin, repository, config);
+      if (plugin instanceof DonutSMPCore corePlugin) {
+         ClaimWebMapHook.register(corePlugin);
+      }
 
       plugin.getServer().getPluginManager().registerEvents(new ClaimsProtectionListener(), plugin);
       plugin.getServer().getPluginManager().registerEvents(new ClaimsGuiListener(), plugin);
@@ -36,16 +40,11 @@ public final class ClaimsBootstrap {
       bind(plugin, "unclaim", new UnclaimCommand(), new UnclaimCommand());
       LandsCommand landsCommand = new LandsCommand(rentService);
       bind(plugin, "lands", landsCommand, landsCommand);
-      bind(plugin, "land", landsCommand, landsCommand);
-      bind(plugin, "l", landsCommand, landsCommand);
       bind(plugin, "map", new MapCommand(), new MapCommand());
       NationsCommand nationsCommand = new NationsCommand();
       bind(plugin, "nations", nationsCommand, nationsCommand);
-      bind(plugin, "nation", nationsCommand, nationsCommand);
-      bind(plugin, "n", nationsCommand, nationsCommand);
       WarsCommand warsCommand = new WarsCommand();
       bind(plugin, "wars", warsCommand, warsCommand);
-      bind(plugin, "war", warsCommand, warsCommand);
 
       plugin.getLogger().info("[Claims] Lands-style claims module initialized.");
    }

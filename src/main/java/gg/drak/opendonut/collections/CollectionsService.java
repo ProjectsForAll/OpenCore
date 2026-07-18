@@ -88,6 +88,22 @@ public final class CollectionsService {
       return maxed;
    }
 
+   /** Total items collected across all collections (used for land scoring). */
+   public long getTotalCollected(UUID uuid) {
+      long total = 0L;
+      ConcurrentHashMap<String, Long> playerData = this.cache.get(uuid);
+      if (playerData != null) {
+         for (long amount : playerData.values()) {
+            total += amount;
+         }
+         return total;
+      }
+      for (CollectionDefinition definition : this.config.getDefinitionsById().values()) {
+         total += this.repository.getAmount(uuid, definition.id());
+      }
+      return total;
+   }
+
    public record LeaderboardEntry(int rank, UUID uuid, String playerName, long amount) {
    }
 }

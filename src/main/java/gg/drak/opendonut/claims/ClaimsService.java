@@ -63,6 +63,28 @@ public final class ClaimsService {
       return count;
    }
 
+   public int countClaims(String teamName) {
+      return this.countTeamClaims(teamName);
+   }
+
+   public Set<String> allClaimedTeamNames() {
+      Set<String> names = ConcurrentHashMap.newKeySet();
+      for (ClaimChunk chunk : this.claimCache.values()) {
+         names.add(chunk.getTeamName());
+      }
+      return names;
+   }
+
+   public void unclaimAll(String teamName) {
+      List<ClaimChunk> toRemove = this.claimCache.values().stream()
+         .filter(chunk -> chunk.getTeamName().equalsIgnoreCase(teamName))
+         .toList();
+      for (ClaimChunk chunk : toRemove) {
+         this.repository.deleteClaim(chunk.getWorld(), chunk.getX(), chunk.getZ());
+         this.claimCache.remove(chunk.key());
+      }
+   }
+
    public ClaimResult claim(Player player) {
       ITeam team = LandScoreHelper.resolveTeam(player.getUniqueId());
       if (team == null) {

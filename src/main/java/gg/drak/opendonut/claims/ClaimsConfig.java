@@ -15,13 +15,31 @@ public final class ClaimsConfig {
    private final double claimCost;
    private final Material selectionTool;
    private final List<LevelEntry> levels;
+   private final double upkeepPerChunk;
+   private final long upkeepIntervalMinutes;
+   private final boolean unclaimOnFailedUpkeep;
+   private final double taxPerMember;
 
-   private ClaimsConfig(int maxChunksBase, int maxMembersBase, double claimCost, Material selectionTool, List<LevelEntry> levels) {
+   private ClaimsConfig(
+      int maxChunksBase,
+      int maxMembersBase,
+      double claimCost,
+      Material selectionTool,
+      List<LevelEntry> levels,
+      double upkeepPerChunk,
+      long upkeepIntervalMinutes,
+      boolean unclaimOnFailedUpkeep,
+      double taxPerMember
+   ) {
       this.maxChunksBase = maxChunksBase;
       this.maxMembersBase = maxMembersBase;
       this.claimCost = claimCost;
       this.selectionTool = selectionTool;
       this.levels = levels;
+      this.upkeepPerChunk = upkeepPerChunk;
+      this.upkeepIntervalMinutes = upkeepIntervalMinutes;
+      this.unclaimOnFailedUpkeep = unclaimOnFailedUpkeep;
+      this.taxPerMember = taxPerMember;
    }
 
    public static ClaimsConfig load(JavaPlugin plugin) {
@@ -51,7 +69,17 @@ public final class ClaimsConfig {
       if (levels.isEmpty()) {
          levels.add(new LevelEntry(1, 0L, maxChunksBase, maxMembersBase));
       }
-      return new ClaimsConfig(maxChunksBase, maxMembersBase, claimCost, tool, List.copyOf(levels));
+      return new ClaimsConfig(
+         maxChunksBase,
+         maxMembersBase,
+         claimCost,
+         tool,
+         List.copyOf(levels),
+         root.getDouble("upkeep-per-chunk", 0.0),
+         root.getLong("upkeep-interval-minutes", 60L),
+         root.getBoolean("unclaim-on-failed-upkeep", false),
+         root.getDouble("tax-per-member", 0.0)
+      );
    }
 
    public static void ensureDefaults(JavaPlugin plugin) {
@@ -70,6 +98,21 @@ public final class ClaimsConfig {
       }
       if (!root.contains("selection-tool")) {
          root.set("selection-tool", "GOLDEN_HOE");
+      }
+      if (!root.contains("upkeep-per-chunk")) {
+         root.set("upkeep-per-chunk", 0.0);
+      }
+      if (!root.contains("upkeep-interval-minutes")) {
+         root.set("upkeep-interval-minutes", 60);
+      }
+      if (!root.contains("unclaim-on-failed-upkeep")) {
+         root.set("unclaim-on-failed-upkeep", false);
+      }
+      if (!root.contains("tax-per-member")) {
+         root.set("tax-per-member", 0.0);
+      }
+      if (!root.contains("web-map.enabled")) {
+         root.set("web-map.enabled", true);
       }
       if (!root.isList("levels") || root.getMapList("levels").isEmpty()) {
          List<java.util.Map<String, Object>> defaults = new ArrayList<>();
@@ -138,6 +181,22 @@ public final class ClaimsConfig {
 
    public List<LevelEntry> getLevels() {
       return this.levels;
+   }
+
+   public double upkeepPerChunk() {
+      return this.upkeepPerChunk;
+   }
+
+   public long upkeepIntervalMinutes() {
+      return this.upkeepIntervalMinutes;
+   }
+
+   public boolean unclaimOnFailedUpkeep() {
+      return this.unclaimOnFailedUpkeep;
+   }
+
+   public double taxPerMember() {
+      return this.taxPerMember;
    }
 
    public LevelEntry resolveLevel(long score) {

@@ -652,6 +652,12 @@ claims:
   max-members-base: 10
   claim-cost: 0
   selection-tool: GOLDEN_HOE
+  upkeep-per-chunk: 0.0
+  upkeep-interval-minutes: 60
+  unclaim-on-failed-upkeep: false
+  tax-per-member: 0.0
+  web-map:
+    enabled: true
   levels:
     - level: 1
       score: 0
