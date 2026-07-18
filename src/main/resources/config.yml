@@ -364,8 +364,21 @@ features:
   rtp-zone-enabled: true
   chat-hover-enabled: true  # Custom chat format with hover. Disable to let LPC or other chat plugins handle formatting.
   enderchest-enabled: false  # Expands ender chest to 54 slots (double chest). OFF by default for safety.
+  workbenches-enabled: true  # /anvil /craft /stonecutter /smith /grindstone /workbench <type> etc.
+  # Global kill-switch for the chainmail-on-respawn kit. When false, kit listeners are not
+  # registered and any leftover kit is stripped. Per-player /settings toggle only applies when true.
+  respawn-kit-enabled: true
+  claims-enabled: true  # Lands-style chunk claims merged with teams
+  progression-enabled: true  # Cosmetic star/skill leveling (no combat buffs)
+  collections-enabled: true  # Hypixel-style collections menus + leaderboards
   shop:
     use-real-max-stack-size: true
+
+# Hypixel-style collection tracking (menus + leaderboards only; no gameplay rewards).
+collections:
+  track-block-break: true
+  track-mob-kills: true
+  track-fishing: true
 
 # Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
 cmi-homes:
@@ -624,6 +637,34 @@ auction:
   # Players can collect their unsold items during this time.
   # Supported formats: "5d", "3d 12h", "7d", "1d", etc.
   expired-item-deletion: "5d"
+
+# Lands-style chunk claims (teams own chunks; roles, nations, wars, rentals)
+claims:
+  max-chunks-base: 4
+  max-members-base: 10
+  claim-cost: 0
+  selection-tool: GOLDEN_HOE
+  levels:
+    - level: 1
+      score: 0
+      max-chunks: 4
+      max-members: 10
+    - level: 2
+      score: 1000
+      max-chunks: 8
+      max-members: 15
+    - level: 3
+      score: 5000
+      max-chunks: 16
+      max-members: 25
+    - level: 4
+      score: 15000
+      max-chunks: 32
+      max-members: 40
+    - level: 5
+      score: 50000
+      max-chunks: 64
+      max-members: 50
 
 mob-spawn-filter:
   radius: 300  # Block radius around the player to disable mob spawns (settings feature)

@@ -1,0 +1,220 @@
+package gg.drak.opendonut.collections;
+
+import java.util.HashMap;
+import java.util.Map;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.inventory.ItemStack;
+
+public final class CollectionsListener implements Listener {
+   private static final Map<Material, String> BLOCK_COLLECTIONS = buildBlockCollections();
+   private static final Map<Material, String> DROP_COLLECTIONS = buildDropCollections();
+   private static final Map<Material, String> FISH_COLLECTIONS = buildFishCollections();
+
+   private final CollectionsService service;
+   private final CollectionsConfig config;
+
+   public CollectionsListener(CollectionsService service, CollectionsConfig config) {
+      this.service = service;
+      this.config = config;
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onBlockBreak(BlockBreakEvent event) {
+      if (!this.config.trackBlockBreak()) {
+         return;
+      }
+
+      Player player = event.getPlayer();
+      if (!isSurvivalPlayer(player)) {
+         return;
+      }
+
+      String collectionId = BLOCK_COLLECTIONS.get(event.getBlock().getType());
+      if (collectionId == null) {
+         return;
+      }
+
+      if (requiresMaturity(event.getBlock().getType()) && !isFullyGrown(event)) {
+         return;
+      }
+
+      long amount = resolveBlockAmount(event);
+      this.service.increment(player, collectionId, amount);
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onEntityDeath(EntityDeathEvent event) {
+      if (!this.config.trackMobKills()) {
+         return;
+      }
+
+      Player killer = event.getEntity().getKiller();
+      if (!isSurvivalPlayer(killer)) {
+         return;
+      }
+
+      for (ItemStack drop : event.getDrops()) {
+         if (drop == null || drop.getType().isAir()) {
+            continue;
+         }
+
+         String collectionId = DROP_COLLECTIONS.get(drop.getType());
+         if (collectionId != null) {
+            this.service.increment(killer, collectionId, drop.getAmount());
+         }
+      }
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onPlayerFish(PlayerFishEvent event) {
+      if (!this.config.trackFishing()) {
+         return;
+      }
+
+      if (event.getState() != PlayerFishEvent.State.CAUGHT_FISH) {
+         return;
+      }
+
+      Player player = event.getPlayer();
+      if (!isSurvivalPlayer(player) || event.getCaught() == null) {
+         return;
+      }
+
+      if (!(event.getCaught() instanceof org.bukkit.entity.Item caughtItem)) {
+         return;
+      }
+
+      ItemStack stack = caughtItem.getItemStack();
+      if (stack == null || stack.getType().isAir()) {
+         return;
+      }
+
+      String collectionId = FISH_COLLECTIONS.get(stack.getType());
+      if (collectionId != null) {
+         this.service.increment(player, collectionId, stack.getAmount());
+      }
+   }
+
+   private static boolean isSurvivalPlayer(Player player) {
+      if (player == null) {
+         return false;
+      }
+      GameMode mode = player.getGameMode();
+      return mode != GameMode.CREATIVE && mode != GameMode.SPECTATOR;
+   }
+
+   private static boolean requiresMaturity(Material material) {
+      return switch (material) {
+         case WHEAT, CARROTS, POTATOES, BEETROOTS, NETHER_WART, COCOA -> true;
+         default -> false;
+      };
+   }
+
+   private static boolean isFullyGrown(BlockBreakEvent event) {
+      if (!(event.getBlock().getBlockData() instanceof Ageable ageable)) {
+         return true;
+      }
+      return ageable.getAge() >= ageable.getMaximumAge();
+   }
+
+   private static long resolveBlockAmount(BlockBreakEvent event) {
+      Material type = event.getBlock().getType();
+      if (type == Material.MELON || type == Material.PUMPKIN) {
+         return 1L;
+      }
+      if (type == Material.COCOA) {
+         return 1L;
+      }
+      return 1L;
+   }
+
+   private static Map<Material, String> buildBlockCollections() {
+      HashMap<Material, String> map = new HashMap<>();
+
+      putAll(map, "wheat", Material.WHEAT);
+      putAll(map, "carrot", Material.CARROTS);
+      putAll(map, "potato", Material.POTATOES);
+      putAll(map, "pumpkin", Material.PUMPKIN);
+      putAll(map, "melon", Material.MELON);
+      putAll(map, "sugar_cane", Material.SUGAR_CANE);
+      putAll(map, "cactus", Material.CACTUS);
+      putAll(map, "cocoa", Material.COCOA);
+      putAll(map, "nether_wart", Material.NETHER_WART);
+
+      putAll(map, "cobble", Material.STONE, Material.COBBLESTONE, Material.DEEPSLATE, Material.COBBLED_DEEPSLATE, Material.ANDESITE, Material.DIORITE, Material.GRANITE, Material.TUFF);
+      putAll(map, "coal", Material.COAL_ORE, Material.DEEPSLATE_COAL_ORE);
+      putAll(map, "iron", Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE);
+      putAll(map, "gold", Material.GOLD_ORE, Material.DEEPSLATE_GOLD_ORE, Material.NETHER_GOLD_ORE);
+      putAll(map, "diamond", Material.DIAMOND_ORE, Material.DEEPSLATE_DIAMOND_ORE);
+      putAll(map, "emerald", Material.EMERALD_ORE, Material.DEEPSLATE_EMERALD_ORE);
+      putAll(map, "redstone", Material.REDSTONE_ORE, Material.DEEPSLATE_REDSTONE_ORE);
+      putAll(map, "lapis", Material.LAPIS_ORE, Material.DEEPSLATE_LAPIS_ORE);
+      putAll(map, "quartz", Material.NETHER_QUARTZ_ORE);
+      putAll(map, "obsidian", Material.OBSIDIAN, Material.CRYING_OBSIDIAN);
+      putAll(map, "netherrack", Material.NETHERRACK);
+      putAll(map, "end_stone", Material.END_STONE);
+      putAll(map, "glowstone", Material.GLOWSTONE);
+      putAll(map, "gravel", Material.GRAVEL);
+      putAll(map, "sand", Material.SAND, Material.RED_SAND);
+
+      putAll(map, "oak_log", Material.OAK_LOG, Material.OAK_WOOD, Material.STRIPPED_OAK_LOG, Material.STRIPPED_OAK_WOOD);
+      putAll(map, "birch_log", Material.BIRCH_LOG, Material.BIRCH_WOOD, Material.STRIPPED_BIRCH_LOG, Material.STRIPPED_BIRCH_WOOD);
+      putAll(map, "spruce_log", Material.SPRUCE_LOG, Material.SPRUCE_WOOD, Material.STRIPPED_SPRUCE_LOG, Material.STRIPPED_SPRUCE_WOOD);
+      putAll(map, "jungle_log", Material.JUNGLE_LOG, Material.JUNGLE_WOOD, Material.STRIPPED_JUNGLE_LOG, Material.STRIPPED_JUNGLE_WOOD);
+      putAll(map, "acacia_log", Material.ACACIA_LOG, Material.ACACIA_WOOD, Material.STRIPPED_ACACIA_LOG, Material.STRIPPED_ACACIA_WOOD);
+      putAll(map, "dark_oak_log", Material.DARK_OAK_LOG, Material.DARK_OAK_WOOD, Material.STRIPPED_DARK_OAK_LOG, Material.STRIPPED_DARK_OAK_WOOD);
+
+      return Map.copyOf(map);
+   }
+
+   private static Map<Material, String> buildDropCollections() {
+      HashMap<Material, String> map = new HashMap<>();
+      putAll(map, "rotten_flesh", Material.ROTTEN_FLESH);
+      putAll(map, "bone", Material.BONE);
+      putAll(map, "string", Material.STRING);
+      putAll(map, "spider_eye", Material.SPIDER_EYE);
+      putAll(map, "gunpowder", Material.GUNPOWDER);
+      putAll(map, "ender_pearl", Material.ENDER_PEARL);
+      putAll(map, "blaze_rod", Material.BLAZE_ROD);
+      putAll(map, "ghast_tear", Material.GHAST_TEAR);
+      putAll(map, "slime_ball", Material.SLIME_BALL);
+      putAll(map, "magma_cream", Material.MAGMA_CREAM);
+      putAll(map, "chicken", Material.CHICKEN);
+      putAll(map, "pork", Material.PORKCHOP);
+      putAll(map, "beef", Material.BEEF);
+      putAll(map, "mutton", Material.MUTTON);
+      putAll(map, "rabbit", Material.RABBIT);
+      putAll(map, "leather", Material.LEATHER);
+      putAll(map, "feather", Material.FEATHER);
+      return Map.copyOf(map);
+   }
+
+   private static Map<Material, String> buildFishCollections() {
+      HashMap<Material, String> map = new HashMap<>();
+      putAll(map, "cod", Material.COD);
+      putAll(map, "salmon", Material.SALMON);
+      putAll(map, "tropical_fish", Material.TROPICAL_FISH);
+      putAll(map, "pufferfish", Material.PUFFERFISH);
+      putAll(map, "lily_pad", Material.LILY_PAD);
+      putAll(map, "ink_sac", Material.INK_SAC);
+      putAll(map, "clay", Material.CLAY_BALL);
+      putAll(map, "prismarine_shard", Material.PRISMARINE_SHARD);
+      putAll(map, "sponge", Material.SPONGE);
+      return Map.copyOf(map);
+   }
+
+   private static void putAll(Map<Material, String> map, String collectionId, Material... materials) {
+      for (Material material : materials) {
+         map.put(material, collectionId);
+      }
+   }
+}

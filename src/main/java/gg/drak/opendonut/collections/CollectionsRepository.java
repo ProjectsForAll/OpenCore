@@ -1,0 +1,168 @@
+package gg.drak.opendonut.collections;
+
+import gg.drak.opendonut.DonutSMPCore;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import skido.o0KoOo0o0K;
+
+public final class CollectionsRepository {
+   public CollectionsRepository() {
+      this.createTable();
+   }
+
+   private void createTable() {
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "CREATE TABLE IF NOT EXISTS donut_collections ("
+               + "uuid VARCHAR(36) NOT NULL,"
+               + "collection_id VARCHAR(64) NOT NULL,"
+               + "amount BIGINT NOT NULL DEFAULT 0,"
+               + "player_name VARCHAR(16),"
+               + "PRIMARY KEY (uuid, collection_id)"
+               + ")"
+         )
+      ) {
+         statement.executeUpdate();
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().severe("[Collections] Failed to create table: " + exception.getMessage());
+      }
+
+      this.createIndexIfNeeded();
+   }
+
+   private void createIndexIfNeeded() {
+      try (Connection connection = o0KoOo0o0K.getConnection()) {
+         if (o0KoOo0o0K.isMySql()) {
+            try (
+               PreparedStatement check = connection.prepareStatement(
+                  "SELECT COUNT(*) FROM information_schema.statistics WHERE table_name = 'donut_collections' AND index_name = 'idx_collections_leaderboard'"
+               );
+               ResultSet result = check.executeQuery()
+            ) {
+               if (result.next() && result.getInt(1) == 0) {
+                  try (PreparedStatement create = connection.prepareStatement(
+                     "CREATE INDEX idx_collections_leaderboard ON donut_collections(collection_id, amount DESC)"
+                  )) {
+                     create.executeUpdate();
+                  }
+               }
+            }
+         } else {
+            try (PreparedStatement create = connection.prepareStatement(
+               "CREATE INDEX IF NOT EXISTS idx_collections_leaderboard ON donut_collections(collection_id, amount DESC)"
+            )) {
+               create.executeUpdate();
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Collections] Index migration warning: " + exception.getMessage());
+      }
+   }
+
+   public Map<String, Long> loadAll(UUID uuid) {
+      HashMap<String, Long> amounts = new HashMap<>();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT collection_id, amount FROM donut_collections WHERE uuid = ?"
+         )
+      ) {
+         statement.setString(1, uuid.toString());
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               amounts.put(result.getString("collection_id"), result.getLong("amount"));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Collections] Failed to load collections: " + exception.getMessage());
+      }
+      return amounts;
+   }
+
+   public long getAmount(UUID uuid, String collectionId) {
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT amount FROM donut_collections WHERE uuid = ? AND collection_id = ?"
+         )
+      ) {
+         statement.setString(1, uuid.toString());
+         statement.setString(2, collectionId);
+         try (ResultSet result = statement.executeQuery()) {
+            if (result.next()) {
+               return result.getLong("amount");
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Collections] Failed to load amount: " + exception.getMessage());
+      }
+      return 0L;
+   }
+
+   public boolean increment(UUID uuid, String playerName, String collectionId, long delta) {
+      if (delta <= 0L) {
+         return false;
+      }
+
+      String sql = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_collections (uuid, collection_id, amount, player_name) VALUES (?, ?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE amount = amount + VALUES(amount), player_name = VALUES(player_name)"
+         : "INSERT INTO donut_collections (uuid, collection_id, amount, player_name) VALUES (?, ?, ?, ?) "
+            + "ON CONFLICT(uuid, collection_id) DO UPDATE SET amount = amount + excluded.amount, player_name = excluded.player_name";
+
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         statement.setString(1, uuid.toString());
+         statement.setString(2, collectionId);
+         statement.setLong(3, delta);
+         statement.setString(4, playerName);
+         return statement.executeUpdate() > 0;
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Collections] Failed to increment collection: " + exception.getMessage());
+         return false;
+      }
+   }
+
+   public List<CollectionsService.LeaderboardEntry> getLeaderboard(String collectionId, int limit) {
+      if (limit <= 0) {
+         return List.of();
+      }
+
+      ArrayList<CollectionsService.LeaderboardEntry> entries = new ArrayList<>(limit);
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, player_name, amount FROM donut_collections WHERE collection_id = ? ORDER BY amount DESC, player_name ASC LIMIT ?"
+         )
+      ) {
+         statement.setString(1, collectionId);
+         statement.setInt(2, limit);
+         try (ResultSet result = statement.executeQuery()) {
+            int rank = 1;
+            while (result.next()) {
+               entries.add(
+                  new CollectionsService.LeaderboardEntry(
+                     rank++,
+                     UUID.fromString(result.getString("uuid")),
+                     result.getString("player_name"),
+                     result.getLong("amount")
+                  )
+               );
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Collections] Failed to load leaderboard: " + exception.getMessage());
+      }
+      return entries;
+   }
+}
