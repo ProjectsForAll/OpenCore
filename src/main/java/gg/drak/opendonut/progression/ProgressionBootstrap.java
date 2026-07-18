@@ -1,0 +1,83 @@
+package gg.drak.opendonut.progression;
+
+import gg.drak.opendonut.DonutSMPCore;
+import java.lang.reflect.Method;
+import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
+
+public final class ProgressionBootstrap {
+   private static final String[] PROGRESSION_COMMANDS = {"progression", "prog"};
+
+   private static BukkitTask saveTask;
+
+   private ProgressionBootstrap() {
+   }
+
+   public static void register(JavaPlugin plugin) {
+      DonutSMPCore core = DonutSMPCore.getInstance();
+      if (core == null || !core.isFeatureEnabled("features.progression-enabled")) {
+         unregisterProgressionCommands(core);
+         cancelSaveTask();
+         plugin.getLogger().info("[Progression] Disabled via features.progression-enabled.");
+         return;
+      }
+
+      ProgressionRepository repository = new ProgressionRepository();
+      ProgressionService service = new ProgressionService(plugin, repository);
+
+      plugin.getServer().getPluginManager().registerEvents(new ProgressionListener(service), plugin);
+      plugin.getServer().getPluginManager().registerEvents(new ProgressionGuiListener(), plugin);
+
+      for (Player online : Bukkit.getOnlinePlayers()) {
+         service.load(online.getUniqueId(), online.getName());
+      }
+
+      ProgressionCommand command = new ProgressionCommand(service);
+      bind(plugin, "progression", command, command);
+
+      cancelSaveTask();
+      saveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, service::saveDirtyPlayers, 400L, 400L);
+
+      plugin.getLogger().info("[Progression] Cosmetic progression module initialized.");
+   }
+
+   private static void unregisterProgressionCommands(DonutSMPCore core) {
+      if (core == null) {
+         return;
+      }
+      try {
+         Method method = DonutSMPCore.class.getDeclaredMethod("unregisterCommand", String[].class);
+         method.setAccessible(true);
+         method.invoke(core, (Object) PROGRESSION_COMMANDS);
+      } catch (ReflectiveOperationException exception) {
+         core.getLogger().warning("[Progression] Failed to unregister commands: " + exception.getMessage());
+      }
+   }
+
+   private static void cancelSaveTask() {
+      if (saveTask != null) {
+         saveTask.cancel();
+         saveTask = null;
+      }
+   }
+
+   private static void bind(
+      JavaPlugin plugin,
+      String name,
+      org.bukkit.command.CommandExecutor executor,
+      org.bukkit.command.TabCompleter tabCompleter
+   ) {
+      PluginCommand command = plugin.getCommand(name);
+      if (command == null) {
+         plugin.getLogger().warning("[Progression] Command /" + name + " is missing from plugin.yml");
+         return;
+      }
+      command.setExecutor(executor);
+      if (tabCompleter != null) {
+         command.setTabCompleter(tabCompleter);
+      }
+   }
+}

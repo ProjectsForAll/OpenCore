@@ -374,6 +374,14 @@ features:
   shop:
     use-real-max-stack-size: true
 
+# Cosmetic star progression and skill display (no combat buffs or loot bonuses).
+progression:
+  formula-multiplier: 250
+  formula-base: 500
+  max-needed: 5000
+  chat-stars-enabled: true
+  skill-xp-per-level: 1000
+
 # Hypixel-style collection tracking (menus + leaderboards only; no gameplay rewards).
 collections:
   track-block-break: true
