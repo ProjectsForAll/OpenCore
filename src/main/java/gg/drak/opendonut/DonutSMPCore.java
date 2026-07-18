@@ -35,6 +35,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import gg.drak.opendonut.credits.CreditsBootstrap;
+import gg.drak.opendonut.karma.KarmaBootstrap;
 import gg.drak.opendonut.display.DisplayBootstrap;
 import gg.drak.opendonut.alias.AliasCommands;
 import gg.drak.opendonut.back.BackCommands;
@@ -1575,7 +1576,7 @@ public final class DonutSMPCore extends JavaPlugin {
       WorkbenchCommands.register(this);
       if (!this.isFeatureEnabled("features.workbenches-enabled")) {
          this.unregisterCommand(
-            "workbench", "workbenches", "craft", "wb", "anvil", "stonecutter", "smith", "smithing",
+            "workbench", "workbenches", "craft", "anvil", "stonecutter", "smith", "smithing",
             "grindstone", "loom", "cartography", "enchanting", "etable"
          );
       }
@@ -1593,6 +1594,7 @@ public final class DonutSMPCore extends JavaPlugin {
       AliasCommands.register(this);
       DisplayBootstrap.register(this);
       CreditsBootstrap.register(this);
+      KarmaBootstrap.register(this);
       this.getCommand("wipe").setExecutor(new o0oOo0Ko0K());
       this.getCommand("wipe").setTabCompleter(new o0oOo0Ko0K());
       o0oOoOo0K var9 = new o0oOoOo0K();

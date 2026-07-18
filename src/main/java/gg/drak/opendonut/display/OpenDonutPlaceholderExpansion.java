@@ -2,6 +2,7 @@ package gg.drak.opendonut.display;
 
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.credits.CreditsManager;
+import gg.drak.opendonut.karma.KarmaService;
 import me.clip.placeholderapi.PlaceholderAPI;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
@@ -49,6 +50,14 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
             return "0";
          }
          return manager.format(manager.getBalance(player));
+      }
+
+      if (params.equalsIgnoreCase("karma")) {
+         KarmaService karma = KarmaService.getInstance();
+         if (karma == null) {
+            return "0";
+         }
+         return karma.format(karma.getKarma(player));
       }
 
       if (!player.isOnline()) {

@@ -463,9 +463,14 @@ commands:
   craft:
     description: Open a crafting table
     usage: /craft
-    aliases: [ wb ]
     permission: donutsmpcore.workbench
     permission-message: "&cNo permission!"
+  wb:
+    description: Toggle auto welcome-back messages for karma
+    usage: /wb [on|off] [player]
+  gg:
+    description: Toggle auto GG messages for karma
+    usage: /gg [on|off] [player]
   anvil:
     description: Open an anvil
     usage: /anvil
@@ -635,6 +640,9 @@ permissions:
   donutsmpcore.stats.others:
     description: View another player's /stats
     default: true
+  donutsmpcore.karma.admin:
+    description: Toggle auto wb/gg for other players
+    default: op
   donutsmpcore.collections:
     description: Open the collections menu
     default: true

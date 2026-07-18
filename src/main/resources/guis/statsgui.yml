@@ -53,3 +53,8 @@ items:
     material: IRON_NUGGET
     slot: 21
     name: '#00FC88ᴍᴏɴᴇʏ ᴍᴀᴅᴇ ᴏɴ /ѕᴇʟʟ'
+
+  karma:
+    material: NETHER_STAR
+    slot: 22
+    name: '#00FC88ᴋᴀʀᴍᴀ'

@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.bukkit.entity.Player;
 
 public enum WorkbenchType {
-   CRAFTING("crafting", "craft", "workbench", "wb") {
+   CRAFTING("crafting", "craft", "workbench") {
       @Override
       public void open(Player player) {
          player.openWorkbench(null, true);

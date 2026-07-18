@@ -371,8 +371,23 @@ features:
   claims-enabled: true  # Lands-style chunk claims merged with teams
   progression-enabled: true  # Cosmetic star/skill leveling (no combat buffs)
   collections-enabled: true  # Hypixel-style collections menus + leaderboards
+  karma-enabled: true  # Chat karma (wb/welcome/gg) shown in /stats
   shop:
     use-real-max-stack-size: true
+
+# Chat karma awards (welcome back / welcome / gg) + auto message toggles (/wb, /gg).
+karma:
+  welcome-back-amount: 5
+  welcome-amount: 100
+  gg-amount: 1
+  join-window-seconds: 60
+  death-window-seconds: 60
+  welcome-back-cooldown-seconds: 600
+  patterns:
+    # Matched against the full chat message (trimmed).
+    welcome-back: "(?i)^\\s*(w+e*l*c*o*m*e*\\s*b+a+c+k+|wb|weba|w\\.?b\\.?)[!?.]*\\s*$"
+    welcome: "(?i)^\\s*(welcome|welc|welome|welcom)[!?.]*\\s*$"
+    gg: "(?i)^\\s*g+\\s*g+[!?.]*\\s*$"
 
 # Cosmetic star progression and skill display (no combat buffs or loot bonuses).
 progression:
