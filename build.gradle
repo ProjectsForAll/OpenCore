@@ -288,14 +288,49 @@ shadowJar {
     relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
 }
 
-tasks.register('assembleDist', Copy) {
+tasks.register('assembleDist') {
     group = 'build'
-    description = 'Copy the two deployable plugin jars into deploy/.'
-    dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar')
-    into layout.projectDirectory.dir('deploy')
+    description = 'Copy deployable plugin jars into deploy/ (libs jar only when changed).'
+    dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar'), tasks.named('shadowJar')
 
-    from(tasks.named('libsJar'))
-    from(tasks.named('shadowJar'))
+    def deployDir = layout.projectDirectory.dir('deploy')
+    def libsJarFile = tasks.named('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar)
+            .flatMap { it.archiveFile }
+    def shadowJarFile = tasks.named('shadowJar').flatMap { it.archiveFile }
+
+    inputs.files(libsJarFile, shadowJarFile)
+    outputs.files(
+            shadowJarFile.map { deployDir.file(it.asFile.name) },
+            libsJarFile.map { deployDir.file(it.asFile.name) }
+    )
+
+    doLast {
+        def deploy = deployDir.asFile
+        deploy.mkdirs()
+
+        def shadowSrc = shadowJarFile.get().asFile
+        def shadowDest = new File(deploy, shadowSrc.name)
+        java.nio.file.Files.copy(
+                shadowSrc.toPath(),
+                shadowDest.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+
+        def libsSrc = libsJarFile.get().asFile
+        def libsDest = new File(deploy, libsSrc.name)
+        def libsUnchanged = libsDest.exists() &&
+                java.nio.file.Files.mismatch(libsSrc.toPath(), libsDest.toPath()) == -1L
+        if (libsUnchanged) {
+            logger.lifecycle("Skipped ${libsSrc.name} (unchanged)")
+        } else {
+            java.nio.file.Files.copy(
+                    libsSrc.toPath(),
+                    libsDest.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+            logger.lifecycle("Deployed ${libsSrc.name}")
+        }
+    }
 }
 
 tasks.named('build') {
