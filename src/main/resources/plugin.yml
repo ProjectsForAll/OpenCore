@@ -399,6 +399,12 @@ commands:
     usage: /repair [hand|all] [player]
     permission: donutsmpcore.repair.use
     permission-message: "&cNo permission!"
+  rename:
+    description: Rename the item you are holding
+    usage: /rename <name> | /rename clear
+    aliases: [ itemname, renameitem ]
+    permission: donutitems.rename
+    permission-message: "&cNo permission!"
   i:
     description: Give yourself or another player items
     usage: /i <item> [amount] [player]
@@ -660,6 +666,75 @@ permissions:
     default: false
   donutsmpcore.repair.others:
     description: Repair another player's items with /repair [hand|all] <player>
+    default: false
+  donutitems.rename:
+    description: Rename the item in your hand with /rename
+    default: true
+  donutitems.rename.style.bold:
+    description: Use bold formatting in /rename
+    default: false
+  donutitems.rename.style.italic:
+    description: Use italic formatting in /rename
+    default: false
+  donutitems.rename.style.underline:
+    description: Use underline formatting in /rename
+    default: false
+  donutitems.rename.style.strikethrough:
+    description: Use strikethrough formatting in /rename
+    default: false
+  donutitems.rename.style.magic:
+    description: Use obfuscated/magic formatting in /rename
+    default: false
+  donutitems.rename.color.hex:
+    description: Use hex colors (#RRGGBB / &#RRGGBB) in /rename
+    default: false
+  donutitems.rename.color.black:
+    description: Use black (&0) in /rename
+    default: false
+  donutitems.rename.color.dark_blue:
+    description: Use dark blue (&1) in /rename
+    default: false
+  donutitems.rename.color.dark_green:
+    description: Use dark green (&2) in /rename
+    default: false
+  donutitems.rename.color.dark_aqua:
+    description: Use dark aqua (&3) in /rename
+    default: false
+  donutitems.rename.color.dark_red:
+    description: Use dark red (&4) in /rename
+    default: false
+  donutitems.rename.color.dark_purple:
+    description: Use dark purple (&5) in /rename
+    default: false
+  donutitems.rename.color.gold:
+    description: Use gold (&6) in /rename
+    default: false
+  donutitems.rename.color.gray:
+    description: Use gray (&7) in /rename
+    default: false
+  donutitems.rename.color.dark_gray:
+    description: Use dark gray (&8) in /rename
+    default: false
+  donutitems.rename.color.blue:
+    description: Use blue (&9) in /rename
+    default: false
+  donutitems.rename.color.green:
+    description: Use green (&a) in /rename
+    default: false
+  donutitems.rename.color.aqua:
+    description: Use aqua (&b) in /rename
+    default: false
+  donutitems.rename.color.red:
+    description: Use red (&c) in /rename
+    default: false
+  donutitems.rename.color.light_purple:
+    description: Use light purple (&d) in /rename
+    default: false
+  donutitems.rename.color.yellow:
+    description: Use yellow (&e) in /rename
+    default: false
+  donutitems.rename.color.white:
+    description: Use white (&f) in /rename
     default: false
   donutalias.admin:
     description: Manage custom aliases with /aliaseditor
