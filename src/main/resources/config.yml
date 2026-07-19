@@ -332,6 +332,11 @@ shards-everywhere:
 
 worth:
   show-in-custom-guis: false
+  # When false, worth lore is only shown/updated on items that already have a Worth line.
+  set-lore: true
+  # When true, items with custom names, lore, enchants, or other non-vanilla metadata
+  # are excluded from worth lore and from selling (plain material stacks only).
+  respect-metadata: true
 
 duels:
   arena-regen: true

@@ -120,13 +120,18 @@ def configureRuntimeLibExcludes = { spec ->
 
 tasks.register('patchTeleportWarmupJar') {
     group = 'build'
-    description = 'Redirect cross-server teleport warmups to the configurable helper.'
+    description = 'Patch shaded runtime jar (teleport warmups + worth policy guards).'
     onlyIf { shadedRuntimeJar.exists() }
     inputs.file(shadedRuntimeJar)
     outputs.file(patchedRuntimeJar)
     doLast {
+        def intermediate = layout.buildDirectory.file('tmp/DonutSMPCore-warmup-only.jar').get().asFile.toPath()
         gg.drak.opendonut.build.TeleportWarmupClassPatcher.patchJar(
             shadedRuntimeJar.toPath(),
+            intermediate
+        )
+        gg.drak.opendonut.build.WorthClassPatcher.patchJar(
+            intermediate,
             patchedRuntimeJar.get().asFile.toPath()
         )
     }
