@@ -123,6 +123,8 @@ public final class WorthClassPatcher {
          mv.visitInsn(Opcodes.ACONST_NULL);
          mv.visitInsn(Opcodes.ARETURN);
          mv.visitLabel(continueLabel);
+         // Branch targets require an explicit stackmap frame under Java 7+ verification.
+         mv.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
       }
    }
 }
