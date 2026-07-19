@@ -405,6 +405,12 @@ commands:
     aliases: [ itemname, renameitem ]
     permission: donutitems.rename
     permission-message: "&cNo permission!"
+  enchant:
+    description: Enchant the item you are holding
+    usage: /enchant <enchantment> [level|remove]
+    aliases: [ enchantment, enchantitem ]
+    permission: donutitems.enchant
+    permission-message: "&cNo permission!"
   i:
     description: Give yourself or another player items
     usage: /i <item> [amount] [player]
@@ -670,6 +676,12 @@ permissions:
   donutitems.rename:
     description: Rename the item in your hand with /rename
     default: true
+  donutitems.enchant:
+    description: Enchant the item in your hand with /enchant
+    default: true
+  donutitems.enchant.unsafe:
+    description: Apply unsafe enchant levels or enchants that do not fit the item
+    default: false
   donutitems.rename.style.bold:
     description: Use bold formatting in /rename
     default: false

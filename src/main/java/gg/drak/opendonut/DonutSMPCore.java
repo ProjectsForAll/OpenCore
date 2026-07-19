@@ -42,6 +42,7 @@ import gg.drak.opendonut.back.BackCommands;
 import gg.drak.opendonut.trash.TrashCommands;
 import gg.drak.opendonut.enderchest.EnderChestCommands;
 import gg.drak.opendonut.repair.RepairCommands;
+import gg.drak.opendonut.items.EnchantCommands;
 import gg.drak.opendonut.items.RenameCommands;
 import gg.drak.opendonut.cmi.CmiHomesBootstrap;
 import gg.drak.opendonut.worth.WorthReflectionCompat;
@@ -1593,6 +1594,7 @@ public final class DonutSMPCore extends JavaPlugin {
       EnderChestCommands.register(this);
       RepairCommands.register(this);
       RenameCommands.register(this);
+      EnchantCommands.register(this);
       AliasCommands.register(this);
       DisplayBootstrap.register(this);
       CreditsBootstrap.register(this);
