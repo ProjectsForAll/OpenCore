@@ -14,6 +14,7 @@ public final class KarmaChatDisplay {
       if (speaker == null || !speaker.isOnline() || message == null || message.isEmpty()) {
          return;
       }
-      speaker.spigot().chat(message);
+      // Player#chat spoofs an inbound chat packet from this player (fires chat events as them).
+      speaker.chat(message);
    }
 }
