@@ -27,6 +27,14 @@ public final class WorthClassPatcher {
    private WorthClassPatcher() {
    }
 
+   public static Set<String> targetEntries() {
+      return TARGETS;
+   }
+
+   public static byte[] maybePatch(String entryName, byte[] classBytes) {
+      return TARGETS.contains(entryName) ? patchClass(entryName, classBytes) : classBytes;
+   }
+
    public static void patchJar(Path inputJar, Path outputJar) throws IOException {
       Files.createDirectories(outputJar.getParent());
       try (ZipFile zip = new ZipFile(inputJar.toFile());
@@ -36,11 +44,11 @@ public final class WorthClassPatcher {
             ZipEntry entry = entries.nextElement();
             out.putNextEntry(new ZipEntry(entry.getName()));
             try (InputStream in = zip.getInputStream(entry)) {
-               byte[] bytes = in.readAllBytes();
                if (TARGETS.contains(entry.getName())) {
-                  bytes = patchClass(entry.getName(), bytes);
+                  out.write(maybePatch(entry.getName(), in.readAllBytes()));
+               } else {
+                  in.transferTo(out);
                }
-               out.write(bytes);
             }
             out.closeEntry();
          }

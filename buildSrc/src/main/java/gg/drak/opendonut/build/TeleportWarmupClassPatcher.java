@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
@@ -41,6 +42,15 @@ public final class TeleportWarmupClassPatcher {
    private TeleportWarmupClassPatcher() {
    }
 
+   public static Set<String> targetEntries() {
+      return REDIRECTS.keySet();
+   }
+
+   public static byte[] maybePatch(String entryName, byte[] classBytes) {
+      Redirect redirect = REDIRECTS.get(entryName);
+      return redirect == null ? classBytes : patchClass(classBytes, redirect);
+   }
+
    public static void main(String[] args) throws IOException {
       if (args.length != 2) {
          throw new IllegalArgumentException("Usage: TeleportWarmupClassPatcher <input-jar> <output-jar>");
@@ -57,12 +67,11 @@ public final class TeleportWarmupClassPatcher {
             ZipEntry entry = entries.nextElement();
             out.putNextEntry(new ZipEntry(entry.getName()));
             try (InputStream in = zip.getInputStream(entry)) {
-               byte[] bytes = in.readAllBytes();
-               Redirect redirect = REDIRECTS.get(entry.getName());
-               if (redirect != null) {
-                  bytes = patchClass(bytes, redirect);
+               if (REDIRECTS.containsKey(entry.getName())) {
+                  out.write(maybePatch(entry.getName(), in.readAllBytes()));
+               } else {
+                  in.transferTo(out);
                }
-               out.write(bytes);
             }
             out.closeEntry();
          }

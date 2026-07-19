@@ -123,59 +123,9 @@ tasks.register('patchTeleportWarmupJar') {
     inputs.file(shadedRuntimeJar)
     outputs.file(patchedRuntimeJar)
     doLast {
-        def intermediate = layout.buildDirectory.file('tmp/DonutSMPCore-warmup-only.jar').get().asFile.toPath()
-        gg.drak.opendonut.build.TeleportWarmupClassPatcher.patchJar(
+        gg.drak.opendonut.build.RuntimeJarPatcher.patchJar(
             shadedRuntimeJar.toPath(),
-            intermediate
-        )
-        gg.drak.opendonut.build.WorthClassPatcher.patchJar(
-            intermediate,
             patchedRuntimeJar.get().asFile.toPath()
-        )
-    }
-}
-
-tasks.register('embedTeleportWarmupOverrides') {
-    group = 'build'
-    description = 'Embed configurable warmup classes into the final plugin jar.'
-    dependsOn tasks.named('shadowJar'), tasks.named('compileJava')
-    onlyIf { shadedRuntimeJar.exists() }
-    def shadowJarFile = tasks.named('shadowJar').flatMap { it.archiveFile }
-    inputs.file(shadowJarFile)
-    inputs.files(skidoWarmupOverrides.collect { layout.buildDirectory.file("classes/java/main/${it}") })
-    outputs.file(shadowJarFile)
-    doLast {
-        def pluginJar = shadowJarFile.get().asFile
-        def classesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
-        def overrides = skidoWarmupOverrides.collect { new File(classesDir, it) }
-        overrides.each { file ->
-            if (!file.exists()) {
-                throw new GradleException("Missing warmup override class: ${file}")
-            }
-        }
-
-        def tempJar = new File(pluginJar.parentFile, "${pluginJar.name}.warmup")
-        new java.util.zip.ZipOutputStream(tempJar.newOutputStream()).withCloseable { zipOut ->
-            new java.util.zip.ZipFile(pluginJar).withCloseable { zipIn ->
-                zipIn.entries().each { entry ->
-                    if (skidoWarmupOverrides.contains(entry.name)) {
-                        return
-                    }
-                    zipOut.putNextEntry(new java.util.zip.ZipEntry(entry.name))
-                    zipIn.getInputStream(entry).transferTo(zipOut)
-                    zipOut.closeEntry()
-                }
-            }
-            overrides.each { file ->
-                zipOut.putNextEntry(new java.util.zip.ZipEntry('skido/' + file.name))
-                file.withInputStream { it.transferTo(zipOut) }
-                zipOut.closeEntry()
-            }
-        }
-        java.nio.file.Files.move(
-            tempJar.toPath(),
-            pluginJar.toPath(),
-            java.nio.file.StandardCopyOption.REPLACE_EXISTING
         )
     }
 }
@@ -185,13 +135,14 @@ def runtimeJarFile = {
     return patched.exists() ? patched : shadedRuntimeJar
 }
 
+// Compile classpath only needs relocated APIs/signatures — use the unpatched jar so this
+// can run in parallel with patchTeleportWarmupJar.
 tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { compileRelocatedRuntimeTask ->
     archiveClassifier.set('compile-relocated')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    dependsOn tasks.named('patchTeleportWarmupJar')
 
     if (shadedRuntimeJar.exists()) {
-        from({ zipTree(runtimeJarFile()) }) {
+        from(zipTree(shadedRuntimeJar)) {
             include 'org/mz/donutsmpcore/libs/**'
             include 'skido/**'
             exclude 'org/mz/donutsmpcore/libs/packetevents/**'
@@ -217,6 +168,7 @@ tasks.named('compileJava') {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 21
+    options.fork = true
 }
 
 tasks.named('jar') {
@@ -227,7 +179,6 @@ tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.Shado
     archiveClassifier.set('libs')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     configurations = [project.configurations.shaded]
-
     from(sourceSets.libsPlugin.output)
     from(sourceSets.main.output) {
         include 'fr/mrmicky/fastboard/**'
@@ -288,6 +239,60 @@ shadowJar {
     relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
 }
 
+// Shadow excludes the compiled warmup overrides above; splice them into the finished jar.
+tasks.register('embedTeleportWarmupOverrides') {
+    group = 'build'
+    description = 'Embed configurable warmup classes into the final plugin jar.'
+    dependsOn tasks.named('shadowJar'), tasks.named('compileJava')
+    onlyIf { shadedRuntimeJar.exists() }
+
+    // Capture as plain serializable values for configuration-cache compatibility.
+    def overridePaths = skidoWarmupOverrides.toList().asImmutable()
+    def shadowJarFile = tasks.named('shadowJar').flatMap { it.archiveFile }
+    def classesDir = layout.buildDirectory.dir('classes/java/main')
+
+    inputs.file(shadowJarFile)
+    inputs.files(overridePaths.collect { classesDir.map { dir -> dir.file(it) } })
+    outputs.file(shadowJarFile)
+
+    doLast {
+        def pluginJar = shadowJarFile.get().asFile
+        def classRoot = classesDir.get().asFile
+        def overrides = overridePaths.collect { new File(classRoot, it) }
+        overrides.each { file ->
+            if (!file.exists()) {
+                throw new GradleException("Missing warmup override class: ${file}")
+            }
+        }
+
+        def tempJar = new File(pluginJar.parentFile, "${pluginJar.name}.warmup")
+        new java.util.zip.ZipOutputStream(tempJar.newOutputStream()).withCloseable { zipOut ->
+            // Final plugin jar is already compressed; keep rewrite cheap.
+            zipOut.setLevel(java.util.zip.Deflater.BEST_SPEED)
+            new java.util.zip.ZipFile(pluginJar).withCloseable { zipIn ->
+                zipIn.entries().each { entry ->
+                    if (overridePaths.contains(entry.name)) {
+                        return
+                    }
+                    zipOut.putNextEntry(new java.util.zip.ZipEntry(entry.name))
+                    zipIn.getInputStream(entry).transferTo(zipOut)
+                    zipOut.closeEntry()
+                }
+            }
+            overrides.each { file ->
+                zipOut.putNextEntry(new java.util.zip.ZipEntry('skido/' + file.name))
+                file.withInputStream { it.transferTo(zipOut) }
+                zipOut.closeEntry()
+            }
+        }
+        java.nio.file.Files.move(
+            tempJar.toPath(),
+            pluginJar.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+    }
+}
+
 tasks.register('assembleDist') {
     group = 'build'
     description = 'Copy deployable plugin jars into deploy/ only when contents changed.'
@@ -330,5 +335,5 @@ tasks.register('assembleDist') {
 }
 
 tasks.named('build') {
-    dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar'), tasks.named('assembleDist')
+    dependsOn tasks.named('assembleDist')
 }
