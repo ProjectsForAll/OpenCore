@@ -13,9 +13,27 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public final class CollectionDetailGui extends AbstractInventoryGui {
-   private static final int[] TIER_SLOTS = {28, 29, 30, 31, 32, 33, 34, 35, 36, 37};
+   /** First inner content slot on the tier row (row 3); later tiers wrap via {@link GuiLayout#listContentSlots}. */
+   private static final int TIER_START_SLOT = 28;
+   private static final int MAX_DISPLAYED_TIERS = 10;
+   private static final int[] TIER_SLOTS = resolveTierSlots();
    private static final int LEADERBOARD_SLOT = 15;
    private static final int ICON_SLOT = 13;
+
+   private static int[] resolveTierSlots() {
+      int[] contentSlots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      int start = 0;
+      while (start < contentSlots.length && contentSlots[start] < TIER_START_SLOT) {
+         start++;
+      }
+      int count = Math.min(MAX_DISPLAYED_TIERS, contentSlots.length - start);
+      if (count <= 0) {
+         return new int[0];
+      }
+      int[] slots = new int[count];
+      System.arraycopy(contentSlots, start, slots, 0, count);
+      return slots;
+   }
 
    private final CollectionDefinition definition;
    private final UUID targetUuid;
