@@ -35,7 +35,6 @@ repositories {
 
 def shadedRuntimeJar = file('fromjar/DonutSMPCore.jar-out.jar')
 def patchedRuntimeJar = layout.buildDirectory.file('tmp/DonutSMPCore-warmup-patched.jar')
-def packeteventsJar = file('libs/packetevents-spigot-2.13.0.jar')
 def skidoWarmupOverrides = [
     'skido/Ko0KKKoOK.class',
     'skido/o0oOKo0KoOK.class',
@@ -56,11 +55,8 @@ dependencies {
     compileOnly 'net.luckperms:api:5.4'
     compileOnly sourceSets.compileStub.output
 
-    if (packeteventsJar.exists()) {
-        compileOnly files(packeteventsJar)
-    } else {
-        compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
-    }
+    // PacketEvents is provided by a separate server plugin — never shade or ship it.
+    compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
 
     shaded 'com.zaxxer:HikariCP:4.0.3'
     shaded 'redis.clients:jedis:5.2.0'
@@ -103,6 +99,8 @@ def configureRuntimeLibExcludes = { spec ->
     spec.exclude 'com/tcoded/folialib/**'
     spec.exclude 'com/tchristofferson/configupdater/**'
     spec.exclude 'gg/drak/opendonut/libs/**'
+    spec.exclude 'com/github/retrooper/packetevents/**'
+    spec.exclude 'io/github/retrooper/packetevents/**'
     spec.exclude 'com/google/gson/**'
     spec.exclude 'com/zaxxer/**'
     spec.exclude 'redis/**'
@@ -257,6 +255,8 @@ shadowJar {
     exclude 'fr/mrmicky/**'
     exclude 'org/intellij/**'
     exclude 'org/jetbrains/**'
+    exclude 'com/github/retrooper/packetevents/**'
+    exclude 'io/github/retrooper/packetevents/**'
 
     from(sourceSets.main.output) {
         exclude 'fr/mrmicky/**'
