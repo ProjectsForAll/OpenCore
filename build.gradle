@@ -35,7 +35,7 @@ repositories {
 
 def shadedRuntimeJar = file('fromjar/DonutSMPCore.jar-out.jar')
 def patchedRuntimeJar = layout.buildDirectory.file('tmp/DonutSMPCore-warmup-patched.jar')
-def packeteventsJar = file('libs/packetevents-spigot-2.12.3-SNAPSHOT.jar')
+def packeteventsJar = file('libs/packetevents-spigot-2.13.0.jar')
 def skidoWarmupOverrides = [
     'skido/Ko0KKKoOK.class',
     'skido/o0oOKo0KoOK.class',
@@ -59,7 +59,7 @@ dependencies {
     if (packeteventsJar.exists()) {
         compileOnly files(packeteventsJar)
     } else {
-        compileOnly 'com.github.retrooper:packetevents-spigot:2.12.2'
+        compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
     }
 
     shaded 'com.zaxxer:HikariCP:4.0.3'
@@ -290,7 +290,7 @@ shadowJar {
 
 tasks.register('assembleDist') {
     group = 'build'
-    description = 'Copy deployable plugin jars into deploy/ (libs jar only when changed).'
+    description = 'Copy deployable plugin jars into deploy/ only when contents changed.'
     dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar'), tasks.named('shadowJar')
 
     def deployDir = layout.projectDirectory.dir('deploy')
@@ -308,28 +308,24 @@ tasks.register('assembleDist') {
         def deploy = deployDir.asFile
         deploy.mkdirs()
 
-        def shadowSrc = shadowJarFile.get().asFile
-        def shadowDest = new File(deploy, shadowSrc.name)
-        java.nio.file.Files.copy(
-                shadowSrc.toPath(),
-                shadowDest.toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING
-        )
-
-        def libsSrc = libsJarFile.get().asFile
-        def libsDest = new File(deploy, libsSrc.name)
-        def libsUnchanged = libsDest.exists() &&
-                java.nio.file.Files.mismatch(libsSrc.toPath(), libsDest.toPath()) == -1L
-        if (libsUnchanged) {
-            logger.lifecycle("Skipped ${libsSrc.name} (unchanged)")
-        } else {
-            java.nio.file.Files.copy(
-                    libsSrc.toPath(),
-                    libsDest.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING
-            )
-            logger.lifecycle("Deployed ${libsSrc.name}")
+        def deployIfChanged = { File src ->
+            def dest = new File(deploy, src.name)
+            def unchanged = dest.exists() &&
+                    java.nio.file.Files.mismatch(src.toPath(), dest.toPath()) == -1L
+            if (unchanged) {
+                logger.lifecycle("Skipped ${src.name} (unchanged)")
+            } else {
+                java.nio.file.Files.copy(
+                        src.toPath(),
+                        dest.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                )
+                logger.lifecycle("Deployed ${src.name}")
+            }
         }
+
+        deployIfChanged(shadowJarFile.get().asFile)
+        deployIfChanged(libsJarFile.get().asFile)
     }
 }
 
