@@ -49,7 +49,7 @@ public final class GuiItems {
          List.of(
             "#bdc8c9Return to the previous menu.",
             "",
-            "#bbff6a? #bdc8c9Click: #bbff6aBack"
+            "#bdc8c9Click: #bbff6aBack"
          )
       );
    }
