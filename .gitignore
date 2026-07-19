@@ -1,5 +1,6 @@
 ﻿# Build outputs
 /build/
+/deploy/
 out/
 target/
 bin/

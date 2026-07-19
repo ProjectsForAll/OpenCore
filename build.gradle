@@ -284,8 +284,10 @@ shadowJar {
 }
 
 tasks.register('assembleDist', Copy) {
+    group = 'build'
+    description = 'Copy the two deployable plugin jars into deploy/.'
     dependsOn tasks.named('embedTeleportWarmupOverrides'), tasks.named('libsJar')
-    into layout.buildDirectory.dir('dist')
+    into layout.projectDirectory.dir('deploy')
 
     from(tasks.named('libsJar'))
     from(tasks.named('shadowJar'))
