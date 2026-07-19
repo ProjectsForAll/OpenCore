@@ -279,6 +279,8 @@ shadowJar {
     relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
     relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
     relocate 'org.mz.donutsmpcore', 'gg.drak.opendonut'
+    // ConfigUpdater lives in OpenDonut-Libs under the relocated package; rewrite skido refs to match.
+    relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
 }
 
 tasks.register('assembleDist', Copy) {
