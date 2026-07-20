@@ -31,23 +31,14 @@ public final class ProgressionChatFormatter {
       return STAR;
    }
 
+   /** Always the gold ★ glyph (independent of star count). */
    public static String getStarEmoji(UUID uuid) {
-      if (!isChatStarsEnabled()) {
-         return "";
-      }
-      int stars = getStars(uuid);
-      if (stars <= 0) {
-         return "";
-      }
       return LegacyColors.color("#FFD700" + STAR);
    }
 
+   /** Star level number, including {@code 0}. */
    public static String getStarLevel(UUID uuid) {
-      if (!isChatStarsEnabled()) {
-         return "";
-      }
-      int stars = getStars(uuid);
-      return stars <= 0 ? "" : Integer.toString(stars);
+      return Integer.toString(Math.max(0, getStars(uuid)));
    }
 
    public static String getStarExp(UUID uuid) {
@@ -77,18 +68,10 @@ public final class ProgressionChatFormatter {
 
    /** Legacy combined prefix used by {@code %stars%}. */
    public static String getChatPrefix(Player player) {
-      if (player == null) {
+      if (player == null || !isChatStarsEnabled()) {
          return "";
       }
-      String emoji = getStarEmoji(player.getUniqueId());
-      if (emoji.isEmpty()) {
-         return "";
-      }
-      String level = getStarLevel(player.getUniqueId());
-      if (level.isEmpty()) {
-         return emoji + " ";
-      }
-      return emoji + " " + level + " ";
+      return getStarEmoji(player.getUniqueId()) + " " + getStarLevel(player.getUniqueId()) + " ";
    }
 
    private static int getStars(UUID uuid) {
