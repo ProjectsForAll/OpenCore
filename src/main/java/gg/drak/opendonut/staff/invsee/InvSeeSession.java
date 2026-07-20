@@ -195,8 +195,8 @@ final class InvSeeSession implements InventoryHolder {
          return;
       }
       PlayerInventory playerInventory = onlineTarget.getInventory();
-      ItemStack[] contents = readContents();
-      playerInventory.setContents(fit(contents, playerInventory.getSize()));
+      // Storage only — setContents() would wipe armor/offhand and retrigger sync locks.
+      playerInventory.setStorageContents(fit(readContents(), 36));
       onlineTarget.updateInventory();
       cacheTargetState();
    }
@@ -226,7 +226,7 @@ final class InvSeeSession implements InventoryHolder {
    }
 
    boolean isEditableSlot(int slot) {
-      if (!canEdit || tempLocked) {
+      if (!canEdit) {
          return false;
       }
       if (slot >= 18 && slot <= 44) {
@@ -524,11 +524,13 @@ final class InvSeeSession implements InventoryHolder {
       if (onlineTarget == null || !onlineTarget.isOnline()) {
          return false;
       }
-      ItemStack[] contents = onlineTarget.getInventory().getContents();
+      // Normalize the same way as cacheTargetState (air → null) so empty stacks
+      // are not treated as perpetual external changes that temp-lock the GUI.
+      ItemStack[] contents = cloneArray(onlineTarget.getInventory().getContents(), 36);
       if (!arraysEqual(canEdit ? contents : hideItems(contents), cachedContents)) {
          return true;
       }
-      ItemStack[] armor = onlineTarget.getInventory().getArmorContents();
+      ItemStack[] armor = cloneArray(onlineTarget.getInventory().getArmorContents(), 4);
       if (!arraysEqual(canEdit ? armor : hideItems(armor), cachedArmor)) {
          return true;
       }
@@ -696,11 +698,10 @@ final class InvSeeSession implements InventoryHolder {
    }
 
    private static boolean itemsEqual(ItemStack left, ItemStack right) {
-      if (left == right) {
-         return true;
-      }
-      if (left == null || right == null) {
-         return false;
+      boolean leftEmpty = left == null || left.getType().isAir() || left.getAmount() <= 0;
+      boolean rightEmpty = right == null || right.getType().isAir() || right.getAmount() <= 0;
+      if (leftEmpty || rightEmpty) {
+         return leftEmpty && rightEmpty;
       }
       return left.isSimilar(right) && left.getAmount() == right.getAmount();
    }

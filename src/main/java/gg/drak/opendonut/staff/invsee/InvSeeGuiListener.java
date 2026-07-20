@@ -147,6 +147,11 @@ public final class InvSeeGuiListener implements Listener {
          return;
       }
 
+      if (session.isTempLocked()) {
+         event.setCancelled(true);
+         return;
+      }
+
       if (topInventory && session.isLockedSlot(rawSlot)) {
          event.setCancelled(true);
          return;
@@ -154,10 +159,6 @@ public final class InvSeeGuiListener implements Listener {
 
       if (topInventory && session.canEdit()) {
          if (!session.validInventoryClick(rawSlot, event.getCurrentItem())) {
-            event.setCancelled(true);
-            return;
-         }
-         if (session.isTempLocked()) {
             event.setCancelled(true);
             return;
          }
@@ -177,10 +178,6 @@ public final class InvSeeGuiListener implements Listener {
       }
 
       if (!topInventory && session.canEdit()) {
-         if (session.isTempLocked()) {
-            event.setCancelled(true);
-            return;
-         }
          oOKoOoOK.getInstance().runLater(() -> {
             session.applyInventoryFromGui();
             session.setTempLocked(true);
