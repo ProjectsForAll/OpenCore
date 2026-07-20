@@ -95,42 +95,60 @@ public class ChatHoverListener implements Listener {
          String var6 = ChatColor.translateAlternateColorCodes('&', var7);
          var6 = LegacyColors.color(var6);
          String playerName = var2.getName();
-         int nameIndex = var6.indexOf(playerName);
-         if (nameIndex == -1) {
-            var1.setCancelled(true);
-
-            for (BaseComponent var29 : TextComponent.fromLegacyText(var6)) {
-               Bukkit.getServer().spigot().broadcast(var29);
-            }
+         String hoverName = this.findHoverName(var6, var2);
+         var1.setCancelled(true);
+         if (hoverName == null) {
+            // Never broadcast fromLegacyText pieces one-by-one — each piece becomes its own chat line.
+            Bukkit.getServer().spigot().broadcast(this.joinLegacy(var6));
          } else {
+            int nameIndex = var6.indexOf(hoverName);
             String beforeName = var6.substring(0, nameIndex);
-            String afterName = var6.substring(nameIndex + playerName.length());
+            String afterName = var6.substring(nameIndex + hoverName.length());
             String playerFormat = ChatColor.getLastColors(beforeName);
             TextComponent var11 = new TextComponent();
             if (!beforeName.isEmpty()) {
-               for (BaseComponent var15 : TextComponent.fromLegacyText(beforeName)) {
-                  var11.addExtra(var15);
-               }
+               var11.addExtra(this.joinLegacy(beforeName));
             }
 
-            TextComponent var28 = new TextComponent();
-            for (BaseComponent var15 : TextComponent.fromLegacyText(playerFormat + playerName)) {
-               var28.addExtra(var15);
-            }
-
+            TextComponent var28 = this.joinLegacy(playerFormat + hoverName);
             var28.setHoverEvent(new HoverEvent(Action.SHOW_TEXT, TextComponent.fromLegacyText(LegacyColors.color(var5))));
             var28.setClickEvent(new ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.SUGGEST_COMMAND, "/msg " + playerName));
             var11.addExtra(var28);
             if (!afterName.isEmpty()) {
-               for (BaseComponent var16 : TextComponent.fromLegacyText(afterName)) {
-                  var11.addExtra(var16);
-               }
+               var11.addExtra(this.joinLegacy(afterName));
             }
 
-            var1.setCancelled(true);
             Bukkit.getServer().spigot().broadcast(var11);
          }
       }
+   }
+
+   private TextComponent joinLegacy(String legacy) {
+      TextComponent root = new TextComponent();
+      if (legacy == null || legacy.isEmpty()) {
+         return root;
+      }
+      for (BaseComponent part : TextComponent.fromLegacyText(legacy)) {
+         root.addExtra(part);
+      }
+      return root;
+   }
+
+   private String findHoverName(String formatted, Player player) {
+      if (formatted == null || player == null) {
+         return null;
+      }
+      if (formatted.contains(player.getName())) {
+         return player.getName();
+      }
+      gg.drak.opendonut.display.NickManager nicks = gg.drak.opendonut.display.NickManager.getInstance();
+      if (nicks != null) {
+         String nickname = nicks.getNicknameOrName(player);
+         if (nickname != null && !nickname.isEmpty() && formatted.contains(nickname)) {
+            return nickname;
+         }
+      }
+      return null;
    }
 
    private String convertGradientShorthand(String var1) {
