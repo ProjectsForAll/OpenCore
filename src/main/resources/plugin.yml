@@ -543,12 +543,20 @@ commands:
     permission-message: "&cNo permission!"
   progression:
     description: View or manage cosmetic progression stars
-    usage: /progression [stars|skills|gui] ...
+    usage: /progression [gui|stars|exp|skills] ...
     aliases: [ prog ]
+  progressionleaderboard:
+    description: Open progression star and exp-gain leaderboards
+    usage: /progressionleaderboard [stars|total|<exp-type>]
+    aliases: [ progleaderboard, progboard, plb, progressionlb ]
   collections:
     description: Open Hypixel-style collections menu
     usage: /collections [player]
     aliases: [ collection, col ]
+  collectionsleaderboard:
+    description: Open collections leaderboards (overall, category, or specific)
+    usage: /collectionsleaderboard [overall|<category>|<collection>]
+    aliases: [ collectionleaderboard, colleaderboard, clb, collectionslb ]
   nations:
     description: Nation management
     usage: /nations

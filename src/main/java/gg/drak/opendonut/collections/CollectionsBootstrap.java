@@ -24,6 +24,8 @@ public final class CollectionsBootstrap {
       plugin.getServer().getPluginManager().registerEvents(new CollectionsListener(service, config), plugin);
       plugin.getServer().getPluginManager().registerEvents(new CollectionsPlayerListener(), plugin);
       plugin.getServer().getPluginManager().registerEvents(new CollectionsGuiListener(), plugin);
+      plugin.getServer().getPluginManager().registerEvents(new CollectionsLeaderboardGuiListener(), plugin);
+      gg.drak.opendonut.leaderboards.gui.LeaderboardGuiBootstrap.ensureRegistered(plugin);
 
       for (Player online : Bukkit.getOnlinePlayers()) {
          service.loadPlayer(online.getUniqueId());
@@ -31,6 +33,9 @@ public final class CollectionsBootstrap {
 
       CollectionsCommand command = new CollectionsCommand();
       bind(plugin, "collections", command, command);
+
+      CollectionsLeaderboardCommand leaderboardCommand = new CollectionsLeaderboardCommand();
+      bind(plugin, "collectionsleaderboard", leaderboardCommand, leaderboardCommand);
 
       plugin.getLogger().info("[Collections] Initialized " + config.totalCollections() + " collection definitions.");
    }

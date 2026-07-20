@@ -1,7 +1,9 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import gg.drak.opendonut.util.LegacyColors;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
@@ -187,6 +189,51 @@ public final class ProgressionService {
    public void removeStars(UUID uuid, String name, long amount) {
       ProgressionPlayerData data = this.load(uuid, name);
       data.setStars(Math.max(0L, data.getStars() - amount));
+   }
+
+   public double getStat(UUID uuid, ProgressionStatType type) {
+      if (type == null) {
+         return 0.0D;
+      }
+      ProgressionPlayerData data = this.cache.get(uuid);
+      if (data != null) {
+         return data.getStat(type);
+      }
+      ProgressionPlayerData loaded = this.repository.load(uuid);
+      return loaded == null ? 0.0D : loaded.getStat(type);
+   }
+
+   public void setStat(UUID uuid, String name, ProgressionStatType type, double value) {
+      if (type == null) {
+         return;
+      }
+      ProgressionPlayerData data = this.load(uuid, name);
+      data.setStat(type, value);
+      this.checkLevelUp(data);
+   }
+
+   public void removeStat(UUID uuid, String name, ProgressionStatType type, double amount) {
+      if (type == null || amount == 0.0D) {
+         return;
+      }
+      ProgressionPlayerData data = this.load(uuid, name);
+      data.setStat(type, Math.max(0.0D, data.getStat(type) - amount));
+      this.checkLevelUp(data);
+   }
+
+   public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
+      this.saveDirtyPlayers();
+      return this.repository.getStarsLeaderboard(limit);
+   }
+
+   public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
+      this.saveDirtyPlayers();
+      return this.repository.getStatLeaderboard(type, limit);
+   }
+
+   public List<LeaderboardEntry> getWeightedExperienceLeaderboard(int limit) {
+      this.saveDirtyPlayers();
+      return this.repository.getWeightedExperienceLeaderboard(limit);
    }
 
    private void tickOnlinePlayers() {

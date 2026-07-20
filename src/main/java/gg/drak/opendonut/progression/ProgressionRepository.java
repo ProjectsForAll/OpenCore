@@ -1,10 +1,13 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import skido.o0KoOo0o0K;
 
@@ -122,6 +125,120 @@ public final class ProgressionRepository {
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load skills: " + exception.getMessage());
       }
+   }
+
+   public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
+      if (limit <= 0) {
+         return List.of();
+      }
+
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, name, stars FROM donut_progression_players ORDER BY stars DESC, name ASC LIMIT ?"
+         )
+      ) {
+         statement.setInt(1, limit);
+         try (ResultSet result = statement.executeQuery()) {
+            int rank = 1;
+            while (result.next()) {
+               entries.add(LeaderboardEntry.of(
+                  rank++,
+                  UUID.fromString(result.getString("uuid")),
+                  result.getString("name"),
+                  result.getLong("stars")
+               ));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load stars leaderboard: " + exception.getMessage());
+      }
+      return entries;
+   }
+
+   public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
+      if (type == null || limit <= 0) {
+         return List.of();
+      }
+
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT s.uuid, COALESCE(p.name, s.uuid) AS name, s.value "
+               + "FROM donut_progression_stats s "
+               + "LEFT JOIN donut_progression_players p ON p.uuid = s.uuid "
+               + "WHERE s.type = ? "
+               + "ORDER BY s.value DESC, name ASC LIMIT ?"
+         )
+      ) {
+         statement.setString(1, type.name());
+         statement.setInt(2, limit);
+         try (ResultSet result = statement.executeQuery()) {
+            int rank = 1;
+            while (result.next()) {
+               entries.add(LeaderboardEntry.of(
+                  rank++,
+                  UUID.fromString(result.getString("uuid")),
+                  result.getString("name"),
+                  result.getDouble("value")
+               ));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load stat leaderboard: " + exception.getMessage());
+      }
+      return entries;
+   }
+
+   public List<LeaderboardEntry> getWeightedExperienceLeaderboard(int limit) {
+      if (limit <= 0) {
+         return List.of();
+      }
+
+      StringBuilder weighted = new StringBuilder("SUM(CASE s.type ");
+      for (ProgressionStatType type : ProgressionStatType.values()) {
+         weighted
+            .append("WHEN '")
+            .append(type.name())
+            .append("' THEN s.value * ")
+            .append(type.getWeight())
+            .append(' ');
+      }
+      weighted.append("ELSE 0 END)");
+
+      String sql = "SELECT s.uuid, COALESCE(MAX(p.name), s.uuid) AS name, "
+         + weighted
+         + " AS weighted "
+         + "FROM donut_progression_stats s "
+         + "LEFT JOIN donut_progression_players p ON p.uuid = s.uuid "
+         + "GROUP BY s.uuid "
+         + "ORDER BY weighted DESC, name ASC LIMIT ?";
+
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         statement.setInt(1, limit);
+         try (ResultSet result = statement.executeQuery()) {
+            int rank = 1;
+            while (result.next()) {
+               entries.add(LeaderboardEntry.of(
+                  rank++,
+                  UUID.fromString(result.getString("uuid")),
+                  result.getString("name"),
+                  result.getDouble("weighted")
+               ));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Progression] Failed to load weighted exp leaderboard: " + exception.getMessage()
+         );
+      }
+      return entries;
    }
 
    public void save(ProgressionPlayerData data) {

@@ -1,11 +1,13 @@
 package gg.drak.opendonut.collections;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -162,6 +164,94 @@ public final class CollectionsRepository {
          }
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Collections] Failed to load leaderboard: " + exception.getMessage());
+      }
+      return entries;
+   }
+
+   public List<LeaderboardEntry> getOverallLeaderboard(int limit) {
+      if (limit <= 0) {
+         return List.of();
+      }
+
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, MAX(player_name) AS player_name, SUM(amount) AS total "
+               + "FROM donut_collections GROUP BY uuid ORDER BY total DESC, player_name ASC LIMIT ?"
+         )
+      ) {
+         statement.setInt(1, limit);
+         try (ResultSet result = statement.executeQuery()) {
+            int rank = 1;
+            while (result.next()) {
+               entries.add(LeaderboardEntry.of(
+                  rank++,
+                  UUID.fromString(result.getString("uuid")),
+                  result.getString("player_name"),
+                  result.getLong("total")
+               ));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to load overall leaderboard: " + exception.getMessage()
+         );
+      }
+      return entries;
+   }
+
+   public List<LeaderboardEntry> getIdsLeaderboard(Collection<String> collectionIds, int limit) {
+      if (limit <= 0 || collectionIds == null || collectionIds.isEmpty()) {
+         return List.of();
+      }
+
+      StringBuilder placeholders = new StringBuilder();
+      for (int i = 0; i < collectionIds.size(); i++) {
+         if (i > 0) {
+            placeholders.append(',');
+         }
+         placeholders.append('?');
+      }
+
+      String sql = "SELECT uuid, MAX(player_name) AS player_name, SUM(amount) AS total "
+         + "FROM donut_collections WHERE collection_id IN (" + placeholders + ") "
+         + "GROUP BY uuid ORDER BY total DESC, player_name ASC LIMIT ?";
+
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         int index = 1;
+         for (String id : collectionIds) {
+            statement.setString(index++, id);
+         }
+         statement.setInt(index, limit);
+         try (ResultSet result = statement.executeQuery()) {
+            int rank = 1;
+            while (result.next()) {
+               entries.add(LeaderboardEntry.of(
+                  rank++,
+                  UUID.fromString(result.getString("uuid")),
+                  result.getString("player_name"),
+                  result.getLong("total")
+               ));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to load category/ids leaderboard: " + exception.getMessage()
+         );
+      }
+      return entries;
+   }
+
+   public List<LeaderboardEntry> getCollectionLeaderboardEntries(String collectionId, int limit) {
+      List<CollectionsService.LeaderboardEntry> legacy = this.getLeaderboard(collectionId, limit);
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(legacy.size());
+      for (CollectionsService.LeaderboardEntry entry : legacy) {
+         entries.add(LeaderboardEntry.of(entry.rank(), entry.uuid(), entry.playerName(), entry.amount()));
       }
       return entries;
    }

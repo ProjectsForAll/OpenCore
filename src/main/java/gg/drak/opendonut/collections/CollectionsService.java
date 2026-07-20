@@ -1,5 +1,6 @@
 package gg.drak.opendonut.collections;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -66,6 +67,29 @@ public final class CollectionsService {
 
    public List<LeaderboardEntry> getLeaderboard(String collectionId, int limit) {
       return this.repository.getLeaderboard(collectionId, limit);
+   }
+
+   public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getOverallLeaderboard(int limit) {
+      return this.repository.getOverallLeaderboard(limit);
+   }
+
+   public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getCategoryLeaderboard(
+      CollectionCategory category, int limit
+   ) {
+      if (category == null) {
+         return List.of();
+      }
+      List<String> ids = new ArrayList<>();
+      for (CollectionDefinition definition : this.config.getDefinitions(category)) {
+         ids.add(definition.id());
+      }
+      return this.repository.getIdsLeaderboard(ids, limit);
+   }
+
+   public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getCollectionBoardEntries(
+      String collectionId, int limit
+   ) {
+      return this.repository.getCollectionLeaderboardEntries(collectionId, limit);
    }
 
    public int countMaxed(UUID uuid) {

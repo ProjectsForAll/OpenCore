@@ -9,7 +9,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 public final class ProgressionBootstrap {
-   private static final String[] PROGRESSION_COMMANDS = {"progression", "prog"};
+   private static final String[] PROGRESSION_COMMANDS = {
+      "progression", "prog", "progressionleaderboard", "progleaderboard", "progboard", "plb", "progressionlb"
+   };
 
    private static BukkitTask saveTask;
 
@@ -30,6 +32,8 @@ public final class ProgressionBootstrap {
 
       plugin.getServer().getPluginManager().registerEvents(new ProgressionListener(service), plugin);
       plugin.getServer().getPluginManager().registerEvents(new ProgressionGuiListener(), plugin);
+      plugin.getServer().getPluginManager().registerEvents(new ProgressionLeaderboardGuiListener(), plugin);
+      gg.drak.opendonut.leaderboards.gui.LeaderboardGuiBootstrap.ensureRegistered(plugin);
 
       for (Player online : Bukkit.getOnlinePlayers()) {
          service.load(online.getUniqueId(), online.getName());
@@ -37,6 +41,9 @@ public final class ProgressionBootstrap {
 
       ProgressionCommand command = new ProgressionCommand(service);
       bind(plugin, "progression", command, command);
+
+      ProgressionLeaderboardCommand leaderboardCommand = new ProgressionLeaderboardCommand();
+      bind(plugin, "progressionleaderboard", leaderboardCommand, leaderboardCommand);
 
       cancelSaveTask();
       saveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, service::saveDirtyPlayers, 400L, 400L);

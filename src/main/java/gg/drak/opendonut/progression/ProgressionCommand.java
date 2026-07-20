@@ -38,6 +38,9 @@ public final class ProgressionCommand implements CommandExecutor, TabCompleter {
       if (sub.equals("stars")) {
          return this.handleStars(sender, args);
       }
+      if (sub.equals("exp") || sub.equals("experience")) {
+         return this.handleExp(sender, args);
+      }
       if (sub.equals("skills")) {
          return this.handleSkills(sender, args);
       }
@@ -45,7 +48,9 @@ public final class ProgressionCommand implements CommandExecutor, TabCompleter {
       if (sender instanceof Player player) {
          new ProgressionGui(player, player.getUniqueId(), player.getName()).open();
       } else {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /progression stars get [player]"));
+         sender.sendMessage(LegacyColors.color(
+            "#FF5555Usage: /progression <gui|stars|exp|skills> ..."
+         ));
       }
       return true;
    }
@@ -116,6 +121,99 @@ public final class ProgressionCommand implements CommandExecutor, TabCompleter {
       return true;
    }
 
+   private boolean handleExp(CommandSender sender, String[] args) {
+      if (args.length < 2) {
+         sender.sendMessage(LegacyColors.color(
+            "#FF5555Usage: /progression exp <get|set|add|remove> ..."
+         ));
+         return true;
+      }
+
+      String action = args[1].toLowerCase(Locale.ROOT);
+      if (action.equals("get")) {
+         if (args.length < 3) {
+            sender.sendMessage(LegacyColors.color(
+               "#FF5555Usage: /progression exp get <type> [player]"
+            ));
+            return true;
+         }
+         ProgressionStatType type = ProgressionStatType.fromArg(args[2]);
+         if (type == null) {
+            sender.sendMessage(LegacyColors.color("#FF5555Unknown exp type: #FFFFFF" + args[2]));
+            return true;
+         }
+         Target target = this.resolveTarget(sender, args, 3, false);
+         if (target == null) {
+            return true;
+         }
+         double value = this.service.getStat(target.uuid(), type);
+         sender.sendMessage(LegacyColors.color(
+            "#FFFFFF" + target.displayName() + " #AAAAAA"
+               + type.getDisplayName() + ": #00FC88" + formatNumber(value)
+         ));
+         return true;
+      }
+
+      if (!sender.hasPermission(ADMIN_PERMISSION)) {
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to manage progression exp."));
+         return true;
+      }
+
+      if (args.length < 5) {
+         sender.sendMessage(LegacyColors.color(
+            "#FF5555Usage: /progression exp <set|add|remove> <amount> <player> <type>"
+         ));
+         return true;
+      }
+
+      double amount;
+      try {
+         amount = Double.parseDouble(args[2]);
+      } catch (NumberFormatException exception) {
+         sender.sendMessage(LegacyColors.color("#FF5555Invalid amount: #FFFFFF" + args[2]));
+         return true;
+      }
+
+      Target target = this.resolveTarget(sender, args, 3, true);
+      if (target == null) {
+         return true;
+      }
+
+      ProgressionStatType type = ProgressionStatType.fromArg(args[4]);
+      if (type == null) {
+         sender.sendMessage(LegacyColors.color("#FF5555Unknown exp type: #FFFFFF" + args[4]));
+         return true;
+      }
+
+      switch (action) {
+         case "set" -> {
+            this.service.setStat(target.uuid(), target.displayName(), type, amount);
+            sender.sendMessage(LegacyColors.color(
+               "#FFD700Set #FFFFFF" + target.displayName() + "#AAAAAA's "
+                  + type.getDisplayName() + " to #00FC88" + formatNumber(Math.max(0.0D, amount))
+            ));
+         }
+         case "add" -> {
+            this.service.addStat(target.uuid(), target.displayName(), type, amount);
+            sender.sendMessage(LegacyColors.color(
+               "#FFD700Added #00FC88" + formatNumber(amount) + " #FFD700"
+                  + type.getDisplayName() + " to #FFFFFF" + target.displayName()
+            ));
+         }
+         case "remove" -> {
+            this.service.removeStat(target.uuid(), target.displayName(), type, amount);
+            sender.sendMessage(LegacyColors.color(
+               "#FFD700Removed #00FC88" + formatNumber(amount) + " #FFD700"
+                  + type.getDisplayName() + " from #FFFFFF" + target.displayName()
+            ));
+         }
+         default -> sender.sendMessage(LegacyColors.color(
+            "#FF5555Usage: /progression exp <get|set|add|remove> ..."
+         ));
+      }
+      return true;
+   }
+
    private boolean handleSkills(CommandSender sender, String[] args) {
       Target target = this.resolveTarget(sender, args, 1, false);
       if (target == null) {
@@ -161,10 +259,18 @@ public final class ProgressionCommand implements CommandExecutor, TabCompleter {
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       if (args.length == 1) {
-         return filterPrefix(List.of("gui", "stars", "skills"), args[0]);
+         return filterPrefix(List.of("gui", "stars", "exp", "skills"), args[0]);
       }
 
       if (args.length == 2 && args[0].equalsIgnoreCase("stars")) {
+         List<String> actions = new ArrayList<>(List.of("get"));
+         if (sender.hasPermission(ADMIN_PERMISSION)) {
+            actions.addAll(List.of("set", "add", "remove"));
+         }
+         return filterPrefix(actions, args[1]);
+      }
+
+      if (args.length == 2 && (args[0].equalsIgnoreCase("exp") || args[0].equalsIgnoreCase("experience"))) {
          List<String> actions = new ArrayList<>(List.of("get"));
          if (sender.hasPermission(ADMIN_PERMISSION)) {
             actions.addAll(List.of("set", "add", "remove"));
@@ -184,11 +290,56 @@ public final class ProgressionCommand implements CommandExecutor, TabCompleter {
          return filterPrefix(onlineNames(), args[2]);
       }
 
+      if (args.length == 3
+         && (args[0].equalsIgnoreCase("exp") || args[0].equalsIgnoreCase("experience"))
+         && args[1].equalsIgnoreCase("get")) {
+         return filterPrefix(statTypeKeys(), args[2]);
+      }
+
+      if (args.length == 3
+         && (args[0].equalsIgnoreCase("exp") || args[0].equalsIgnoreCase("experience"))
+         && !args[1].equalsIgnoreCase("get")) {
+         return filterPrefix(List.of("1", "10", "100", "1000"), args[2]);
+      }
+
       if (args.length == 4 && args[0].equalsIgnoreCase("stars")) {
          return filterPrefix(onlineNames(), args[3]);
       }
 
+      if (args.length == 4
+         && (args[0].equalsIgnoreCase("exp") || args[0].equalsIgnoreCase("experience"))
+         && args[1].equalsIgnoreCase("get")) {
+         return filterPrefix(onlineNames(), args[3]);
+      }
+
+      if (args.length == 4
+         && (args[0].equalsIgnoreCase("exp") || args[0].equalsIgnoreCase("experience"))
+         && !args[1].equalsIgnoreCase("get")) {
+         return filterPrefix(onlineNames(), args[3]);
+      }
+
+      if (args.length == 5
+         && (args[0].equalsIgnoreCase("exp") || args[0].equalsIgnoreCase("experience"))
+         && !args[1].equalsIgnoreCase("get")) {
+         return filterPrefix(statTypeKeys(), args[4]);
+      }
+
       return Collections.emptyList();
+   }
+
+   private static List<String> statTypeKeys() {
+      List<String> keys = new ArrayList<>();
+      for (ProgressionStatType type : ProgressionStatType.values()) {
+         keys.add(type.getConfigKey());
+      }
+      return keys;
+   }
+
+   private static String formatNumber(double value) {
+      if (value == Math.rint(value)) {
+         return String.valueOf((long) value);
+      }
+      return String.valueOf(value);
    }
 
    private static List<String> filterPrefix(List<String> options, String prefix) {
