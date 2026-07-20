@@ -535,11 +535,18 @@ chat:
     # %tag-left% - " %tag%" when a tag is active, otherwise empty
     # %tag-right% - "%tag% " when a tag is active, otherwise empty
     # %message% - Chat message
+    # Star progression (PlaceholderAPI / OpenDonut):
+    # %opendonut_star_emoji% - ★ glyph(s)
+    # %opendonut_star_level% - star level number
+    # %opendonut_star_exp% - total weighted progression exp
+    # %opendonut_star_exp_<type>% - raw exp for a gainer type
+    #   types: broken_blocks, placed_blocks, kills, mob_kills, fish_caught,
+    #          items_enchanted, chat_messages, items_crafted, joins
     # Any PlaceholderAPI placeholder also works when 'placeholderapi' below is true
     # and PAPI is installed. e.g. %deluxetags_tag% (DeluxeTags), %vault_eco_balance%,
     # %player_world%, %essentials_afk%, etc.
     placeholderapi: true
-    format: "%opendonut_user_displayname%%tag-left% &8» &r%message%"
+    format: "%opendonut_star_emoji% %opendonut_star_level% %opendonut_user_displayname%%tag-left% &8» &r%message%"
 
 # ============================================================================
 # Display names, nicknames, and join/quit messages

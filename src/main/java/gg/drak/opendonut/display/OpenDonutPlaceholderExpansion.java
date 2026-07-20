@@ -3,7 +3,7 @@ package gg.drak.opendonut.display;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.credits.CreditsManager;
 import gg.drak.opendonut.karma.KarmaService;
-import me.clip.placeholderapi.PlaceholderAPI;
+import gg.drak.opendonut.progression.ProgressionChatFormatter;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -58,6 +58,23 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
             return "0";
          }
          return karma.format(karma.getKarma(player));
+      }
+
+      if (params.equalsIgnoreCase("star_emoji")) {
+         return ProgressionChatFormatter.getStarEmoji(player.getUniqueId());
+      }
+
+      if (params.equalsIgnoreCase("star_level")) {
+         return ProgressionChatFormatter.getStarLevel(player.getUniqueId());
+      }
+
+      if (params.equalsIgnoreCase("star_exp")) {
+         return ProgressionChatFormatter.getStarExp(player.getUniqueId());
+      }
+
+      if (params.regionMatches(true, 0, "star_exp_", 0, "star_exp_".length())) {
+         String expType = params.substring("star_exp_".length());
+         return ProgressionChatFormatter.getStarExp(player.getUniqueId(), expType);
       }
 
       if (!player.isOnline()) {

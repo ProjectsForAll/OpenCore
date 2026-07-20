@@ -67,19 +67,19 @@ public class ChatHoverListener implements Listener {
       boolean var4 = var3.getBoolean("chat.custom-format.enabled", false);
       if (var4) {
          String var5 = this.buildHoverText(var2);
-         String var7 = var3.getString("chat.custom-format.format", "%prefix%&f%player%%suffix% &8» &f%message%");
+         String var7 = var3.getString(
+            "chat.custom-format.format",
+            "%opendonut_star_emoji% %opendonut_star_level% %opendonut_user_displayname%%tag-left% &8» &r%message%"
+         );
          String var8 = this.getPrefix(var2);
          String var9 = this.getSuffix(var2);
+         // Legacy %stars% only. Prefer %opendonut_star_emoji% / %opendonut_star_level% in the format.
          String starPrefix = gg.drak.opendonut.progression.ProgressionChatFormatter.getChatPrefix(var2);
          if (starPrefix == null) {
             starPrefix = "";
          }
          var7 = LegacyColors.color(var7);
-         boolean hasStarsPlaceholder = var7.contains("%stars%");
          var7 = var7.replace("%stars%", starPrefix);
-         if (!starPrefix.isEmpty() && !hasStarsPlaceholder && !var8.contains(starPrefix)) {
-            var8 = starPrefix + (var8.isEmpty() ? "" : " ") + var8;
-         }
          var7 = var7.replace("%prefix%", var8);
          var7 = var7.replace("%suffix%", var9);
          var7 = var7.replace("%player%", var2.getName());
