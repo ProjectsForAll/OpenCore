@@ -376,6 +376,7 @@ features:
   claims-enabled: true  # Lands-style chunk claims merged with teams
   progression-enabled: true  # Cosmetic star/skill leveling (no combat buffs)
   collections-enabled: true  # Hypixel-style collections menus + leaderboards
+  recipes-enabled: true  # /recipes browser of all loaded server recipes by workstation
   karma-enabled: true  # Chat karma (wb/welcome/gg) shown in /stats
   shop:
     use-real-max-stack-size: true

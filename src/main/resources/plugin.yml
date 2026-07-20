@@ -557,6 +557,12 @@ commands:
     description: Open collections leaderboards (overall, category, or specific)
     usage: /collectionsleaderboard [overall|<category>|<collection>]
     aliases: [ collectionleaderboard, colleaderboard, clb, collectionslb ]
+  recipes:
+    description: Browse all loaded server recipes by workstation
+    usage: /recipes [refresh|<workstation>]
+    aliases: [ recipe ]
+    permission: donutsmpcore.recipes
+    permission-message: "&cNo permission!"
   nations:
     description: Nation management
     usage: /nations
@@ -669,6 +675,12 @@ permissions:
   donutsmpcore.collections.others:
     description: View another player's collections
     default: true
+  donutsmpcore.recipes:
+    description: Open the server recipes browser
+    default: true
+  donutsmpcore.recipes.refresh:
+    description: Refresh the cached server recipe list
+    default: op
   donutsmpcore.enderchest.use:
     description: Open your ender chest with /ec, /ender, or /enderchest
     default: true

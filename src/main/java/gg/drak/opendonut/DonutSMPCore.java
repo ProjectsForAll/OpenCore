@@ -68,6 +68,7 @@ import gg.drak.opendonut.fixes.ChainmailRespawnListener;
 import gg.drak.opendonut.fixes.GuiFilterDirectionListener;
 import gg.drak.opendonut.fixes.RespawnKitStripListener;
 import gg.drak.opendonut.progression.ProgressionBootstrap;
+import gg.drak.opendonut.recipes.RecipesBootstrap;
 import gg.drak.opendonut.workbench.WorkbenchCommands;
 import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
@@ -1585,6 +1586,7 @@ public final class DonutSMPCore extends JavaPlugin {
       ClaimsBootstrap.register(this);
       ProgressionBootstrap.register(this);
       CollectionsBootstrap.register(this);
+      RecipesBootstrap.register(this);
       BackCommands.register(this);
       this.inventoryBackupService = InventoryBackupBootstrap.register(this);
       CmiHomesBootstrap.register(this);
