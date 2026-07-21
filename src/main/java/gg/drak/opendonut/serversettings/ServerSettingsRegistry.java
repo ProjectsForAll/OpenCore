@@ -128,6 +128,14 @@ public final class ServerSettingsRegistry {
 
       // Misc
       setting(
+         "features.bat-phantom-membrane-drops",
+         "Bat Membrane Drops",
+         "Bats drop phantom membranes (1 base; Looting can increase).",
+         Material.PHANTOM_MEMBRANE,
+         ServerSetting.Category.MISC,
+         false
+      ),
+      setting(
          "features.shop.use-real-max-stack-size",
          "Shop Real Max Stack",
          "Use real item max stack sizes in shop logic.",

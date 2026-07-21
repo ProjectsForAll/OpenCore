@@ -378,6 +378,8 @@ features:
   collections-enabled: true  # Hypixel-style collections menus + leaderboards
   recipes-enabled: true  # /recipes browser of all loaded server recipes by workstation
   karma-enabled: true  # Chat karma (wb/welcome/gg) shown in /stats
+  # When true, bats drop 1 phantom membrane (Looting can increase the amount).
+  bat-phantom-membrane-drops: false
   shop:
     use-real-max-stack-size: true
 

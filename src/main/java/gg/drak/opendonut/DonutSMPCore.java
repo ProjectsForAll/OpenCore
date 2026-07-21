@@ -64,6 +64,7 @@ import gg.drak.opendonut.util.ChatPromptManager;
 import gg.drak.opendonut.economy.DonutEconomy;
 import gg.drak.opendonut.claims.ClaimsBootstrap;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
+import gg.drak.opendonut.fixes.BatPhantomMembraneListener;
 import gg.drak.opendonut.fixes.ChainmailRespawnListener;
 import gg.drak.opendonut.fixes.GuiFilterDirectionListener;
 import gg.drak.opendonut.fixes.RespawnKitStripListener;
@@ -1422,6 +1423,7 @@ public final class DonutSMPCore extends JavaPlugin {
          this.getLogger().info("Respawn kit disabled via features.respawn-kit-enabled");
       }
       this.getServer().getPluginManager().registerEvents(new GuiFilterDirectionListener(), this);
+      this.getServer().getPluginManager().registerEvents(new BatPhantomMembraneListener(), this);
       this.getServer().getPluginManager().registerEvents(new RuntimeGuiShellListener(), this);
       if (this.isFeatureEnabled("features.orders-enabled")) {
          this.getCommand("order").setExecutor((var0, var1x, var2x, var3x) -> {
