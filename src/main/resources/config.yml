@@ -402,12 +402,18 @@ progression:
   max-needed: 5000
   chat-stars-enabled: true
   skill-xp-per-level: 1000
+  # When true, progression counters are driven by vanilla Minecraft statistics
+  # (auto-sync on join; use /progsyncstats to sync manually). Live event tracking is skipped.
+  use-vanilla-stats: false
 
 # Hypixel-style collection tracking (menus + leaderboards only; no gameplay rewards).
 collections:
   track-block-break: true
   track-mob-kills: true
   track-fishing: true
+  # When true, collection amounts are driven by vanilla Minecraft statistics
+  # (auto-sync on join; use /collsyncstats to sync manually). Live event tracking is skipped.
+  use-vanilla-stats: false
 
 # Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
 cmi-homes:

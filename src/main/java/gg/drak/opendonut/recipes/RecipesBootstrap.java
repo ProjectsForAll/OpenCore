@@ -8,6 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class RecipesBootstrap {
    private static final String[] COMMANDS = {"recipes", "recipe"};
+   private static boolean listenersRegistered;
 
    private RecipesBootstrap() {
    }
@@ -20,14 +21,21 @@ public final class RecipesBootstrap {
          return;
       }
 
-      RecipesService service = new RecipesService();
-      plugin.getServer().getPluginManager().registerEvents(new RecipesGuiListener(), plugin);
-
-      // Vanilla recipes finish registering slightly after plugins enable — reload next tick.
-      Bukkit.getScheduler().runTask(plugin, () -> {
+      RecipesService service = RecipesService.getInstance();
+      if (!listenersRegistered || service == null) {
+         service = new RecipesService();
+         plugin.getServer().getPluginManager().registerEvents(new RecipesGuiListener(), plugin);
+         listenersRegistered = true;
+         Bukkit.getScheduler().runTask(plugin, () -> {
+            RecipesService current = RecipesService.getInstance();
+            if (current != null) {
+               current.reload();
+               plugin.getLogger().info("[Recipes] Loaded " + current.totalRecipes() + " server recipes.");
+            }
+         });
+      } else {
          service.reload();
-         plugin.getLogger().info("[Recipes] Loaded " + service.totalRecipes() + " server recipes.");
-      });
+      }
 
       RecipesCommand command = new RecipesCommand();
       bind(plugin, "recipes", command, command);

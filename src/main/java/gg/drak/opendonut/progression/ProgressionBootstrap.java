@@ -1,6 +1,7 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.stats.ProgSyncStatsCommand;
 import java.lang.reflect.Method;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -10,10 +11,12 @@ import org.bukkit.scheduler.BukkitTask;
 
 public final class ProgressionBootstrap {
    private static final String[] PROGRESSION_COMMANDS = {
-      "progression", "prog", "progressionleaderboard", "progleaderboard", "progboard", "plb", "progressionlb"
+      "progression", "prog", "progressionleaderboard", "progleaderboard", "progboard", "plb", "progressionlb",
+      "progsyncstats"
    };
 
    private static BukkitTask saveTask;
+   private static boolean listenersRegistered;
 
    private ProgressionBootstrap() {
    }
@@ -27,13 +30,17 @@ public final class ProgressionBootstrap {
          return;
       }
 
-      ProgressionRepository repository = new ProgressionRepository();
-      ProgressionService service = new ProgressionService(plugin, repository);
+      ProgressionService service = ProgressionService.getInstance();
+      if (!listenersRegistered || service == null) {
+         ProgressionRepository repository = new ProgressionRepository();
+         service = new ProgressionService(plugin, repository);
 
-      plugin.getServer().getPluginManager().registerEvents(new ProgressionListener(service), plugin);
-      plugin.getServer().getPluginManager().registerEvents(new ProgressionGuiListener(), plugin);
-      plugin.getServer().getPluginManager().registerEvents(new ProgressionLeaderboardGuiListener(), plugin);
-      gg.drak.opendonut.leaderboards.gui.LeaderboardGuiBootstrap.ensureRegistered(plugin);
+         plugin.getServer().getPluginManager().registerEvents(new ProgressionListener(service), plugin);
+         plugin.getServer().getPluginManager().registerEvents(new ProgressionGuiListener(), plugin);
+         plugin.getServer().getPluginManager().registerEvents(new ProgressionLeaderboardGuiListener(), plugin);
+         gg.drak.opendonut.leaderboards.gui.LeaderboardGuiBootstrap.ensureRegistered(plugin);
+         listenersRegistered = true;
+      }
 
       for (Player online : Bukkit.getOnlinePlayers()) {
          service.load(online.getUniqueId(), online.getName());
@@ -44,6 +51,9 @@ public final class ProgressionBootstrap {
 
       ProgressionLeaderboardCommand leaderboardCommand = new ProgressionLeaderboardCommand();
       bind(plugin, "progressionleaderboard", leaderboardCommand, leaderboardCommand);
+
+      ProgSyncStatsCommand syncCommand = new ProgSyncStatsCommand();
+      bind(plugin, "progsyncstats", syncCommand, syncCommand);
 
       cancelSaveTask();
       saveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, service::saveDirtyPlayers, 400L, 400L);

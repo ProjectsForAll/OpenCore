@@ -10,7 +10,7 @@ public final class CollectionsService {
    private static CollectionsService instance;
 
    private final CollectionsRepository repository;
-   private final CollectionsConfig config;
+   private volatile CollectionsConfig config;
    private final ConcurrentHashMap<UUID, ConcurrentHashMap<String, Long>> cache = new ConcurrentHashMap<>();
 
    public CollectionsService(CollectionsRepository repository, CollectionsConfig config) {
@@ -25,6 +25,23 @@ public final class CollectionsService {
 
    public CollectionsConfig getConfig() {
       return this.config;
+   }
+
+   public void reloadConfig() {
+      this.config = CollectionsConfig.load();
+   }
+
+   public boolean setAmount(UUID uuid, String playerName, String collectionId, long amount) {
+      if (uuid == null || collectionId == null || this.config.getDefinition(collectionId) == null) {
+         return false;
+      }
+      long safe = Math.max(0L, amount);
+      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
+      playerData.put(collectionId, safe);
+      if (!this.repository.setAmount(uuid, playerName == null ? "" : playerName, collectionId, safe)) {
+         return false;
+      }
+      return true;
    }
 
    public void loadPlayer(UUID uuid) {

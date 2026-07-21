@@ -20,16 +20,29 @@ public final class CollectionsListener implements Listener {
    private static final Map<Material, String> FISH_COLLECTIONS = buildFishCollections();
 
    private final CollectionsService service;
-   private final CollectionsConfig config;
 
    public CollectionsListener(CollectionsService service, CollectionsConfig config) {
       this.service = service;
-      this.config = config;
+   }
+
+   public static Map<Material, String> blockCollections() {
+      return BLOCK_COLLECTIONS;
+   }
+
+   public static Map<Material, String> dropCollections() {
+      return DROP_COLLECTIONS;
+   }
+
+   public static Map<Material, String> fishCollections() {
+      return FISH_COLLECTIONS;
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
    public void onBlockBreak(BlockBreakEvent event) {
-      if (!this.config.trackBlockBreak()) {
+      if (!this.service.getConfig().trackBlockBreak()) {
+         return;
+      }
+      if (gg.drak.opendonut.stats.VanillaStatsConfig.useCollectionsVanillaStats()) {
          return;
       }
 
@@ -53,7 +66,10 @@ public final class CollectionsListener implements Listener {
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
    public void onEntityDeath(EntityDeathEvent event) {
-      if (!this.config.trackMobKills()) {
+      if (!this.service.getConfig().trackMobKills()) {
+         return;
+      }
+      if (gg.drak.opendonut.stats.VanillaStatsConfig.useCollectionsVanillaStats()) {
          return;
       }
 
@@ -76,7 +92,10 @@ public final class CollectionsListener implements Listener {
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
    public void onPlayerFish(PlayerFishEvent event) {
-      if (!this.config.trackFishing()) {
+      if (!this.service.getConfig().trackFishing()) {
+         return;
+      }
+      if (gg.drak.opendonut.stats.VanillaStatsConfig.useCollectionsVanillaStats()) {
          return;
       }
 

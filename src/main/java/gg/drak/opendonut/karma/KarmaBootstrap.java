@@ -7,6 +7,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class KarmaBootstrap {
+   private static boolean listenersRegistered;
+
    private KarmaBootstrap() {
    }
 
@@ -17,12 +19,18 @@ public final class KarmaBootstrap {
          return;
       }
 
-      KarmaRepository repository = new KarmaRepository();
-      KarmaService service = new KarmaService(core, repository);
+      KarmaService service = KarmaService.getInstance();
+      if (!listenersRegistered || service == null) {
+         KarmaRepository repository = new KarmaRepository();
+         service = new KarmaService(core, repository);
 
-      plugin.getServer().getPluginManager().registerEvents(new KarmaListener(service), plugin);
-      plugin.getServer().getPluginManager().registerEvents(new KarmaToggleGuiListener(), plugin);
-      plugin.getServer().getPluginManager().registerEvents(new KarmaStatsGuiListener(), plugin);
+         plugin.getServer().getPluginManager().registerEvents(new KarmaListener(service), plugin);
+         plugin.getServer().getPluginManager().registerEvents(new KarmaToggleGuiListener(), plugin);
+         plugin.getServer().getPluginManager().registerEvents(new KarmaStatsGuiListener(), plugin);
+         listenersRegistered = true;
+      } else {
+         service.reloadConfig();
+      }
 
       for (Player online : Bukkit.getOnlinePlayers()) {
          service.loadPlayer(online.getUniqueId());

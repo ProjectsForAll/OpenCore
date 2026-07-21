@@ -563,6 +563,22 @@ commands:
     aliases: [ recipe ]
     permission: donutsmpcore.recipes
     permission-message: "&cNo permission!"
+  progsyncstats:
+    description: Sync a player's vanilla Minecraft stats into progression counters
+    usage: /progsyncstats [player]
+    permission: donutsmpcore.progression.syncstats
+    permission-message: "&cNo permission!"
+  collsyncstats:
+    description: Sync a player's vanilla Minecraft stats into collection amounts
+    usage: /collsyncstats [player]
+    permission: donutsmpcore.collections.syncstats
+    permission-message: "&cNo permission!"
+  serversettings:
+    description: Open the live server settings toggle GUI
+    usage: /serversettings
+    aliases: [ ssettings, livesettings ]
+    permission: donutsmpcore.serversettings
+    permission-message: "&cNo permission!"
   nations:
     description: Nation management
     usage: /nations
@@ -663,6 +679,15 @@ permissions:
   donutsmpcore.progression.admin:
     description: Admin progression star/skill management
     default: false
+  donutsmpcore.progression.syncstats:
+    description: Sync vanilla Minecraft stats into progression data
+    default: op
+  donutsmpcore.collections.syncstats:
+    description: Sync vanilla Minecraft stats into collections data
+    default: op
+  donutsmpcore.serversettings:
+    description: Open and change live server config toggles in-game
+    default: op
   donutsmpcore.stats.others:
     description: View another player's /stats
     default: true

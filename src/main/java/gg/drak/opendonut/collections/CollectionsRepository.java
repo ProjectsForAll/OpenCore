@@ -109,6 +109,29 @@ public final class CollectionsRepository {
       return 0L;
    }
 
+   public boolean setAmount(UUID uuid, String playerName, String collectionId, long amount) {
+      long safeAmount = Math.max(0L, amount);
+      String sql = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_collections (uuid, collection_id, amount, player_name) VALUES (?, ?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE amount = VALUES(amount), player_name = VALUES(player_name)"
+         : "INSERT INTO donut_collections (uuid, collection_id, amount, player_name) VALUES (?, ?, ?, ?) "
+            + "ON CONFLICT(uuid, collection_id) DO UPDATE SET amount = excluded.amount, player_name = excluded.player_name";
+
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         statement.setString(1, uuid.toString());
+         statement.setString(2, collectionId);
+         statement.setLong(3, safeAmount);
+         statement.setString(4, playerName);
+         return statement.executeUpdate() > 0;
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Collections] Failed to set collection amount: " + exception.getMessage());
+         return false;
+      }
+   }
+
    public boolean increment(UUID uuid, String playerName, String collectionId, long delta) {
       if (delta <= 0L) {
          return false;
