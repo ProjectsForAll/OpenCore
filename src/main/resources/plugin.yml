@@ -579,6 +579,16 @@ commands:
     aliases: [ ssettings, livesettings ]
     permission: donutsmpcore.serversettings
     permission-message: "&cNo permission!"
+  imlive:
+    description: Announce that a streamer is live with a clickable link
+    usage: /imlive <link> [streamer]
+    aliases: [ live, golive ]
+  streamer:
+    description: Manage registered streamers for /imlive
+    usage: /streamer <add|remove|list> [player]
+    aliases: [ streamers ]
+    permission: donutcc.live.streamer
+    permission-message: "&cNo permission!"
   nations:
     description: Nation management
     usage: /nations
@@ -687,6 +697,15 @@ permissions:
     default: op
   donutsmpcore.serversettings:
     description: Open and change live server config toggles in-game
+    default: op
+  donutcc.live.go-live:
+    description: Announce yourself as live with /imlive <link>
+    default: false
+  donutcc.live.go-live.others:
+    description: Announce another streamer as live with /imlive <link> <streamer>
+    default: op
+  donutcc.live.streamer:
+    description: Manage the streamer list with /streamer
     default: op
   donutsmpcore.stats.others:
     description: View another player's /stats
