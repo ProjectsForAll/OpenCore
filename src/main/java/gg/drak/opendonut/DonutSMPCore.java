@@ -72,6 +72,7 @@ import gg.drak.opendonut.progression.ProgressionBootstrap;
 import gg.drak.opendonut.recipes.RecipesBootstrap;
 import gg.drak.opendonut.serversettings.ServerSettingsBootstrap;
 import gg.drak.opendonut.stream.StreamBootstrap;
+import gg.drak.opendonut.playtime.PlaytimeBootstrap;
 import gg.drak.opendonut.workbench.WorkbenchCommands;
 import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
@@ -1607,6 +1608,7 @@ public final class DonutSMPCore extends JavaPlugin {
       CreditsBootstrap.register(this);
       KarmaBootstrap.register(this);
       StreamBootstrap.register(this);
+      PlaytimeBootstrap.register(this);
       this.getCommand("wipe").setExecutor(new o0oOo0Ko0K());
       this.getCommand("wipe").setTabCompleter(new o0oOo0Ko0K());
       o0oOoOo0K var9 = new o0oOoOo0K();

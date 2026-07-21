@@ -589,6 +589,18 @@ commands:
     aliases: [ streamers ]
     permission: donutcc.live.streamer
     permission-message: "&cNo permission!"
+  playtime:
+    description: Open a GUI showing your playtime
+    usage: /playtime [player]
+    aliases: [ pt, playtimes ]
+    permission: donutsmpcore.playtime
+    permission-message: "&cNo permission!"
+  playtimetop:
+    description: Open the playtime leaderboard GUI
+    usage: /playtimetop
+    aliases: [ pttop, topplaytime, playtimelb ]
+    permission: donutsmpcore.playtime
+    permission-message: "&cNo permission!"
   nations:
     description: Nation management
     usage: /nations
@@ -707,6 +719,12 @@ permissions:
   donutcc.live.streamer:
     description: Manage the streamer list with /streamer
     default: op
+  donutsmpcore.playtime:
+    description: Open /playtime and /playtimetop GUIs
+    default: true
+  donutsmpcore.playtime.others:
+    description: View another player's playtime with /playtime <player>
+    default: true
   donutsmpcore.stats.others:
     description: View another player's /stats
     default: true
