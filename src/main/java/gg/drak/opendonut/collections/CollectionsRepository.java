@@ -9,6 +9,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -67,6 +68,32 @@ public final class CollectionsRepository {
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Collections] Index migration warning: " + exception.getMessage());
       }
+   }
+
+   /** Distinct collection owners (uuid → last known name). */
+   public Map<UUID, String> listAllPlayers() {
+      LinkedHashMap<UUID, String> players = new LinkedHashMap<>();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, MAX(player_name) AS player_name FROM donut_collections GROUP BY uuid"
+         );
+         ResultSet result = statement.executeQuery()
+      ) {
+         while (result.next()) {
+            try {
+               UUID uuid = UUID.fromString(result.getString("uuid"));
+               String name = result.getString("player_name");
+               players.put(uuid, name == null || name.isBlank() ? uuid.toString() : name);
+            } catch (IllegalArgumentException ignored) {
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to list players: " + exception.getMessage()
+         );
+      }
+      return players;
    }
 
    public Map<String, Long> loadAll(UUID uuid) {

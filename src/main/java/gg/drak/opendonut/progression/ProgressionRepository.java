@@ -7,7 +7,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import skido.o0KoOo0o0K;
 
@@ -50,6 +52,32 @@ public final class ProgressionRepository {
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().severe("[Progression] Failed to create tables: " + exception.getMessage());
       }
+   }
+
+   /** All known progression players (uuid → last known name). */
+   public Map<UUID, String> listAllPlayers() {
+      LinkedHashMap<UUID, String> players = new LinkedHashMap<>();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, name FROM donut_progression_players"
+         );
+         ResultSet result = statement.executeQuery()
+      ) {
+         while (result.next()) {
+            try {
+               UUID uuid = UUID.fromString(result.getString("uuid"));
+               String name = result.getString("name");
+               players.put(uuid, name == null || name.isBlank() ? uuid.toString() : name);
+            } catch (IllegalArgumentException ignored) {
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Progression] Failed to list players: " + exception.getMessage()
+         );
+      }
+      return players;
    }
 
    public ProgressionPlayerData load(UUID uuid) {

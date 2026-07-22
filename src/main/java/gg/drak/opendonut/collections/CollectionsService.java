@@ -3,6 +3,7 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
@@ -22,6 +23,10 @@ public final class CollectionsService {
 
    public static CollectionsService getInstance() {
       return instance;
+   }
+
+   public Map<UUID, String> listAllPlayers() {
+      return this.repository.listAllPlayers();
    }
 
    public CollectionsConfig getConfig() {

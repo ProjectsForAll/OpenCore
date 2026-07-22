@@ -48,8 +48,8 @@ public final class VanillaCollectionsSync {
    }
 
    /** Writes vanilla-derived collection amounts into the collections DB and cache. */
-   public static SyncResult applyToDatabase(Player player) {
-      if (player == null || !player.isOnline()) {
+   public static SyncResult applyToDatabase(OfflinePlayer player) {
+      if (player == null || player.getUniqueId() == null) {
          return SyncResult.failed("Player is unavailable.");
       }
       CollectionsService service = CollectionsService.getInstance();
@@ -57,10 +57,15 @@ public final class VanillaCollectionsSync {
          return SyncResult.failed("Collections are currently disabled.");
       }
 
+      UUID uuid = player.getUniqueId();
+      String name = player.getName() != null && !player.getName().isBlank()
+         ? player.getName()
+         : uuid.toString();
+
       Map<String, Long> totals = compute(player);
       int updated = 0;
       for (Map.Entry<String, Long> entry : totals.entrySet()) {
-         if (service.dbSetAmount(player.getUniqueId(), player.getName(), entry.getKey(), entry.getValue())) {
+         if (service.dbSetAmount(uuid, name, entry.getKey(), entry.getValue())) {
             updated++;
          }
       }

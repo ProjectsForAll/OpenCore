@@ -590,7 +590,7 @@ commands:
     permission: donutsmpcore.collections.syncstats
     permission-message: "&cNo permission!"
   fixstats:
-    description: Rebuild progression/collections from vanilla Minecraft stats and save to the database
+    description: Rebuild progression/collections from vanilla Minecraft stats and save to the database (no args = all DB players)
     usage: /fixstats [player]
     permission: donutsmpcore.stats.fix
     permission-message: "&cNo permission!"

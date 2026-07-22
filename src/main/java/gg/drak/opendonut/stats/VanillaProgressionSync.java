@@ -72,8 +72,8 @@ public final class VanillaProgressionSync {
     * Writes vanilla-derived counters into the progression DB (and in-memory cache), then forces a save.
     * Does not overwrite CHAT_MESSAGES / JOINS (no faithful vanilla totals).
     */
-   public static SyncResult applyToDatabase(Player player) {
-      if (player == null || !player.isOnline()) {
+   public static SyncResult applyToDatabase(OfflinePlayer player) {
+      if (player == null || player.getUniqueId() == null) {
          return SyncResult.failed("Player is unavailable.");
       }
       ProgressionService service = ProgressionService.getInstance();
@@ -81,14 +81,19 @@ public final class VanillaProgressionSync {
          return SyncResult.failed("Progression is currently disabled.");
       }
 
+      UUID uuid = player.getUniqueId();
+      String name = player.getName() != null && !player.getName().isBlank()
+         ? player.getName()
+         : uuid.toString();
+
       Map<ProgressionStatType, Double> values = compute(player);
       int updated = 0;
       for (Map.Entry<ProgressionStatType, Double> entry : values.entrySet()) {
-         service.dbSetStat(player.getUniqueId(), player.getName(), entry.getKey(), entry.getValue());
+         service.dbSetStat(uuid, name, entry.getKey(), entry.getValue());
          updated++;
       }
-      service.forcePersist(player.getUniqueId());
-      long stars = PlayerStatsMiddleware.get().getStars(player.getUniqueId());
+      service.forcePersist(uuid);
+      long stars = PlayerStatsMiddleware.get().getStars(uuid);
       return SyncResult.ok(
          updated,
          "Saved " + updated + " progression counters (stars now " + stars + ")."

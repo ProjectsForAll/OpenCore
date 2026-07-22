@@ -6,10 +6,13 @@ import gg.drak.opendonut.progression.ProgressionService;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -19,9 +22,13 @@ import org.bukkit.entity.Player;
 /**
  * Admin command: recompute stars/progression (and collections) from vanilla Minecraft
  * statistics and persist the result to the database.
+ *
+ * <p>{@code /fixstats} with no args rebuilds every player present in the DB.
+ * {@code /fixstats <player>} rebuilds one player (online or offline).
  */
 public final class FixStatsCommand implements CommandExecutor, TabCompleter {
    public static final String PERMISSION = "donutsmpcore.stats.fix";
+   private static final int PROGRESS_EVERY = 25;
 
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -37,86 +44,200 @@ public final class FixStatsCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      Player target;
       if (args.length >= 1) {
-         target = Bukkit.getPlayerExact(args[0]);
-         if (target == null) {
-            sender.sendMessage(LegacyColors.color("#FF5555Player must be online: #FFFFFF" + args[0]));
+         OfflinePlayer target = resolvePlayer(args[0]);
+         if (target == null || target.getUniqueId() == null) {
+            sender.sendMessage(LegacyColors.color("#FF5555Unknown player: #FFFFFF" + args[0]));
             return true;
          }
-      } else if (sender instanceof Player player) {
-         target = player;
-      } else {
-         sender.sendMessage(LegacyColors.color("#FF5555Usage: /fixstats <player>"));
+         fixOne(sender, target);
          return true;
       }
 
-      Player syncTarget = target;
-      long starsBefore = progression == null
+      fixAll(sender, progression, collections);
+      return true;
+   }
+
+   private static void fixAll(
+      CommandSender sender,
+      ProgressionService progression,
+      CollectionsService collections
+   ) {
+      sender.sendMessage(LegacyColors.color(
+         "#AAAAAACollecting all players from the database..."
+      ));
+
+      Bukkit.getScheduler().runTaskAsynchronously(DonutSMPCore.getInstance(), () -> {
+         LinkedHashMap<UUID, String> players = new LinkedHashMap<>();
+         if (progression != null) {
+            players.putAll(progression.listAllPlayers());
+         }
+         if (collections != null) {
+            for (Map.Entry<UUID, String> entry : collections.listAllPlayers().entrySet()) {
+               players.putIfAbsent(entry.getKey(), entry.getValue());
+            }
+         }
+
+         // Always include currently online players even if they have no DB row yet.
+         for (Player online : Bukkit.getOnlinePlayers()) {
+            players.putIfAbsent(online.getUniqueId(), online.getName());
+         }
+
+         if (players.isEmpty()) {
+            Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () ->
+               sender.sendMessage(LegacyColors.color("#FFAA00No players found in the database."))
+            );
+            return;
+         }
+
+         Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () ->
+            sender.sendMessage(LegacyColors.color(
+               "#AAAAAAFixing stats for #FFFFFF" + players.size()
+                  + " #AAAAAAplayers from vanilla Minecraft statistics..."
+            ))
+         );
+
+         int fixed = 0;
+         int failed = 0;
+         int index = 0;
+         for (Map.Entry<UUID, String> entry : players.entrySet()) {
+            index++;
+            UUID uuid = entry.getKey();
+            String fallbackName = entry.getValue();
+            try {
+               OfflinePlayer offline = Bukkit.getOfflinePlayer(uuid);
+               SyncOutcome outcome = applyPlayer(offline, fallbackName);
+               if (outcome.ok()) {
+                  fixed++;
+               } else {
+                  failed++;
+               }
+            } catch (Exception exception) {
+               failed++;
+               DonutSMPCore.getInstance().getLogger().warning(
+                  "[FixStats] Failed for " + fallbackName + " (" + uuid + "): " + exception.getMessage()
+               );
+            }
+
+            if (index % PROGRESS_EVERY == 0 || index == players.size()) {
+               int done = index;
+               int total = players.size();
+               int fixedSoFar = fixed;
+               int failedSoFar = failed;
+               Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () ->
+                  sender.sendMessage(LegacyColors.color(
+                     "#AAAAAAProgress: #FFFFFF" + done + "#AAAAAA/#FFFFFF" + total
+                        + " #AAAAAA(fixed #00FC88" + fixedSoFar
+                        + "#AAAAAA, failed #FF5555" + failedSoFar + "#AAAAAA)"
+                  ))
+               );
+            }
+         }
+
+         int finalFixed = fixed;
+         int finalFailed = failed;
+         Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () -> {
+            sender.sendMessage(LegacyColors.color(
+               "#00FC88Finished fixing stats for all DB players."
+            ));
+            sender.sendMessage(LegacyColors.color(
+               "#AAAAAAFixed: #00FC88" + finalFixed
+                  + " #AAAAAA| Failed: #FF5555" + finalFailed
+                  + " #AAAAAA| Total: #FFFFFF" + players.size()
+            ));
+         });
+      });
+   }
+
+   private static void fixOne(CommandSender sender, OfflinePlayer target) {
+      String display = target.getName() != null ? target.getName() : target.getUniqueId().toString();
+      long starsBefore = ProgressionService.getInstance() == null
          ? 0L
-         : PlayerStatsMiddleware.get().getStars(syncTarget.getUniqueId());
+         : PlayerStatsMiddleware.get().getStars(target.getUniqueId());
 
       sender.sendMessage(LegacyColors.color(
-         "#AAAAAAFixing stats for #FFFFFF" + syncTarget.getName()
+         "#AAAAAAFixing stats for #FFFFFF" + display
             + "#AAAAAA from vanilla Minecraft statistics and saving to the database..."
       ));
 
       Bukkit.getScheduler().runTaskAsynchronously(DonutSMPCore.getInstance(), () -> {
-         Map<?, ?> progressionPreview = progression == null
-            ? Map.of()
-            : VanillaProgressionSync.compute(syncTarget);
-         Map<?, ?> collectionsPreview = collections == null
-            ? Map.of()
-            : VanillaCollectionsSync.compute(syncTarget);
+         SyncOutcome outcome = applyPlayer(target, display);
+         long starsAfter = ProgressionService.getInstance() == null
+            ? 0L
+            : PlayerStatsMiddleware.get().getStars(target.getUniqueId());
 
          Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () -> {
-            if (!syncTarget.isOnline()) {
-               sender.sendMessage(LegacyColors.color(
-                  "#FF5555" + syncTarget.getName() + " went offline before stats could be saved."
-               ));
+            if (!outcome.ok()) {
+               sender.sendMessage(LegacyColors.color("#FF5555Failed: #FFFFFF" + outcome.message()));
                return;
             }
-
-            VanillaProgressionSync.SyncResult progResult = progression == null
-               ? VanillaProgressionSync.SyncResult.failed("Progression disabled.")
-               : VanillaProgressionSync.applyToDatabase(syncTarget);
-
-            VanillaCollectionsSync.SyncResult collResult = collections == null
-               ? VanillaCollectionsSync.SyncResult.failed("Collections disabled.")
-               : VanillaCollectionsSync.applyToDatabase(syncTarget);
-
-            long starsAfter = progression == null
-               ? 0L
-               : PlayerStatsMiddleware.get().getStars(syncTarget.getUniqueId());
-
-            if (progression != null) {
-               PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(syncTarget.getUniqueId());
-            }
-
+            sender.sendMessage(LegacyColors.color("#00FC88Fixed stats for #FFFFFF" + display + "#00FC88."));
             sender.sendMessage(LegacyColors.color(
-               "#00FC88Fixed stats for #FFFFFF" + syncTarget.getName() + "#00FC88."
+               "#AAAAAA" + outcome.message()
+                  + " #AAAAAA| Stars: #FFD700" + starsBefore + " #AAAAAA→ #FFD700" + starsAfter
             ));
-            if (progression != null) {
-               sender.sendMessage(LegacyColors.color(
-                  "#AAAAAAProgression: #FFFFFF" + progResult.message()
-                     + " #AAAAAA| Stars: #FFD700" + starsBefore + " #AAAAAA→ #FFD700" + starsAfter
-                     + " #AAAAAA(" + progressionPreview.size() + " fields scanned)"
-               ));
-            }
-            if (collections != null) {
-               sender.sendMessage(LegacyColors.color(
-                  "#AAAAAACollections: #FFFFFF" + collResult.message()
-                     + " #AAAAAA(" + collectionsPreview.size() + " collections scanned)"
-               ));
-            }
-            if (syncTarget != sender) {
-               syncTarget.sendMessage(LegacyColors.color(
+            if (target instanceof Player online && online.isOnline() && online != sender) {
+               online.sendMessage(LegacyColors.color(
                   "#00FC88Your progression/collection stats were rebuilt from vanilla Minecraft statistics."
                ));
             }
          });
       });
-      return true;
+   }
+
+   private static SyncOutcome applyPlayer(OfflinePlayer player, String fallbackName) {
+      if (player == null || player.getUniqueId() == null) {
+         return SyncOutcome.fail("Player unavailable.");
+      }
+
+      // Ensure OfflinePlayer has a usable name for DB rows when possible.
+      if ((player.getName() == null || player.getName().isBlank()) && fallbackName != null) {
+         // Can't rename OfflinePlayer; apply methods fall back to uuid string — preload via services.
+      }
+
+      StringBuilder message = new StringBuilder();
+      boolean anySuccess = false;
+
+      if (ProgressionService.getInstance() != null) {
+         VanillaProgressionSync.SyncResult prog = VanillaProgressionSync.applyToDatabase(player);
+         message.append(prog.message());
+         anySuccess |= prog.success();
+         Player online = player.getPlayer();
+         if (online != null && online.isOnline()) {
+            PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(online.getUniqueId());
+         }
+      }
+
+      if (CollectionsService.getInstance() != null) {
+         VanillaCollectionsSync.SyncResult coll = VanillaCollectionsSync.applyToDatabase(player);
+         if (message.length() > 0) {
+            message.append(" | ");
+         }
+         message.append(coll.message());
+         anySuccess |= coll.success();
+      }
+
+      if (!anySuccess) {
+         return SyncOutcome.fail(message.length() == 0 ? "Nothing to update." : message.toString());
+      }
+      return SyncOutcome.ok(message.toString());
+   }
+
+   private static OfflinePlayer resolvePlayer(String input) {
+      Player online = Bukkit.getPlayerExact(input);
+      if (online != null) {
+         return online;
+      }
+      for (OfflinePlayer offline : Bukkit.getOfflinePlayers()) {
+         if (offline.getName() != null && offline.getName().equalsIgnoreCase(input)) {
+            return offline;
+         }
+      }
+      try {
+         return Bukkit.getOfflinePlayer(UUID.fromString(input));
+      } catch (IllegalArgumentException ignored) {
+         return Bukkit.getOfflinePlayer(input);
+      }
    }
 
    @Override
@@ -132,5 +253,15 @@ public final class FixStatsCommand implements CommandExecutor, TabCompleter {
          }
       }
       return names;
+   }
+
+   private record SyncOutcome(boolean ok, String message) {
+      static SyncOutcome ok(String message) {
+         return new SyncOutcome(true, message);
+      }
+
+      static SyncOutcome fail(String message) {
+         return new SyncOutcome(false, message);
+      }
    }
 }

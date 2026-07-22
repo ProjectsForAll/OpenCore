@@ -7,6 +7,7 @@ import gg.drak.opendonut.stats.StarsFormula;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
@@ -29,6 +30,10 @@ public final class ProgressionService {
 
    public static ProgressionService getInstance() {
       return instance;
+   }
+
+   public Map<UUID, String> listAllPlayers() {
+      return this.repository.listAllPlayers();
    }
 
    public ProgressionPlayerData get(UUID uuid) {
