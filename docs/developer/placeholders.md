@@ -1,0 +1,53 @@
+# Placeholders
+
+## OpenDonut expansion
+
+Identifier: `opendonut`  
+Class: `gg.drak.opendonut.display.OpenDonutPlaceholderExpansion`  
+Requires: PlaceholderAPI
+
+| Placeholder | Description |
+|-------------|-------------|
+| `%opendonut_credits%` | Credits balance (formatted) |
+| `%opendonut_karma%` | Karma |
+| `%opendonut_star_emoji%` | Star emoji |
+| `%opendonut_star_level%` | Star level |
+| `%opendonut_star_exp%` | Total weighted star exp |
+| `%opendonut_star_exp_<type>%` | Exp for a gainer type |
+| `%opendonut_user_displayname%` | Formatted display name (online) |
+| `%opendonut_user_nickname%` | Nick or username (online) |
+
+### Star exp types
+
+`broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`
+
+## Auto-installed expansions
+
+```yaml
+placeholderapi:
+  auto-install-expansions:
+    - Vault
+    - Player
+    - Statistic
+```
+
+Downloaded from the PAPI eCloud on first enable when missing.
+
+## Legacy / scoreboard placeholders
+
+Stock scoreboard lines also reference identifiers such as:
+
+- `%donutsmpcore_shards%`
+- `%donutsmpcore_keyall%`
+- `%donutsmpcore_playtime%`
+- `%donutcore_team%`
+- `%vault_eco_balance_formatted%`
+- `%statistic_player_kills%`
+- `%statistic_deaths%`
+- `%player_ping%`
+
+Ensure the corresponding expansions / plugin hooks are present.
+
+## Chat format
+
+When `chat.custom-format.placeholderapi` is true, any PAPI placeholder can be embedded in `chat.custom-format.format`.

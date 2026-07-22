@@ -1,0 +1,91 @@
+# Homes, TPA, spawn & warps
+
+## Feature toggles
+
+```yaml
+features:
+  homes-enabled: true
+  tpa-enabled: true
+```
+
+Shared warmup:
+
+```yaml
+tpa:
+  request-timeout: 60
+  teleport-countdown: 5   # 0 = instant
+```
+
+## Homes
+
+| Command | Description |
+|---------|-------------|
+| `/homes` / `/home` | Open GUI or teleport by name |
+| `/sethome [name]` | Set next free slot |
+| `/delhome <number\|name>` | Delete |
+
+Permissions: `donuthomes.1` … `donuthomes.5` control max slots.
+
+GUI: `guis/donuthomesgui.yml`
+
+### Legacy CMI homes
+
+```yaml
+cmi-homes:
+  database-path: plugins/CMI/cmi.sqlite.db
+```
+
+`/cmihomes [player]` — requires `donuthomes.cmi`.
+
+## TPA
+
+| Command | Description |
+|---------|-------------|
+| `/tpa <player>` | Request to go to them |
+| `/tpahere <player>` | Request they come to you |
+| `/tpaccept [player]` | Accept |
+| `/tpauto` | Auto-accept toggle |
+| `/tpacancel [player]` | Cancel outgoing |
+
+GUI: `guis/tpa/tpagui.yml`
+
+## Spawn
+
+```yaml
+spawns:
+  auto-refresh: true
+  show-remote-spawns: true
+  first-join-spawn-enabled: false
+  respawn-to-spawn-enabled: false
+  respect-bed-spawn: true
+  respawn-server: ""
+```
+
+| Command | Permission |
+|---------|------------|
+| `/spawn` | players |
+| `/setspawn` | `donutcore.admin` |
+| `/donutcorewand` | `donutcore.admin` |
+
+## Warps
+
+`/warp <destination>` (`/warps`) — preset locations. Toggle via `commands.warp` if present.
+
+## Back
+
+| Command | Permission |
+|---------|------------|
+| `/back` | `donutback.use.back` |
+| `/dback` | `donutback.use.death` |
+
+Both are allowed during combat by default (`combat.allowed-commands`).
+
+## Double jump
+
+```yaml
+double-jump:
+  enabled: true
+  require-worldguard-region: true
+```
+
+When WG is required: `/rg flag set <region> double-jump-allowed allow`
