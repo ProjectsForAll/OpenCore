@@ -1,5 +1,6 @@
 package gg.drak.opendonut.inventorybackup;
 
+import gg.drak.opendonut.duels.DuelSafety;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -98,6 +99,10 @@ public final class InventoryBackupListener implements Listener {
    public void onDeath(PlayerDeathEvent event) {
       InventoryBackupConfig config = service.config();
       if (!config.isEnabled() || !config.saveOnDeath()) {
+         return;
+      }
+      // Duel fights use temporary item copies — never snapshot those as "real" deaths.
+      if (DuelSafety.shouldBlockGraves(event.getEntity())) {
          return;
       }
       service.save(event.getEntity(), SaveTrigger.DEATH);

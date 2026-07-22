@@ -1673,6 +1673,7 @@ public final class DonutSMPCore extends JavaPlugin {
          this.getCommand("duel").setTabCompleter(var10);
          this.getCommand("leave").setExecutor(new oOoOoOoOo0K());
          this.getServer().getPluginManager().registerEvents(new KKoOKoOoOK(), this);
+         gg.drak.opendonut.duels.DuelBootstrap.register(this);
       } else {
          this.unregisterCommand("duel", "duels", "leave");
       }

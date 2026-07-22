@@ -340,6 +340,8 @@ worth:
 
 duels:
   arena-regen: true
+  # Seconds to wait after Victory/Defeat before returning both players.
+  return-delay-seconds: 5
   # When true, logs cross-server duel pub/sub events (request sent, request
   # received, accept sent, accept received, transfer, arrival). Leave off in
   # production so the console stays quiet — turn on briefly to diagnose

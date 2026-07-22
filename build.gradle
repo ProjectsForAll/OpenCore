@@ -40,6 +40,11 @@ def skidoWarmupOverrides = [
     'skido/o0oOKo0KoOK.class',
     'skido/o0oOoOo0oOK.class',
     'skido/Ko0Ko0KoOK.class',
+    // Safe duel overrides: item copies, no loot/graves, return after delay.
+    'skido/oOKo0oOo0K.class',
+    'skido/oOKo0KKoOK.class',
+    'skido/KKoOKoOoOK.class',
+    'skido/oOoOoOoOo0K.class',
 ]
 
 configurations {

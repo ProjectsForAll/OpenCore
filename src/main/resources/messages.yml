@@ -196,6 +196,7 @@ duels:
   opponent-disconnected: "#AAAAAAYour opponent disconnected. You win!"
   collect-loot: "#AAAAAAYou have #38C1FC4 minutes#AAAAAA to collect the loot"
   invulnerable-hint: "#AAAAAAYou are #00FF00invulnerable#AAAAAA while collecting loot"
+  returning: "#AAAAAAReturning in #38C1FC%seconds%s#AAAAAA..."
   queue-joined: "&7You joined the casual queue duel"
 
 bounty:

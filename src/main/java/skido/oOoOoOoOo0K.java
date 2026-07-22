@@ -1,0 +1,30 @@
+package skido;
+
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+/**
+ * /leave — forfeit and return both players to their pre-duel state.
+ */
+public class oOoOoOoOo0K implements CommandExecutor {
+   public oOoOoOoOo0K() {
+   }
+
+   @Override
+   public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+      if (!(sender instanceof Player player)) {
+         return true;
+      }
+
+      if (!oOKo0oOo0K.getInstance().isInDuel(player.getUniqueId())) {
+         KoOKKo0K.sendActionBarAndChat(player, "#FF5555You are not in a duel!");
+         return true;
+      }
+
+      oOKo0oOo0K.getInstance().forceLeave(player);
+      KoOKKo0K.sendActionBarAndChat(player, "#AAAAAAYou left the duel.");
+      return true;
+   }
+}
