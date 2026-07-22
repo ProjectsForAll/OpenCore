@@ -249,6 +249,18 @@ public final class ProgressionService {
       this.load(uuid, name).setStat(type, value);
    }
 
+   /** Force a full DB write of counters + skills, ignoring vanilla read-through save policy. */
+   public void forcePersist(UUID uuid) {
+      if (uuid == null) {
+         return;
+      }
+      ProgressionPlayerData data = this.cache.get(uuid);
+      if (data == null) {
+         return;
+      }
+      this.repository.save(data);
+   }
+
    public void dbRemoveStat(UUID uuid, String name, ProgressionStatType type, double amount) {
       if (type == null || amount == 0.0D) {
          return;

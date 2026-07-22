@@ -1,6 +1,7 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.stats.FixStatsCommand;
 import gg.drak.opendonut.stats.ProgSyncStatsCommand;
 import java.lang.reflect.Method;
 import org.bukkit.Bukkit;
@@ -12,7 +13,7 @@ import org.bukkit.scheduler.BukkitTask;
 public final class ProgressionBootstrap {
    private static final String[] PROGRESSION_COMMANDS = {
       "progression", "prog", "progressionleaderboard", "progleaderboard", "progboard", "plb", "progressionlb",
-      "progsyncstats"
+      "progsyncstats", "fixstats"
    };
 
    private static BukkitTask saveTask;
@@ -54,6 +55,9 @@ public final class ProgressionBootstrap {
 
       ProgSyncStatsCommand syncCommand = new ProgSyncStatsCommand();
       bind(plugin, "progsyncstats", syncCommand, syncCommand);
+
+      FixStatsCommand fixStatsCommand = new FixStatsCommand();
+      bind(plugin, "fixstats", fixStatsCommand, fixStatsCommand);
 
       cancelSaveTask();
       saveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, service::saveDirtyPlayers, 400L, 400L);

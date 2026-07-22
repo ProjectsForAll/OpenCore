@@ -1,5 +1,6 @@
 package gg.drak.opendonut.stats;
 
+import gg.drak.opendonut.progression.ProgressionService;
 import gg.drak.opendonut.progression.ProgressionStatType;
 import java.util.EnumMap;
 import java.util.Map;
@@ -11,7 +12,8 @@ import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 
 /**
- * Reads Bukkit/vanilla statistics for progression counters (read-through only).
+ * Reads Bukkit/vanilla statistics for progression counters.
+ * Preview helpers are read-through; {@link #applyToDatabase(Player)} persists into OpenDonut.
  */
 public final class VanillaProgressionSync {
    private VanillaProgressionSync() {
@@ -64,6 +66,33 @@ public final class VanillaProgressionSync {
       }
       Map<ProgressionStatType, Double> values = compute(player);
       return SyncResult.ok(values.size(), "Vanilla progression stats are read-through (not saved).");
+   }
+
+   /**
+    * Writes vanilla-derived counters into the progression DB (and in-memory cache), then forces a save.
+    * Does not overwrite CHAT_MESSAGES / JOINS (no faithful vanilla totals).
+    */
+   public static SyncResult applyToDatabase(Player player) {
+      if (player == null || !player.isOnline()) {
+         return SyncResult.failed("Player is unavailable.");
+      }
+      ProgressionService service = ProgressionService.getInstance();
+      if (service == null) {
+         return SyncResult.failed("Progression is currently disabled.");
+      }
+
+      Map<ProgressionStatType, Double> values = compute(player);
+      int updated = 0;
+      for (Map.Entry<ProgressionStatType, Double> entry : values.entrySet()) {
+         service.dbSetStat(player.getUniqueId(), player.getName(), entry.getKey(), entry.getValue());
+         updated++;
+      }
+      service.forcePersist(player.getUniqueId());
+      long stars = PlayerStatsMiddleware.get().getStars(player.getUniqueId());
+      return SyncResult.ok(
+         updated,
+         "Saved " + updated + " progression counters (stars now " + stars + ")."
+      );
    }
 
    private static void put(Map<ProgressionStatType, Double> values, ProgressionStatType type, double value) {

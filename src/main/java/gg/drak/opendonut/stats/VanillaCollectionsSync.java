@@ -1,6 +1,7 @@
 package gg.drak.opendonut.stats;
 
 import gg.drak.opendonut.collections.CollectionsListener;
+import gg.drak.opendonut.collections.CollectionsService;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -11,7 +12,8 @@ import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 
 /**
- * Reads Bukkit/vanilla statistics for collection amounts (read-through only).
+ * Reads Bukkit/vanilla statistics for collection amounts.
+ * Preview helpers are read-through; {@link #applyToDatabase(Player)} persists into OpenDonut.
  */
 public final class VanillaCollectionsSync {
    private VanillaCollectionsSync() {
@@ -43,6 +45,26 @@ public final class VanillaCollectionsSync {
       }
       Map<String, Long> totals = compute(player);
       return SyncResult.ok(totals.size(), "Vanilla collection stats are read-through (not saved).");
+   }
+
+   /** Writes vanilla-derived collection amounts into the collections DB and cache. */
+   public static SyncResult applyToDatabase(Player player) {
+      if (player == null || !player.isOnline()) {
+         return SyncResult.failed("Player is unavailable.");
+      }
+      CollectionsService service = CollectionsService.getInstance();
+      if (service == null) {
+         return SyncResult.failed("Collections are currently disabled.");
+      }
+
+      Map<String, Long> totals = compute(player);
+      int updated = 0;
+      for (Map.Entry<String, Long> entry : totals.entrySet()) {
+         if (service.dbSetAmount(player.getUniqueId(), player.getName(), entry.getKey(), entry.getValue())) {
+            updated++;
+         }
+      }
+      return SyncResult.ok(updated, "Saved " + updated + " collection amounts.");
    }
 
    private static void accumulate(

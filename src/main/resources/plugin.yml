@@ -580,15 +580,21 @@ commands:
     permission: donutsmpcore.recipes
     permission-message: "&cNo permission!"
   progsyncstats:
-    description: Sync a player's vanilla Minecraft stats into progression counters
+    description: Preview a player's vanilla Minecraft stats against progression counters (does not save)
     usage: /progsyncstats [player]
     permission: donutsmpcore.progression.syncstats
     permission-message: "&cNo permission!"
   collsyncstats:
-    description: Sync a player's vanilla Minecraft stats into collection amounts
+    description: Preview a player's vanilla Minecraft stats against collection amounts (does not save)
     usage: /collsyncstats [player]
     permission: donutsmpcore.collections.syncstats
     permission-message: "&cNo permission!"
+  fixstats:
+    description: Rebuild progression/collections from vanilla Minecraft stats and save to the database
+    usage: /fixstats [player]
+    permission: donutsmpcore.stats.fix
+    permission-message: "&cNo permission!"
+    aliases: [ rebuildstats, syncstats ]
   serversettings:
     description: Open the live server settings toggle GUI
     usage: /serversettings
@@ -727,10 +733,13 @@ permissions:
     description: Admin progression star/skill management
     default: false
   donutsmpcore.progression.syncstats:
-    description: Sync vanilla Minecraft stats into progression data
+    description: Preview vanilla Minecraft stats against progression data
     default: op
   donutsmpcore.collections.syncstats:
-    description: Sync vanilla Minecraft stats into collections data
+    description: Preview vanilla Minecraft stats against collections data
+    default: op
+  donutsmpcore.stats.fix:
+    description: Rebuild progression/collections from vanilla stats and persist to the database
     default: op
   donutsmpcore.serversettings:
     description: Open and change live server config toggles in-game
