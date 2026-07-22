@@ -222,6 +222,8 @@ shadowJar {
     if (shadedRuntimeJar.exists()) {
         from({ zipTree(runtimeJarFile()) }) {
             exclude 'META-INF/**'
+            // Always ship OpenDonut's plugin.yml — the legacy fromjar copy omits newer commands.
+            exclude 'plugin.yml'
             exclude 'org/mz/donutsmpcore/DonutSMPCore.class'
             exclude 'org/mz/donutsmpcore/api/**'
             exclude 'org/mz/donutsmpcore/bounty/**'
