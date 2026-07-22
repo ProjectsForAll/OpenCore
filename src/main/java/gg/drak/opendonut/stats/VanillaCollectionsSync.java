@@ -1,21 +1,23 @@
 package gg.drak.opendonut.stats;
 
 import gg.drak.opendonut.collections.CollectionsListener;
-import gg.drak.opendonut.collections.CollectionsService;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 
 /**
- * Copies Bukkit/vanilla statistics into collection amounts.
+ * Reads Bukkit/vanilla statistics for collection amounts (read-through only).
  */
 public final class VanillaCollectionsSync {
    private VanillaCollectionsSync() {
    }
 
-   public static Map<String, Long> compute(Player player) {
+   public static Map<String, Long> compute(OfflinePlayer player) {
       HashMap<String, Long> totals = new HashMap<>();
       if (player == null) {
          return totals;
@@ -26,45 +28,43 @@ public final class VanillaCollectionsSync {
       return totals;
    }
 
-   public static SyncResult apply(Player player, Map<String, Long> totals) {
-      CollectionsService service = CollectionsService.getInstance();
-      if (service == null || player == null || totals == null) {
-         return SyncResult.failed("Collections are unavailable.");
+   public static long read(UUID uuid, String collectionId) {
+      if (uuid == null || collectionId == null) {
+         return 0L;
       }
-
-      int updated = 0;
-      for (Map.Entry<String, Long> entry : totals.entrySet()) {
-         if (service.getConfig().getDefinition(entry.getKey()) == null) {
-            continue;
-         }
-         if (service.setAmount(player.getUniqueId(), player.getName(), entry.getKey(), entry.getValue())) {
-            updated++;
-         }
-      }
-      return SyncResult.ok(updated);
+      Player online = Bukkit.getPlayer(uuid);
+      OfflinePlayer player = online != null ? online : Bukkit.getOfflinePlayer(uuid);
+      return compute(player).getOrDefault(collectionId, 0L);
    }
 
-   public static SyncResult sync(Player player) {
-      return apply(player, compute(player));
+   public static SyncResult preview(Player player) {
+      if (player == null) {
+         return SyncResult.failed("Player is unavailable.");
+      }
+      Map<String, Long> totals = compute(player);
+      return SyncResult.ok(totals.size(), "Vanilla collection stats are read-through (not saved).");
    }
 
    private static void accumulate(
-      Map<String, Long> totals, Map<Material, String> mapping, Player player, Statistic statistic
+      Map<String, Long> totals, Map<Material, String> mapping, OfflinePlayer player, Statistic statistic
    ) {
+      if (mapping == null || mapping.isEmpty()) {
+         return;
+      }
       for (Map.Entry<Material, String> entry : mapping.entrySet()) {
          try {
             long value = Math.max(0, player.getStatistic(statistic, entry.getKey()));
             if (value > 0L) {
                totals.merge(entry.getValue(), value, Long::sum);
             }
-         } catch (IllegalArgumentException ignored) {
+         } catch (IllegalArgumentException | IllegalStateException ignored) {
          }
       }
    }
 
    public record SyncResult(boolean success, String message, int collectionsUpdated) {
-      static SyncResult ok(int updated) {
-         return new SyncResult(true, "Synced " + updated + " collections from vanilla stats.", updated);
+      static SyncResult ok(int updated, String message) {
+         return new SyncResult(true, message, updated);
       }
 
       static SyncResult failed(String message) {

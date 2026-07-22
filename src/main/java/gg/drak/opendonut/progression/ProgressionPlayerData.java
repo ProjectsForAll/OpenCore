@@ -7,11 +7,11 @@ import java.util.UUID;
 public final class ProgressionPlayerData {
    private final UUID uuid;
    private String name;
-   private long stars;
-   private double countedExperience;
    private final EnumMap<ProgressionStatType, Double> stats;
    private final EnumMap<SkillType, Double> skillXp;
    private volatile boolean dirty;
+   /** In-memory only: last star level we already notified for (not persisted). */
+   private long lastNotifiedStars = -1L;
 
    public ProgressionPlayerData(UUID uuid, String name) {
       this.uuid = uuid;
@@ -39,24 +39,6 @@ public final class ProgressionPlayerData {
          this.name = name;
          this.dirty = true;
       }
-   }
-
-   public long getStars() {
-      return this.stars;
-   }
-
-   public void setStars(long stars) {
-      this.stars = Math.max(0L, stars);
-      this.dirty = true;
-   }
-
-   public double getCountedExperience() {
-      return this.countedExperience;
-   }
-
-   public void setCountedExperience(double countedExperience) {
-      this.countedExperience = Math.max(0.0D, countedExperience);
-      this.dirty = true;
    }
 
    public Map<ProgressionStatType, Double> getStats() {
@@ -94,6 +76,14 @@ public final class ProgressionPlayerData {
       }
       this.skillXp.merge(skill, amount, Double::sum);
       this.dirty = true;
+   }
+
+   public long getLastNotifiedStars() {
+      return this.lastNotifiedStars;
+   }
+
+   public void setLastNotifiedStars(long lastNotifiedStars) {
+      this.lastNotifiedStars = lastNotifiedStars;
    }
 
    public boolean isDirty() {

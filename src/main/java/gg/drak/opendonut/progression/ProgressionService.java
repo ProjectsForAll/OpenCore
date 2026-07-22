@@ -2,7 +2,10 @@ package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
+import gg.drak.opendonut.stats.PlayerStatsMiddleware;
+import gg.drak.opendonut.stats.StarsFormula;
 import gg.drak.opendonut.util.LegacyColors;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,94 +58,111 @@ public final class ProgressionService {
 
    public void unload(UUID uuid) {
       ProgressionPlayerData data = this.cache.remove(uuid);
-      if (data != null && data.isDirty()) {
+      if (data != null && data.isDirty() && !PlayerStatsMiddleware.get().useVanillaProgression()) {
          this.repository.save(data);
+      } else if (data != null && data.isDirty()) {
+         // Vanilla mode: persist skills/name only, never progression counters.
+         this.repository.saveSkillsAndName(data);
       }
    }
 
    public void saveDirtyPlayers() {
+      boolean vanilla = PlayerStatsMiddleware.get().useVanillaProgression();
       for (ProgressionPlayerData data : this.cache.values()) {
-         if (data.isDirty()) {
+         if (!data.isDirty()) {
+            continue;
+         }
+         if (vanilla) {
+            this.repository.saveSkillsAndName(data);
+         } else {
             this.repository.save(data);
          }
       }
    }
 
-   public void addStat(UUID uuid, String name, ProgressionStatType type, double amount) {
-      if (amount == 0.0D) {
-         return;
-      }
+   // ── Public API (routes counters/stars through middleware) ─────────────────
 
-      ProgressionPlayerData data = this.load(uuid, name);
-      data.addStat(type, amount);
-      this.checkLevelUp(data);
+   public void addStat(UUID uuid, String name, ProgressionStatType type, double amount) {
+      PlayerStatsMiddleware.get().addProgressionStat(uuid, name, type, amount);
+      PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(uuid);
+   }
+
+   public void setStat(UUID uuid, String name, ProgressionStatType type, double value) {
+      PlayerStatsMiddleware.get().setProgressionStat(uuid, name, type, value);
+      PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(uuid);
+   }
+
+   public void removeStat(UUID uuid, String name, ProgressionStatType type, double amount) {
+      PlayerStatsMiddleware.get().removeProgressionStat(uuid, name, type, amount);
+      PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(uuid);
+   }
+
+   public double getStat(UUID uuid, ProgressionStatType type) {
+      return PlayerStatsMiddleware.get().getProgressionStat(uuid, type);
+   }
+
+   public int getStars(UUID uuid) {
+      return (int) Math.min(Integer.MAX_VALUE, PlayerStatsMiddleware.get().getStars(uuid));
+   }
+
+   public double getTotalExperience(UUID uuid) {
+      return PlayerStatsMiddleware.get().getTotalWeightedXp(uuid);
+   }
+
+   public double getTotalExperience(ProgressionPlayerData data) {
+      if (data == null) {
+         return 0.0D;
+      }
+      return this.getTotalExperience(data.getUuid());
+   }
+
+   public double getCurrentLevelExperience(UUID uuid) {
+      return PlayerStatsMiddleware.get().getXpIntoCurrentStar(uuid);
+   }
+
+   public double getCurrentLevelExperience(ProgressionPlayerData data) {
+      return data == null ? 0.0D : this.getCurrentLevelExperience(data.getUuid());
+   }
+
+   public double getNeededExperience(long stars) {
+      return StarsFormula.costForNextStar(stars);
+   }
+
+   public double getLevelProgress(UUID uuid) {
+      return PlayerStatsMiddleware.get().getStarProgress(uuid);
+   }
+
+   public double getLevelProgress(ProgressionPlayerData data) {
+      return data == null ? 0.0D : this.getLevelProgress(data.getUuid());
+   }
+
+   /**
+    * Stars are derived from total XP and cannot be stored.
+    * Kept for API compatibility — no-ops with a log for admins using old flow.
+    */
+   public void setStars(UUID uuid, String name, long stars) {
+      DonutSMPCore core = DonutSMPCore.getInstance();
+      if (core != null) {
+         core.getLogger().info(
+            "[Progression] Ignoring setStars for " + name + " — stars are derived from total XP."
+         );
+      }
+   }
+
+   public void addStars(UUID uuid, String name, long amount) {
+      this.setStars(uuid, name, amount);
+   }
+
+   public void removeStars(UUID uuid, String name, long amount) {
+      this.setStars(uuid, name, amount);
    }
 
    public void addSkillXp(UUID uuid, String name, SkillType skill, double amount) {
       if (amount == 0.0D || skill == null) {
          return;
       }
-
       ProgressionPlayerData data = this.load(uuid, name);
       data.addSkillXp(skill, amount);
-   }
-
-   public double getTotalExperience(ProgressionPlayerData data) {
-      double total = 0.0D;
-      for (ProgressionStatType type : ProgressionStatType.values()) {
-         total += data.getStat(type) * type.getWeight();
-      }
-      return total;
-   }
-
-   public double getCurrentLevelExperience(ProgressionPlayerData data) {
-      return this.getTotalExperience(data) - data.getCountedExperience();
-   }
-
-   public double getNeededExperience(long stars) {
-      DonutSMPCore core = DonutSMPCore.getInstance();
-      double multiplier = core.getConfig().getDouble("progression.formula-multiplier", 250.0D);
-      double base = core.getConfig().getDouble("progression.formula-base", 500.0D);
-      double maxNeeded = core.getConfig().getDouble("progression.max-needed", 5000.0D);
-      return Math.min(maxNeeded, stars * multiplier + base);
-   }
-
-   public double getLevelProgress(ProgressionPlayerData data) {
-      double needed = this.getNeededExperience(data.getStars());
-      if (needed <= 0.0D) {
-         return 0.0D;
-      }
-      double raw = this.getCurrentLevelExperience(data) / needed;
-      raw = Math.max(0.0D, Math.min(1.0D, raw));
-      return Math.round(raw * 100.0D) / 100.0D;
-   }
-
-   public void checkLevelUp(ProgressionPlayerData data) {
-      int safety = 0;
-      while (safety < 100) {
-         double needed = this.getNeededExperience(data.getStars());
-         if (needed <= 0.0D || this.getCurrentLevelExperience(data) < needed) {
-            break;
-         }
-
-         data.setCountedExperience(data.getCountedExperience() + needed);
-         data.setStars(data.getStars() + 1L);
-         this.playLevelUpEffects(data);
-         safety++;
-      }
-   }
-
-   public int getStars(UUID uuid) {
-      ProgressionPlayerData data = this.cache.get(uuid);
-      if (data != null) {
-         return (int) Math.min(Integer.MAX_VALUE, data.getStars());
-      }
-
-      ProgressionPlayerData loaded = this.repository.load(uuid);
-      if (loaded == null) {
-         return 0;
-      }
-      return (int) Math.min(Integer.MAX_VALUE, loaded.getStars());
    }
 
    public int getSkillLevel(UUID uuid, SkillType skill) {
@@ -155,15 +175,7 @@ public final class ProgressionService {
          return 0;
       }
 
-      ProgressionPlayerData data = this.cache.get(uuid);
-      double xp = data == null ? 0.0D : data.getSkillXp(skill);
-      if (data == null) {
-         ProgressionPlayerData loaded = this.repository.load(uuid);
-         if (loaded != null) {
-            xp = loaded.getSkillXp(skill);
-         }
-      }
-      return (int) (xp / xpPerLevel);
+      return (int) (this.getSkillXp(uuid, skill) / xpPerLevel);
    }
 
    public double getSkillXp(UUID uuid, SkillType skill) {
@@ -176,22 +188,42 @@ public final class ProgressionService {
       return loaded == null ? 0.0D : loaded.getSkillXp(skill);
    }
 
-   public void setStars(UUID uuid, String name, long stars) {
-      ProgressionPlayerData data = this.load(uuid, name);
-      data.setStars(stars);
+   public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
+      if (!PlayerStatsMiddleware.get().useVanillaProgression()) {
+         this.saveDirtyPlayers();
+      }
+      List<LeaderboardEntry> weighted = this.repository.getWeightedExperienceLeaderboard(limit);
+      ArrayList<LeaderboardEntry> stars = new ArrayList<>(weighted.size());
+      for (LeaderboardEntry entry : weighted) {
+         long starCount = StarsFormula.starsFromTotalXp(entry.score());
+         stars.add(new LeaderboardEntry(
+            entry.rank(),
+            entry.uuid(),
+            entry.playerName(),
+            starCount,
+            String.valueOf(starCount)
+         ));
+      }
+      return stars;
    }
 
-   public void addStars(UUID uuid, String name, long amount) {
-      ProgressionPlayerData data = this.load(uuid, name);
-      data.setStars(data.getStars() + amount);
+   public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
+      if (!PlayerStatsMiddleware.get().useVanillaProgression()) {
+         this.saveDirtyPlayers();
+      }
+      return this.repository.getStatLeaderboard(type, limit);
    }
 
-   public void removeStars(UUID uuid, String name, long amount) {
-      ProgressionPlayerData data = this.load(uuid, name);
-      data.setStars(Math.max(0L, data.getStars() - amount));
+   public List<LeaderboardEntry> getWeightedExperienceLeaderboard(int limit) {
+      if (!PlayerStatsMiddleware.get().useVanillaProgression()) {
+         this.saveDirtyPlayers();
+      }
+      return this.repository.getWeightedExperienceLeaderboard(limit);
    }
 
-   public double getStat(UUID uuid, ProgressionStatType type) {
+   // ── DB backend used only by PlayerStatsMiddleware ─────────────────────────
+
+   public double dbGetStat(UUID uuid, ProgressionStatType type) {
       if (type == null) {
          return 0.0D;
       }
@@ -203,59 +235,46 @@ public final class ProgressionService {
       return loaded == null ? 0.0D : loaded.getStat(type);
    }
 
-   public void setStat(UUID uuid, String name, ProgressionStatType type, double value) {
+   public void dbAddStat(UUID uuid, String name, ProgressionStatType type, double amount) {
+      if (amount == 0.0D || type == null) {
+         return;
+      }
+      this.load(uuid, name).addStat(type, amount);
+   }
+
+   public void dbSetStat(UUID uuid, String name, ProgressionStatType type, double value) {
       if (type == null) {
          return;
       }
-      ProgressionPlayerData data = this.load(uuid, name);
-      data.setStat(type, value);
-      this.checkLevelUp(data);
+      this.load(uuid, name).setStat(type, value);
    }
 
-   public void removeStat(UUID uuid, String name, ProgressionStatType type, double amount) {
+   public void dbRemoveStat(UUID uuid, String name, ProgressionStatType type, double amount) {
       if (type == null || amount == 0.0D) {
          return;
       }
       ProgressionPlayerData data = this.load(uuid, name);
       data.setStat(type, Math.max(0.0D, data.getStat(type) - amount));
-      this.checkLevelUp(data);
    }
 
-   public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
-      this.saveDirtyPlayers();
-      return this.repository.getStarsLeaderboard(limit);
-   }
-
-   public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
-      this.saveDirtyPlayers();
-      return this.repository.getStatLeaderboard(type, limit);
-   }
-
-   public List<LeaderboardEntry> getWeightedExperienceLeaderboard(int limit) {
-      this.saveDirtyPlayers();
-      return this.repository.getWeightedExperienceLeaderboard(limit);
-   }
-
-   private void tickOnlinePlayers() {
-      for (Player player : Bukkit.getOnlinePlayers()) {
-         ProgressionPlayerData data = this.cache.get(player.getUniqueId());
-         if (data != null) {
-            this.checkLevelUp(data);
-         }
-      }
-   }
-
-   private void playLevelUpEffects(ProgressionPlayerData data) {
-      Player player = Bukkit.getPlayer(data.getUuid());
+   public void playStarUpEffects(Player player, long stars) {
       if (player == null || !player.isOnline()) {
          return;
       }
-
       player.sendMessage(LegacyColors.color(
          "#FFFFFF&lLEVEL UP#AAAAAA! #AAAAAA&oYou are now #FFD700★ #00FC88"
-            + data.getStars()
+            + stars
             + " #AAAAAA&o!"
       ));
       player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0F, 1.0F);
+   }
+
+   private void tickOnlinePlayers() {
+      PlayerStatsMiddleware middleware = PlayerStatsMiddleware.get();
+      for (Player player : Bukkit.getOnlinePlayers()) {
+         if (this.cache.containsKey(player.getUniqueId())) {
+            middleware.notifyStarUpsIfNeeded(player.getUniqueId());
+         }
+      }
    }
 }

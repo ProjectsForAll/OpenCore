@@ -62,8 +62,7 @@ public final class ProgressionChatFormatter {
       if (service == null || uuid == null) {
          return "0";
       }
-      ProgressionPlayerData data = service.load(uuid, null);
-      return formatNumber(data.getStat(type));
+      return formatNumber(service.getStat(uuid, type));
    }
 
    /** Legacy combined prefix used by {@code %stars%}. */

@@ -6,12 +6,8 @@ import gg.drak.opendonut.collections.CollectionsService;
 import gg.drak.opendonut.karma.KarmaBootstrap;
 import gg.drak.opendonut.progression.ProgressionBootstrap;
 import gg.drak.opendonut.recipes.RecipesBootstrap;
-import gg.drak.opendonut.stats.VanillaCollectionsSync;
-import gg.drak.opendonut.stats.VanillaProgressionSync;
 import java.lang.reflect.Method;
-import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -58,12 +54,7 @@ public final class ServerSettingsService {
          }
       }
 
-      if ("progression.use-vanilla-stats".equals(path) && value) {
-         this.syncProgressionOnline();
-      }
-      if ("collections.use-vanilla-stats".equals(path) && value) {
-         this.syncCollectionsOnline();
-      }
+      // progression/collections.use-vanilla-stats: PlayerStatsMiddleware reads live — no DB write.
 
       if (path.startsWith("features.")) {
          this.reloadLegacyFeatures();
@@ -79,26 +70,6 @@ public final class ServerSettingsService {
       }
 
       // worth.* / chat-stars / chat-hover and other flags are read live from getConfig().
-   }
-
-   private void syncProgressionOnline() {
-      for (Player online : Bukkit.getOnlinePlayers()) {
-         Player target = online;
-         Bukkit.getScheduler().runTaskAsynchronously(this.plugin, () -> {
-            var values = VanillaProgressionSync.compute(target);
-            Bukkit.getScheduler().runTask(this.plugin, () -> VanillaProgressionSync.apply(target, values));
-         });
-      }
-   }
-
-   private void syncCollectionsOnline() {
-      for (Player online : Bukkit.getOnlinePlayers()) {
-         Player target = online;
-         Bukkit.getScheduler().runTaskAsynchronously(this.plugin, () -> {
-            var totals = VanillaCollectionsSync.compute(target);
-            Bukkit.getScheduler().runTask(this.plugin, () -> VanillaCollectionsSync.apply(target, totals));
-         });
-      }
    }
 
    private void reloadLegacyFeatures() {

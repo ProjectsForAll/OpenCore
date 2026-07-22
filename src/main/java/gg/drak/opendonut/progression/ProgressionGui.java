@@ -42,10 +42,10 @@ public final class ProgressionGui extends AbstractInventoryGui {
       ProgressionService service = ProgressionService.getInstance();
       ProgressionPlayerData data = service.load(this.targetUuid, this.targetName);
 
-      long stars = data.getStars();
-      double currentXp = service.getCurrentLevelExperience(data);
+      long stars = service.getStars(this.targetUuid);
+      double currentXp = service.getCurrentLevelExperience(this.targetUuid);
       double neededXp = service.getNeededExperience(stars);
-      double progress = service.getLevelProgress(data);
+      double progress = service.getLevelProgress(this.targetUuid);
 
       ItemStack starsItem = new ItemStack(Material.NETHER_STAR);
       ItemMeta starsMeta = starsItem.getItemMeta();

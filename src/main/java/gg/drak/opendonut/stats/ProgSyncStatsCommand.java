@@ -1,6 +1,5 @@
 package gg.drak.opendonut.stats;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.progression.ProgressionService;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ public final class ProgSyncStatsCommand implements CommandExecutor, TabCompleter
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission(PERMISSION)) {
-         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to sync progression stats."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to preview progression stats."));
          return true;
       }
       if (ProgressionService.getInstance() == null) {
@@ -42,17 +41,33 @@ public final class ProgSyncStatsCommand implements CommandExecutor, TabCompleter
          return true;
       }
 
+      if (!VanillaStatsConfig.useProgressionVanillaStats()) {
+         sender.sendMessage(LegacyColors.color(
+            "#FFAA00Vanilla progression sync is disabled. Enable #FFFFFFprogression.use-vanilla-stats #FFAA00first."
+         ));
+         return true;
+      }
+
       Player syncTarget = target;
-      sender.sendMessage(LegacyColors.color("#AAAAAASyncing vanilla stats into progression for #FFFFFF" + syncTarget.getName() + "#AAAAAA..."));
-      Bukkit.getScheduler().runTaskAsynchronously(DonutSMPCore.getInstance(), () -> {
-         var values = VanillaProgressionSync.compute(syncTarget);
-         Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () -> {
-            VanillaProgressionSync.SyncResult result = VanillaProgressionSync.apply(syncTarget, values);
-            sender.sendMessage(LegacyColors.color(
-               (result.success() ? "#00FC88" : "#FF5555") + result.message()
-            ));
-         });
-      });
+      sender.sendMessage(LegacyColors.color(
+         "#AAAAAAReading vanilla stats for #FFFFFF" + syncTarget.getName()
+            + "#AAAAAA (read-through, nothing is saved)..."
+      ));
+      Bukkit.getScheduler().runTaskAsynchronously(
+         gg.drak.opendonut.DonutSMPCore.getInstance(),
+         () -> {
+            var values = VanillaProgressionSync.compute(syncTarget);
+            Bukkit.getScheduler().runTask(gg.drak.opendonut.DonutSMPCore.getInstance(), () -> {
+               sender.sendMessage(LegacyColors.color(
+                  "#00FC88Vanilla progression counters for #FFFFFF" + syncTarget.getName()
+                     + "#00FC88 (" + values.size() + " fields). Stars: #FFD700"
+                     + PlayerStatsMiddleware.get().getStars(syncTarget.getUniqueId())
+               ));
+               VanillaProgressionSync.SyncResult result = VanillaProgressionSync.preview(syncTarget);
+               sender.sendMessage(LegacyColors.color("#AAAAAA" + result.message()));
+            });
+         }
+      );
       return true;
    }
 

@@ -1,9 +1,8 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
-import gg.drak.opendonut.stats.VanillaProgressionSync;
+import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.VanillaStatsConfig;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -39,22 +38,11 @@ public final class ProgressionListener implements Listener {
 
       Player player = event.getPlayer();
       this.service.load(player.getUniqueId(), player.getName());
+      // Seed star notification baseline so join doesn't spam LEVEL UP for derived stars.
+      PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(player.getUniqueId());
 
       if (VanillaStatsConfig.useProgressionVanillaStats()) {
-         Bukkit.getScheduler().runTaskAsynchronously(DonutSMPCore.getInstance(), () -> {
-            var values = VanillaProgressionSync.compute(player);
-            Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () -> {
-               if (!player.isOnline()) {
-                  return;
-               }
-               VanillaProgressionSync.SyncResult result = VanillaProgressionSync.apply(player, values);
-               if (!result.success()) {
-                  DonutSMPCore.getInstance().getLogger().warning(
-                     "[Progression] Vanilla sync failed for " + player.getName() + ": " + result.message()
-                  );
-               }
-            });
-         });
+         // Read-through only — never copy vanilla totals into the database.
          return;
       }
 

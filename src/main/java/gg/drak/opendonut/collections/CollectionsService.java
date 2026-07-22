@@ -1,5 +1,6 @@
 package gg.drak.opendonut.collections;
 
+import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -32,19 +33,15 @@ public final class CollectionsService {
    }
 
    public boolean setAmount(UUID uuid, String playerName, String collectionId, long amount) {
-      if (uuid == null || collectionId == null || this.config.getDefinition(collectionId) == null) {
-         return false;
-      }
-      long safe = Math.max(0L, amount);
-      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
-      playerData.put(collectionId, safe);
-      if (!this.repository.setAmount(uuid, playerName == null ? "" : playerName, collectionId, safe)) {
-         return false;
-      }
-      return true;
+      return PlayerStatsMiddleware.get().setCollectionAmount(uuid, playerName, collectionId, amount);
    }
 
    public void loadPlayer(UUID uuid) {
+      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
+         // Vanilla mode is read-through — keep an empty cache placeholder for unload lifecycle.
+         this.cache.put(uuid, new ConcurrentHashMap<>());
+         return;
+      }
       this.cache.put(uuid, new ConcurrentHashMap<>(this.repository.loadAll(uuid)));
    }
 
@@ -53,11 +50,7 @@ public final class CollectionsService {
    }
 
    public long getAmount(UUID uuid, String collectionId) {
-      ConcurrentHashMap<String, Long> playerData = this.cache.get(uuid);
-      if (playerData != null) {
-         return playerData.getOrDefault(collectionId, 0L);
-      }
-      return this.repository.getAmount(uuid, collectionId);
+      return PlayerStatsMiddleware.get().getCollectionAmount(uuid, collectionId);
    }
 
    public long getAmount(UUID uuid, CollectionDefinition definition) {
@@ -69,17 +62,7 @@ public final class CollectionsService {
    }
 
    public void increment(Player player, String collectionId, long delta) {
-      if (player == null || delta <= 0L || this.config.getDefinition(collectionId) == null) {
-         return;
-      }
-
-      UUID uuid = player.getUniqueId();
-      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
-      long updated = playerData.merge(collectionId, delta, Long::sum);
-
-      if (!this.repository.increment(uuid, player.getName(), collectionId, delta)) {
-         playerData.put(collectionId, updated - delta);
-      }
+      PlayerStatsMiddleware.get().addCollectionAmount(player, collectionId, delta);
    }
 
    public List<LeaderboardEntry> getLeaderboard(String collectionId, int limit) {
@@ -129,8 +112,45 @@ public final class CollectionsService {
       return maxed;
    }
 
-   /** Total items collected across all collections (used for land scoring). */
    public long getTotalCollected(UUID uuid) {
+      return PlayerStatsMiddleware.get().getTotalCollected(uuid);
+   }
+
+   // ── DB backend used only by PlayerStatsMiddleware ─────────────────────────
+
+   public long dbGetAmount(UUID uuid, String collectionId) {
+      ConcurrentHashMap<String, Long> playerData = this.cache.get(uuid);
+      if (playerData != null) {
+         return playerData.getOrDefault(collectionId, 0L);
+      }
+      return this.repository.getAmount(uuid, collectionId);
+   }
+
+   public boolean dbSetAmount(UUID uuid, String playerName, String collectionId, long amount) {
+      if (uuid == null || collectionId == null || this.config.getDefinition(collectionId) == null) {
+         return false;
+      }
+      long safe = Math.max(0L, amount);
+      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
+      playerData.put(collectionId, safe);
+      return this.repository.setAmount(uuid, playerName == null ? "" : playerName, collectionId, safe);
+   }
+
+   public void dbIncrement(Player player, String collectionId, long delta) {
+      if (player == null || delta <= 0L || this.config.getDefinition(collectionId) == null) {
+         return;
+      }
+
+      UUID uuid = player.getUniqueId();
+      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
+      long updated = playerData.merge(collectionId, delta, Long::sum);
+
+      if (!this.repository.increment(uuid, player.getName(), collectionId, delta)) {
+         playerData.put(collectionId, updated - delta);
+      }
+   }
+
+   public long dbGetTotalCollected(UUID uuid) {
       long total = 0L;
       ConcurrentHashMap<String, Long> playerData = this.cache.get(uuid);
       if (playerData != null) {

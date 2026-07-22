@@ -1,6 +1,5 @@
 package gg.drak.opendonut.stats;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.collections.CollectionsService;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ public final class CollSyncStatsCommand implements CommandExecutor, TabCompleter
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
       if (!sender.hasPermission(PERMISSION)) {
-         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to sync collection stats."));
+         sender.sendMessage(LegacyColors.color("#FF5555You don't have permission to preview collection stats."));
          return true;
       }
       if (CollectionsService.getInstance() == null) {
@@ -42,17 +41,32 @@ public final class CollSyncStatsCommand implements CommandExecutor, TabCompleter
          return true;
       }
 
+      if (!VanillaStatsConfig.useCollectionsVanillaStats()) {
+         sender.sendMessage(LegacyColors.color(
+            "#FFAA00Vanilla collections sync is disabled. Enable #FFFFFFcollections.use-vanilla-stats #FFAA00first."
+         ));
+         return true;
+      }
+
       Player syncTarget = target;
-      sender.sendMessage(LegacyColors.color("#AAAAAASyncing vanilla stats into collections for #FFFFFF" + syncTarget.getName() + "#AAAAAA..."));
-      Bukkit.getScheduler().runTaskAsynchronously(DonutSMPCore.getInstance(), () -> {
-         var totals = VanillaCollectionsSync.compute(syncTarget);
-         Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () -> {
-            VanillaCollectionsSync.SyncResult result = VanillaCollectionsSync.apply(syncTarget, totals);
-            sender.sendMessage(LegacyColors.color(
-               (result.success() ? "#00FC88" : "#FF5555") + result.message()
-            ));
-         });
-      });
+      sender.sendMessage(LegacyColors.color(
+         "#AAAAAAReading vanilla stats for #FFFFFF" + syncTarget.getName()
+            + "#AAAAAA (read-through, nothing is saved)..."
+      ));
+      Bukkit.getScheduler().runTaskAsynchronously(
+         gg.drak.opendonut.DonutSMPCore.getInstance(),
+         () -> {
+            var totals = VanillaCollectionsSync.compute(syncTarget);
+            Bukkit.getScheduler().runTask(gg.drak.opendonut.DonutSMPCore.getInstance(), () -> {
+               sender.sendMessage(LegacyColors.color(
+                  "#00FC88Vanilla collection counters for #FFFFFF" + syncTarget.getName()
+                     + "#00FC88 (" + totals.size() + " collections)."
+               ));
+               VanillaCollectionsSync.SyncResult result = VanillaCollectionsSync.preview(syncTarget);
+               sender.sendMessage(LegacyColors.color("#AAAAAA" + result.message()));
+            });
+         }
+      );
       return true;
    }
 

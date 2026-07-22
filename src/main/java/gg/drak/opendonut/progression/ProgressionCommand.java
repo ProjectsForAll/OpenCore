@@ -98,24 +98,10 @@ public final class ProgressionCommand implements CommandExecutor, TabCompleter {
       }
 
       switch (action) {
-         case "set" -> {
-            this.service.setStars(target.uuid(), target.displayName(), amount);
-            sender.sendMessage(LegacyColors.color(
-               "#FFD700Set #FFFFFF" + target.displayName() + "#AAAAAA's stars to #00FC88" + Math.max(0L, amount) + "#AAAAAA."
-            ));
-         }
-         case "add" -> {
-            this.service.addStars(target.uuid(), target.displayName(), amount);
-            sender.sendMessage(LegacyColors.color(
-               "#FFD700Added #00FC88" + amount + " #FFD700stars to #FFFFFF" + target.displayName() + "#AAAAAA."
-            ));
-         }
-         case "remove" -> {
-            this.service.removeStars(target.uuid(), target.displayName(), amount);
-            sender.sendMessage(LegacyColors.color(
-               "#FFD700Removed #00FC88" + amount + " #FFD700stars from #FFFFFF" + target.displayName() + "#AAAAAA."
-            ));
-         }
+         case "set", "add", "remove" -> sender.sendMessage(LegacyColors.color(
+            "#FF5555Stars are calculated from total experience and cannot be set directly. "
+               + "#AAAAAAUse #FFFFFF/progression exp <set|add|remove> #AAAAAAinstead."
+         ));
          default -> sender.sendMessage(LegacyColors.color("#FF5555Usage: /progression stars <get|set|add|remove> [amount] [player]"));
       }
       return true;

@@ -42,7 +42,7 @@ public final class ServerSettingsRegistry {
       setting(
          "progression.use-vanilla-stats",
          "Use Vanilla Stats",
-         "Drive progression counters from Minecraft statistics. Auto-syncs on join.",
+         "Read progression counters from Minecraft statistics (not saved).",
          Material.CLOCK,
          ServerSetting.Category.PROGRESSION,
          false
@@ -52,7 +52,7 @@ public final class ServerSettingsRegistry {
       setting(
          "collections.use-vanilla-stats",
          "Use Vanilla Stats",
-         "Drive collection amounts from Minecraft statistics. Auto-syncs on join.",
+         "Read collection amounts from Minecraft statistics (not saved).",
          Material.CLOCK,
          ServerSetting.Category.COLLECTIONS,
          false

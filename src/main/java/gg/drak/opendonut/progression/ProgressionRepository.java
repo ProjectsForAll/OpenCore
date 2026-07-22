@@ -57,15 +57,13 @@ public final class ProgressionRepository {
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT name, stars, counted_exp FROM donut_progression_players WHERE uuid = ?"
+            "SELECT name FROM donut_progression_players WHERE uuid = ?"
          )
       ) {
          statement.setString(1, uuid.toString());
          try (ResultSet result = statement.executeQuery()) {
             if (result.next()) {
                data = new ProgressionPlayerData(uuid, result.getString("name"));
-               data.setStars(result.getLong("stars"));
-               data.setCountedExperience(result.getDouble("counted_exp"));
                data.markClean();
             }
          }
@@ -125,36 +123,6 @@ public final class ProgressionRepository {
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load skills: " + exception.getMessage());
       }
-   }
-
-   public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
-      if (limit <= 0) {
-         return List.of();
-      }
-
-      ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
-      try (
-         Connection connection = o0KoOo0o0K.getConnection();
-         PreparedStatement statement = connection.prepareStatement(
-            "SELECT uuid, name, stars FROM donut_progression_players ORDER BY stars DESC, name ASC LIMIT ?"
-         )
-      ) {
-         statement.setInt(1, limit);
-         try (ResultSet result = statement.executeQuery()) {
-            int rank = 1;
-            while (result.next()) {
-               entries.add(LeaderboardEntry.of(
-                  rank++,
-                  UUID.fromString(result.getString("uuid")),
-                  result.getString("name"),
-                  result.getLong("stars")
-               ));
-            }
-         }
-      } catch (SQLException exception) {
-         DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load stars leaderboard: " + exception.getMessage());
-      }
-      return entries;
    }
 
    public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
@@ -241,6 +209,7 @@ public final class ProgressionRepository {
       return entries;
    }
 
+   /** Persists name + stats + skills. Stars/counted_exp columns are written as 0 (legacy unused). */
    public void save(ProgressionPlayerData data) {
       if (data == null) {
          return;
@@ -248,10 +217,10 @@ public final class ProgressionRepository {
 
       UUID uuid = data.getUuid();
       String playerSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, ?, ?)"
-            + " ON DUPLICATE KEY UPDATE name = VALUES(name), stars = VALUES(stars), counted_exp = VALUES(counted_exp)"
-         : "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, ?, ?)"
-            + " ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, stars = excluded.stars, counted_exp = excluded.counted_exp";
+         ? "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
+            + " ON DUPLICATE KEY UPDATE name = VALUES(name), stars = 0, counted_exp = 0"
+         : "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
+            + " ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, stars = 0, counted_exp = 0";
 
       String statSql = o0KoOo0o0K.isMySql()
          ? "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
@@ -269,8 +238,6 @@ public final class ProgressionRepository {
          try (PreparedStatement statement = connection.prepareStatement(playerSql)) {
             statement.setString(1, uuid.toString());
             statement.setString(2, data.getName());
-            statement.setLong(3, data.getStars());
-            statement.setDouble(4, data.getCountedExperience());
             statement.executeUpdate();
          }
 
@@ -297,6 +264,48 @@ public final class ProgressionRepository {
          data.markClean();
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to save player: " + exception.getMessage());
+      }
+   }
+
+   /** Vanilla mode: never persist progression counters — only name + skills. */
+   public void saveSkillsAndName(ProgressionPlayerData data) {
+      if (data == null) {
+         return;
+      }
+
+      UUID uuid = data.getUuid();
+      String playerSql = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
+            + " ON DUPLICATE KEY UPDATE name = VALUES(name)"
+         : "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
+            + " ON CONFLICT(uuid) DO UPDATE SET name = excluded.name";
+
+      String skillSql = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
+            + " ON DUPLICATE KEY UPDATE xp = VALUES(xp)"
+         : "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
+            + " ON CONFLICT(uuid, skill) DO UPDATE SET xp = excluded.xp";
+
+      try (Connection connection = o0KoOo0o0K.getConnection()) {
+         try (PreparedStatement statement = connection.prepareStatement(playerSql)) {
+            statement.setString(1, uuid.toString());
+            statement.setString(2, data.getName());
+            statement.executeUpdate();
+         }
+
+         try (PreparedStatement statement = connection.prepareStatement(skillSql)) {
+            for (SkillType skill : SkillType.values()) {
+               statement.setString(1, uuid.toString());
+               statement.setString(2, skill.name());
+               statement.setDouble(3, data.getSkillXp(skill));
+               statement.addBatch();
+            }
+            statement.executeBatch();
+         }
+
+         data.markClean();
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to save skills: " + exception.getMessage());
       }
    }
 }
