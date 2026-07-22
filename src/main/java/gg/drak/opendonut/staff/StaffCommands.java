@@ -37,6 +37,9 @@ public final class StaffCommands {
       bind(plugin, "i", new ItemCommand());
       bind(plugin, "freeze", new FreezeCommand());
       bind(plugin, "jump", new JumpCommand());
+      bind(plugin, "top", new TopCommand());
+      bind(plugin, "down", new DownCommand());
+      bind(plugin, "upper", new UpperCommand());
       bind(plugin, "air", new AirCommand());
       bind(plugin, "invsee", new InvSeeCommand());
    }

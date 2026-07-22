@@ -426,6 +426,22 @@ commands:
     usage: /jump
     permission: donutsmpcore.staff.jump
     permission-message: "&cNo permission!"
+  top:
+    description: Teleport to the highest non-air block at your X/Z (+1)
+    usage: /top
+    permission: donutsmpcore.staff.top
+    permission-message: "&cNo permission!"
+  down:
+    description: Teleport down one vertical layer (gap of 2+ air)
+    usage: /down
+    permission: donutsmpcore.staff.down
+    permission-message: "&cNo permission!"
+  upper:
+    description: Teleport up one vertical layer (or to the top)
+    usage: /upper
+    aliases: [ up ]
+    permission: donutsmpcore.staff.upper
+    permission-message: "&cNo permission!"
   tags:
     description: Open the chat tags GUI
     usage: /tags
@@ -662,6 +678,15 @@ permissions:
   donutsmpcore.staff.jump:
     description: Use /jump
     default: false
+  donutsmpcore.staff.top:
+    description: Use /top
+    default: op
+  donutsmpcore.staff.down:
+    description: Use /down
+    default: op
+  donutsmpcore.staff.upper:
+    description: Use /upper
+    default: op
   donutsmpcore.staff.item:
     description: Use /i to give items
     default: false
