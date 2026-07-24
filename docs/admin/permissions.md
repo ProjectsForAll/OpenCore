@@ -113,6 +113,7 @@ Fine-grained `donutitems.rename.style.*` and `donutitems.rename.color.*` (includ
 | `donutsmpcore.progression.admin` | false |
 | `donutsmpcore.progression.syncstats` | op |
 | `donutsmpcore.withertoggle` | op |
+| `donutsmpcore.explosiontoggle` | op |
 | `donutsmpcore.collections.syncstats` | op |
 | `donutinvs.restore` | false |
 | `donutsmpcore.respawnrtp.bypass` | false |

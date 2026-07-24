@@ -11,6 +11,7 @@ Requires: PlaceholderAPI
 | `%opendonut_credits%` | Credits balance (formatted) |
 | `%opendonut_karma%` | Karma |
 | `%opendonut_status_withertoggle%` | Wither toggle status (`on` / `off`) |
+| `%opendonut_status_explosiontoggle%` | Explosion toggle status (`on` / `off`) |
 | `%opendonut_star_emoji%` | Star emoji |
 | `%opendonut_star_level%` | Star level |
 | `%opendonut_star_exp%` | Total weighted star exp |

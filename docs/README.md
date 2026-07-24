@@ -47,6 +47,7 @@
 - [Nations & wars](features/nations-wars.md)
 - [Progression (stars)](features/progression.md)
 - [Wither toggle](features/withertoggle.md)
+- [Explosion toggle](features/explosiontoggle.md)
 - [Collections](features/collections.md)
 - [Karma](features/karma.md)
 - [Crates & keyall](features/crates.md)

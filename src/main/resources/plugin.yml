@@ -643,6 +643,12 @@ commands:
     aliases: [ wtoggle ]
     permission: donutsmpcore.withertoggle
     permission-message: "&cNo permission!"
+  explosiontoggle:
+    description: Toggle whether explosions are blocked server-wide
+    usage: /explosiontoggle <on|off|status|temp> [duration]
+    aliases: [ etoggle ]
+    permission: donutsmpcore.explosiontoggle
+    permission-message: "&cNo permission!"
   togglepvp:
     description: Toggle your PVP (pacifism)
     usage: /togglepvp [player] [-f]
@@ -790,6 +796,9 @@ permissions:
     default: true
   donutsmpcore.withertoggle:
     description: Toggle server-wide wither spawn blocking with /withertoggle
+    default: op
+  donutsmpcore.explosiontoggle:
+    description: Toggle server-wide explosion blocking with /explosiontoggle
     default: op
   donutsmpcore.pacifism.toggle:
     description: Toggle your own PVP with /tpvp or /togglepvp

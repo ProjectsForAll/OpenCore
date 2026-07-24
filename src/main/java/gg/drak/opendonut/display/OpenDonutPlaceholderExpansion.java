@@ -9,6 +9,7 @@ import gg.drak.opendonut.karma.KarmaService;
 import gg.drak.opendonut.pacifism.PacifismService;
 import gg.drak.opendonut.progression.ProgressionChatFormatter;
 import gg.drak.opendonut.withertoggle.WitherToggleService;
+import gg.drak.opendonut.explosiontoggle.ExplosionToggleService;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -51,6 +52,14 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
             return "off";
          }
          return witherToggle.statusLabel();
+      }
+
+      if (params.equalsIgnoreCase("status_explosiontoggle")) {
+         ExplosionToggleService explosionToggle = ExplosionToggleService.getInstance();
+         if (explosionToggle == null) {
+            return "off";
+         }
+         return explosionToggle.statusLabel();
       }
 
       if (player == null) {
