@@ -10,6 +10,7 @@ Requires: PlaceholderAPI
 |-------------|-------------|
 | `%opendonut_credits%` | Credits balance (formatted) |
 | `%opendonut_karma%` | Karma |
+| `%opendonut_status_withertoggle%` | Wither toggle status (`on` / `off`) |
 | `%opendonut_star_emoji%` | Star emoji |
 | `%opendonut_star_level%` | Star level |
 | `%opendonut_star_exp%` | Total weighted star exp |
@@ -19,7 +20,7 @@ Requires: PlaceholderAPI
 
 ### Star exp types
 
-`broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`
+`broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`, `elytra_flight`, `walking`, `swimming`, `items_picked_up`, `items_dropped`
 
 ## Auto-installed expansions
 

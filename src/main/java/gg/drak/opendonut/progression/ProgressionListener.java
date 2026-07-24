@@ -4,6 +4,7 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.VanillaStatsConfig;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -15,10 +16,13 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.projectiles.ProjectileSource;
@@ -172,6 +176,86 @@ public final class ProgressionListener implements Listener {
       }
       Player player = event.getPlayer();
       this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.CHAT_MESSAGES, 1.0D);
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onMove(PlayerMoveEvent event) {
+      if (!isProgressionEnabled() || VanillaStatsConfig.useProgressionVanillaStats()) {
+         return;
+      }
+
+      Location from = event.getFrom();
+      Location to = event.getTo();
+      if (to == null || from.getWorld() == null || to.getWorld() == null || !from.getWorld().equals(to.getWorld())) {
+         return;
+      }
+      if (from.getBlockX() == to.getBlockX()
+         && from.getBlockY() == to.getBlockY()
+         && from.getBlockZ() == to.getBlockZ()) {
+         return;
+      }
+
+      Player player = event.getPlayer();
+      if (!isSurvivalPlayer(player) || player.isInsideVehicle()) {
+         return;
+      }
+
+      double distance = from.distance(to);
+      if (distance <= 0.0D || distance > 50.0D) {
+         return;
+      }
+
+      if (player.isGliding()) {
+         this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.ELYTRA_FLIGHT, distance);
+         return;
+      }
+      if (player.isSwimming() || (player.isInWater() && !player.isOnGround())) {
+         this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.SWIMMING, distance);
+         return;
+      }
+      if (player.isFlying()) {
+         return;
+      }
+
+      this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.WALKING, distance);
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onPickup(EntityPickupItemEvent event) {
+      if (!isProgressionEnabled() || VanillaStatsConfig.useProgressionVanillaStats()) {
+         return;
+      }
+      if (!(event.getEntity() instanceof Player player)) {
+         return;
+      }
+      if (!isSurvivalPlayer(player)) {
+         return;
+      }
+
+      ItemStack stack = event.getItem().getItemStack();
+      int amount = stack == null ? 0 : Math.max(0, stack.getAmount());
+      if (amount <= 0) {
+         return;
+      }
+      this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.ITEMS_PICKED_UP, amount);
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onDrop(PlayerDropItemEvent event) {
+      if (!isProgressionEnabled() || VanillaStatsConfig.useProgressionVanillaStats()) {
+         return;
+      }
+      Player player = event.getPlayer();
+      if (!isSurvivalPlayer(player)) {
+         return;
+      }
+
+      ItemStack stack = event.getItemDrop().getItemStack();
+      int amount = stack == null ? 0 : Math.max(0, stack.getAmount());
+      if (amount <= 0) {
+         return;
+      }
+      this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.ITEMS_DROPPED, amount);
    }
 
    private static boolean isProgressionEnabled() {

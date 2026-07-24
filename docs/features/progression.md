@@ -35,6 +35,14 @@ Admin management: `donutsmpcore.progression.admin`
 - `%opendonut_star_exp%`
 - `%opendonut_star_exp_<type>%`
 
-Exp types include: `broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`.
+Exp types include: `broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`, `elytra_flight`, `walking`, `swimming`, `items_picked_up`, `items_dropped`.
+
+| Stat | Weight | Unit |
+|------|--------|------|
+| Elytra flight | 1.0 | per block |
+| Walking / running | 1.0 | per block |
+| Swimming | 1.0 | per block (meter) |
+| Items picked up | 0.5 | per item |
+| Items dropped | 0.5 | per item |
 
 Stock chat format can prefix messages with star emoji + level.

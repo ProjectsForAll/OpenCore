@@ -52,6 +52,7 @@ Extra aliases for `/donutsmpcore` can be set under `command-aliases` in `config.
 | `/progsyncstats` | `donutsmpcore.progression.syncstats` | Sync vanilla stats → progression |
 | `/collsyncstats` | `donutsmpcore.collections.syncstats` | Sync vanilla stats → collections |
 | `/progression` admin | `donutsmpcore.progression.admin` | Manage stars/skills |
+| `/withertoggle` | `donutsmpcore.withertoggle` | `/withertoggle <on\|off\|status\|temp> [duration]` — block wither spawns |
 
 ## Display & content
 

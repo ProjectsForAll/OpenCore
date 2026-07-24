@@ -46,6 +46,7 @@
 - [Claims, lands & map](features/claims.md)
 - [Nations & wars](features/nations-wars.md)
 - [Progression (stars)](features/progression.md)
+- [Wither toggle](features/withertoggle.md)
 - [Collections](features/collections.md)
 - [Karma](features/karma.md)
 - [Crates & keyall](features/crates.md)

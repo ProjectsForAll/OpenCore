@@ -4,6 +4,7 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.credits.CreditsManager;
 import gg.drak.opendonut.karma.KarmaService;
 import gg.drak.opendonut.progression.ProgressionChatFormatter;
+import gg.drak.opendonut.withertoggle.WitherToggleService;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -40,6 +41,14 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
 
    @Override
    public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
+      if (params.equalsIgnoreCase("status_withertoggle")) {
+         WitherToggleService witherToggle = WitherToggleService.getInstance();
+         if (witherToggle == null) {
+            return "off";
+         }
+         return witherToggle.statusLabel();
+      }
+
       if (player == null) {
          return "";
       }

@@ -12,7 +12,12 @@ public enum ProgressionStatType {
    ITEMS_ENCHANTED(1.5D, "Items Enchanted", Material.ENCHANTING_TABLE),
    CHAT_MESSAGES(0.5D, "Chat Messages", Material.OAK_SIGN),
    ITEMS_CRAFTED(10.0D, "Items Crafted", Material.CRAFTING_TABLE),
-   JOINS(0.5D, "Joins", Material.OAK_DOOR);
+   JOINS(0.5D, "Joins", Material.OAK_DOOR),
+   ELYTRA_FLIGHT(1.0D, "Elytra Flight", Material.ELYTRA),
+   WALKING(1.0D, "Walking", Material.LEATHER_BOOTS),
+   SWIMMING(1.0D, "Swimming", Material.WATER_BUCKET),
+   ITEMS_PICKED_UP(0.5D, "Items Picked Up", Material.HOPPER),
+   ITEMS_DROPPED(0.5D, "Items Dropped", Material.DROPPER);
 
    private final double weight;
    private final String displayName;

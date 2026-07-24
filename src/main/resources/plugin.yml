@@ -623,6 +623,12 @@ commands:
     aliases: [ pttop, topplaytime, playtimelb ]
     permission: donutsmpcore.playtime
     permission-message: "&cNo permission!"
+  withertoggle:
+    description: Toggle whether wither spawning is blocked server-wide
+    usage: /withertoggle <on|off|status|temp> [duration]
+    aliases: [ wtoggle ]
+    permission: donutsmpcore.withertoggle
+    permission-message: "&cNo permission!"
   nations:
     description: Nation management
     usage: /nations
@@ -759,6 +765,9 @@ permissions:
   donutsmpcore.playtime.others:
     description: View another player's playtime with /playtime <player>
     default: true
+  donutsmpcore.withertoggle:
+    description: Toggle server-wide wither spawn blocking with /withertoggle
+    default: op
   donutsmpcore.stats.others:
     description: View another player's /stats
     default: true

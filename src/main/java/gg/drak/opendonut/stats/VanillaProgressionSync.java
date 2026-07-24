@@ -31,6 +31,14 @@ public final class VanillaProgressionSync {
       put(values, ProgressionStatType.FISH_CAUGHT, untyped(player, Statistic.FISH_CAUGHT));
       put(values, ProgressionStatType.ITEMS_ENCHANTED, untyped(player, Statistic.ITEM_ENCHANTED));
       put(values, ProgressionStatType.ITEMS_CRAFTED, sumTyped(player, Statistic.CRAFT_ITEM, false));
+      put(values, ProgressionStatType.ELYTRA_FLIGHT, cmToBlocks(untyped(player, Statistic.AVIATE_ONE_CM)));
+      put(values, ProgressionStatType.WALKING, cmToBlocks(
+         Math.max(0.0D, untyped(player, Statistic.WALK_ONE_CM))
+            + Math.max(0.0D, untyped(player, Statistic.SPRINT_ONE_CM))
+      ));
+      put(values, ProgressionStatType.SWIMMING, cmToBlocks(untyped(player, Statistic.SWIM_ONE_CM)));
+      put(values, ProgressionStatType.ITEMS_PICKED_UP, sumTyped(player, Statistic.PICKUP, false));
+      put(values, ProgressionStatType.ITEMS_DROPPED, sumTyped(player, Statistic.DROP, false));
       // CHAT_MESSAGES / JOINS have no faithful vanilla totals — stay 0 in vanilla mode.
       return values;
    }
@@ -56,8 +64,23 @@ public final class VanillaProgressionSync {
          case FISH_CAUGHT -> Math.max(0.0D, untyped(player, Statistic.FISH_CAUGHT));
          case ITEMS_ENCHANTED -> Math.max(0.0D, untyped(player, Statistic.ITEM_ENCHANTED));
          case ITEMS_CRAFTED -> Math.max(0.0D, sumTyped(player, Statistic.CRAFT_ITEM, false));
+         case ELYTRA_FLIGHT -> Math.max(0.0D, cmToBlocks(untyped(player, Statistic.AVIATE_ONE_CM)));
+         case WALKING -> Math.max(0.0D, cmToBlocks(
+            Math.max(0.0D, untyped(player, Statistic.WALK_ONE_CM))
+               + Math.max(0.0D, untyped(player, Statistic.SPRINT_ONE_CM))
+         ));
+         case SWIMMING -> Math.max(0.0D, cmToBlocks(untyped(player, Statistic.SWIM_ONE_CM)));
+         case ITEMS_PICKED_UP -> Math.max(0.0D, sumTyped(player, Statistic.PICKUP, false));
+         case ITEMS_DROPPED -> Math.max(0.0D, sumTyped(player, Statistic.DROP, false));
          case CHAT_MESSAGES, JOINS -> 0.0D;
       };
+   }
+
+   private static double cmToBlocks(double cm) {
+      if (cm <= 0.0D) {
+         return 0.0D;
+      }
+      return cm / 100.0D;
    }
 
    public static SyncResult preview(Player player) {
