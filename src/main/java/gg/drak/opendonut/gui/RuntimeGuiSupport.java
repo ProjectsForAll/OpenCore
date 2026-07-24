@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.Map;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -15,7 +14,8 @@ import skido.oOo0o0KKoOK;
 import skido.oOo0o0oOK;
 
 /**
- * Applies the shared GUI shell to legacy runtime shop and crate inventories.
+ * Applies the shared GUI shell (black border, colored corners, air interior)
+ * to every legacy runtime inventory that extends {@link KKo0o0oOK}.
  */
 public final class RuntimeGuiSupport {
    private static final Field BUTTONS_FIELD;
@@ -31,6 +31,16 @@ public final class RuntimeGuiSupport {
    }
 
    private RuntimeGuiSupport() {
+   }
+
+   public static void applyLegacyLayout(KKo0o0oOK gui, String title) {
+      if (gui instanceof oOo0o0oOK shop) {
+         applyShopLayout(shop, title);
+      } else if (gui instanceof oOo0o0KKoOK crate) {
+         applyCrateLayout(crate, title);
+      } else {
+         applyGenericLayout(gui, title);
+      }
    }
 
    public static void applyShopLayout(oOo0o0oOK shop, String title) {
@@ -54,8 +64,14 @@ public final class RuntimeGuiSupport {
       Integer backHandlerSlot = findBackButtonSlot(buttonSlots, inventory, size, backSlot);
 
       Map<Integer, ItemStack> preserved = collectPreservedItems(inventory, buttonSlots, false);
-      ItemStack[] contents = inventory.getContents();
-      GuiLayout.fillShell(contents, size, CornerColor.fromDisplayText(title));
+      // Drop nav/back items from preserved; they are rewritten into standard slots below.
+      preserved.remove(oldPrev);
+      preserved.remove(oldNext);
+      if (backHandlerSlot != null) {
+         preserved.remove(backHandlerSlot);
+      }
+
+      ItemStack[] contents = GuiLayout.createShell(size, CornerColor.fromDisplayText(title));
       restorePreserved(contents, preserved);
       inventory.setContents(contents);
 
@@ -86,11 +102,37 @@ public final class RuntimeGuiSupport {
 
       int size = inventory.getSize();
       Map<Integer, ItemStack> preserved = collectPreservedItems(inventory, getButtonSlots(crate), true);
-      ItemStack[] contents = inventory.getContents();
-      GuiLayout.fillShell(contents, size, CornerColor.fromDisplayText(title));
+      ItemStack[] contents = GuiLayout.createShell(size, CornerColor.fromDisplayText(title));
       restorePreserved(contents, preserved);
 
       contents[GuiLayout.defaultBalanceSlot(size)] = GuiItems.crateInfoButton();
+      inventory.setContents(contents);
+   }
+
+   public static void applyGenericLayout(KKo0o0oOK gui, String title) {
+      Inventory inventory = gui.getInventory();
+      if (inventory == null) {
+         return;
+      }
+
+      int size = inventory.getSize();
+      int backSlot = GuiLayout.defaultBackSlot(size);
+      java.util.Set<Integer> buttonSlots = getButtonSlots(gui);
+      Integer backHandlerSlot = findBackButtonSlot(buttonSlots, inventory, size, backSlot);
+
+      Map<Integer, ItemStack> preserved = collectPreservedItems(inventory, buttonSlots, false);
+      if (backHandlerSlot != null) {
+         preserved.remove(backHandlerSlot);
+      }
+
+      ItemStack[] contents = GuiLayout.createShell(size, CornerColor.fromDisplayText(title));
+      restorePreserved(contents, preserved);
+
+      if (backHandlerSlot != null) {
+         relocateButton(gui, backHandlerSlot, backSlot);
+         contents[backSlot] = GuiItems.returnButton();
+      }
+
       inventory.setContents(contents);
    }
 
@@ -122,23 +164,49 @@ public final class RuntimeGuiSupport {
          if (crate && isCrateFiller(item)) {
             continue;
          }
-         if (!crate && isDecorativeFiller(item) && !buttonSlots.contains(slot)) {
+         if (!crate && isDecorativeFiller(item)) {
             continue;
          }
-         preserved.put(slot, item.clone());
+         preserved.put(slot, sanitizePreserved(item.clone()));
       }
       return preserved;
    }
 
+   private static ItemStack sanitizePreserved(ItemStack item) {
+      ItemMeta meta = item.getItemMeta();
+      if (meta == null || !meta.hasLore() || meta.getLore() == null) {
+         return item;
+      }
+      java.util.List<String> lore = meta.getLore();
+      java.util.List<String> cleaned = new java.util.ArrayList<>(lore.size());
+      boolean changed = false;
+      for (String line : lore) {
+         String plain = ChatColor.stripColor(line);
+         if (plain != null && plain.toLowerCase().contains("filler slot")) {
+            changed = true;
+            continue;
+         }
+         cleaned.add(line);
+      }
+      if (changed) {
+         meta.setLore(cleaned.isEmpty() ? null : cleaned);
+         item.setItemMeta(meta);
+      }
+      return item;
+   }
+
    private static void restorePreserved(ItemStack[] contents, Map<Integer, ItemStack> preserved) {
       for (Map.Entry<Integer, ItemStack> entry : preserved.entrySet()) {
-         contents[entry.getKey()] = entry.getValue();
+         int slot = entry.getKey();
+         if (slot >= 0 && slot < contents.length) {
+            contents[slot] = entry.getValue();
+         }
       }
    }
 
    private static boolean isDecorativeFiller(ItemStack item) {
       Material material = item.getType();
-      if (material != Material.BLACK_STAINED_GLASS_PANE && material != Material.GRAY_STAINED_GLASS_PANE) {
+      if (!isStainedGlassPane(material)) {
          return false;
       }
       ItemMeta meta = item.getItemMeta();
@@ -152,8 +220,12 @@ public final class RuntimeGuiSupport {
       return name == null || name.isBlank() || name.equals(" ") || name.equals(LegacyColors.color(" "));
    }
 
+   private static boolean isStainedGlassPane(Material material) {
+      return material.name().endsWith("_STAINED_GLASS_PANE") || material == Material.GLASS_PANE;
+   }
+
    private static boolean isCrateFiller(ItemStack item) {
-      return item.getType() == Material.GRAY_STAINED_GLASS_PANE;
+      return isStainedGlassPane(item.getType());
    }
 
    private static boolean isFillerLore(java.util.List<String> lore) {
@@ -173,7 +245,10 @@ public final class RuntimeGuiSupport {
       int backSlot
    ) {
       if (buttonSlots.contains(backSlot)) {
-         return backSlot;
+         ItemStack atBack = inventory.getItem(backSlot);
+         if (atBack != null && isBackLike(atBack.getType())) {
+            return backSlot;
+         }
       }
 
       int prevSlot = GuiLayout.pagePrevSlot(backSlot);
@@ -200,6 +275,13 @@ public final class RuntimeGuiSupport {
          }
       }
       return fallback;
+   }
+
+   private static boolean isBackLike(Material type) {
+      return type == Material.OAK_DOOR
+         || type == Material.RED_STAINED_GLASS_PANE
+         || type == Material.ARROW
+         || type == Material.BARRIER;
    }
 
    @SuppressWarnings({"rawtypes", "unchecked"})

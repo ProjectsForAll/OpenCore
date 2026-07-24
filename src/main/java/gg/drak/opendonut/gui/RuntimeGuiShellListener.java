@@ -8,11 +8,10 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.InventoryHolder;
 import skido.KKo0o0oOK;
-import skido.oOo0o0KKoOK;
-import skido.oOo0o0oOK;
 
 /**
- * Post-processes legacy runtime shop and crate GUIs to use the shared border shell.
+ * Post-processes every legacy {@link KKo0o0oOK} GUI (stats, help, homes, shop, crates, …)
+ * so they use the shared black-border / colored-corner / air-interior shell.
  */
 public final class RuntimeGuiShellListener implements Listener {
    @EventHandler(priority = EventPriority.MONITOR)
@@ -21,12 +20,16 @@ public final class RuntimeGuiShellListener implements Listener {
       if (!(holder instanceof KKo0o0oOK)) {
          return;
       }
+      // Modern AbstractInventoryGui menus already build the shell themselves.
+      if (holder instanceof AbstractInventoryGui) {
+         return;
+      }
       if (!(event.getPlayer() instanceof Player player)) {
          return;
       }
 
       DonutSMPCore plugin = DonutSMPCore.getInstance();
-      DonutSMPCore.getInstance().getServer().getScheduler().runTask(plugin, () -> {
+      plugin.getServer().getScheduler().runTask(plugin, () -> {
          if (!(player.getOpenInventory().getTopInventory().getHolder() instanceof KKo0o0oOK current)) {
             return;
          }
@@ -34,11 +37,7 @@ public final class RuntimeGuiShellListener implements Listener {
             return;
          }
          String liveTitle = player.getOpenInventory().getTitle();
-         if (current instanceof oOo0o0oOK shop) {
-            RuntimeGuiSupport.applyShopLayout(shop, liveTitle);
-         } else if (current instanceof oOo0o0KKoOK crate) {
-            RuntimeGuiSupport.applyCrateLayout(crate, liveTitle);
-         }
+         RuntimeGuiSupport.applyLegacyLayout(current, liveTitle);
       });
    }
 }

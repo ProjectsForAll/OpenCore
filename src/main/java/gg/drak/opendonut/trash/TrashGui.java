@@ -11,10 +11,9 @@ public final class TrashGui extends AbstractInventoryGui {
 
    public TrashGui(Player player) {
       super(AbstractInventoryGui.GuiConfig.builder(player).cornerColorFromTitle(TITLE_RAW).build());
-      this.beginShell(GuiLayout.SIZE_LARGE, TITLE_RAW);
    }
 
    public void open() {
-      this.player.openInventory(this.inventory);
+      this.finishAndOpen(this.beginShell(GuiLayout.SIZE_LARGE, TITLE_RAW));
    }
 }
