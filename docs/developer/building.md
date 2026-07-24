@@ -48,5 +48,6 @@ Exact paths depend on the Gradle/copy tasks in `build.gradle` / `clean-build.ps1
 ## Notes
 
 - PacketEvents is **compileOnly** — never shaded; install it on the server.
+- BukkitOfUtils (BOU) is **compileOnly** (`gg.drak:BukkitOfUtils:1.19.0`) — never shaded; install it on the server.
 - Many legacy gameplay classes ship from the relocated `fromjar` runtime; readable packages add/override features.
 - Java toolchain is fixed to 21 in `build.gradle`.

@@ -33,7 +33,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
-import org.bukkit.plugin.java.JavaPlugin;
+import host.plas.bou.BetterPlugin;
+import gg.drak.opendonut.gui.bou.OpenDonutPluginMenuBuilder;
 import gg.drak.opendonut.credits.CreditsBootstrap;
 import gg.drak.opendonut.karma.KarmaBootstrap;
 import gg.drak.opendonut.display.DisplayBootstrap;
@@ -265,7 +266,7 @@ import skido.oOoOoOoOKoOK;
 import skido.oOoOoOoOo0K;
 import skido.oOKoOKKoOK.K;
 
-public final class DonutSMPCore extends JavaPlugin {
+public final class DonutSMPCore extends BetterPlugin {
    private static DonutSMPCore instance;
 
    @SuppressWarnings("unchecked")
@@ -284,6 +285,11 @@ public final class DonutSMPCore extends JavaPlugin {
    private final List<PacketListenerCommon> packetListeners = new ArrayList<>();
 
    public DonutSMPCore() {
+   }
+
+   @Override
+   public void onBaseConstruct() {
+      this.setPluginMenuBuilder(new OpenDonutPluginMenuBuilder());
    }
 
    public static DonutSMPCore getInstance() {
@@ -388,11 +394,13 @@ public final class DonutSMPCore extends JavaPlugin {
       }
    }
 
-   public void onLoad() {
+   @Override
+   public void onBaseLoad() {
       DoubleJumpWorldGuard.registerFlag();
    }
 
-   public void onEnable() {
+   @Override
+   public void onBaseEnabled() {
       this.getLogger().info("\u001b[34m ____  ____  _      _    _____ ____  _      ____    ____  ____  ____  _____");
       this.getLogger().info("\u001b[34m/  _ \\/  _ \\/ \\  /|/ \\ /Y__ __Y ___\\/ \\__/|/  __\\  /   _\\/  _ \\/  __\\/  __/");
       this.getLogger().info("\u001b[34m| | \\|| / \\|| |\\ ||| | || / \\ |    \\| |\\/|||  \\/|  |  /  | / \\||  \\/||  \\  ");
@@ -1867,7 +1875,8 @@ public final class DonutSMPCore extends JavaPlugin {
       }
    }
 
-   public void onDisable() {
+   @Override
+   public void onBaseDisable() {
       // Unregister before closing the classloader JAR so PacketEvents cannot call into a closed ZipFile.
       this.unregisterPacketListeners();
       if (this.antiHealthIndicator != null) {

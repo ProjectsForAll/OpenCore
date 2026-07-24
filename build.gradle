@@ -24,12 +24,14 @@ sourceSets {
 
 repositories {
     mavenCentral()
+    mavenLocal()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
     maven { url = 'https://jitpack.io' }
     maven { url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
     maven { url = 'https://maven.enginehub.org/repo/' }
     maven { url = 'https://repo.codemc.io/repository/maven-releases/' }
     maven { url = 'https://repo.codemc.io/repository/maven-snapshots/' }
+    maven { url = 'https://repo.codemc.io/repository/streamline-essentials/' }
     maven { url = 'https://repo.lucko.me/' }
 }
 
@@ -62,6 +64,9 @@ dependencies {
 
     // PacketEvents is provided by a separate server plugin — never shade or ship it.
     compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
+
+    // BukkitOfUtils (BOU) is provided by a separate server plugin — never shade or ship it.
+    compileOnly 'gg.drak:BukkitOfUtils:1.19.0'
 
     shaded 'com.zaxxer:HikariCP:4.0.3'
     shaded 'redis.clients:jedis:5.2.0'

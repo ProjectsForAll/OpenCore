@@ -4,7 +4,7 @@ main: gg.drak.opendonut.DonutSMPCore
 api-version: '1.21'
 author: MS STUDIOS
 folia-supported: true
-depend: [OpenDonut-Libs, packetevents]
+depend: [BukkitOfUtils, OpenDonut-Libs, packetevents]
 softdepend: [Vault, Essentials, PlaceholderAPI, LuckPerms, FastAsyncWorldEdit, WorldGuard, ProtocolLib, ProtocolSupport, ViaVersion, ViaBackwards, ViaRewind, Geyser-Spigot, AxGraves]
 commands:
   rtp:
