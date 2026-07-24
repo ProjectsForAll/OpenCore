@@ -28,7 +28,6 @@ import org.bukkit.entity.Player;
  */
 public final class FixStatsCommand implements CommandExecutor, TabCompleter {
    public static final String PERMISSION = "donutsmpcore.stats.fix";
-   private static final int PROGRESS_EVERY = 25;
 
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -100,35 +99,51 @@ public final class FixStatsCommand implements CommandExecutor, TabCompleter {
          int fixed = 0;
          int failed = 0;
          int index = 0;
+         int total = players.size();
          for (Map.Entry<UUID, String> entry : players.entrySet()) {
             index++;
             UUID uuid = entry.getKey();
-            String fallbackName = entry.getValue();
+            String fallbackName = entry.getValue() == null || entry.getValue().isBlank()
+               ? uuid.toString()
+               : entry.getValue();
+            int done = index;
             try {
                OfflinePlayer offline = Bukkit.getOfflinePlayer(uuid);
-               SyncOutcome outcome = applyPlayer(offline, fallbackName);
+               String display = offline.getName() != null && !offline.getName().isBlank()
+                  ? offline.getName()
+                  : fallbackName;
+               SyncOutcome outcome = applyPlayer(offline, display);
                if (outcome.ok()) {
                   fixed++;
+                  String detail = outcome.message();
+                  Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () ->
+                     sender.sendMessage(LegacyColors.color(
+                        "#00FC88Fixed #FFFFFF" + display
+                           + " #AAAAAA(" + done + "/" + total + ")"
+                           + (detail == null || detail.isBlank() ? "" : " #7A7A7A— " + detail)
+                     ))
+                  );
                } else {
                   failed++;
+                  String detail = outcome.message();
+                  Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () ->
+                     sender.sendMessage(LegacyColors.color(
+                        "#FF5555Failed #FFFFFF" + display
+                           + " #AAAAAA(" + done + "/" + total + ")"
+                           + (detail == null || detail.isBlank() ? "" : " #7A7A7A— " + detail)
+                     ))
+                  );
                }
             } catch (Exception exception) {
                failed++;
+               String error = exception.getMessage() == null ? exception.getClass().getSimpleName() : exception.getMessage();
                DonutSMPCore.getInstance().getLogger().warning(
-                  "[FixStats] Failed for " + fallbackName + " (" + uuid + "): " + exception.getMessage()
+                  "[FixStats] Failed for " + fallbackName + " (" + uuid + "): " + error
                );
-            }
-
-            if (index % PROGRESS_EVERY == 0 || index == players.size()) {
-               int done = index;
-               int total = players.size();
-               int fixedSoFar = fixed;
-               int failedSoFar = failed;
                Bukkit.getScheduler().runTask(DonutSMPCore.getInstance(), () ->
                   sender.sendMessage(LegacyColors.color(
-                     "#AAAAAAProgress: #FFFFFF" + done + "#AAAAAA/#FFFFFF" + total
-                        + " #AAAAAA(fixed #00FC88" + fixedSoFar
-                        + "#AAAAAA, failed #FF5555" + failedSoFar + "#AAAAAA)"
+                     "#FF5555Failed #FFFFFF" + fallbackName
+                        + " #AAAAAA(" + done + "/" + total + ") #7A7A7A— " + error
                   ))
                );
             }
