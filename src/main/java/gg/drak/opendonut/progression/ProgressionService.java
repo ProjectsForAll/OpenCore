@@ -6,6 +6,7 @@ import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.StarsFormula;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -194,10 +195,7 @@ public final class ProgressionService {
    }
 
    public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
-      if (!PlayerStatsMiddleware.get().useVanillaProgression()) {
-         this.saveDirtyPlayers();
-      }
-      List<LeaderboardEntry> weighted = this.repository.getWeightedExperienceLeaderboard(limit);
+      List<LeaderboardEntry> weighted = this.getWeightedExperienceLeaderboard(limit);
       ArrayList<LeaderboardEntry> stars = new ArrayList<>(weighted.size());
       for (LeaderboardEntry entry : weighted) {
          long starCount = StarsFormula.starsFromTotalXp(entry.score());
@@ -213,17 +211,65 @@ public final class ProgressionService {
    }
 
    public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
-      if (!PlayerStatsMiddleware.get().useVanillaProgression()) {
-         this.saveDirtyPlayers();
+      if (PlayerStatsMiddleware.get().useVanillaProgression()) {
+         return this.buildVanillaLeaderboard(limit, uuid -> PlayerStatsMiddleware.get().getProgressionStat(uuid, type));
       }
+      this.saveDirtyPlayers();
       return this.repository.getStatLeaderboard(type, limit);
    }
 
    public List<LeaderboardEntry> getWeightedExperienceLeaderboard(int limit) {
-      if (!PlayerStatsMiddleware.get().useVanillaProgression()) {
-         this.saveDirtyPlayers();
+      if (PlayerStatsMiddleware.get().useVanillaProgression()) {
+         return this.buildVanillaLeaderboard(limit, PlayerStatsMiddleware.get()::getTotalWeightedXp);
       }
+      this.saveDirtyPlayers();
       return this.repository.getWeightedExperienceLeaderboard(limit);
+   }
+
+   /**
+    * Vanilla mode never writes progression counters to the DB, so /progboard must rank from
+    * live Bukkit statistics for known + online players instead of stale SQL rows.
+    */
+   private List<LeaderboardEntry> buildVanillaLeaderboard(int limit, java.util.function.ToDoubleFunction<UUID> scoreOf) {
+      if (limit <= 0) {
+         return List.of();
+      }
+
+      LinkedHashMap<UUID, String> candidates = new LinkedHashMap<>(this.repository.listAllPlayers());
+      for (Player online : Bukkit.getOnlinePlayers()) {
+         candidates.put(online.getUniqueId(), online.getName());
+      }
+
+      ArrayList<LeaderboardEntry> scored = new ArrayList<>(candidates.size());
+      for (Map.Entry<UUID, String> entry : candidates.entrySet()) {
+         double score = scoreOf.applyAsDouble(entry.getKey());
+         if (score <= 0.0D) {
+            continue;
+         }
+         scored.add(LeaderboardEntry.of(0, entry.getKey(), entry.getValue(), score));
+      }
+
+      scored.sort((left, right) -> {
+         int byScore = Double.compare(right.score(), left.score());
+         if (byScore != 0) {
+            return byScore;
+         }
+         return left.playerName().compareToIgnoreCase(right.playerName());
+      });
+
+      int size = Math.min(limit, scored.size());
+      ArrayList<LeaderboardEntry> ranked = new ArrayList<>(size);
+      for (int index = 0; index < size; index++) {
+         LeaderboardEntry entry = scored.get(index);
+         ranked.add(new LeaderboardEntry(
+            index + 1,
+            entry.uuid(),
+            entry.playerName(),
+            entry.score(),
+            entry.scoreLabel()
+         ));
+      }
+      return ranked;
    }
 
    // ── DB backend used only by PlayerStatsMiddleware ─────────────────────────

@@ -16,7 +16,7 @@ progression:
   use-vanilla-stats: false
 ```
 
-When `use-vanilla-stats: true`, counters read through vanilla Minecraft statistics (not stored); stars still derive from weighted XP.
+When `use-vanilla-stats: true`, counters read through vanilla Minecraft statistics (not stored); stars still derive from weighted XP. `/progboard` ranks from those live vanilla stats for online and known players (it does not use the progression SQL counters in that mode).
 
 ## Commands
 
