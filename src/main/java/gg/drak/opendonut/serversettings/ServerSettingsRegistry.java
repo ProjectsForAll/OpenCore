@@ -38,7 +38,7 @@ public final class ServerSettingsRegistry {
       setting("features.collections-enabled", "Collections", "Enable collections menus.", Material.WHEAT, ServerSetting.Category.FEATURES, true),
       setting("features.recipes-enabled", "Recipes", "Enable /recipes browser.", Material.KNOWLEDGE_BOOK, ServerSetting.Category.FEATURES, true),
       setting("features.karma-enabled", "Karma", "Enable chat karma system.", Material.EXPERIENCE_BOTTLE, ServerSetting.Category.FEATURES, true),
-      setting("features.pacifism-enabled", "Pacifism", "Enable /tpvp PVP toggle and pacifist protections.", Material.SHIELD, ServerSetting.Category.FEATURES, false),
+      setting("features.pacifism-enabled", "Pacifism", "Enable /tpvp PVP toggle and pacifist protections.", Material.SHIELD, ServerSetting.Category.FEATURES, true),
 
       // Progression
       setting(

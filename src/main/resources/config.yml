@@ -381,7 +381,7 @@ features:
   collections-enabled: true  # Hypixel-style collections menus + leaderboards
   recipes-enabled: true  # /recipes browser of all loaded server recipes by workstation
   karma-enabled: true  # Chat karma (wb/welcome/gg) shown in /stats
-  pacifism-enabled: false  # Player PVP toggle (/tpvp, /togglepvp) + explosion/fire protections
+  pacifism-enabled: true  # Player PVP toggle (/tpvp, /togglepvp) + explosion/fire protections
   # When true, bats drop 1 phantom membrane (Looting can increase the amount).
   bat-phantom-membrane-drops: false
   shop:

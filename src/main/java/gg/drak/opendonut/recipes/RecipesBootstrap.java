@@ -1,8 +1,10 @@
 package gg.drak.opendonut.recipes;
 
 import gg.drak.opendonut.DonutSMPCore;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandMap;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -70,6 +72,20 @@ public final class RecipesBootstrap {
       command.setExecutor(executor);
       if (tabCompleter != null) {
          command.setTabCompleter(tabCompleter);
+      }
+      ensureInCommandMap(plugin, command);
+   }
+
+   private static void ensureInCommandMap(JavaPlugin plugin, PluginCommand command) {
+      try {
+         Field commandMapField = Bukkit.getServer().getClass().getDeclaredField("commandMap");
+         commandMapField.setAccessible(true);
+         CommandMap commandMap = (CommandMap) commandMapField.get(Bukkit.getServer());
+         commandMap.register(plugin.getDescription().getName().toLowerCase(), command);
+      } catch (ReflectiveOperationException exception) {
+         plugin.getLogger().warning(
+            "[Recipes] Failed to re-register /" + command.getName() + " in command map: " + exception.getMessage()
+         );
       }
    }
 }
