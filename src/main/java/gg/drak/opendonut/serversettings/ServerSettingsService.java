@@ -4,6 +4,7 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
 import gg.drak.opendonut.collections.CollectionsService;
 import gg.drak.opendonut.karma.KarmaBootstrap;
+import gg.drak.opendonut.pacifism.PacifismBootstrap;
 import gg.drak.opendonut.progression.ProgressionBootstrap;
 import gg.drak.opendonut.recipes.RecipesBootstrap;
 import java.lang.reflect.Method;
@@ -66,6 +67,8 @@ public final class ServerSettingsService {
             RecipesBootstrap.register(this.plugin);
          } else if ("features.karma-enabled".equals(path)) {
             KarmaBootstrap.register(this.plugin);
+         } else if ("features.pacifism-enabled".equals(path)) {
+            PacifismBootstrap.register(this.plugin);
          }
       }
 

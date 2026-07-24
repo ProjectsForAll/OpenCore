@@ -26,6 +26,7 @@ public final class ServerSettingsRegistry {
       setting("features.orders-enabled", "Orders", "Enable player orders.", Material.WRITABLE_BOOK, ServerSetting.Category.FEATURES, true),
       setting("features.crates-enabled", "Crates", "Enable crates.", Material.CHEST_MINECART, ServerSetting.Category.FEATURES, true),
       setting("features.afk-zones-enabled", "AFK Zones", "Enable AFK zones.", Material.CAMPFIRE, ServerSetting.Category.FEATURES, true),
+      setting("features.afk-enabled", "AFK Status", "Enable /afk toggle and idle AFK tracking.", Material.RED_BED, ServerSetting.Category.FEATURES, true),
       setting("features.profile-enabled", "Profile", "Enable player profiles.", Material.PLAYER_HEAD, ServerSetting.Category.FEATURES, true),
       setting("features.duels-enabled", "Duels", "Enable duels.", Material.IRON_SWORD, ServerSetting.Category.FEATURES, true),
       setting("features.rtp-zone-enabled", "RTP Zone", "Enable RTP zone logic.", Material.MAP, ServerSetting.Category.FEATURES, true),
@@ -37,6 +38,7 @@ public final class ServerSettingsRegistry {
       setting("features.collections-enabled", "Collections", "Enable collections menus.", Material.WHEAT, ServerSetting.Category.FEATURES, true),
       setting("features.recipes-enabled", "Recipes", "Enable /recipes browser.", Material.KNOWLEDGE_BOOK, ServerSetting.Category.FEATURES, true),
       setting("features.karma-enabled", "Karma", "Enable chat karma system.", Material.EXPERIENCE_BOTTLE, ServerSetting.Category.FEATURES, true),
+      setting("features.pacifism-enabled", "Pacifism", "Enable /tpvp PVP toggle and pacifist protections.", Material.SHIELD, ServerSetting.Category.FEATURES, false),
 
       // Progression
       setting(

@@ -183,8 +183,13 @@ commands:
     permission: donutcore.admin
     permission-message: "&cNo permission!"
   afk:
-    description: Open AFK zones GUI
+    description: Toggle AFK status
     usage: /afk
+    permission: donutsmpcore.afk
+  afkzones:
+    description: Open AFK zones GUI
+    usage: /afkzones
+    aliases: [ afkzonegui, afkshards ]
   shards:
     description: View shards balance or manage shards (admin)
     usage: /shards [player] OR /shards <give|take|set|reset> <player> [amount]
@@ -629,6 +634,12 @@ commands:
     aliases: [ wtoggle ]
     permission: donutsmpcore.withertoggle
     permission-message: "&cNo permission!"
+  togglepvp:
+    description: Toggle your PVP (pacifism)
+    usage: /togglepvp [player] [-f]
+    aliases: [ tpvp, pvp ]
+    permission: donutsmpcore.pacifism.toggle
+    permission-message: "&cNo permission!"
   nations:
     description: Nation management
     usage: /nations
@@ -765,8 +776,20 @@ permissions:
   donutsmpcore.playtime.others:
     description: View another player's playtime with /playtime <player>
     default: true
+  donutsmpcore.afk:
+    description: Toggle AFK status with /afk
+    default: true
   donutsmpcore.withertoggle:
     description: Toggle server-wide wither spawn blocking with /withertoggle
+    default: op
+  donutsmpcore.pacifism.toggle:
+    description: Toggle your own PVP with /tpvp or /togglepvp
+    default: true
+  donutsmpcore.pacifism.toggle.others:
+    description: Toggle another player's PVP
+    default: op
+  donutsmpcore.pacifism.force:
+    description: Force-toggle PVP ignoring combat tag and cooldown
     default: op
   donutsmpcore.stats.others:
     description: View another player's /stats

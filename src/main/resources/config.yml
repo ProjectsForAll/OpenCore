@@ -366,6 +366,7 @@ features:
   orders-enabled: true
   crates-enabled: true
   afk-zones-enabled: true
+  afk-enabled: true  # /afk toggle + idle AFK; tracks AFK time and real playtime in /stats
   profile-enabled: true
   duels-enabled: true
   rtp-zone-enabled: true
@@ -380,6 +381,7 @@ features:
   collections-enabled: true  # Hypixel-style collections menus + leaderboards
   recipes-enabled: true  # /recipes browser of all loaded server recipes by workstation
   karma-enabled: true  # Chat karma (wb/welcome/gg) shown in /stats
+  pacifism-enabled: false  # Player PVP toggle (/tpvp, /togglepvp) + explosion/fire protections
   # When true, bats drop 1 phantom membrane (Looting can increase the amount).
   bat-phantom-membrane-drops: false
   shop:
@@ -634,6 +636,12 @@ billford-npc:
 afk-zones:
   countdown-seconds: 30  # (default: 30)
 
+# Player AFK status (/afk). Separate from AFK zones (shard farms).
+# Auto-fishing / auto-clicking do not count as activity and will not clear AFK.
+afk-status:
+  # Idle time before a player is marked AFK automatically (milliseconds).
+  time-to-afk-ms: 300000
+
 # Leaderboard Hologram Settings
 leaderboard-hologram:
   # Location is auto-saved when using /leaderboard spawn
@@ -664,6 +672,34 @@ combat:
     - "/tell"
     - "/back"
     - "/dback"
+
+# ============================================================================
+# Pacifism (player PVP toggle)
+# ============================================================================
+# Requires features.pacifism-enabled: true. Players use /tpvp or /togglepvp.
+# Cannot toggle while combat-tagged (see combat: above) unless force-permission.
+pacifism:
+  # Default PVP state for players with no saved preference.
+  default-pvp-enabled: true
+  toggle:
+    block-in-combat: true
+    cooldown:
+      enabled: true
+      # Server ticks (20 = 1s). 600 = 30 seconds.
+      ticks: 600
+  # World filter. whitelist:false = blacklist (listed worlds skip pacifism).
+  worlds:
+    whitelist: false
+    list: []
+  explosions:
+    # Cancel crystal/bed/anchor/TNT/minecart blasts near pacifists.
+    radius: 15
+  fire:
+    # Block flint-and-steel / fire-charge ignition near pacifists.
+    radius: 2
+  wind-charge:
+    # Zero velocity for pacifists hit by wind charges in this radius.
+    radius: 4.5
 
 # Auction House Settings
 auction:

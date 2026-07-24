@@ -2,7 +2,9 @@ package gg.drak.opendonut.display;
 
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.credits.CreditsManager;
+import gg.drak.opendonut.combat.CombatTags;
 import gg.drak.opendonut.karma.KarmaService;
+import gg.drak.opendonut.pacifism.PacifismService;
 import gg.drak.opendonut.progression.ProgressionChatFormatter;
 import gg.drak.opendonut.withertoggle.WitherToggleService;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -51,6 +53,36 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
 
       if (player == null) {
          return "";
+      }
+
+      if (params.equalsIgnoreCase("pvp") || params.equalsIgnoreCase("status_pvp")) {
+         PacifismService pacifism = PacifismService.getInstance();
+         if (pacifism == null) {
+            return "on";
+         }
+         return pacifism.isPvpEnabled(player.getUniqueId()) ? "on" : "off";
+      }
+
+      if (params.equalsIgnoreCase("pvp_fancy") || params.equalsIgnoreCase("status_pvp_fancy")) {
+         PacifismService pacifism = PacifismService.getInstance();
+         if (pacifism == null) {
+            return "&a&lON";
+         }
+         return pacifism.isPvpEnabled(player.getUniqueId()) ? "&a&lON" : "&c&lOFF";
+      }
+
+      if (params.equalsIgnoreCase("combat") || params.equalsIgnoreCase("in_combat")) {
+         if (!player.isOnline() || player.getPlayer() == null) {
+            return "false";
+         }
+         return CombatTags.isInCombat(player.getPlayer()) ? "true" : "false";
+      }
+
+      if (params.equalsIgnoreCase("combat_time")) {
+         if (!player.isOnline() || player.getPlayer() == null) {
+            return "0";
+         }
+         return String.valueOf(CombatTags.getSecondsLeft(player.getPlayer()));
       }
 
       if (params.equalsIgnoreCase("credits")) {
