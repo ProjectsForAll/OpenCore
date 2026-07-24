@@ -72,6 +72,7 @@ import gg.drak.opendonut.progression.ProgressionBootstrap;
 import gg.drak.opendonut.recipes.RecipesBootstrap;
 import gg.drak.opendonut.serversettings.ServerSettingsBootstrap;
 import gg.drak.opendonut.stream.StreamBootstrap;
+import gg.drak.opendonut.afk.AfkBootstrap;
 import gg.drak.opendonut.playtime.PlaytimeBootstrap;
 import gg.drak.opendonut.pacifism.PacifismBootstrap;
 import gg.drak.opendonut.withertoggle.WitherToggleBootstrap;
@@ -678,11 +679,21 @@ public final class DonutSMPCore extends JavaPlugin {
       if (this.isFeatureEnabled("features.afk-zones-enabled")) {
          o0Ko0Ko0K var13 = new o0Ko0Ko0K();
          this.getCommand("afkzone").setExecutor(var13);
-         this.getCommand("afk").setExecutor(new oOKKo0oOK());
+         oOKKo0oOK afkZonesGui = new oOKKo0oOK();
+         // /afk is the status toggle when features.afk-enabled; zones GUI moves to /afkzones.
+         if (!this.isFeatureEnabled("features.afk-enabled")) {
+            this.getCommand("afk").setExecutor(afkZonesGui);
+         }
+         if (this.getCommand("afkzones") != null) {
+            this.getCommand("afkzones").setExecutor(afkZonesGui);
+         }
          this.getServer().getPluginManager().registerEvents(new oOo0o0o0oOK(), this);
          oOKoOoOK.getInstance().runLater(() -> o0oOKo0oOK.getInstance().load(), 1L);
       } else {
-         this.unregisterCommand("afk", "afkzone", "afkzonewand");
+         this.unregisterCommand("afkzone", "afkzonewand", "afkzones");
+         if (!this.isFeatureEnabled("features.afk-enabled")) {
+            this.unregisterCommand("afk");
+         }
       }
 
       new KoOoOKoOoOK(legacy());
@@ -1609,6 +1620,7 @@ public final class DonutSMPCore extends JavaPlugin {
       DisplayBootstrap.register(this);
       CreditsBootstrap.register(this);
       KarmaBootstrap.register(this);
+      AfkBootstrap.register(this);
       StreamBootstrap.register(this);
       PlaytimeBootstrap.register(this);
       WitherToggleBootstrap.register(this);

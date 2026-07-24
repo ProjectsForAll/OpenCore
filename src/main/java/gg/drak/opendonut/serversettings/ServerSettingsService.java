@@ -3,6 +3,7 @@ package gg.drak.opendonut.serversettings;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
 import gg.drak.opendonut.collections.CollectionsService;
+import gg.drak.opendonut.afk.AfkBootstrap;
 import gg.drak.opendonut.karma.KarmaBootstrap;
 import gg.drak.opendonut.pacifism.PacifismBootstrap;
 import gg.drak.opendonut.progression.ProgressionBootstrap;
@@ -67,6 +68,8 @@ public final class ServerSettingsService {
             RecipesBootstrap.register(this.plugin);
          } else if ("features.karma-enabled".equals(path)) {
             KarmaBootstrap.register(this.plugin);
+         } else if ("features.afk-enabled".equals(path)) {
+            AfkBootstrap.register(this.plugin);
          } else if ("features.pacifism-enabled".equals(path)) {
             PacifismBootstrap.register(this.plugin);
          }

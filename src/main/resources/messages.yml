@@ -240,6 +240,13 @@ afk:
   actionbar-countdown: "#AAAAAANext shard in #A503FC%seconds%s"
   reward-message: "#A503FC+1 Shard #AAAAAA(AFK Reward)"
 
+afk-status:
+  enabled: "#AAAAAAYou are now #FFE600AFK#AAAAAA."
+  disabled: "#AAAAAAYou are no longer #00FC88AFK#AAAAAA."
+  auto-enabled: "#AAAAAAYou are now #FFE600AFK #AAAAAA(idle)."
+  disabled-feature: "#FF5555AFK is currently disabled."
+  players-only: "#FF5555Only players can use /afk."
+
 afkzone:
   no-permission: "&cNo permission!"
   created-success: "&aAFK Zone created successfully!"

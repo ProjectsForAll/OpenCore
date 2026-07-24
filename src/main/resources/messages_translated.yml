@@ -126,6 +126,13 @@ afk:
   actionbar-countdown: "#AAAAAANext fragmento en #A503FC%seconds%s"
   reward-message: "#A503FC+1 fragmento #AAAAAA (recompensa AFK)"
 
+afk-status:
+  enabled: "#AAAAAAAhora estás #FFE600AFK#AAAAAA."
+  disabled: "#AAAAAAYa no estás #00FC88AFK#AAAAAA."
+  auto-enabled: "#AAAAAAAhora estás #FFE600AFK #AAAAAA(inactivo)."
+  disabled-feature: "#FF5555AFK está desactivado actualmente."
+  players-only: "#FF5555Solo los jugadores pueden usar /afk."
+
 afkzone:
   no-permission: "&c¡Sin permiso!"
   created-success: "&a¡Zona AFK creada exitosamente!"

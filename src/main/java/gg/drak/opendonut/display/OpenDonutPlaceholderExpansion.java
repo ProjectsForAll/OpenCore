@@ -1,6 +1,8 @@
 package gg.drak.opendonut.display;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.afk.AfkFormat;
+import gg.drak.opendonut.afk.AfkService;
 import gg.drak.opendonut.credits.CreditsManager;
 import gg.drak.opendonut.combat.CombatTags;
 import gg.drak.opendonut.karma.KarmaService;
@@ -99,6 +101,30 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
             return "0";
          }
          return karma.format(karma.getKarma(player));
+      }
+
+      if (params.equalsIgnoreCase("afk_time")) {
+         AfkService afk = AfkService.getInstance();
+         if (afk == null) {
+            return "0s";
+         }
+         return AfkFormat.formatMillis(afk.getAfkTimeMs(player));
+      }
+
+      if (params.equalsIgnoreCase("real_playtime")) {
+         AfkService afk = AfkService.getInstance();
+         if (afk == null) {
+            return "0s";
+         }
+         return AfkFormat.formatMillis(afk.getRealPlaytimeMs(player));
+      }
+
+      if (params.equalsIgnoreCase("afk")) {
+         AfkService afk = AfkService.getInstance();
+         if (afk == null || !player.isOnline()) {
+            return "false";
+         }
+         return afk.isAfk(player.getUniqueId()) ? "true" : "false";
       }
 
       if (params.equalsIgnoreCase("star_emoji")) {

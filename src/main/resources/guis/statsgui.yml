@@ -58,3 +58,13 @@ items:
     material: NETHER_STAR
     slot: 22
     name: '#00FC88ᴋᴀʀᴍᴀ'
+
+  afk_time:
+    material: RED_BED
+    slot: 23
+    name: '#00FC88ᴀꜰᴋ ᴛɪᴍᴇ'
+
+  real_playtime:
+    material: CLOCK
+    slot: 24
+    name: '#00FC88ʀᴇᴀʟ ᴘʟᴀʏᴛɪᴍᴇ'

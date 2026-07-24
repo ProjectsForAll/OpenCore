@@ -58,7 +58,7 @@ items:
       - '#FFFFFFYou can earn shards by sitting idle, then'
       - '#FFFFFFbuy things like spawners, keys, and more.'
       - ''
-      - '#38C1FCCommand: #FFFFFF/afk'
+      - '#38C1FCCommand: #FFFFFF/afkzones'
       - '#AAAAAAWorth: #00FF00$50'
 
   settings:
