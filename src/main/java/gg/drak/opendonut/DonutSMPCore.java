@@ -81,6 +81,9 @@ import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
 import gg.drak.opendonut.leaderboards.LeaderboardRankManager;
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListenerCommon;
+import gg.drak.opendonut.packet.PluginGuardedPacketListener;
 import gg.drak.opendonut.msg.MsgCommand;
 import gg.drak.opendonut.msg.MsgManager;
 import gg.drak.opendonut.lobby.DoubleJumpListener;
@@ -278,6 +281,7 @@ public final class DonutSMPCore extends JavaPlugin {
    private o0oOKoOo0K billfordNPCManager;
    private o0Ko0KoOK respawnRTPPool;
    private boolean economyFeaturesInitialized = false;
+   private final List<PacketListenerCommon> packetListeners = new ArrayList<>();
 
    public DonutSMPCore() {
    }
@@ -1495,16 +1499,16 @@ public final class DonutSMPCore extends JavaPlugin {
       } catch (Throwable var11) {
       }
 
-      PacketEvents.getAPI().getEventManager().registerListener(new oOKKKoOK());
-      PacketEvents.getAPI().getEventManager().registerListener(new oOo0KoOoOK(this));
-      PacketEvents.getAPI().getEventManager().registerListener(new o0o0oOKoOoOK());
+      this.registerPacketListener(new oOKKKoOK());
+      this.registerPacketListener(new oOo0KoOoOK(this));
+      this.registerPacketListener(new o0o0oOKoOoOK());
       if (this.isFeatureEnabled("features.worth-enabled")) {
-         PacketEvents.getAPI().getEventManager().registerListener(new oOo0KKoOoOK());
+         this.registerPacketListener(new oOo0KKoOoOK());
          this.getServer().getPluginManager().registerEvents(new KKo0oOo0K(), this);
       }
 
-      PacketEvents.getAPI().getEventManager().registerListener(new oOo0o0K());
-      PacketEvents.getAPI().getEventManager().registerListener(new Ko0oOo0K());
+      this.registerPacketListener(new oOo0o0K());
+      this.registerPacketListener(new Ko0oOo0K());
       if (this.getConfig().getBoolean("anti-health-indicator.enabled", true)) {
          this.antiHealthIndicator = new o0o0oOo0oOK(legacy());
       }
@@ -1838,7 +1842,42 @@ public final class DonutSMPCore extends JavaPlugin {
       }
    }
 
+   private void registerPacketListener(PacketListenerAbstract listener) {
+      PacketListenerCommon guarded = new PluginGuardedPacketListener(this, listener);
+      PacketListenerCommon registered = PacketEvents.getAPI().getEventManager().registerListener(guarded);
+      this.packetListeners.add(registered != null ? registered : guarded);
+   }
+
+   private void unregisterPacketListeners() {
+      try {
+         if (PacketEvents.getAPI() == null) {
+            this.packetListeners.clear();
+            return;
+         }
+
+         for (PacketListenerCommon listener : this.packetListeners) {
+            try {
+               PacketEvents.getAPI().getEventManager().unregisterListener(listener);
+            } catch (Throwable ignored) {
+            }
+         }
+      } catch (Throwable ignored) {
+      } finally {
+         this.packetListeners.clear();
+      }
+   }
+
    public void onDisable() {
+      // Unregister before closing the classloader JAR so PacketEvents cannot call into a closed ZipFile.
+      this.unregisterPacketListeners();
+      if (this.antiHealthIndicator != null) {
+         try {
+            this.antiHealthIndicator.shutdown();
+         } catch (Throwable ignored) {
+         }
+         this.antiHealthIndicator = null;
+      }
+
       try {
          if (this.inventoryBackupService != null) {
             this.inventoryBackupService.shutdown();
@@ -1966,13 +2005,6 @@ public final class DonutSMPCore extends JavaPlugin {
          try {
             this.leaderboardHologramManager.shutdown();
          } catch (Exception var7) {
-         }
-      }
-
-      if (this.antiHealthIndicator != null) {
-         try {
-            this.antiHealthIndicator.shutdown();
-         } catch (Exception var6) {
          }
       }
 
