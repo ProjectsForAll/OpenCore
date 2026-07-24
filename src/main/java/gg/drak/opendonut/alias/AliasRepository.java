@@ -30,9 +30,10 @@ public final class AliasRepository {
             + "exact_match TINYINT NOT NULL DEFAULT 0"
             + ")"
       );
-      this.execute("ALTER TABLE donut_custom_aliases ADD COLUMN requires_perm TINYINT NOT NULL DEFAULT 0");
-      this.execute("ALTER TABLE donut_custom_aliases ADD COLUMN tab_complete TINYINT NOT NULL DEFAULT 1");
-      this.execute("ALTER TABLE donut_custom_aliases ADD COLUMN exact_match TINYINT NOT NULL DEFAULT 0");
+      // Migrations for DBs created before these columns existed in CREATE TABLE.
+      this.addColumnIfMissing("donut_custom_aliases", "requires_perm", "TINYINT NOT NULL DEFAULT 0");
+      this.addColumnIfMissing("donut_custom_aliases", "tab_complete", "TINYINT NOT NULL DEFAULT 1");
+      this.addColumnIfMissing("donut_custom_aliases", "exact_match", "TINYINT NOT NULL DEFAULT 0");
       this.execute(
          "CREATE TABLE IF NOT EXISTS donut_custom_alias_commands ("
             + "alias_name VARCHAR(64) NOT NULL,"
@@ -51,8 +52,46 @@ public final class AliasRepository {
       ) {
          statement.executeUpdate();
       } catch (SQLException exception) {
+         if (isDuplicateColumn(exception)) {
+            return;
+         }
          DonutSMPCore.getInstance().getLogger().severe("[Aliases] Failed to create table: " + exception.getMessage());
       }
+   }
+
+   private void addColumnIfMissing(String table, String column, String definition) {
+      if (this.columnExists(table, column)) {
+         return;
+      }
+      this.execute("ALTER TABLE " + table + " ADD COLUMN " + column + " " + definition);
+   }
+
+   private boolean columnExists(String table, String column) {
+      String sql = o0KoOo0o0K.isMySql()
+         ? "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ? LIMIT 1"
+         : "SELECT 1 FROM pragma_table_info(?) WHERE name = ? LIMIT 1";
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         statement.setString(1, table);
+         statement.setString(2, column);
+         try (ResultSet result = statement.executeQuery()) {
+            return result.next();
+         }
+      } catch (SQLException exception) {
+         // Fall through to ADD COLUMN; duplicate errors are ignored by execute().
+         return false;
+      }
+   }
+
+   private static boolean isDuplicateColumn(SQLException exception) {
+      String message = exception.getMessage();
+      if (message == null) {
+         return false;
+      }
+      String lower = message.toLowerCase(Locale.ROOT);
+      return lower.contains("duplicate column") || lower.contains("already exists");
    }
 
    public Map<String, CustomAlias> loadAll() {
