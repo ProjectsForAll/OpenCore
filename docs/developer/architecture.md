@@ -4,7 +4,7 @@
 
 | Jar | Main class | Role |
 |-----|------------|------|
-| OpenDonut-Libs | `gg.drak.opendonut.core.OpenDonutLibsPlugin` | Shaded HikariCP, Jedis, Mongo driver, SQLite JDBC, Gson, FoliaLib helpers, etc. Loads at `STARTUP`. |
+| OpenDonut-Libs | `gg.drak.opendonut.core.OpenDonutLibsPlugin` | Declares Maven libs via Spigot `libraries:` (HikariCP, Jedis, Mongo, SQLite JDBC, Gson, …); vendors FoliaLib/SignGUI/FastBoard/ConfigUpdater. Loads at `STARTUP`. |
 | OpenDonut | `gg.drak.opendonut.DonutSMPCore` | Gameplay, commands, GUIs, feature bootstraps |
 
 Hard external dependency: **packetevents**.
@@ -42,4 +42,4 @@ Player action
 
 ## Folia
 
-`folia-supported: true` on both plugin descriptors. Prefer region-safe scheduling helpers from the libs shade when adding new async work.
+`folia-supported: true` on both plugin descriptors. Prefer region-safe scheduling helpers from OpenDonut-Libs (FoliaLib) when adding new async work.

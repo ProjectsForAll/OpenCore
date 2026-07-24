@@ -6,6 +6,15 @@ author: MS STUDIOS
 folia-supported: true
 depend: [BukkitOfUtils, OpenDonut-Libs, packetevents]
 softdepend: [Vault, Essentials, PlaceholderAPI, LuckPerms, FastAsyncWorldEdit, WorldGuard, ProtocolLib, ProtocolSupport, ViaVersion, ViaBackwards, ViaRewind, Geyser-Spigot, AxGraves]
+# Same GAVs as OpenDonut-Libs — Spigot caches jars under libraries/; each plugin needs them on its classpath.
+libraries:
+  - com.zaxxer:HikariCP:4.0.3
+  - redis.clients:jedis:5.2.0
+  - org.mongodb:mongodb-driver-sync:4.11.1
+  - org.xerial:sqlite-jdbc:3.45.1.0
+  - com.google.code.gson:gson:2.10.1
+  - org.apache.commons:commons-pool2:2.12.0
+  - org.json:json:20240303
 commands:
   rtp:
     description: Random teleport command

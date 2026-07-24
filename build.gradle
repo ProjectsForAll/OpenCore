@@ -49,9 +49,16 @@ def skidoWarmupOverrides = [
     'skido/oOoOoOoOo0K.class',
 ]
 
-configurations {
-    shaded
-}
+// Maven GAVs downloaded at runtime by Spigot/Paper via plugin.yml `libraries:` (never shaded).
+def spigotLibraries = [
+    'com.zaxxer:HikariCP:4.0.3',
+    'redis.clients:jedis:5.2.0',
+    'org.mongodb:mongodb-driver-sync:4.11.1',
+    'org.xerial:sqlite-jdbc:3.45.1.0',
+    'com.google.code.gson:gson:2.10.1',
+    'org.apache.commons:commons-pool2:2.12.0',
+    'org.json:json:20240303',
+]
 
 dependencies {
     compileOnly 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
@@ -68,28 +75,30 @@ dependencies {
     // BukkitOfUtils (BOU) is provided by a separate server plugin — never shade or ship it.
     compileOnly 'gg.drak:BukkitOfUtils:1.19.0'
 
-    shaded 'com.zaxxer:HikariCP:4.0.3'
-    shaded 'redis.clients:jedis:5.2.0'
-    shaded 'org.mongodb:mongodb-driver-sync:4.11.1'
-    shaded 'org.xerial:sqlite-jdbc:3.45.1.0'
-    shaded 'com.google.code.gson:gson:2.10.1'
-    shaded 'org.apache.commons:commons-pool2:2.12.0'
-    shaded 'org.json:json:20240303'
+    // Runtime libs are loaded by Spigot's library downloader — compileOnly only.
+    spigotLibraries.each { compileOnly it }
     // FastBoard is vendored from MrMicky-FR/FastBoard PR #85 for Paper/Minecraft 26.2 support.
 }
 
-def configureLibRelocations = { task ->
+/**
+ * Remap fromjar-bundled Maven lib packages to their original coordinates so bytecode
+ * resolves against Spigot-downloaded jars (not relocated shade packages).
+ */
+def configureDownloadableLibRelocations = { task ->
+    task.relocate 'org.mz.donutsmpcore.libs.hikari', 'com.zaxxer.hikari'
+    task.relocate 'org.mz.donutsmpcore.libs.jedis', 'redis.clients.jedis'
+    task.relocate 'org.mz.donutsmpcore.libs.mongodb', 'com.mongodb'
+    task.relocate 'org.mz.donutsmpcore.libs.bson', 'org.bson'
+    task.relocate 'org.mz.donutsmpcore.libs.pool2', 'org.apache.commons.pool2'
     task.relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
     task.relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
-    task.relocate 'org.mz.donutsmpcore.libs', 'gg.drak.opendonut.libs'
-    task.relocate 'com.google.gson', 'gg.drak.opendonut.libs.gson'
-    task.relocate 'com.zaxxer.hikari', 'gg.drak.opendonut.libs.hikari'
-    task.relocate 'redis.clients.jedis', 'gg.drak.opendonut.libs.jedis'
-    task.relocate 'org.mongodb', 'gg.drak.opendonut.libs.mongodb'
-    task.relocate 'com.mongodb', 'gg.drak.opendonut.libs.mongodb'
-    task.relocate 'org.bson', 'gg.drak.opendonut.libs.bson'
-    task.relocate 'org.apache.commons.pool2', 'gg.drak.opendonut.libs.pool2'
-    task.relocate 'org.json', 'gg.drak.opendonut.libs.json'
+}
+
+/** Vendored helpers that still ship inside OpenDonut-Libs (not on Maven Central via libraries:). */
+def configureVendoredLibRelocations = { task ->
+    task.relocate 'org.mz.donutsmpcore.libs.folialib', 'gg.drak.opendonut.libs.folialib'
+    task.relocate 'org.mz.donutsmpcore.libs.signgui', 'gg.drak.opendonut.libs.signgui'
+    task.relocate 'org.mz.donutsmpcore.libs.fastboard', 'gg.drak.opendonut.libs.fastboard'
     task.relocate 'fr.mrmicky.fastboard', 'gg.drak.opendonut.libs.fastboard'
     task.relocate 'de.rapha149.signgui', 'gg.drak.opendonut.libs.signgui'
     task.relocate 'com.tcoded.folialib', 'gg.drak.opendonut.libs.folialib'
@@ -145,21 +154,32 @@ def runtimeJarFile = {
     return patched.exists() ? patched : shadedRuntimeJar
 }
 
-// Compile classpath only needs relocated APIs/signatures — use the unpatched jar so this
-// can run in parallel with patchTeleportWarmupJar.
+// Compile classpath for skido / FoliaLib signatures — use the unpatched jar so this
+// can run in parallel with patchTeleportWarmupJar. Downloadable Maven libs are compileOnly.
 tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { compileRelocatedRuntimeTask ->
     archiveClassifier.set('compile-relocated')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 
     if (shadedRuntimeJar.exists()) {
         from(zipTree(shadedRuntimeJar)) {
-            include 'org/mz/donutsmpcore/libs/**'
             include 'skido/**'
+            include 'org/mz/donutsmpcore/libs/folialib/**'
+            include 'org/mz/donutsmpcore/libs/signgui/**'
+            include 'com/tcoded/folialib/**'
+            include 'de/rapha149/signgui/**'
+            // Do not ship fromjar copies of Maven libs — compileOnly + Spigot libraries: provide them.
+            exclude 'org/mz/donutsmpcore/libs/hikari/**'
+            exclude 'org/mz/donutsmpcore/libs/jedis/**'
+            exclude 'org/mz/donutsmpcore/libs/mongodb/**'
+            exclude 'org/mz/donutsmpcore/libs/bson/**'
+            exclude 'org/mz/donutsmpcore/libs/pool2/**'
             exclude 'org/mz/donutsmpcore/libs/packetevents/**'
             exclude 'org/mz/donutsmpcore/libs/fastboard/**'
             skidoWarmupOverrides.each { exclude it }
         }
-        configureLibRelocations(compileRelocatedRuntimeTask)
+        // Rewrite skido PE/lib refs to external / Spigot-downloaded packages; keep FoliaLib vendored.
+        configureDownloadableLibRelocations(compileRelocatedRuntimeTask)
+        configureVendoredLibRelocations(compileRelocatedRuntimeTask)
     }
 }
 
@@ -185,10 +205,11 @@ tasks.named('jar') {
     enabled = false
 }
 
+// Thin libs plugin jar: vendored helpers only. Maven deps come from plugin.yml libraries:.
 tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { libsJarTask ->
     archiveClassifier.set('libs')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    configurations = [project.configurations.shaded]
+    configurations = []
     from(sourceSets.libsPlugin.output)
     from(sourceSets.main.output) {
         include 'fr/mrmicky/fastboard/**'
@@ -196,16 +217,15 @@ tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.Shado
 
     if (shadedRuntimeJar.exists()) {
         from(zipTree(shadedRuntimeJar)) {
-            include 'org/mz/donutsmpcore/libs/**'
+            include 'org/mz/donutsmpcore/libs/folialib/**'
+            include 'org/mz/donutsmpcore/libs/signgui/**'
             include 'de/rapha149/signgui/**'
             include 'com/tcoded/folialib/**'
             include 'com/tchristofferson/configupdater/**'
-            exclude 'org/mz/donutsmpcore/libs/packetevents/**'
-            exclude 'org/mz/donutsmpcore/libs/fastboard/**'
         }
     }
 
-    configureLibRelocations(libsJarTask)
+    configureVendoredLibRelocations(libsJarTask)
 }
 
 shadowJar {
@@ -243,9 +263,12 @@ shadowJar {
         }
     }
 
-    // Legacy runtime classes reference bundled PE packages — point them at the external plugin API.
-    relocate 'org.mz.donutsmpcore.libs.packetevents.api', 'com.github.retrooper.packetevents'
-    relocate 'org.mz.donutsmpcore.libs.packetevents.impl', 'io.github.retrooper.packetevents'
+    // Point fromjar-shaded Maven libs / PE at Spigot-downloaded or external originals first.
+    configureDownloadableLibRelocations(delegate)
+    // Vendored helpers remain under gg.drak.opendonut.libs.* in OpenDonut-Libs.
+    relocate 'org.mz.donutsmpcore.libs.folialib', 'gg.drak.opendonut.libs.folialib'
+    relocate 'org.mz.donutsmpcore.libs.signgui', 'gg.drak.opendonut.libs.signgui'
+    relocate 'org.mz.donutsmpcore.libs.fastboard', 'gg.drak.opendonut.libs.fastboard'
     relocate 'org.mz.donutsmpcore', 'gg.drak.opendonut'
     // ConfigUpdater lives in OpenDonut-Libs under the relocated package; rewrite skido refs to match.
     relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'

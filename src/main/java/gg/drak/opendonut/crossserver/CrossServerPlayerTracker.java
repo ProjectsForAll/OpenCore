@@ -13,8 +13,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import gg.drak.opendonut.libs.jedis.Jedis;
-import gg.drak.opendonut.libs.jedis.JedisPubSub;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPubSub;
 import skido.KoOo0KKoOK;
 import skido.oOKoOoOK;
 

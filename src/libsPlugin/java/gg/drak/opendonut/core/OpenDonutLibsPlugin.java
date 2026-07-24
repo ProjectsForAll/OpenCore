@@ -3,8 +3,9 @@ package gg.drak.opendonut.core;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Core library plugin for OpenDonut. Holds shaded third-party dependencies so the
- * main plugin jar stays slim and Paper can load this module first via {@code depend}.
+ * Core library plugin for OpenDonut. Declares Maven dependencies via Spigot's
+ * {@code libraries:} loader and ships a few vendored helpers (FoliaLib, SignGUI,
+ * FastBoard, ConfigUpdater) that are not downloaded that way.
  */
 public final class OpenDonutLibsPlugin extends JavaPlugin {
    private static OpenDonutLibsPlugin instance;

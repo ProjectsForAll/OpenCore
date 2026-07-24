@@ -3,9 +3,9 @@ package gg.drak.opendonut.crossserver;
 import java.time.Duration;
 import java.util.logging.Level;
 import gg.drak.opendonut.DonutSMPCore;
-import gg.drak.opendonut.libs.jedis.Jedis;
-import gg.drak.opendonut.libs.jedis.JedisPool;
-import gg.drak.opendonut.libs.jedis.JedisPoolConfig;
+import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
+import redis.clients.jedis.JedisPoolConfig;
 
 /**
  * Shared Jedis connection pool for cross-server pub/sub and caching features.

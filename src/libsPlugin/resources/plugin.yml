@@ -7,3 +7,12 @@ folia-supported: true
 load: STARTUP
 loadbefore: [OpenDonut]
 description: Core libraries for OpenDonut.
+# Spigot/Paper library loader (downloaded to server libraries/ folder; not shaded).
+libraries:
+  - com.zaxxer:HikariCP:4.0.3
+  - redis.clients:jedis:5.2.0
+  - org.mongodb:mongodb-driver-sync:4.11.1
+  - org.xerial:sqlite-jdbc:3.45.1.0
+  - com.google.code.gson:gson:2.10.1
+  - org.apache.commons:commons-pool2:2.12.0
+  - org.json:json:20240303

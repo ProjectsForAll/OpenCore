@@ -5,7 +5,7 @@
 | Plugin | Why |
 |--------|-----|
 | **BukkitOfUtils** | BOU framework (`BetterPlugin`, `/boup menu`, Folia-safe utils) |
-| **OpenDonut-Libs** | Shaded JDBC/Redis/Mongo/utilities; must load before OpenDonut |
+| **OpenDonut-Libs** | Spigot `libraries:` downloader for JDBC/Redis/Mongo + vendored Folia helpers; must load before OpenDonut |
 | **packetevents** | Packet features (anti-health indicator, etc.) |
 
 Declared in OpenDonut `plugin.yml` as `depend`.
@@ -37,4 +37,4 @@ From `build.gradle` (not bundled unless noted):
 - packetevents-spigot
 - BukkitOfUtils (`gg.drak:BukkitOfUtils:1.19.0`)
 
-Runtime libraries for SQL/Redis/Mongo are shaded into **OpenDonut-Libs**, not the main jar.
+Runtime libraries for SQL/Redis/Mongo are declared in `plugin.yml` `libraries:` (Spigot library downloader) on **OpenDonut-Libs** and **OpenDonut** — they are not shaded into either jar.
