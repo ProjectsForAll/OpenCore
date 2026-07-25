@@ -211,7 +211,10 @@ public final class InvSeeGuiListener implements Listener {
          event.setCancelled(true);
          return;
       }
-      if (event.getRawSlots().stream().anyMatch(slot -> slot < session.inventory().getSize() && session.isLockedSlot(slot))) {
+      if (event.getRawSlots().stream().anyMatch(slot ->
+         slot < session.inventory().getSize()
+            && (session.isLockedSlot(slot) || isSpecialSlot(slot)))) {
+         // Armor / offhand / cursor need click-swap handling, not storage sync.
          event.setCancelled(true);
          return;
       }

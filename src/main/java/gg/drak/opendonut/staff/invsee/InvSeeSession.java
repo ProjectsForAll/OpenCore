@@ -300,9 +300,6 @@ final class InvSeeSession implements InventoryHolder {
    }
 
    void handleSpecialClick(int guiSlot) {
-      if (onlineTarget == null || !onlineTarget.isOnline()) {
-         return;
-      }
       ItemStack guiItem = inventory.getItem(guiSlot);
       switch (guiSlot) {
          case SLOT_HELMET, SLOT_LEGGINGS, SLOT_CHESTPLATE, SLOT_BOOTS -> handleArmorClick(guiSlot, guiItem);
@@ -311,8 +308,14 @@ final class InvSeeSession implements InventoryHolder {
          default -> {
          }
       }
-      onlineTarget.updateInventory();
-      refreshFromTarget();
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         onlineTarget.updateInventory();
+         refreshFromTarget();
+         return;
+      }
+      // Offline: refresh armor placeholders from the GUI after cursor swaps.
+      populateArmorSlots(readArmor(), canEdit);
+      cacheFromGui();
    }
 
    void syncInventorySlot(int guiSlot) {
@@ -333,43 +336,106 @@ final class InvSeeSession implements InventoryHolder {
       if (armorIndex < 0) {
          return;
       }
-      ItemStack[] armor = onlineTarget.getInventory().getArmorContents();
-      if (isIconItem(guiItem)) {
-         ItemStack worn = armor[armorIndex];
-         ItemStack cursor = watcher.getItemOnCursor();
-         if (worn != null && !worn.getType().isAir() && (cursor == null || cursor.getType().isAir())) {
-            armor[armorIndex] = null;
-            watcher.setItemOnCursor(worn.clone());
-         } else if ((worn == null || worn.getType().isAir()) && cursor != null && !cursor.getType().isAir()) {
-            armor[armorIndex] = cursor.clone();
-            watcher.setItemOnCursor(null);
+
+      ItemStack current = null;
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         ItemStack[] wornArmor = onlineTarget.getInventory().getArmorContents();
+         if (wornArmor.length > armorIndex) {
+            current = wornArmor[armorIndex];
          }
-      } else {
-         armor[armorIndex] = cloneOrNull(guiItem);
+      } else if (!isIconItem(guiItem)) {
+         current = guiItem;
       }
-      onlineTarget.getInventory().setArmorContents(armor);
+      current = normalize(current);
+
+      ItemStack cursor = normalize(watcher.getItemOnCursor());
+      ItemStackSwap swap = swapWithCursor(current, cursor);
+      if (swap == null) {
+         return;
+      }
+
+      watcher.setItemOnCursor(swap.cursor());
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         ItemStack[] armor = onlineTarget.getInventory().getArmorContents();
+         armor[armorIndex] = swap.slot();
+         onlineTarget.getInventory().setArmorContents(armor);
+         return;
+      }
+      inventory.setItem(guiSlot, swap.slot() != null ? swap.slot().clone() : armorPlaceholder(guiSlot));
    }
 
    private void handleOffhandClick(ItemStack guiItem) {
-      ItemStack offHand = onlineTarget.getInventory().getItemInOffHand();
-      if (offHand == null || offHand.getType().isAir()) {
-         onlineTarget.getInventory().setItemInOffHand(cloneOrNull(guiItem));
+      ItemStack current;
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         current = onlineTarget.getInventory().getItemInOffHand();
+      } else {
+         current = guiItem;
+      }
+      current = normalize(current);
+
+      ItemStack cursor = normalize(watcher.getItemOnCursor());
+      ItemStackSwap swap = swapWithCursor(current, cursor);
+      if (swap == null) {
          return;
       }
-      if (guiItem == null || guiItem.getType().isAir()) {
-         onlineTarget.getInventory().setItemInOffHand(null);
+
+      watcher.setItemOnCursor(swap.cursor());
+      if (onlineTarget != null && onlineTarget.isOnline()) {
+         onlineTarget.getInventory().setItemInOffHand(cloneOrEmpty(swap.slot()));
+         return;
       }
+      inventory.setItem(SLOT_OFFHAND, cloneOrNull(swap.slot()));
    }
 
    private void handleCursorClick(ItemStack guiItem) {
-      ItemStack targetCursor = onlineTarget.getItemOnCursor();
-      if (targetCursor == null || targetCursor.getType().isAir()) {
-         onlineTarget.setItemOnCursor(cloneOrNull(guiItem));
+      if (onlineTarget == null || !onlineTarget.isOnline()) {
          return;
       }
-      if (guiItem == null || guiItem.getType().isAir()) {
-         onlineTarget.setItemOnCursor(null);
+      ItemStack current = normalize(onlineTarget.getItemOnCursor());
+      ItemStack cursor = normalize(watcher.getItemOnCursor());
+      ItemStackSwap swap = swapWithCursor(current, cursor);
+      if (swap == null) {
+         return;
       }
+      watcher.setItemOnCursor(swap.cursor());
+      onlineTarget.setItemOnCursor(cloneOrEmpty(swap.slot()));
+   }
+
+   /**
+    * Swap the watcher's cursor with a special slot (armor / offhand / target cursor).
+    * Placeholder icon items are treated as empty.
+    */
+   private static ItemStackSwap swapWithCursor(ItemStack slotItem, ItemStack cursorItem) {
+      if (slotItem == null && cursorItem == null) {
+         return null;
+      }
+      if (slotItem != null && cursorItem == null) {
+         return new ItemStackSwap(null, slotItem.clone());
+      }
+      if (slotItem == null) {
+         return new ItemStackSwap(cursorItem.clone(), null);
+      }
+      return new ItemStackSwap(cursorItem.clone(), slotItem.clone());
+   }
+
+   private ItemStack armorPlaceholder(int guiSlot) {
+      return switch (guiSlot) {
+         case SLOT_HELMET -> iconItem(Material.CHAINMAIL_HELMET);
+         case SLOT_LEGGINGS -> iconItem(Material.CHAINMAIL_LEGGINGS);
+         case SLOT_CHESTPLATE -> iconItem(Material.CHAINMAIL_CHESTPLATE);
+         case SLOT_BOOTS -> iconItem(Material.CHAINMAIL_BOOTS);
+         default -> null;
+      };
+   }
+
+   private static ItemStack normalize(ItemStack item) {
+      if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
+         return null;
+      }
+      return item;
+   }
+
+   private record ItemStackSwap(ItemStack slot, ItemStack cursor) {
    }
 
    private ItemStack targetItemForGuiSlot(int guiSlot) {
