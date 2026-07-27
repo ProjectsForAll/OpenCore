@@ -6,6 +6,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,6 +21,8 @@ import skido.o0oOKKoOoOK;
 
 /**
  * Prevents the obfuscated config updater from overwriting user-defined sections in config.yml.
+ * Also repairs unparsable on-disk YAML (e.g. unescaped apostrophes in GUI lore) from jar defaults
+ * so a single bad file cannot disable OpenDonut during enable.
  */
 public final class ConfigProtection {
    private static final String CONFIG_FILE = "config.yml";
@@ -34,11 +38,90 @@ public final class ConfigProtection {
    public static void protectAndUpdateConfigs(JavaPlugin plugin, Runnable updateAction) {
       registerProtectedSections(plugin);
       Map<String, Object> savedSections = readProtectedSections(plugin);
+      repairInvalidYamlFiles(plugin);
 
-      updateAction.run();
+      try {
+         updateAction.run();
+      } catch (Throwable updateFailure) {
+         // One corrupt GUI/config YAML (e.g. unescaped apostrophe) must not disable the whole plugin.
+         plugin.getLogger().log(
+            Level.SEVERE,
+            "[Config] Config update failed — continuing with existing files. Fix invalid YAML under "
+               + plugin.getDataFolder().getPath()
+               + " then restart.",
+            updateFailure
+         );
+      }
 
-      restoreProtectedSections(plugin, savedSections);
-      plugin.reloadConfig();
+      try {
+         restoreProtectedSections(plugin, savedSections);
+         plugin.reloadConfig();
+      } catch (Throwable restoreFailure) {
+         plugin.getLogger().log(
+            Level.SEVERE,
+            "[Config] Failed to restore protected config.yml sections after update.",
+            restoreFailure
+         );
+      }
+   }
+
+   /**
+    * Replace unparsable data-folder YAML with the jar default when available.
+    * Broken originals are kept beside the file as {@code *.invalid.yml}.
+    */
+   private static void repairInvalidYamlFiles(JavaPlugin plugin) {
+      File dataFolder = plugin.getDataFolder();
+      if (!dataFolder.isDirectory()) {
+         return;
+      }
+
+      repairIfInvalid(plugin, new File(dataFolder, CONFIG_FILE), CONFIG_FILE);
+      File guisFolder = new File(dataFolder, "guis");
+      if (!guisFolder.isDirectory()) {
+         return;
+      }
+
+      File[] guiFiles = guisFolder.listFiles((dir, name) -> name.endsWith(".yml"));
+      if (guiFiles == null) {
+         return;
+      }
+      for (File guiFile : guiFiles) {
+         repairIfInvalid(plugin, guiFile, "guis/" + guiFile.getName());
+      }
+   }
+
+   private static void repairIfInvalid(JavaPlugin plugin, File file, String resourcePath) {
+      if (!file.isFile()) {
+         return;
+      }
+      try {
+         new YamlConfiguration().load(file);
+         return;
+      } catch (IOException | InvalidConfigurationException ignored) {
+         // fall through to restore
+      }
+
+      try (InputStream stream = plugin.getResource(resourcePath)) {
+         if (stream == null) {
+            plugin.getLogger().severe(
+               "[Config] Invalid YAML " + file.getPath() + " and no jar default for " + resourcePath
+            );
+            return;
+         }
+         File backup = new File(file.getParentFile(), file.getName() + ".invalid.yml");
+         Files.move(file.toPath(), backup.toPath(), StandardCopyOption.REPLACE_EXISTING);
+         Files.copy(stream, file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+         new YamlConfiguration().load(file);
+         plugin.getLogger().warning(
+            "[Config] Restored invalid " + resourcePath + " from jar defaults (backup: " + backup.getName() + ")"
+         );
+      } catch (IOException | InvalidConfigurationException restoreFailure) {
+         plugin.getLogger().log(
+            Level.SEVERE,
+            "[Config] Failed to restore " + resourcePath + " from jar defaults.",
+            restoreFailure
+         );
+      }
    }
 
    private static void registerProtectedSections(JavaPlugin plugin) {
