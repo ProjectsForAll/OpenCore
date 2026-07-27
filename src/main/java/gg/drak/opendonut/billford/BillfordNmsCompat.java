@@ -10,16 +10,24 @@ import java.lang.reflect.Modifier;
  * declared fields and the built-in entity-type registry.
  */
 public final class BillfordNmsCompat {
+   /**
+    * Bridge field used when EntityType.PLAYER is registry-only. Billford still
+    * calls {@code Field.get(null)} after {@link #resolveField}, so this must be
+    * a real public static field.
+    */
+   public static Object PLAYER_ENTITY_TYPE;
+
    private BillfordNmsCompat() {
    }
 
    /**
-    * Drop-in replacement for {@code Class.getField(name).get(null)}.
+    * Drop-in replacement for {@code Class.getField(name)} that also finds
+    * declared/static fields and synthesizes a bridge field for registry-only
+    * EntityType.PLAYER values.
     */
-   public static Object getStatic(Class<?> type, String name) throws Exception {
+   public static Field resolveField(Class<?> type, String name) throws Exception {
       try {
-         Field field = type.getField(name);
-         return field.get(null);
+         return type.getField(name);
       } catch (NoSuchFieldException ignored) {
          // continue
       }
@@ -27,27 +35,36 @@ public final class BillfordNmsCompat {
       try {
          Field field = type.getDeclaredField(name);
          field.setAccessible(true);
-         return field.get(null);
+         return field;
       } catch (NoSuchFieldException ignored) {
          // continue
       }
 
-      Object fromScan = scanStaticField(type, name);
-      if (fromScan != null) {
-         return fromScan;
+      Field scanned = scanStaticFieldHandle(type, name);
+      if (scanned != null) {
+         return scanned;
       }
 
       if ("PLAYER".equals(name) && "net.minecraft.world.entity.EntityType".equals(type.getName())) {
          Object fromRegistry = resolvePlayerEntityType(type);
          if (fromRegistry != null) {
-            return fromRegistry;
+            PLAYER_ENTITY_TYPE = fromRegistry;
+            return BillfordNmsCompat.class.getField("PLAYER_ENTITY_TYPE");
          }
       }
 
       throw new NoSuchFieldException(type.getName() + "." + name);
    }
 
-   private static Object scanStaticField(Class<?> type, String name) throws IllegalAccessException {
+   /**
+    * Drop-in replacement for {@code Class.getField(name).get(null)}.
+    */
+   public static Object getStatic(Class<?> type, String name) throws Exception {
+      Field field = resolveField(type, name);
+      return field.get(null);
+   }
+
+   private static Field scanStaticFieldHandle(Class<?> type, String name) {
       for (Field field : type.getDeclaredFields()) {
          if (!Modifier.isStatic(field.getModifiers())) {
             continue;
@@ -56,10 +73,7 @@ public final class BillfordNmsCompat {
             continue;
          }
          field.setAccessible(true);
-         Object value = field.get(null);
-         if (value != null) {
-            return value;
-         }
+         return field;
       }
       return null;
    }
@@ -140,7 +154,6 @@ public final class BillfordNmsCompat {
          }
       }
 
-      // ResourceKey-based lookup
       try {
          Class<?> resourceKey = Class.forName("net.minecraft.resources.ResourceKey");
          Class<?> registries = Class.forName("net.minecraft.core.registries.Registries");
@@ -149,7 +162,6 @@ public final class BillfordNmsCompat {
             return null;
          }
          Object registryKey = entityTypeKey.get(null);
-         // Registries.ENTITY_TYPE is itself a ResourceKey<Registry<EntityType<?>>>.
          Method createTyped = null;
          for (Method method : resourceKey.getMethods()) {
             if (!"create".equals(method.getName()) || method.getParameterCount() != 2) {
