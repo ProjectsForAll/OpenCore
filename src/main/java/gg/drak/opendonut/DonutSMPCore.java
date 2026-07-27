@@ -1529,10 +1529,17 @@ public final class DonutSMPCore extends BetterPlugin {
       this.borderBridgeManager = new o0Ko0KoOoOK(legacy());
       this.borderBridgeManager.register();
       if (this.getConfig().getBoolean("billford-npc.enabled", true)) {
-         this.billfordNPCManager = new o0oOKoOo0K(legacy());
-         this.billfordNPCManager.start();
-         KKKoOoOK.getInstance().registerCommand("spawnbillfordnpc", new oOKoOKKoOK(K.SPAWN, this.billfordNPCManager));
-         KKKoOoOK.getInstance().registerCommand("removebillfordnpc", new oOKoOKKoOK(K.REMOVE, this.billfordNPCManager));
+         try {
+            this.billfordNPCManager = new o0oOKoOo0K(legacy());
+            this.billfordNPCManager.start();
+            KKKoOoOK.getInstance().registerCommand("spawnbillfordnpc", new oOKoOKKoOK(K.SPAWN, this.billfordNPCManager));
+            KKKoOoOK.getInstance().registerCommand("removebillfordnpc", new oOKoOKKoOK(K.REMOVE, this.billfordNPCManager));
+         } catch (Throwable billfordFailure) {
+            this.billfordNPCManager = null;
+            this.getLogger().severe("[BillfordNPC] Failed to start — continuing without Billford NPC.");
+            this.getLogger().severe("[BillfordNPC] " + billfordFailure);
+            billfordFailure.printStackTrace();
+         }
       }
 
       this.getServer().getPluginManager().registerEvents(new o0KoOo0K(), this);

@@ -21,6 +21,9 @@ import org.objectweb.asm.Opcodes;
  *   aload nullLocal
  *   Field.get(null) -> value
  * </pre>
+ *
+ * <p>Must recompute stack map frames: the rewrite changes locals from {@code Field} to
+ * {@code Object}, and stale frames cause {@link VerifyError} (disabling OpenDonut).
  */
 public final class BillfordClassPatcher {
    private static final String TARGET = "skido/o0KKKoOoOK.class";
@@ -39,9 +42,16 @@ public final class BillfordClassPatcher {
 
    private static byte[] patchClass(byte[] classBytes) {
       ClassReader reader = new ClassReader(classBytes);
-      ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS) {
+      // COMPUTE_FRAMES is required: getStatic returns Object where getField returned Field.
+      ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES) {
          @Override
          protected String getCommonSuperClass(String type1, String type2) {
+            if (type1 == null || type2 == null) {
+               return "java/lang/Object";
+            }
+            if (type1.equals(type2)) {
+               return type1;
+            }
             return "java/lang/Object";
          }
       };
@@ -57,7 +67,7 @@ public final class BillfordClassPatcher {
             }
             return new InitGetStaticVisitor(mv);
          }
-      }, 0);
+      }, ClassReader.EXPAND_FRAMES);
 
       return writer.toByteArray();
    }
@@ -165,10 +175,6 @@ public final class BillfordClassPatcher {
       }
 
       private void failSequence() {
-         // If we were mid-rewrite and saw an unexpected insn, abort rewrite state.
-         // Leave already-emitted getStatic + astore as-is; remaining original insns will
-         // likely fail verification if sequence breaks — keep phase NORMAL for safety on
-         // unrelated instructions after a completed rewrite.
          if (this.phase != Phase.NORMAL) {
             this.phase = Phase.NORMAL;
             this.valueLocal = -1;
