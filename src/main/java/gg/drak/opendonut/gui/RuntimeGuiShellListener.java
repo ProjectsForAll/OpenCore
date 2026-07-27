@@ -7,7 +7,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.InventoryHolder;
+import skido.KKKKoOoOK;
 import skido.KKo0o0oOK;
+import skido.o0o0Ko0K;
 
 /**
  * Post-processes every legacy {@link KKo0o0oOK} GUI (stats, help, homes, shop, crates, …)
@@ -22,6 +24,11 @@ public final class RuntimeGuiShellListener implements Listener {
       }
       // Modern AbstractInventoryGui menus already build the shell themselves.
       if (holder instanceof AbstractInventoryGui) {
+         return;
+      }
+      // Sell / buy-amount GUIs are free-form item inventories — shell panes would be sold
+      // or taken on close.
+      if (holder instanceof o0o0Ko0K || holder instanceof KKKKoOoOK) {
          return;
       }
       if (!(event.getPlayer() instanceof Player player)) {

@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.gui.RuntimeGuiSupport;
 import skido.KKoOoOKoOK;
 
 /**
@@ -31,6 +32,10 @@ public final class WorthItemPolicy {
     */
    public static boolean shouldPriceItem(ItemStack stack) {
       if (stack == null || stack.getType().isAir()) {
+         return false;
+      }
+      // Never price GUI-builder filler panes, even when metadata respect is disabled.
+      if (RuntimeGuiSupport.isDecorativeFiller(stack)) {
          return false;
       }
       if (!isRespectMetadataEnabled()) {

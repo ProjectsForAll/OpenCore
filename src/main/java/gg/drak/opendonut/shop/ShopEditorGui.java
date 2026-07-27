@@ -189,18 +189,32 @@ public final class ShopEditorGui extends EditorInventoryGui {
 
    private ItemStack toDisplayItem(ShopYamlStore.ShopItemEntry entry) {
       Material material = Material.matchMaterial(entry.material());
-      ItemStack icon = new ItemStack(material == null ? Material.STONE : material);
+      ItemStack icon = ShopItemMetadata.buildPurchaseTemplate(
+         material == null ? Material.STONE : material,
+         entry.displayName() == null ? "#FFFFFF" + entry.key() : entry.displayName(),
+         List.of(),
+         entry.enchantments(),
+         entry.effects()
+      );
       icon.setAmount(Math.max(1, Math.min(entry.amount(), icon.getMaxStackSize())));
       ItemMeta meta = icon.getItemMeta();
       if (meta != null) {
          meta.setDisplayName(LegacyColors.color(entry.displayName() == null ? "#FFFFFF" + entry.key() : entry.displayName()));
-         meta.setLore(List.of(
-            LegacyColors.color("#bdc8c9Slot: #ffed6a" + entry.slot()),
-            LegacyColors.color("#bdc8c9Price: #bbff6a" + entry.price()),
+         java.util.ArrayList<String> lore = new java.util.ArrayList<>();
+         lore.add(LegacyColors.color("#bdc8c9Slot: #ffed6a" + entry.slot()));
+         lore.add(LegacyColors.color("#bdc8c9Price: #bbff6a" + entry.price()));
+         if (!entry.enchantments().isEmpty()) {
+            lore.add(LegacyColors.color("#bdc8c9Enchants: #ffed6a" + entry.enchantments().size()));
+         }
+         if (!entry.effects().isEmpty()) {
+            lore.add(LegacyColors.color("#bdc8c9Effects: #ffed6a" + entry.effects().size()));
+         }
+         lore.add(
             entry.giveCommand() == null
                ? LegacyColors.color("#bdc8c9Drag to replace, right-click for options")
                : LegacyColors.color("#bdc8c9Command: #ffed6a" + entry.giveCommand())
-         ));
+         );
+         meta.setLore(lore);
          icon.setItemMeta(meta);
       }
       return icon;

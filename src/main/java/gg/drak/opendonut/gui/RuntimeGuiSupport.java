@@ -1,5 +1,6 @@
 package gg.drak.opendonut.gui;
 
+import gg.drak.opendonut.shop.ShopBuyMetadataSupport;
 import gg.drak.opendonut.util.LegacyColors;
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -10,6 +11,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import skido.KKo0o0oOK;
+import skido.Ko0KKoOoOK;
 import skido.oOo0o0KKoOK;
 import skido.oOo0o0oOK;
 
@@ -91,6 +93,10 @@ public final class RuntimeGuiSupport {
       }
       if (backHandlerSlot != null) {
          inventory.setItem(backSlot, GuiItems.returnButton());
+      }
+
+      if (shop instanceof Ko0KKoOoOK categoryShop) {
+         ShopBuyMetadataSupport.rewriteBuyButtons(categoryShop);
       }
    }
 
@@ -204,7 +210,14 @@ public final class RuntimeGuiSupport {
       }
    }
 
-   private static boolean isDecorativeFiller(ItemStack item) {
+   /**
+    * Glass-pane shell/filler items produced by the shared GUI builder.
+    * Sell inventories must never price or return these to the player.
+    */
+   public static boolean isDecorativeFiller(ItemStack item) {
+      if (item == null || item.getType().isAir()) {
+         return false;
+      }
       Material material = item.getType();
       if (!isStainedGlassPane(material)) {
          return false;

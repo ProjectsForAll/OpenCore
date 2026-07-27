@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import skido.oOKo0Ko0K;
 
 public final class ShopYamlStore {
@@ -44,7 +45,7 @@ public final class ShopYamlStore {
       return ids;
    }
 
-   public static List<String> listCategoryShops() {
+   public static Map<String, String> listCategoryToShopFile() {
       YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
       ConfigurationSection categories = main.getConfigurationSection("categories");
       LinkedHashMap<String, String> shops = new LinkedHashMap<>();
@@ -54,15 +55,41 @@ public final class ShopYamlStore {
             if (shopFile == null || shopFile.isBlank()) {
                shopFile = key + "shop.yml";
             }
-            shops.put(key, shopFile.replace(".yml", ""));
+            shops.put(key.toLowerCase(Locale.ROOT), shopFile.replace(".yml", ""));
          }
       }
       for (String file : listShopFiles()) {
          if (!"shopgui".equals(file)) {
-            shops.putIfAbsent(file.replace("shop", ""), file);
+            shops.putIfAbsent(file.replace("shop", "").toLowerCase(Locale.ROOT), file);
          }
       }
-      return new ArrayList<>(shops.values());
+      return shops;
+   }
+
+   public static List<String> listCategoryShops() {
+      return new ArrayList<>(listCategoryToShopFile().values());
+   }
+
+   public static List<String> listCategoryIds() {
+      return new ArrayList<>(listCategoryToShopFile().keySet());
+   }
+
+   public static String resolveShopId(String categoryOrShop) {
+      if (categoryOrShop == null || categoryOrShop.isBlank()) {
+         return null;
+      }
+      String key = categoryOrShop.toLowerCase(Locale.ROOT).replace(".yml", "");
+      Map<String, String> categories = listCategoryToShopFile();
+      if (categories.containsKey(key)) {
+         return categories.get(key);
+      }
+      if (listShopFiles().contains(key)) {
+         return key;
+      }
+      if (listShopFiles().contains(key + "shop")) {
+         return key + "shop";
+      }
+      return null;
    }
 
    public static YamlConfiguration loadShop(String shopId) {
@@ -125,7 +152,9 @@ public final class ShopYamlStore {
                section.getDouble("price", 0.0D),
                section.getString("name"),
                section.getStringList("lore"),
-               section.getString("give-command")
+               section.getString("give-command"),
+               section.getStringList("enchantments"),
+               section.getStringList("effects")
             )
          );
       }
@@ -150,6 +179,16 @@ public final class ShopYamlStore {
       } else {
          config.set(path + ".give-command", null);
       }
+      if (entry.enchantments() != null && !entry.enchantments().isEmpty()) {
+         config.set(path + ".enchantments", entry.enchantments());
+      } else {
+         config.set(path + ".enchantments", null);
+      }
+      if (entry.effects() != null && !entry.effects().isEmpty()) {
+         config.set(path + ".effects", entry.effects());
+      } else {
+         config.set(path + ".effects", null);
+      }
       saveShop(shopId, config);
    }
 
@@ -163,6 +202,48 @@ public final class ShopYamlStore {
       return ("slot_" + slot + "_" + System.currentTimeMillis()).toLowerCase(Locale.ROOT);
    }
 
+   public static int findNextAvailableSlot(String shopId) {
+      int size = getShopSize(shopId);
+      int backSlot = getBackSlot(shopId);
+      Map<String, ShopItemEntry> items = loadItems(shopId);
+      boolean[] used = new boolean[size];
+      for (ShopItemEntry entry : items.values()) {
+         if (entry.slot() >= 0 && entry.slot() < size) {
+            used[entry.slot()] = true;
+         }
+      }
+      used[backSlot] = true;
+      for (int slot = 0; slot < size; slot++) {
+         if (!used[slot]) {
+            return slot;
+         }
+      }
+      return -1;
+   }
+
+   public static ShopItemEntry fromItemStack(
+      String key,
+      int slot,
+      ItemStack item,
+      double price,
+      String giveCommand
+   ) {
+      List<String> lore = new ArrayList<>(ShopItemMetadata.playerLoreOf(item));
+      lore.add("#FFFFFFBuy price: #55FF55%price%");
+      return new ShopItemEntry(
+         key,
+         item.getType().name(),
+         slot,
+         Math.max(1, item.getAmount()),
+         price,
+         ShopItemMetadata.displayNameOf(item),
+         lore,
+         giveCommand,
+         ShopItemMetadata.encodeEnchantments(item),
+         ShopItemMetadata.encodeEffects(item)
+      );
+   }
+
    public record ShopItemEntry(
       String key,
       String material,
@@ -171,14 +252,48 @@ public final class ShopYamlStore {
       double price,
       String displayName,
       List<String> lore,
-      String giveCommand
+      String giveCommand,
+      List<String> enchantments,
+      List<String> effects
    ) {
+      public ShopItemEntry {
+         lore = lore == null ? List.of() : List.copyOf(lore);
+         enchantments = enchantments == null ? List.of() : List.copyOf(enchantments);
+         effects = effects == null ? List.of() : List.copyOf(effects);
+      }
+
       public ShopItemEntry withPrice(double newPrice) {
-         return new ShopItemEntry(this.key, this.material, this.slot, this.amount, newPrice, this.displayName, this.lore, this.giveCommand);
+         return new ShopItemEntry(
+            this.key,
+            this.material,
+            this.slot,
+            this.amount,
+            newPrice,
+            this.displayName,
+            this.lore,
+            this.giveCommand,
+            this.enchantments,
+            this.effects
+         );
       }
 
       public ShopItemEntry withGiveCommand(String command) {
-         return new ShopItemEntry(this.key, this.material, this.slot, this.amount, this.price, this.displayName, this.lore, command);
+         return new ShopItemEntry(
+            this.key,
+            this.material,
+            this.slot,
+            this.amount,
+            this.price,
+            this.displayName,
+            this.lore,
+            command,
+            this.enchantments,
+            this.effects
+         );
+      }
+
+      public boolean hasItemMetadata() {
+         return ShopItemMetadata.hasPersistentMetadata(this.displayName, this.enchantments, this.effects);
       }
    }
 }

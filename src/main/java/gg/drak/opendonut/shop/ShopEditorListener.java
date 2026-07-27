@@ -5,7 +5,6 @@ import gg.drak.opendonut.editor.EditorDragDrop;
 import gg.drak.opendonut.gui.GuiLayout;
 import gg.drak.opendonut.util.ChatPromptManager;
 import java.io.IOException;
-import java.util.List;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -169,20 +168,7 @@ public final class ShopEditorListener implements Listener {
    private void saveProduct(Player player, ShopEditorGui gui, int slot, ItemStack item, double price, String giveCommand, String existingKey) {
       try {
          String key = existingKey != null ? existingKey : ShopYamlStore.createItemKey(gui.getShopId(), slot);
-         String displayName = null;
-         if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
-            displayName = item.getItemMeta().getDisplayName();
-         }
-         ShopYamlStore.ShopItemEntry entry = new ShopYamlStore.ShopItemEntry(
-            key,
-            item.getType().name(),
-            slot,
-            item.getAmount(),
-            price,
-            displayName,
-            List.of("#FFFFFFBuy price: #55FF55%price%"),
-            giveCommand
-         );
+         ShopYamlStore.ShopItemEntry entry = ShopYamlStore.fromItemStack(key, slot, item, price, giveCommand);
          ShopYamlStore.saveItem(gui.getShopId(), entry);
          ShopYamlStore.reloadRuntimeShop();
          player.sendMessage(LegacyColors.color("#bbff6aSaved product #ffed6a" + key + "#bbff6a in slot #ffed6a" + slot + "#bbff6a."));
