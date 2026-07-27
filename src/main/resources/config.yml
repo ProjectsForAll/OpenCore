@@ -320,6 +320,8 @@ commands:
   findplayer: true
   help: true
   rules: true
+  store: true
+  guide: true
   settings: true
   advent: true
   baltop: true

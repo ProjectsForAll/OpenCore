@@ -156,6 +156,12 @@ commands:
   rules:
     description: rules
     usage: /rules
+  store:
+    description: Opens the server store GUI
+    usage: /store
+  guide:
+    description: Opens the server guide GUI
+    usage: /guide
   leaderboards:
     description: leaderboards
     usage: /leaderboards

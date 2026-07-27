@@ -10,6 +10,17 @@ Tips:
 - After large edits, restart and spot-check the related command.
 - Prefer editing a copy on staging first.
 
+## Store & guide menus
+
+Root data-folder YAML (not under `guis/`):
+
+| File | Feature |
+|------|---------|
+| `store.yml` | `/store` — ranks, credits, tags, web-store links |
+| `guide.yml` | `/guide` — money, amethyst, shards/credits, RTP, rules |
+
+Toggle with `commands.store` / `commands.guide` in `config.yml`. Item click actions: `none`, `close`, `back`, `open-menu`, `open-url`, `open-rules`, `command`, `message`.
+
 ## GUI YAML (`guis/`)
 
 | File | Feature |

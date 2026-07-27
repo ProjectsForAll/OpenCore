@@ -1,0 +1,66 @@
+# Default OpenDonut /guide menu — generic server explainer.
+# Click actions: none | close | back | open-menu | open-url | open-rules | command | message
+title: "#38C1FCServer Guide"
+size: 27
+
+items:
+  money:
+    material: GOLD_INGOT
+    slot: 10
+    name: "#FFD700Money"
+    lore:
+      - "#FFFFFFServer money is earned in-game."
+      - "#FFFFFFSell items with #38C1FC/sell#FFFFFF, trade players,"
+      - "#FFFFFFand use the auction house (#38C1FC/ah#FFFFFF)."
+      - ""
+      - "#FFFFFFSpend money in #38C1FC/shop#FFFFFF on gear and blocks."
+      - "#AAAAAAThis is separate from shards and credits."
+
+  amethyst:
+    material: AMETHYST_CLUSTER
+    slot: 11
+    name: "#C084FCAmethyst"
+    lore:
+      - "#FFFFFFAmethyst crates and tools are high-tier rewards."
+      - "#FFFFFFOpen amethyst crates at spawn with keys."
+      - ""
+      - "#FFFFFFTimed amethyst tools (pickaxe, axe, sell-axe,"
+      - "#FFFFFFshovel, bucket) break faster / wider areas."
+      - "#AAAAAAKeys can drop from crates or be bought with shards."
+
+  shards_credits:
+    material: AMETHYST_SHARD
+    slot: 12
+    name: "#A78BFAShards & Credits"
+    lore:
+      - "#38C1FCShards"
+      - "#FFFFFFEarned in-game (AFK zones, rewards, etc.)."
+      - "#FFFFFFUsed to buy crates, spawners, and shard-shop items."
+      - "#FF5555Not purchasable with real money."
+      - ""
+      - "#FFD700Credits"
+      - "#FFFFFFBought with real money on the web store."
+      - "#FFFFFFUsed for cosmetics only (tags, packages)."
+      - "#FFFFFFSpend them in #38C1FC/creditshop#FFFFFF."
+
+  rtp:
+    material: ENDER_PEARL
+    slot: 14
+    name: "#00FC88Random Teleport"
+    lore:
+      - "#FFFFFFUse #38C1FC/rtp#FFFFFF to teleport far from spawn."
+      - "#FFFFFFPick Overworld, Nether, or End."
+      - ""
+      - "#FFFFFFGreat for finding a base location safely."
+      - "#AAAAAABiome RTP may be available from the Overworld menu."
+
+  rules:
+    material: KNOWLEDGE_BOOK
+    slot: 16
+    name: "#FF5555Rules"
+    lore:
+      - "#FFFFFFRead the rules before you play."
+      - "#FFFFFFBreaking rules can lead to punishment."
+      - ""
+      - "#00FC88Click to open /rules"
+    action: open-rules

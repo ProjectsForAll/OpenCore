@@ -75,12 +75,15 @@ import gg.drak.opendonut.serversettings.ServerSettingsBootstrap;
 import gg.drak.opendonut.stream.StreamBootstrap;
 import gg.drak.opendonut.afk.AfkBootstrap;
 import gg.drak.opendonut.playtime.PlaytimeBootstrap;
+import gg.drak.opendonut.store.StoreBootstrap;
+import gg.drak.opendonut.guide.GuideBootstrap;
 import gg.drak.opendonut.pacifism.PacifismBootstrap;
 import gg.drak.opendonut.withertoggle.WitherToggleBootstrap;
 import gg.drak.opendonut.explosiontoggle.ExplosionToggleBootstrap;
 import gg.drak.opendonut.workbench.WorkbenchCommands;
 import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
+import gg.drak.opendonut.fixes.SellGuiFillerGuardListener;
 import gg.drak.opendonut.leaderboards.LeaderboardRankManager;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
@@ -1266,9 +1269,9 @@ public final class DonutSMPCore extends BetterPlugin {
       this.getServer().getPluginManager().registerEvents(new CrateEditorListener(), this);
       this.getServer().getPluginManager().registerEvents(new ShopEditorListener(), this);
 
-      oOoOo0Ko0K var15 = new oOoOo0Ko0K();
-      this.getCommand("shopaddhanditem").setExecutor(var15);
-      this.getCommand("shopaddhanditem").setTabCompleter(var15);
+      ShopAddHandItemCommand shopAddHandItemCommand = new ShopAddHandItemCommand();
+      this.getCommand("shopaddhanditem").setExecutor(shopAddHandItemCommand);
+      this.getCommand("shopaddhanditem").setTabCompleter(shopAddHandItemCommand);
       if (this.isFeatureEnabled("features.shop-enabled")) {
          this.getCommand("shop").setExecutor(new o0KKoOoOK());
          if (this.isFeatureEnabled("features.shards-enabled")) {
@@ -1452,6 +1455,7 @@ public final class DonutSMPCore extends BetterPlugin {
       this.getServer().getPluginManager().registerEvents(new GuiFilterDirectionListener(), this);
       this.getServer().getPluginManager().registerEvents(new BatPhantomMembraneListener(), this);
       this.getServer().getPluginManager().registerEvents(new RuntimeGuiShellListener(), this);
+      this.getServer().getPluginManager().registerEvents(new SellGuiFillerGuardListener(), this);
       if (this.isFeatureEnabled("features.orders-enabled")) {
          this.getCommand("order").setExecutor((var0, var1x, var2x, var3x) -> {
             if (var0 instanceof Player var4x) {
@@ -1636,6 +1640,8 @@ public final class DonutSMPCore extends BetterPlugin {
       AfkBootstrap.register(this);
       StreamBootstrap.register(this);
       PlaytimeBootstrap.register(this);
+      StoreBootstrap.register(this);
+      GuideBootstrap.register(this);
       WitherToggleBootstrap.register(this);
       ExplosionToggleBootstrap.register(this);
       PacifismBootstrap.register(this);
