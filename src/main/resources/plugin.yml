@@ -397,6 +397,11 @@ commands:
     usage: /freeze <player>
     permission: donutsmpcore.staff.freeze
     permission-message: "&cNo permission!"
+  sudo:
+    description: Force a player to run a command or send a chat message
+    usage: /sudo <player> <command...> | /sudo <player> c:<message>
+    permission: donutsmpcore.staff.sudo
+    permission-message: "&cNo permission!"
   aliaseditor:
     description: Manage custom command aliases
     usage: /aliaseditor [page|add|new|reload|<alias> [commands|customtab|add|remove|toggle ...]]
@@ -718,6 +723,9 @@ permissions:
     default: false
   donutsmpcore.staff.freeze:
     description: Use /freeze
+    default: false
+  donutsmpcore.staff.sudo:
+    description: Force players to run commands or chat with /sudo
     default: false
   donutsmpcore.staff.jump:
     description: Use /jump
