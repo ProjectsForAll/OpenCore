@@ -1,21 +1,24 @@
 package gg.drak.opendonut.credits;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.commands.CommandSupport;
 import gg.drak.opendonut.credits.shop.CreditsEditorGuiListener;
 import gg.drak.opendonut.credits.shop.CreditsShopGuiListener;
 import gg.drak.opendonut.credits.shop.CreditsShopManager;
 import gg.drak.opendonut.credits.shop.CreditsShopRepository;
 import org.bukkit.Bukkit;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class CreditsBootstrap {
+   private static final String[] COMMANDS = {"credits", "creditshop", "creditseditor"};
+
    private CreditsBootstrap() {
    }
 
    public static void register(JavaPlugin plugin) {
       if (!plugin.getConfig().getBoolean("credits.enabled", true)) {
+         CommandSupport.bindDisabled(plugin, COMMANDS);
          plugin.getLogger().info("[Credits] Credits system is disabled in config.");
          return;
       }
@@ -37,25 +40,10 @@ public final class CreditsBootstrap {
       }
 
       CreditsCommand creditsCommand = new CreditsCommand();
-      bind(plugin, "credits", creditsCommand, creditsCommand);
-      bind(plugin, "creditshop", new CreditShopCommand(), null);
-      bind(plugin, "creditseditor", new CreditsEditorCommand(), null);
+      CommandSupport.bind(plugin, "credits", creditsCommand, creditsCommand);
+      CommandSupport.bind(plugin, "creditshop", new CreditShopCommand());
+      CommandSupport.bind(plugin, "creditseditor", new CreditsEditorCommand());
 
       plugin.getLogger().info("[Credits] Credits system initialized.");
-   }
-
-   private static void bind(JavaPlugin plugin, String name, Object executor, Object completer) {
-      PluginCommand command = plugin.getCommand(name);
-      if (command == null) {
-         plugin.getLogger().warning("Credits command /" + name + " is missing from plugin.yml");
-         return;
-      }
-
-      if (executor instanceof org.bukkit.command.CommandExecutor commandExecutor) {
-         command.setExecutor(commandExecutor);
-      }
-      if (completer instanceof org.bukkit.command.TabCompleter tabCompleter) {
-         command.setTabCompleter(tabCompleter);
-      }
    }
 }

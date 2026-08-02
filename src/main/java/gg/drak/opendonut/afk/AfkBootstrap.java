@@ -1,8 +1,8 @@
 package gg.drak.opendonut.afk;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.commands.CommandSupport;
 import org.bukkit.Bukkit;
-import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import skido.oOKKo0oOK;
@@ -18,8 +18,10 @@ public final class AfkBootstrap {
       if (core == null || !core.isFeatureEnabled("features.afk-enabled")) {
          plugin.getLogger().info("[AFK] Disabled via features.afk-enabled.");
          // Restore AFK zones GUI on /afk when status AFK is off but zones remain on.
-         if (core != null && core.isFeatureEnabled("features.afk-zones-enabled") && plugin.getCommand("afk") != null) {
-            plugin.getCommand("afk").setExecutor(new oOKKo0oOK());
+         if (core != null && core.isFeatureEnabled("features.afk-zones-enabled")) {
+            CommandSupport.bind(plugin, "afk", new oOKKo0oOK());
+         } else {
+            CommandSupport.bindDisabled(plugin, "afk");
          }
          return;
       }
@@ -41,14 +43,7 @@ public final class AfkBootstrap {
       }
 
       AfkCommand afkCommand = new AfkCommand();
-      PluginCommand command = plugin.getCommand("afk");
-      if (command == null) {
-         plugin.getLogger().warning("[AFK] Command /afk is missing from plugin.yml");
-      } else {
-         command.setExecutor(afkCommand);
-         command.setDescription("Toggle AFK status");
-      }
-
+      CommandSupport.bind(plugin, "afk", afkCommand);
       plugin.getLogger().info("[AFK] AFK status system initialized (idle=" + service.getTimeToAfkMs() + "ms).");
    }
 }

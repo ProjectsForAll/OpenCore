@@ -1,14 +1,15 @@
 package gg.drak.opendonut.claims;
 
 import gg.drak.opendonut.DonutSMPCore;
-import java.lang.reflect.Method;
-import org.bukkit.command.PluginCommand;
+import gg.drak.opendonut.commands.CommandSupport;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ClaimsBootstrap {
    private static final String[] CLAIM_COMMANDS = {
-      "claim", "unclaim", "lands", "land", "l", "map", "nations", "nation", "n", "wars", "war"
+      "claim", "unclaim", "lands", "map", "nations", "wars"
    };
+   private static boolean listenersRegistered;
+   private static RentService rentService;
 
    private ClaimsBootstrap() {
    }
@@ -16,66 +17,42 @@ public final class ClaimsBootstrap {
    public static void register(JavaPlugin plugin) {
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.claims-enabled")) {
-         unregisterClaimsCommands(core);
+         CommandSupport.bindDisabled(plugin, CLAIM_COMMANDS);
          plugin.getLogger().info("[Claims] Claims module disabled.");
          return;
       }
 
       ClaimsConfig.ensureDefaults(plugin);
       ClaimsConfig config = ClaimsConfig.load(plugin);
-      ClaimsRepository repository = new ClaimsRepository();
-      new ClaimsService(repository, config);
-      new NationService(repository);
-      new WarService(repository);
-      RentService rentService = new RentService(repository);
-      new ClaimEconomyService(plugin, repository, config);
+      if (ClaimsService.getInstance() == null) {
+         ClaimsRepository repository = new ClaimsRepository();
+         new ClaimsService(repository, config);
+         new NationService(repository);
+         new WarService(repository);
+         rentService = new RentService(repository);
+         new ClaimEconomyService(plugin, repository, config);
+      }
+
       if (plugin instanceof DonutSMPCore corePlugin) {
          ClaimWebMapHook.register(corePlugin);
       }
 
-      plugin.getServer().getPluginManager().registerEvents(new ClaimsProtectionListener(), plugin);
-      plugin.getServer().getPluginManager().registerEvents(new ClaimsGuiListener(), plugin);
+      if (!listenersRegistered) {
+         plugin.getServer().getPluginManager().registerEvents(new ClaimsProtectionListener(), plugin);
+         plugin.getServer().getPluginManager().registerEvents(new ClaimsGuiListener(), plugin);
+         listenersRegistered = true;
+      }
 
-      bind(plugin, "claim", new ClaimCommand(), new ClaimCommand());
-      bind(plugin, "unclaim", new UnclaimCommand(), new UnclaimCommand());
+      CommandSupport.bind(plugin, "claim", new ClaimCommand(), new ClaimCommand());
+      CommandSupport.bind(plugin, "unclaim", new UnclaimCommand(), new UnclaimCommand());
       LandsCommand landsCommand = new LandsCommand(rentService);
-      bind(plugin, "lands", landsCommand, landsCommand);
-      bind(plugin, "map", new MapCommand(), new MapCommand());
+      CommandSupport.bind(plugin, "lands", landsCommand, landsCommand);
+      CommandSupport.bind(plugin, "map", new MapCommand(), new MapCommand());
       NationsCommand nationsCommand = new NationsCommand();
-      bind(plugin, "nations", nationsCommand, nationsCommand);
+      CommandSupport.bind(plugin, "nations", nationsCommand, nationsCommand);
       WarsCommand warsCommand = new WarsCommand();
-      bind(plugin, "wars", warsCommand, warsCommand);
+      CommandSupport.bind(plugin, "wars", warsCommand, warsCommand);
 
       plugin.getLogger().info("[Claims] Lands-style claims module initialized.");
-   }
-
-   private static void unregisterClaimsCommands(DonutSMPCore core) {
-      if (core == null) {
-         return;
-      }
-      try {
-         Method method = DonutSMPCore.class.getDeclaredMethod("unregisterCommand", String[].class);
-         method.setAccessible(true);
-         method.invoke(core, (Object) CLAIM_COMMANDS);
-      } catch (ReflectiveOperationException exception) {
-         core.getLogger().warning("[Claims] Failed to unregister commands: " + exception.getMessage());
-      }
-   }
-
-   private static void bind(
-      JavaPlugin plugin,
-      String name,
-      org.bukkit.command.CommandExecutor executor,
-      org.bukkit.command.TabCompleter tabCompleter
-   ) {
-      PluginCommand command = plugin.getCommand(name);
-      if (command == null) {
-         plugin.getLogger().warning("[Claims] Command /" + name + " is missing from plugin.yml");
-         return;
-      }
-      command.setExecutor(executor);
-      if (tabCompleter != null) {
-         command.setTabCompleter(tabCompleter);
-      }
    }
 }

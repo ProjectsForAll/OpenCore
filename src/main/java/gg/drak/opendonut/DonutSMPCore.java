@@ -64,6 +64,9 @@ import gg.drak.opendonut.shop.ShopEditorCommand;
 import gg.drak.opendonut.shop.ShopEditorListener;
 import gg.drak.opendonut.util.ChatPromptManager;
 import gg.drak.opendonut.economy.DonutEconomy;
+import gg.drak.opendonut.commands.CommandSupport;
+import gg.drak.opendonut.commands.CratesCommand;
+import gg.drak.opendonut.commands.SellHistoryCommand;
 import gg.drak.opendonut.claims.ClaimsBootstrap;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
 import gg.drak.opendonut.fixes.BatPhantomMembraneListener;
@@ -462,7 +465,7 @@ public final class DonutSMPCore extends BetterPlugin {
          o0KoOo0KoOK.init(legacy());
          HomeCommands.register(this);
       } else {
-         this.unregisterCommand("homes", "home", "sethome", "delhome");
+         CommandSupport.bindDisabled(this, "homes", "home", "sethome", "delhome");
       }
 
       oOoOoOo0KoOK.init(legacy());
@@ -516,7 +519,7 @@ public final class DonutSMPCore extends BetterPlugin {
          });
          this.getCommand("statistics").setTabCompleter(this.getCommand("stats").getTabCompleter());
       } else {
-         this.unregisterCommand("stats", "statistics", "stat");
+         CommandSupport.bindDisabled(this, "stats", "statistics", "stat");
       }
 
       this.getCommand("billford").setExecutor(new KKoOoOoOK());
@@ -662,7 +665,7 @@ public final class DonutSMPCore extends BetterPlugin {
             this.getCommand("tpacancel").setTabCompleter(var2);
          }
       } else {
-         this.unregisterCommand("tpa", "tpaccept", "tpahere", "tpauto", "tpacancel");
+         CommandSupport.bindDisabled(this, "tpa", "tpaccept", "tpahere", "tpauto", "tpacancel");
       }
 
       KKKoOoOK.getInstance().registerCommand("help", (var0, var1x, var2x, var3x) -> {
@@ -706,9 +709,9 @@ public final class DonutSMPCore extends BetterPlugin {
          this.getServer().getPluginManager().registerEvents(new oOo0o0o0oOK(), this);
          oOKoOoOK.getInstance().runLater(() -> o0oOKo0oOK.getInstance().load(), 1L);
       } else {
-         this.unregisterCommand("afkzone", "afkzonewand", "afkzones");
+         CommandSupport.bindDisabled(this, "afkzone", "afkzonewand", "afkzones");
          if (!this.isFeatureEnabled("features.afk-enabled")) {
-            this.unregisterCommand("afk");
+            CommandSupport.bindDisabled(this, "afk");
          }
       }
 
@@ -725,7 +728,7 @@ public final class DonutSMPCore extends BetterPlugin {
          this.getCommand("bounty").setExecutor(new o0o0Ko0o0K());
          this.getServer().getPluginManager().registerEvents(new oOo0oOo0oOK(), this);
       } else {
-         this.unregisterCommand("bounty");
+         CommandSupport.bindDisabled(this, "bounty");
       }
 
       this.getServer().getPluginManager().registerEvents(new oOKKoOKoOK(), this);
@@ -1277,10 +1280,10 @@ public final class DonutSMPCore extends BetterPlugin {
          if (this.isFeatureEnabled("features.shards-enabled")) {
             this.getCommand("shardshop").setExecutor(new Ko0K());
          } else {
-            this.unregisterCommand("shardshop", "shards-shop", "shardstore", "ss");
+            CommandSupport.bindDisabled(this, "shardshop", "shards-shop", "shardstore", "ss");
          }
       } else {
-         this.unregisterCommand("shop", "shardshop", "shards-shop", "shardstore", "ss");
+         CommandSupport.bindDisabled(this, "shop", "shardshop", "shards-shop", "shardstore", "ss");
       }
 
       if (this.isFeatureEnabled("features.auction-enabled")) {
@@ -1340,14 +1343,14 @@ public final class DonutSMPCore extends BetterPlugin {
          OpenDonutAPI.register(new TeamManagerWrapper(KKKoOoOoOK.getInstance()));
          this.getLogger().info("[API] DonutSMPCore API registered successfully.");
       } else {
-         this.unregisterCommand("team", "t", "teams");
+         CommandSupport.bindDisabled(this, "team", "t", "teams");
       }
 
       if (this.isFeatureEnabled("features.auction-enabled")) {
          this.getCommand("auction").setExecutor(this.getCommand("ah").getExecutor());
          this.getCommand("auctionhouse").setExecutor(this.getCommand("ah").getExecutor());
       } else {
-         this.unregisterCommand("ah", "auction", "auctionhouse");
+         CommandSupport.bindDisabled(this, "ah", "auction", "auctionhouse");
       }
 
       o0Ko0K.load();
@@ -1373,8 +1376,9 @@ public final class DonutSMPCore extends BetterPlugin {
                return true;
             }
          });
+         CommandSupport.bind(this, "sellhistory", new SellHistoryCommand());
       } else {
-         this.unregisterCommand("sell", "sellmulti");
+         CommandSupport.bindDisabled(this, "sell", "sellmulti", "sellhistory");
       }
 
       if (this.getCommand("shardshop") != null) {
@@ -1409,7 +1413,7 @@ public final class DonutSMPCore extends BetterPlugin {
             }
          });
       } else {
-         this.unregisterCommand("worth");
+         CommandSupport.bindDisabled(this, "worth");
       }
 
       KKKoOoOK.getInstance().registerCommand("rules", (var0, var1x, var2x, var3x) -> {
@@ -1432,7 +1436,7 @@ public final class DonutSMPCore extends BetterPlugin {
             }
          });
       } else {
-         this.unregisterCommand("leaderboards");
+         CommandSupport.bindDisabled(this, "leaderboards");
       }
 
       KKKoOoOK.getInstance().registerCommand("settings", (var0, var1x, var2x, var3x) -> {
@@ -1474,7 +1478,7 @@ public final class DonutSMPCore extends BetterPlugin {
             }
          });
       } else {
-         this.unregisterCommand("order", "orders");
+         CommandSupport.bindDisabled(this, "order", "orders");
       }
 
       if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -1546,7 +1550,10 @@ public final class DonutSMPCore extends BetterPlugin {
       KKKo0K.load();
       oOo0KKoOK.load();
       o0o0o0Ko0K.load();
-      new o0oOKKoOK();
+      skido.oOKoOoOo0K.load();
+      o0oOKKoOK donutWg = new o0oOKKoOK();
+      CommandSupport.bind(this, "donutwg", donutWg, donutWg);
+      this.getServer().getPluginManager().registerEvents(donutWg, this);
       Economy var7 = this.getEconomy();
       if (var7 != null) {
          this.initEconomyFeatures(var7);
@@ -1609,8 +1616,9 @@ public final class DonutSMPCore extends BetterPlugin {
          this.getCommand("cratekeys").setExecutor(new o0o0oOoOo0K());
          this.getCommand("cratekeys").setTabCompleter(new o0o0oOoOo0K());
          this.getCommand("resetcratesall").setExecutor(new o0KoOo0oOK());
+         CommandSupport.bind(this, "crates", new CratesCommand());
       } else {
-         this.unregisterCommand("cratekeys", "crates", "resetcratesall");
+         CommandSupport.bindDisabled(this, "cratekeys", "crates", "resetcratesall");
       }
 
       this.getServer().getPluginManager().registerEvents(new o0o0oOK(), this);
@@ -1620,7 +1628,7 @@ public final class DonutSMPCore extends BetterPlugin {
       StaffCommands.register(this);
       WorkbenchCommands.register(this);
       if (!this.isFeatureEnabled("features.workbenches-enabled")) {
-         this.unregisterCommand(
+         CommandSupport.bindDisabled(this, 
             "workbench", "workbenches", "craft", "anvil", "stonecutter", "smith", "smithing",
             "grindstone", "loom", "cartography", "enchanting", "etable"
          );
@@ -1678,7 +1686,7 @@ public final class DonutSMPCore extends BetterPlugin {
          this.getCommand("profile").setExecutor(var17);
          this.getCommand("profile").setTabCompleter(var17);
       } else {
-         this.unregisterCommand("profile", "playerprofile");
+         CommandSupport.bindDisabled(this, "profile", "playerprofile");
       }
 
       if (this.isFeatureEnabled("features.shards-enabled")) {
@@ -1696,7 +1704,7 @@ public final class DonutSMPCore extends BetterPlugin {
          this.getCommand("shards").setExecutor(var18);
          this.getCommand("shards").setTabCompleter(var18);
       } else {
-         this.unregisterCommand("shards", "shardshop");
+         CommandSupport.bindDisabled(this, "shards", "shardshop");
       }
 
       Ko0o0KoOoOK.getInstance().reload();
@@ -1718,7 +1726,7 @@ public final class DonutSMPCore extends BetterPlugin {
          this.getServer().getPluginManager().registerEvents(new KKoOKoOoOK(), this);
          gg.drak.opendonut.duels.DuelBootstrap.register(this);
       } else {
-         this.unregisterCommand("duel", "duels", "leave");
+         CommandSupport.bindDisabled(this, "duel", "duels", "leave", "queue");
       }
 
       if (this.getConfig().getBoolean("features.enderchest-enabled", false)) {

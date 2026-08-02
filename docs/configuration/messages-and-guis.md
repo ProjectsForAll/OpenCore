@@ -9,6 +9,7 @@ Tips:
 - Keep placeholders (`%player%`, `%amount%`, etc.) intact.
 - After large edits, restart and spot-check the related command.
 - Prefer editing a copy on staging first.
+- `general.command-disabled` is shown when a player runs a command for a disabled OpenDonut module/feature.
 
 ## Store & guide menus
 

@@ -1,6 +1,7 @@
 package gg.drak.opendonut.serversettings;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.claims.ClaimsBootstrap;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
 import gg.drak.opendonut.collections.CollectionsService;
 import gg.drak.opendonut.afk.AfkBootstrap;
@@ -72,6 +73,8 @@ public final class ServerSettingsService {
             AfkBootstrap.register(this.plugin);
          } else if ("features.pacifism-enabled".equals(path)) {
             PacifismBootstrap.register(this.plugin);
+         } else if ("features.claims-enabled".equals(path)) {
+            ClaimsBootstrap.register(this.plugin);
          }
       }
 
