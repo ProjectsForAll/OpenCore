@@ -42,9 +42,13 @@ public final class CollectionsService {
    }
 
    public void loadPlayer(UUID uuid) {
+      if (uuid == null) {
+         return;
+      }
       if (PlayerStatsMiddleware.get().useVanillaCollections()) {
-         // Vanilla mode is read-through — keep an empty cache placeholder for unload lifecycle.
-         this.cache.put(uuid, new ConcurrentHashMap<>());
+         // Vanilla mode is read-through — do not cache empty maps that would shadow DB reads
+         // if the setting is toggled off mid-session without a reload.
+         this.cache.remove(uuid);
          return;
       }
       this.cache.put(uuid, new ConcurrentHashMap<>(this.repository.loadAll(uuid)));
@@ -98,23 +102,63 @@ public final class CollectionsService {
    }
 
    public int countMaxed(UUID uuid) {
-      int maxed = 0;
-      for (CollectionDefinition definition : this.config.getDefinitionsById().values()) {
-         if (definition.isMaxed(this.getAmount(uuid, definition))) {
-            maxed++;
-         }
-      }
-      return maxed;
+      return this.getProgress(uuid).maxedCollections();
    }
 
    public int countMaxed(CollectionCategory category, UUID uuid) {
+      return this.getProgress(category, uuid).maxedCollections();
+   }
+
+   /**
+    * Aggregate progress for the player across all collections.
+    * Tier completion is the primary progress signal (not only fully-maxed collections).
+    */
+   public Progress getProgress(UUID uuid) {
+      return this.computeProgress(this.config.getDefinitionsById().values(), uuid);
+   }
+
+   public Progress getProgress(CollectionCategory category, UUID uuid) {
+      return this.computeProgress(this.config.getDefinitions(category), uuid);
+   }
+
+   private Progress computeProgress(Iterable<CollectionDefinition> definitions, UUID uuid) {
+      int collections = 0;
       int maxed = 0;
-      for (CollectionDefinition definition : this.config.getDefinitions(category)) {
-         if (definition.isMaxed(this.getAmount(uuid, definition))) {
+      int completedTiers = 0;
+      int totalTiers = 0;
+      int started = 0;
+
+      for (CollectionDefinition definition : definitions) {
+         collections++;
+         long amount = this.getAmount(uuid, definition);
+         int tier = definition.getTier(amount);
+         completedTiers += tier;
+         totalTiers += definition.tiers().length;
+         if (amount > 0L) {
+            started++;
+         }
+         if (definition.isMaxed(amount)) {
             maxed++;
          }
       }
-      return maxed;
+
+      return new Progress(collections, maxed, started, completedTiers, totalTiers);
+   }
+
+   public record Progress(
+      int totalCollections,
+      int maxedCollections,
+      int startedCollections,
+      int completedTiers,
+      int totalTiers
+   ) {
+      public int tierPercent() {
+         return CollectionsFormat.percent(this.completedTiers, this.totalTiers);
+      }
+
+      public int maxedPercent() {
+         return CollectionsFormat.percent(this.maxedCollections, this.totalCollections);
+      }
    }
 
    public long getTotalCollected(UUID uuid) {

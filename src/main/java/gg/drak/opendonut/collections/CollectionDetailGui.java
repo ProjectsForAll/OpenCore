@@ -110,6 +110,10 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
             iconLore.add("");
          }
          iconLore.add(LegacyColors.color("#AAAAAACollected: #FFFFFF" + CollectionsFormat.formatAmount(amount)));
+         iconLore.add(LegacyColors.color(
+            "#AAAAAATier: #FFFFFF" + currentTier + "/" + this.definition.tiers().length
+               + " #AAAAAA(" + CollectionsFormat.formatPercent(currentTier, this.definition.tiers().length) + "%)"
+         ));
          if (this.definition.isMaxed(amount)) {
             iconLore.add(LegacyColors.color("#00FC88MAXED OUT"));
          } else {

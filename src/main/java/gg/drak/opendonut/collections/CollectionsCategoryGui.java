@@ -74,6 +74,7 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
          int slot = contentSlots[i];
          long amount = service.getAmount(this.targetUuid, definition);
          int tier = definition.getTier(amount);
+         int totalTiers = definition.tiers().length;
          long next = definition.getNextThreshold(amount);
          boolean maxed = definition.isMaxed(amount);
 
@@ -84,6 +85,10 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
             meta.setDisplayName(LegacyColors.color("#FFFFFF" + definition.displayName() + tierLabel));
             List<String> lore = new ArrayList<>();
             lore.add(LegacyColors.color("#AAAAAACollected: #FFFFFF" + CollectionsFormat.formatAmount(amount)));
+            lore.add(LegacyColors.color(
+               "#AAAAAATier: #FFFFFF" + tier + "/" + totalTiers
+                  + " #AAAAAA(" + CollectionsFormat.formatPercent(tier, totalTiers) + "%)"
+            ));
             if (maxed) {
                lore.add(LegacyColors.color("#00FC88MAXED OUT"));
             } else {

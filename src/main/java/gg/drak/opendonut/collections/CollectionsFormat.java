@@ -26,10 +26,14 @@ public final class CollectionsFormat {
       return String.valueOf(tier);
    }
 
-   public static String formatPercent(int maxed, int total) {
+   public static String formatPercent(int part, int total) {
+      return String.valueOf(percent(part, total));
+   }
+
+   public static int percent(int part, int total) {
       if (total <= 0) {
-         return "0";
+         return 0;
       }
-      return String.valueOf(Math.round(maxed * 100.0 / total));
+      return (int) Math.round(part * 100.0 / total);
    }
 }

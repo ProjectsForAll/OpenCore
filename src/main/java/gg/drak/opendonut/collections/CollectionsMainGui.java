@@ -68,10 +68,7 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
       }
 
       CollectionsService service = CollectionsService.getInstance();
-      CollectionsConfig config = service.getConfig();
-      int maxed = service.countMaxed(this.targetUuid);
-      int total = config.totalCollections();
-      String percent = CollectionsFormat.formatPercent(maxed, total);
+      CollectionsService.Progress overall = service.getProgress(this.targetUuid);
 
       ItemStack summary = new ItemStack(Material.BOOK);
       ItemMeta summaryMeta = summary.getItemMeta();
@@ -82,8 +79,15 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
             lore.add(LegacyColors.color("#AAAAAAViewing: #FFFFFF" + this.targetName));
             lore.add("");
          }
-         lore.add(LegacyColors.color("#AAAAAACollections Maxed Out: #00FC88" + percent + "%"));
-         lore.add(LegacyColors.color("#AAAAAA#00FC88" + maxed + "#AAAAAA/#FFFFFF" + total));
+         lore.add(LegacyColors.color("#AAAAAATier Progress: #00FC88" + overall.tierPercent() + "%"));
+         lore.add(LegacyColors.color(
+            "#AAAAAATiers: #00FC88" + overall.completedTiers()
+               + "#AAAAAA/#FFFFFF" + overall.totalTiers()
+         ));
+         lore.add(LegacyColors.color(
+            "#AAAAAAMaxed: #00FC88" + overall.maxedCollections()
+               + "#AAAAAA/#FFFFFF" + overall.totalCollections()
+         ));
          lore.add("");
          lore.add(LegacyColors.color("#AAAAAAClick a category below to view collections."));
          summaryMeta.setLore(lore);
@@ -94,15 +98,22 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
       for (int i = 0; i < CATEGORY_ORDER.length; i++) {
          CollectionCategory category = CATEGORY_ORDER[i];
          int slot = CATEGORY_SLOTS[i];
-         int categoryMaxed = service.countMaxed(category, this.targetUuid);
-         int categoryTotal = config.getDefinitions(category).size();
+         CollectionsService.Progress categoryProgress = service.getProgress(category, this.targetUuid);
 
          ItemStack item = new ItemStack(category.icon());
          ItemMeta meta = item.getItemMeta();
          if (meta != null) {
             meta.setDisplayName(LegacyColors.color(category.accentColor() + "&l" + category.displayName()));
             meta.setLore(List.of(
-               LegacyColors.color("#AAAAAAProgress: #FFFFFF" + categoryMaxed + "/" + categoryTotal),
+               LegacyColors.color(
+                  "#AAAAAAProgress: #FFFFFF" + categoryProgress.completedTiers()
+                     + "/" + categoryProgress.totalTiers()
+                     + " #AAAAAA(" + categoryProgress.tierPercent() + "%)"
+               ),
+               LegacyColors.color(
+                  "#AAAAAAMaxed: #FFFFFF" + categoryProgress.maxedCollections()
+                     + "/" + categoryProgress.totalCollections()
+               ),
                "",
                LegacyColors.color("#38C1FCClick to view " + category.displayName() + " collections!")
             ));

@@ -45,8 +45,15 @@ public final class CollectionsCommand implements CommandExecutor, TabCompleter {
 
          targetUuid = target.getUniqueId();
          targetName = target.getName() == null ? args[0] : target.getName();
-         CollectionsService.getInstance().loadPlayer(targetUuid);
       }
+
+      CollectionsService service = CollectionsService.getInstance();
+      if (service == null) {
+         viewer.sendMessage(LegacyColors.color("#FF5555Collections are currently disabled."));
+         return true;
+      }
+      // Always refresh before opening so progress is never stuck on a stale/empty cache.
+      service.loadPlayer(targetUuid);
 
       new CollectionsMainGui(viewer, targetUuid, targetName).open();
       return true;
