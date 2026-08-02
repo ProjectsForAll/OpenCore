@@ -2,8 +2,10 @@ package gg.drak.opendonut.collections;
 
 import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.util.PlayerTabCompletion;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -28,6 +30,27 @@ public final class CollectionsCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
+      CollectionsService service = CollectionsService.getInstance();
+      if (service == null) {
+         viewer.sendMessage(LegacyColors.color("#FF5555Collections are currently disabled."));
+         return true;
+      }
+
+      if (args.length >= 1 && "open".equalsIgnoreCase(args[0])) {
+         if (args.length < 2) {
+            viewer.sendMessage(LegacyColors.color("#FF5555Usage: #FFFFFF/collections open <collection>"));
+            return true;
+         }
+         CollectionDefinition definition = service.getConfig().getDefinition(args[1].toLowerCase(Locale.ROOT));
+         if (definition == null) {
+            viewer.sendMessage(LegacyColors.color("#FF5555Unknown collection: #FFFFFF" + args[1]));
+            return true;
+         }
+         service.loadPlayer(viewer.getUniqueId());
+         new CollectionDetailGui(viewer, definition, viewer.getUniqueId(), viewer.getName()).open();
+         return true;
+      }
+
       UUID targetUuid = viewer.getUniqueId();
       String targetName = viewer.getName();
 
@@ -47,11 +70,6 @@ public final class CollectionsCommand implements CommandExecutor, TabCompleter {
          targetName = target.getName() == null ? args[0] : target.getName();
       }
 
-      CollectionsService service = CollectionsService.getInstance();
-      if (service == null) {
-         viewer.sendMessage(LegacyColors.color("#FF5555Collections are currently disabled."));
-         return true;
-      }
       // Always refresh before opening so progress is never stuck on a stale/empty cache.
       service.loadPlayer(targetUuid);
 
@@ -61,9 +79,34 @@ public final class CollectionsCommand implements CommandExecutor, TabCompleter {
 
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-      if (args.length != 1 || !sender.hasPermission(OTHERS_PERMISSION)) {
+      CollectionsService service = CollectionsService.getInstance();
+      if (service == null) {
          return Collections.emptyList();
       }
-      return PlayerTabCompletion.onlineNames(args[0]);
+
+      if (args.length == 1) {
+         ArrayList<String> suggestions = new ArrayList<>();
+         String prefix = args[0].toLowerCase(Locale.ROOT);
+         if ("open".startsWith(prefix)) {
+            suggestions.add("open");
+         }
+         if (sender.hasPermission(OTHERS_PERMISSION)) {
+            suggestions.addAll(PlayerTabCompletion.onlineNames(args[0]));
+         }
+         return suggestions;
+      }
+
+      if (args.length == 2 && "open".equalsIgnoreCase(args[0])) {
+         String prefix = args[1].toLowerCase(Locale.ROOT);
+         ArrayList<String> ids = new ArrayList<>();
+         for (String id : service.getConfig().getDefinitionsById().keySet()) {
+            if (id.startsWith(prefix)) {
+               ids.add(id);
+            }
+         }
+         return ids;
+      }
+
+      return Collections.emptyList();
    }
 }

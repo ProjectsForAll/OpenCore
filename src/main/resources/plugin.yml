@@ -587,7 +587,7 @@ commands:
     aliases: [ progleaderboard, progboard, plb, progressionlb ]
   collections:
     description: Open Hypixel-style collections menu
-    usage: /collections [player]
+    usage: /collections [player|open <collection>]
     aliases: [ collection, col ]
   collectionsleaderboard:
     description: Open collections leaderboards (overall, category, or specific)

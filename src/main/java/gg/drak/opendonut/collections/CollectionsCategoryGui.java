@@ -94,6 +94,14 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
             } else {
                lore.add(LegacyColors.color("#AAAAAANext tier at: #FFFFFF" + CollectionsFormat.formatAmount(next)));
             }
+            if (this.targetUuid.equals(this.player.getUniqueId()) && service.getConfig().tierRewardsEnabled()) {
+               int waiting = service.countUnclaimedForCollection(this.targetUuid, definition);
+               if (waiting > 0) {
+                  lore.add(LegacyColors.color(
+                     "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " ready to claim!"
+                  ));
+               }
+            }
             lore.add("");
             lore.add(LegacyColors.color("#38C1FCClick to view details!"));
             meta.setLore(lore);

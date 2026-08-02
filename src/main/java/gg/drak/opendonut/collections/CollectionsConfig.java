@@ -8,13 +8,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
 
 public final class CollectionsConfig {
    private static final String ROOT = "collections.";
+   private static final long[] DEFAULT_KARMA_PER_LEVEL = {
+      10L, 25L, 50L, 100L, 175L, 275L, 400L, 600L, 900L, 1500L
+   };
 
    private final boolean trackBlockBreak;
    private final boolean trackMobKills;
    private final boolean trackFishing;
+   private final boolean tierRewardsEnabled;
+   private final long[] karmaPerLevel;
+   private final boolean remindOnJoin;
+   private final int remindIntervalMinutes;
    private final Map<String, CollectionDefinition> definitionsById;
    private final Map<CollectionCategory, List<CollectionDefinition>> definitionsByCategory;
 
@@ -22,21 +30,34 @@ public final class CollectionsConfig {
       boolean trackBlockBreak,
       boolean trackMobKills,
       boolean trackFishing,
+      boolean tierRewardsEnabled,
+      long[] karmaPerLevel,
+      boolean remindOnJoin,
+      int remindIntervalMinutes,
       Map<String, CollectionDefinition> definitionsById,
       Map<CollectionCategory, List<CollectionDefinition>> definitionsByCategory
    ) {
       this.trackBlockBreak = trackBlockBreak;
       this.trackMobKills = trackMobKills;
       this.trackFishing = trackFishing;
+      this.tierRewardsEnabled = tierRewardsEnabled;
+      this.karmaPerLevel = karmaPerLevel;
+      this.remindOnJoin = remindOnJoin;
+      this.remindIntervalMinutes = remindIntervalMinutes;
       this.definitionsById = definitionsById;
       this.definitionsByCategory = definitionsByCategory;
    }
 
    public static CollectionsConfig load() {
       DonutSMPCore plugin = DonutSMPCore.getInstance();
-      boolean trackBlockBreak = plugin.getConfig().getBoolean(ROOT + "track-block-break", true);
-      boolean trackMobKills = plugin.getConfig().getBoolean(ROOT + "track-mob-kills", true);
-      boolean trackFishing = plugin.getConfig().getBoolean(ROOT + "track-fishing", true);
+      FileConfiguration config = plugin.getConfig();
+      boolean trackBlockBreak = config.getBoolean(ROOT + "track-block-break", true);
+      boolean trackMobKills = config.getBoolean(ROOT + "track-mob-kills", true);
+      boolean trackFishing = config.getBoolean(ROOT + "track-fishing", true);
+      boolean tierRewardsEnabled = config.getBoolean(ROOT + "tier-rewards.enabled", true);
+      boolean remindOnJoin = config.getBoolean(ROOT + "tier-rewards.remind-on-join", true);
+      int remindIntervalMinutes = Math.max(0, config.getInt(ROOT + "tier-rewards.remind-interval-minutes", 60));
+      long[] karmaPerLevel = loadKarmaPerLevel(config);
 
       LinkedHashMap<String, CollectionDefinition> byId = new LinkedHashMap<>();
       for (CollectionDefinition definition : defaultDefinitions()) {
@@ -51,7 +72,30 @@ public final class CollectionsConfig {
          byCategory.get(definition.category()).add(definition);
       }
 
-      return new CollectionsConfig(trackBlockBreak, trackMobKills, trackFishing, Collections.unmodifiableMap(byId), byCategory);
+      return new CollectionsConfig(
+         trackBlockBreak,
+         trackMobKills,
+         trackFishing,
+         tierRewardsEnabled,
+         karmaPerLevel,
+         remindOnJoin,
+         remindIntervalMinutes,
+         Collections.unmodifiableMap(byId),
+         byCategory
+      );
+   }
+
+   private static long[] loadKarmaPerLevel(FileConfiguration config) {
+      List<Long> configured = config.getLongList(ROOT + "tier-rewards.karma-per-level");
+      long[] karma = new long[DEFAULT_KARMA_PER_LEVEL.length];
+      for (int i = 0; i < karma.length; i++) {
+         if (configured != null && i < configured.size()) {
+            karma[i] = Math.max(0L, configured.get(i));
+         } else {
+            karma[i] = DEFAULT_KARMA_PER_LEVEL[i];
+         }
+      }
+      return karma;
    }
 
    private static List<CollectionDefinition> defaultDefinitions() {
@@ -140,6 +184,26 @@ public final class CollectionsConfig {
 
    public boolean trackFishing() {
       return this.trackFishing;
+   }
+
+   public boolean tierRewardsEnabled() {
+      return this.tierRewardsEnabled;
+   }
+
+   public boolean remindOnJoin() {
+      return this.remindOnJoin;
+   }
+
+   public int remindIntervalMinutes() {
+      return this.remindIntervalMinutes;
+   }
+
+   /** Karma awarded for claiming a completed level (1-based). */
+   public long karmaForLevel(int level) {
+      if (level < 1 || level > this.karmaPerLevel.length) {
+         return 0L;
+      }
+      return this.karmaPerLevel[level - 1];
    }
 
    public CollectionDefinition getDefinition(String id) {

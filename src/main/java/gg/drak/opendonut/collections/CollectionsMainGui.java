@@ -88,6 +88,14 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
             "#AAAAAAMaxed: #00FC88" + overall.maxedCollections()
                + "#AAAAAA/#FFFFFF" + overall.totalCollections()
          ));
+         if (this.targetUuid.equals(this.player.getUniqueId()) && service.getConfig().tierRewardsEnabled()) {
+            int waiting = service.countUnclaimedRewards(this.targetUuid);
+            if (waiting > 0) {
+               lore.add(LegacyColors.color(
+                  "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " waiting to claim!"
+               ));
+            }
+         }
          lore.add("");
          lore.add(LegacyColors.color("#AAAAAAClick a category below to view collections."));
          summaryMeta.setLore(lore);

@@ -415,7 +415,7 @@ progression:
   # derived from total weighted XP (never stored).
   use-vanilla-stats: false
 
-# Hypixel-style collection tracking (menus + leaderboards only; no gameplay rewards).
+# Hypixel-style collection tracking with claimable karma rewards per completed level.
 collections:
   track-block-break: true
   track-mob-kills: true
@@ -423,6 +423,24 @@ collections:
   # When true, collection amounts are read from vanilla Minecraft statistics (read-through).
   # Nothing is saved for those amounts; live event tracking is skipped.
   use-vanilla-stats: false
+  # Claim by clicking completed glass panes in the collection detail menu.
+  tier-rewards:
+    enabled: true
+    # Karma for claiming levels 1 through 10 (higher levels pay more).
+    karma-per-level:
+      - 10
+      - 25
+      - 50
+      - 100
+      - 175
+      - 275
+      - 400
+      - 600
+      - 900
+      - 1500
+    remind-on-join: true
+    # 0 disables the repeating reminder. Default: every hour while online.
+    remind-interval-minutes: 60
 
 # Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
 cmi-homes:

@@ -9,9 +9,11 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import skido.o0KoOo0o0K;
 
@@ -36,6 +38,26 @@ public final class CollectionsRepository {
          statement.executeUpdate();
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().severe("[Collections] Failed to create table: " + exception.getMessage());
+      }
+
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "CREATE TABLE IF NOT EXISTS donut_collection_tier_claims ("
+               + "uuid VARCHAR(36) NOT NULL,"
+               + "collection_id VARCHAR(64) NOT NULL,"
+               + "tier INT NOT NULL,"
+               + "claimed_at BIGINT NOT NULL,"
+               + "karma_awarded BIGINT NOT NULL DEFAULT 0,"
+               + "PRIMARY KEY (uuid, collection_id, tier)"
+               + ")"
+         )
+      ) {
+         statement.executeUpdate();
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().severe(
+            "[Collections] Failed to create tier claims table: " + exception.getMessage()
+         );
       }
 
       this.createIndexIfNeeded();
@@ -304,5 +326,65 @@ public final class CollectionsRepository {
          entries.add(LeaderboardEntry.of(entry.rank(), entry.uuid(), entry.playerName(), entry.amount()));
       }
       return entries;
+   }
+
+   /** Claim keys are stored as {@code collectionId:tier}. */
+   public Set<String> loadClaims(UUID uuid) {
+      HashSet<String> claims = new HashSet<>();
+      if (uuid == null) {
+         return claims;
+      }
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT collection_id, tier FROM donut_collection_tier_claims WHERE uuid = ?"
+         )
+      ) {
+         statement.setString(1, uuid.toString());
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               claims.add(claimKey(result.getString("collection_id"), result.getInt("tier")));
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to load tier claims: " + exception.getMessage()
+         );
+      }
+      return claims;
+   }
+
+   /**
+    * Atomically records a claim. Returns {@code true} only when a new claim row was inserted.
+    */
+   public boolean tryClaimTier(UUID uuid, String collectionId, int tier, long karmaAwarded) {
+      if (uuid == null || collectionId == null || tier < 1) {
+         return false;
+      }
+      String sql = o0KoOo0o0K.isMySql()
+         ? "INSERT IGNORE INTO donut_collection_tier_claims (uuid, collection_id, tier, claimed_at, karma_awarded) "
+            + "VALUES (?, ?, ?, ?, ?)"
+         : "INSERT OR IGNORE INTO donut_collection_tier_claims (uuid, collection_id, tier, claimed_at, karma_awarded) "
+            + "VALUES (?, ?, ?, ?, ?)";
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         statement.setString(1, uuid.toString());
+         statement.setString(2, collectionId);
+         statement.setInt(3, tier);
+         statement.setLong(4, System.currentTimeMillis());
+         statement.setLong(5, Math.max(0L, karmaAwarded));
+         return statement.executeUpdate() > 0;
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to claim tier reward: " + exception.getMessage()
+         );
+         return false;
+      }
+   }
+
+   public static String claimKey(String collectionId, int tier) {
+      return collectionId + ":" + tier;
    }
 }

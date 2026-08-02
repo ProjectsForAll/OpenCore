@@ -6,12 +6,14 @@ import gg.drak.opendonut.stats.CollSyncStatsCommand;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 public final class CollectionsBootstrap {
    private static final String[] COMMANDS = {
       "collections", "collectionsleaderboard", "collsyncstats"
    };
    private static boolean listenersRegistered;
+   private static BukkitTask reminderTask;
 
    private CollectionsBootstrap() {
    }
@@ -20,6 +22,7 @@ public final class CollectionsBootstrap {
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.collections-enabled")) {
          CommandSupport.bindDisabled(plugin, COMMANDS);
+         cancelReminderTask();
          plugin.getLogger().info("[Collections] Collections system is disabled via features.collections-enabled.");
          return;
       }
@@ -53,6 +56,33 @@ public final class CollectionsBootstrap {
       CollSyncStatsCommand syncCommand = new CollSyncStatsCommand();
       CommandSupport.bind(plugin, "collsyncstats", syncCommand, syncCommand);
 
+      startReminderTask(plugin, service);
+
       plugin.getLogger().info("[Collections] Initialized " + service.getConfig().totalCollections() + " collection definitions.");
+   }
+
+   private static void startReminderTask(JavaPlugin plugin, CollectionsService service) {
+      cancelReminderTask();
+      int minutes = service.getConfig().remindIntervalMinutes();
+      if (!service.getConfig().tierRewardsEnabled() || minutes <= 0) {
+         return;
+      }
+      long periodTicks = minutes * 60L * 20L;
+      reminderTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+         CollectionsService current = CollectionsService.getInstance();
+         if (current == null || !current.getConfig().tierRewardsEnabled()) {
+            return;
+         }
+         for (Player online : Bukkit.getOnlinePlayers()) {
+            CollectionsNotifier.notifyUnclaimedRewards(online);
+         }
+      }, periodTicks, periodTicks);
+   }
+
+   private static void cancelReminderTask() {
+      if (reminderTask != null) {
+         reminderTask.cancel();
+         reminderTask = null;
+      }
    }
 }

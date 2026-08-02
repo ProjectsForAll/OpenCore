@@ -8,7 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -99,13 +101,15 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
       long amount = service.getAmount(this.targetUuid, this.definition);
       int currentTier = this.definition.getTier(amount);
       int nextTierIndex = currentTier >= this.definition.tiers().length ? -1 : currentTier + 1;
+      boolean viewingSelf = this.targetUuid.equals(this.player.getUniqueId());
+      boolean rewardsEnabled = service.getConfig().tierRewardsEnabled();
 
       ItemStack icon = new ItemStack(this.definition.icon());
       ItemMeta iconMeta = icon.getItemMeta();
       if (iconMeta != null) {
          iconMeta.setDisplayName(LegacyColors.color("#FFED6A&l" + this.definition.displayName()));
          List<String> iconLore = new ArrayList<>();
-         if (!this.targetUuid.equals(this.player.getUniqueId())) {
+         if (!viewingSelf) {
             iconLore.add(LegacyColors.color("#AAAAAAPlayer: #FFFFFF" + this.targetName));
             iconLore.add("");
          }
@@ -114,6 +118,14 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
             "#AAAAAATier: #FFFFFF" + currentTier + "/" + this.definition.tiers().length
                + " #AAAAAA(" + CollectionsFormat.formatPercent(currentTier, this.definition.tiers().length) + "%)"
          ));
+         if (viewingSelf && rewardsEnabled) {
+            int waiting = service.countUnclaimedForCollection(this.targetUuid, this.definition);
+            if (waiting > 0) {
+               iconLore.add(LegacyColors.color(
+                  "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " ready to claim"
+               ));
+            }
+         }
          if (this.definition.isMaxed(amount)) {
             iconLore.add(LegacyColors.color("#00FC88MAXED OUT"));
          } else {
@@ -126,30 +138,57 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
 
       for (int tierIndex = 1; tierIndex <= this.definition.tiers().length && tierIndex <= TIER_SLOTS.length; tierIndex++) {
          long threshold = this.definition.getTierThreshold(tierIndex);
+         boolean completed = amount >= threshold;
+         boolean claimed = completed && service.isClaimed(this.targetUuid, this.definition.id(), tierIndex);
+         boolean claimable = completed && !claimed && viewingSelf && rewardsEnabled;
+
          Material paneMaterial;
          String status;
-         if (amount >= threshold) {
+         String clickHint;
+         if (claimable) {
+            paneMaterial = Material.LIME_STAINED_GLASS_PANE;
+            long karma = service.getConfig().karmaForLevel(tierIndex);
+            status = "#00FC88Ready to claim (+" + karma + " karma)";
+            clickHint = "#bbff6aClick to claim reward";
+         } else if (completed) {
             paneMaterial = Material.GREEN_STAINED_GLASS_PANE;
-            status = "#00FC88Completed";
+            status = claimed ? "#AAAAAAClaimed" : "#00FC88Completed";
+            clickHint = viewingSelf && rewardsEnabled
+               ? "#bdc8c9Already claimed"
+               : "#bdc8c9Click for tier info";
          } else if (tierIndex == nextTierIndex) {
             paneMaterial = Material.YELLOW_STAINED_GLASS_PANE;
             status = "#FFED6ACurrent Goal";
+            clickHint = "#bdc8c9Click for tier info";
          } else {
             paneMaterial = Material.RED_STAINED_GLASS_PANE;
             status = "#FF5555Locked";
+            clickHint = "#bdc8c9Click for tier info";
          }
 
          int slot = TIER_SLOTS[tierIndex - 1];
          ItemStack tierItem = new ItemStack(paneMaterial);
          ItemMeta tierMeta = tierItem.getItemMeta();
          if (tierMeta != null) {
-            tierMeta.setDisplayName(LegacyColors.color("#FFFFFFTier " + CollectionsFormat.toRoman(tierIndex)));
-            tierMeta.setLore(List.of(
-               LegacyColors.color("#AAAAAARequirement: #FFFFFF" + CollectionsFormat.formatAmount(threshold)),
-               LegacyColors.color(status),
-               "",
-               LegacyColors.color("#bdc8c9Click for tier info")
+            tierMeta.setDisplayName(LegacyColors.color(
+               (claimable ? "#00FC88&l" : "#FFFFFF") + "Level " + tierIndex
+                  + " #AAAAAA(" + CollectionsFormat.toRoman(tierIndex) + ")"
             ));
+            List<String> lore = new ArrayList<>();
+            lore.add(LegacyColors.color("#AAAAAARequirement: #FFFFFF" + CollectionsFormat.formatAmount(threshold)));
+            lore.add(LegacyColors.color(status));
+            if (rewardsEnabled && (claimable || completed)) {
+               lore.add(LegacyColors.color(
+                  "#AAAAAAReward: #FFFFFF" + service.getConfig().karmaForLevel(tierIndex) + " karma"
+               ));
+            }
+            lore.add("");
+            lore.add(LegacyColors.color(clickHint));
+            tierMeta.setLore(lore);
+            if (claimable) {
+               tierMeta.addEnchant(Enchantment.UNBREAKING, 1, true);
+               tierMeta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            }
             tierItem.setItemMeta(tierMeta);
          }
          contents[slot] = tierItem;

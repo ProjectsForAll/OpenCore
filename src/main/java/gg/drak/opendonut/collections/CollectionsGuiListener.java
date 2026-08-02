@@ -71,17 +71,52 @@ public final class CollectionsGuiListener implements Listener {
       }
 
       CollectionDefinition definition = gui.getDefinition();
+      CollectionsService service = CollectionsService.getInstance();
       long threshold = definition.getTierThreshold(tierIndex);
-      long amount = CollectionsService.getInstance().getAmount(gui.getTargetUuid(), definition);
-      String statusText = amount >= threshold
-         ? "Completed"
-         : (tierIndex == definition.getTier(amount) + 1 ? "Current Goal" : "Locked");
-      String statusColor = amount >= threshold
-         ? "#00FC88"
-         : (tierIndex == definition.getTier(amount) + 1 ? "#FFED6A" : "#FF5555");
+      long amount = service.getAmount(gui.getTargetUuid(), definition);
+      boolean viewingSelf = player.getUniqueId().equals(gui.getTargetUuid());
+      boolean completed = amount >= threshold;
+      boolean claimed = completed && service.isClaimed(gui.getTargetUuid(), definition.id(), tierIndex);
+
+      if (viewingSelf && completed && !claimed && service.getConfig().tierRewardsEnabled()) {
+         CollectionsService.ClaimResult result = service.claimTierReward(player, definition.id(), tierIndex);
+         switch (result) {
+            case SUCCESS -> gui.open();
+            case ALREADY_CLAIMED -> {
+               player.sendMessage(LegacyColors.color("#AAAAAAThat reward was already claimed."));
+               gui.open();
+            }
+            case KARMA_UNAVAILABLE -> player.sendMessage(LegacyColors.color(
+               "#FF5555Karma rewards are unavailable right now."
+            ));
+            case DISABLED -> player.sendMessage(LegacyColors.color(
+               "#FF5555Collection rewards are currently disabled."
+            ));
+            case LOCKED -> player.sendMessage(LegacyColors.color(
+               "#FF5555You have not completed this level yet."
+            ));
+            default -> player.sendMessage(LegacyColors.color(
+               "#FF5555Could not claim that reward. Try again."
+            ));
+         }
+         return;
+      }
+
+      String statusText;
+      String statusColor;
+      if (!completed) {
+         statusText = tierIndex == definition.getTier(amount) + 1 ? "Current Goal" : "Locked";
+         statusColor = tierIndex == definition.getTier(amount) + 1 ? "#FFED6A" : "#FF5555";
+      } else if (claimed) {
+         statusText = "Claimed";
+         statusColor = "#AAAAAA";
+      } else {
+         statusText = "Completed";
+         statusColor = "#00FC88";
+      }
 
       player.sendMessage(LegacyColors.color(
-         "#38C1FC" + definition.displayName() + " Tier " + CollectionsFormat.toRoman(tierIndex)
+         "#38C1FC" + definition.displayName() + " Level " + tierIndex
             + " #AAAAAArequires #FFFFFF" + CollectionsFormat.formatAmount(threshold)
             + " #AAAAAA(" + statusColor + statusText + "#AAAAAA)"
       ));
