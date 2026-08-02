@@ -48,3 +48,4 @@ run/
 ideas/
 .cursor/
 .tmp**/
+/server-specific/
