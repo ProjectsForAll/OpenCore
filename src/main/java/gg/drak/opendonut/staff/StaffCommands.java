@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.commands.CommandSupport;
 import gg.drak.opendonut.staff.invsee.InvSeeCommand;
 import gg.drak.opendonut.staff.invsee.InvSeeGuiListener;
 import gg.drak.opendonut.staff.offline.StaffOfflineService;
@@ -94,6 +95,9 @@ public final class StaffCommands {
       if (aliases != null && !aliases.isEmpty()) {
          command.setAliases(aliases);
       }
+      // Keep staff commands resolvable in the live command map (including after
+      // other plugins claim the same label, and for dynamically created commands).
+      CommandSupport.ensureInCommandMap(plugin, command);
    }
 
    private static PluginCommand createAndRegister(JavaPlugin plugin, String name, List<String> aliases) {

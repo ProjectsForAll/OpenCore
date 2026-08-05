@@ -329,6 +329,7 @@ commands:
   head:
     description: Get a player's skull item
     usage: /head [player]
+    aliases: [ skull ]
     permission: donutsmpcore.staff.head
     permission-message: "&cNo permission!"
   fly:
