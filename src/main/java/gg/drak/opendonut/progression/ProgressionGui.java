@@ -16,7 +16,6 @@ public final class ProgressionGui extends AbstractInventoryGui {
    public static final String TITLE = LegacyColors.color(TITLE_RAW);
 
    private static final int STARS_SLOT = 4;
-   private static final int[] SKILL_SLOTS = {19, 20, 21, 22, 23, 24, 25, 30, 31};
 
    private final UUID targetUuid;
    private final String targetName;
@@ -46,6 +45,7 @@ public final class ProgressionGui extends AbstractInventoryGui {
       double currentXp = service.getCurrentLevelExperience(this.targetUuid);
       double neededXp = service.getNeededExperience(stars);
       double progress = service.getLevelProgress(this.targetUuid);
+      double totalXp = service.getTotalExperience(this.targetUuid);
 
       ItemStack starsItem = new ItemStack(Material.NETHER_STAR);
       ItemMeta starsMeta = starsItem.getItemMeta();
@@ -53,6 +53,7 @@ public final class ProgressionGui extends AbstractInventoryGui {
          starsMeta.setDisplayName(LegacyColors.color("#FFD700&l" + this.targetName + "'s Stars"));
          List<String> lore = new ArrayList<>();
          lore.add(LegacyColors.color("#AAAAAACurrent stars: #00FC88" + stars));
+         lore.add(LegacyColors.color("#AAAAAATotal weighted XP: #FFFFFF" + formatNumber(totalXp)));
          lore.add("");
          lore.add(LegacyColors.color("#AAAAAAProgress to next star"));
          lore.add(LegacyColors.color(buildProgressBar(progress)));
@@ -69,26 +70,56 @@ public final class ProgressionGui extends AbstractInventoryGui {
       }
       contents[STARS_SLOT] = starsItem;
 
-      SkillType[] skills = SkillType.values();
-      for (int i = 0; i < skills.length && i < SKILL_SLOTS.length; i++) {
-         SkillType skill = skills[i];
+      int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
+      ProgressionStatType[] types = ProgressionStatType.values();
+      int slotIndex = 0;
+
+      for (ProgressionStatType type : types) {
+         if (slotIndex >= slots.length) {
+            break;
+         }
+         double amount = service.getStat(this.targetUuid, type);
+         double weight = type.getWeight();
+         double weighted = amount * weight;
+
+         ItemStack item = new ItemStack(type.getIcon());
+         ItemMeta meta = item.getItemMeta();
+         if (meta != null) {
+            meta.setDisplayName(LegacyColors.color("#00FC88&l" + type.getDisplayName()));
+            meta.setLore(List.of(
+               LegacyColors.color("#AAAAAAAmount: #FFFFFF" + formatNumber(amount)),
+               LegacyColors.color("#AAAAAAWeight: #FFFFFF" + formatWeight(weight) + "x"),
+               LegacyColors.color("#AAAAAAWeighted XP: #38C1FC" + formatNumber(weighted)),
+               "",
+               LegacyColors.color("#AAAAAAContributes to stars")
+            ));
+            item.setItemMeta(meta);
+         }
+         contents[slots[slotIndex++]] = item;
+      }
+
+      for (SkillType skill : SkillType.values()) {
+         if (slotIndex >= slots.length) {
+            break;
+         }
          int level = service.getSkillLevel(this.targetUuid, skill);
          double xp = data.getSkillXp(skill);
-         double xpPerLevel = gg.drak.opendonut.DonutSMPCore.getInstance().getConfig().getDouble("progression.skill-xp-per-level", 1000.0D);
+         double xpPerLevel = gg.drak.opendonut.DonutSMPCore.getInstance().getConfig()
+            .getDouble("progression.skill-xp-per-level", 1000.0D);
          double skillProgress = xpPerLevel <= 0.0D ? 0.0D : (xp % xpPerLevel) / xpPerLevel;
 
          ItemStack item = new ItemStack(skill.getIcon());
          ItemMeta meta = item.getItemMeta();
          if (meta != null) {
-            meta.setDisplayName(LegacyColors.color("#38C1FC" + skill.getDisplayName()));
+            meta.setDisplayName(LegacyColors.color("#38C1FC&l" + skill.getDisplayName()));
             meta.setLore(List.of(
-               LegacyColors.color("#AAAAAALevel: #00FC88" + level),
+               LegacyColors.color("#AAAAAASkill level: #00FC88" + level),
                LegacyColors.color("#AAAAAAXP: #FFFFFF" + formatNumber(xp)),
                LegacyColors.color(buildProgressBar(skillProgress))
             ));
             item.setItemMeta(meta);
          }
-         contents[SKILL_SLOTS[i]] = item;
+         contents[slots[slotIndex++]] = item;
       }
 
       this.inventory.setContents(contents);
@@ -108,5 +139,12 @@ public final class ProgressionGui extends AbstractInventoryGui {
          return String.valueOf((long) Math.rint(value));
       }
       return String.format("%.1f", value);
+   }
+
+   private static String formatWeight(double weight) {
+      if (Math.abs(weight - Math.rint(weight)) < 0.001D) {
+         return String.valueOf((long) Math.rint(weight));
+      }
+      return String.format("%.2f", weight);
    }
 }

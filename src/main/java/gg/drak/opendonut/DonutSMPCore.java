@@ -815,6 +815,8 @@ public final class DonutSMPCore extends BetterPlugin {
                         this.inventoryBackupService.reload();
                      }
 
+                     ProgressionBootstrap.register(this);
+
                      String var20 = oOo0o0o0KoOK.get("general.reload-success");
                      var1x.sendMessage(var20);
                      if (var5x) {

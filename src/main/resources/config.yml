@@ -404,6 +404,7 @@ karma:
     gg: "(?i)^\\s*g+\\s*g+[!?.]*\\s*$"
 
 # Cosmetic star progression and skill display (no combat buffs or loot bonuses).
+# Per-category XP weights live in progression.yml (broken_blocks, chat_messages, etc.).
 progression:
   formula-multiplier: 250
   formula-base: 500
@@ -412,7 +413,8 @@ progression:
   skill-xp-per-level: 1000
   # When true, progression counters are read from vanilla Minecraft statistics (read-through).
   # Nothing is saved for those counters; live event tracking is skipped. Stars are always
-  # derived from total weighted XP (never stored).
+  # derived from total weighted XP (never stored). Chat messages and joins have no vanilla
+  # totals, so they stay tracked in OpenDonut storage either way.
   use-vanilla-stats: false
 
 # Hypixel-style collection tracking with claimable karma rewards per completed level.

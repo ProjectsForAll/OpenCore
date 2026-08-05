@@ -295,7 +295,10 @@ public final class ProgressionRepository {
       }
    }
 
-   /** Vanilla mode: never persist progression counters — only name + skills. */
+   /**
+    * Vanilla mode: do not overwrite vanilla-backed counters; still persist name, skills,
+    * and always-tracked stats (chat / joins) that have no vanilla total.
+    */
    public void saveSkillsAndName(ProgressionPlayerData data) {
       if (data == null) {
          return;
@@ -314,11 +317,30 @@ public final class ProgressionRepository {
          : "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
             + " ON CONFLICT(uuid, skill) DO UPDATE SET xp = excluded.xp";
 
+      String statSql = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
+            + " ON DUPLICATE KEY UPDATE value = VALUES(value)"
+         : "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
+            + " ON CONFLICT(uuid, type) DO UPDATE SET value = excluded.value";
+
       try (Connection connection = o0KoOo0o0K.getConnection()) {
          try (PreparedStatement statement = connection.prepareStatement(playerSql)) {
             statement.setString(1, uuid.toString());
             statement.setString(2, data.getName());
             statement.executeUpdate();
+         }
+
+         try (PreparedStatement statement = connection.prepareStatement(statSql)) {
+            for (ProgressionStatType type : ProgressionStatType.values()) {
+               if (!type.isAlwaysTracked()) {
+                  continue;
+               }
+               statement.setString(1, uuid.toString());
+               statement.setString(2, type.name());
+               statement.setDouble(3, data.getStat(type));
+               statement.addBatch();
+            }
+            statement.executeBatch();
          }
 
          try (PreparedStatement statement = connection.prepareStatement(skillSql)) {

@@ -17,6 +17,9 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
    public static final String KEY_TOTAL_EXP = "total-exp";
    public static final int LIMIT = 100;
 
+   private static final int STARS_SLOT = 3;
+   private static final int TOTAL_EXP_SLOT = 5;
+
    private final Map<Integer, ProgressionStatType> slotTypes = new HashMap<>();
 
    public ProgressionLeaderboardHubGui(Player viewer) {
@@ -70,7 +73,7 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
       this.slotTypes.clear();
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, TITLE_RAW);
 
-      contents[11] = GuiItems.button(
+      contents[STARS_SLOT] = GuiItems.button(
          Material.NETHER_STAR,
          "#FFD700&lStars",
          List.of(
@@ -79,9 +82,9 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
             "#bdc8c9Click: #bbff6aView"
          )
       );
-      this.bindSlot(11, KEY_STARS);
+      this.bindSlot(STARS_SLOT, KEY_STARS);
 
-      contents[15] = GuiItems.button(
+      contents[TOTAL_EXP_SLOT] = GuiItems.button(
          Material.EXPERIENCE_BOTTLE,
          "#38C1FC&lTotal Experience",
          List.of(
@@ -90,25 +93,21 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
             "#bdc8c9Click: #bbff6aView"
          )
       );
-      this.bindSlot(15, KEY_TOTAL_EXP);
+      this.bindSlot(TOTAL_EXP_SLOT, KEY_TOTAL_EXP);
 
       int[] slots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
-      // Skip first row-ish slots used by stars/total; start listing types lower.
       int index = 0;
-      ProgressionStatType[] types = ProgressionStatType.values();
-      for (int slot : slots) {
-         if (slot < 19) {
-            continue;
-         }
-         if (index >= types.length) {
+      for (ProgressionStatType type : ProgressionStatType.values()) {
+         if (index >= slots.length) {
             break;
          }
-         ProgressionStatType type = types[index++];
+         int slot = slots[index++];
          contents[slot] = GuiItems.button(
             type.getIcon(),
             "#00FC88&l" + type.getDisplayName(),
             List.of(
-               "#AAAAAAWeight: #FFFFFF" + type.getWeight() + "x",
+               "#AAAAAATop players by " + type.getDisplayName().toLowerCase() + ".",
+               "#AAAAAAWeight: #FFFFFF" + formatWeight(type.getWeight()) + "x",
                "",
                "#bdc8c9Click: #bbff6aView leaderboard"
             )
@@ -122,5 +121,12 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
       this.bindSlot(backSlot, "back");
 
       this.inventory.setContents(contents);
+   }
+
+   private static String formatWeight(double weight) {
+      if (Math.abs(weight - Math.rint(weight)) < 0.001D) {
+         return String.valueOf((long) Math.rint(weight));
+      }
+      return String.format("%.2f", weight);
    }
 }

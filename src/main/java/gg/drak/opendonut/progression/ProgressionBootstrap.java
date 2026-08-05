@@ -21,6 +21,8 @@ public final class ProgressionBootstrap {
    }
 
    public static void register(JavaPlugin plugin) {
+      ProgressionConfig.reload();
+
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.progression-enabled")) {
          CommandSupport.bindDisabled(plugin, PROGRESSION_COMMANDS);

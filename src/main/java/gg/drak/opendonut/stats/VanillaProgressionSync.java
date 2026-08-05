@@ -39,7 +39,7 @@ public final class VanillaProgressionSync {
       put(values, ProgressionStatType.SWIMMING, cmToBlocks(untyped(player, Statistic.SWIM_ONE_CM)));
       put(values, ProgressionStatType.ITEMS_PICKED_UP, sumTyped(player, Statistic.PICKUP, false));
       put(values, ProgressionStatType.ITEMS_DROPPED, sumTyped(player, Statistic.DROP, false));
-      // CHAT_MESSAGES / JOINS have no faithful vanilla totals — stay 0 in vanilla mode.
+      // CHAT_MESSAGES / JOINS have no faithful vanilla totals — middleware reads those from DB.
       return values;
    }
 

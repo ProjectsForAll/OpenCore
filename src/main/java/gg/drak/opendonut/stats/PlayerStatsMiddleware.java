@@ -40,7 +40,8 @@ public final class PlayerStatsMiddleware {
       if (uuid == null || type == null) {
          return 0.0D;
       }
-      if (this.useVanillaProgression()) {
+      // Chat / joins have no vanilla totals — always read from OpenDonut storage.
+      if (this.useVanillaProgression() && !type.isAlwaysTracked()) {
          return VanillaProgressionSync.read(uuid, type);
       }
       ProgressionService service = ProgressionService.getInstance();
@@ -54,7 +55,14 @@ public final class PlayerStatsMiddleware {
       }
       if (this.useVanillaProgression()) {
          Player online = Bukkit.getPlayer(uuid);
-         return VanillaProgressionSync.compute(online != null ? online : Bukkit.getOfflinePlayer(uuid));
+         values.putAll(VanillaProgressionSync.compute(online != null ? online : Bukkit.getOfflinePlayer(uuid)));
+         ProgressionService service = ProgressionService.getInstance();
+         for (ProgressionStatType type : ProgressionStatType.values()) {
+            if (type.isAlwaysTracked()) {
+               values.put(type, service == null ? 0.0D : service.dbGetStat(uuid, type));
+            }
+         }
+         return values;
       }
       for (ProgressionStatType type : ProgressionStatType.values()) {
          values.put(type, this.getProgressionStat(uuid, type));
@@ -63,7 +71,11 @@ public final class PlayerStatsMiddleware {
    }
 
    public void addProgressionStat(UUID uuid, String name, ProgressionStatType type, double amount) {
-      if (this.useVanillaProgression() || amount == 0.0D || type == null || uuid == null) {
+      if (amount == 0.0D || type == null || uuid == null) {
+         return;
+      }
+      // Vanilla mode skips live tracking for vanilla-backed stats; chat/joins still accumulate.
+      if (this.useVanillaProgression() && !type.isAlwaysTracked()) {
          return;
       }
       ProgressionService service = ProgressionService.getInstance();
@@ -73,7 +85,10 @@ public final class PlayerStatsMiddleware {
    }
 
    public void setProgressionStat(UUID uuid, String name, ProgressionStatType type, double value) {
-      if (this.useVanillaProgression() || type == null || uuid == null) {
+      if (type == null || uuid == null) {
+         return;
+      }
+      if (this.useVanillaProgression() && !type.isAlwaysTracked()) {
          return;
       }
       ProgressionService service = ProgressionService.getInstance();
@@ -83,7 +98,10 @@ public final class PlayerStatsMiddleware {
    }
 
    public void removeProgressionStat(UUID uuid, String name, ProgressionStatType type, double amount) {
-      if (this.useVanillaProgression() || amount == 0.0D || type == null || uuid == null) {
+      if (amount == 0.0D || type == null || uuid == null) {
+         return;
+      }
+      if (this.useVanillaProgression() && !type.isAlwaysTracked()) {
          return;
       }
       ProgressionService service = ProgressionService.getInstance();

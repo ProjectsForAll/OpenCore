@@ -19,18 +19,24 @@ public enum ProgressionStatType {
    ITEMS_PICKED_UP(0.5D, "Items Picked Up", Material.HOPPER),
    ITEMS_DROPPED(0.5D, "Items Dropped", Material.DROPPER);
 
-   private final double weight;
+   private final double defaultWeight;
    private final String displayName;
    private final Material icon;
 
-   ProgressionStatType(double weight, String displayName, Material icon) {
-      this.weight = weight;
+   ProgressionStatType(double defaultWeight, String displayName, Material icon) {
+      this.defaultWeight = defaultWeight;
       this.displayName = displayName;
       this.icon = icon;
    }
 
+   /** Default weight when {@code progression.yml} has no override. */
+   public double getDefaultWeight() {
+      return this.defaultWeight;
+   }
+
+   /** Effective weight from {@code progression.yml} (falls back to default). */
    public double getWeight() {
-      return this.weight;
+      return ProgressionConfig.get().getWeight(this);
    }
 
    public String getDisplayName() {
@@ -43,6 +49,14 @@ public enum ProgressionStatType {
 
    public String getConfigKey() {
       return this.name().toLowerCase(Locale.ROOT);
+   }
+
+   /**
+    * Stats with no faithful vanilla Minecraft statistic — always tracked in OpenDonut storage,
+    * even when {@code progression.use-vanilla-stats} is enabled.
+    */
+   public boolean isAlwaysTracked() {
+      return this == CHAT_MESSAGES || this == JOINS;
    }
 
    public static ProgressionStatType fromArg(String raw) {
