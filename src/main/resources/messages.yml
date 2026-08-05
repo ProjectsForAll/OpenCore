@@ -380,3 +380,5 @@ staff:
   air-self: "#00FC88Your air has been restored."
   air-other: "#00FC88Restored air for #38C1FC%player%#00FC88."
   air-target: "#00FC88A staff member restored your air."
+  broadcast-usage: "#FF5555Usage: /broadcast <message>"
+  broadcast-format: "#FF5555&l[Broadcast] #FFFFFF%message%"

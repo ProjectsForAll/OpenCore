@@ -9,7 +9,7 @@ Gamemode: `/gmc`, `/gma`, `/gms`, `/gmsp`
 Teleport: `/tp`, `/tphere`, `/tppos`, `/tpo*`  
 Inventory: `/invsee`, `/i`, `/hat`, `/head`  
 Moderation: `/freeze`, `/offend`, `/unban`, `/wipe`, `/kill`  
-Utility: `/findplayer`, `/clearlag`, `/spawnstash`
+Utility: `/broadcast`, `/findplayer`, `/clearlag`, `/spawnstash`
 
 Full tables: [Staff commands](../commands/staff.md) and [Permissions](../admin/permissions.md).
 

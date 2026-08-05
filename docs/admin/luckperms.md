@@ -73,6 +73,7 @@ donutpunishments.offend
 donutpunishments.unban
 donutsmpcore.kill
 donutsmpcore.staff.item
+donutsmpcore.staff.broadcast
 donutinvs.restore
 ```
 

@@ -418,6 +418,12 @@ commands:
     usage: /sudo <player> <command...> | /sudo <player> c:<message>
     permission: donutsmpcore.staff.sudo
     permission-message: "&cNo permission!"
+  broadcast:
+    description: Broadcast a message to the entire server
+    usage: /broadcast <message>
+    aliases: [ bc, bcast ]
+    permission: donutsmpcore.staff.broadcast
+    permission-message: "&cNo permission!"
   aliaseditor:
     description: Manage custom command aliases
     usage: /aliaseditor [page|add|new|reload|<alias> [commands|customtab|add|remove|toggle ...]]
@@ -751,6 +757,9 @@ permissions:
     default: false
   donutsmpcore.staff.sudo:
     description: Force players to run commands or chat with /sudo
+    default: false
+  donutsmpcore.staff.broadcast:
+    description: Use /broadcast
     default: false
   donutsmpcore.staff.jump:
     description: Use /jump

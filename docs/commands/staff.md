@@ -66,6 +66,7 @@ Targeting other players often also needs `donutsmpcore.staff.others`.
 
 | Command | Permission | Notes |
 |---------|------------|-------|
+| `/broadcast` (`/bc`, `/bcast`) | `donutsmpcore.staff.broadcast` | Server-wide announcement |
 | `/clearlag` | `donutsmpcore.clearlag` | `/clearlag [now\|reload]` |
 | `/spawnstash` | `donutsmpcore.spawnstash` | Fake stash bait |
 | `/unspawnstash` | `donutsmpcore.spawnstash` | Remove bait |

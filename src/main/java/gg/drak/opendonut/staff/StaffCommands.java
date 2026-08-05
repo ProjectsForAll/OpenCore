@@ -56,6 +56,7 @@ public final class StaffCommands {
       bind(plugin, "air", new AirCommand());
       bind(plugin, "invsee", new InvSeeCommand());
       bind(plugin, "sudo", new SudoCommand());
+      bind(plugin, "broadcast", new BroadcastCommand(), List.of("bc", "bcast"));
    }
 
    private static void bind(JavaPlugin plugin, String name, Object handler) {
