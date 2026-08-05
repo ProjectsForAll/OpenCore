@@ -48,6 +48,9 @@ donutsmpcore.repair.all
 ```
 donutsmpcore.staff.heal
 donutsmpcore.staff.feed
+donutsmpcore.staff.extinguish
+donutsmpcore.staff.hat
+donutsmpcore.staff.head
 donutsmpcore.staff.freeze
 donutsmpcore.staff.tp
 donutsmpcore.staff.tphere

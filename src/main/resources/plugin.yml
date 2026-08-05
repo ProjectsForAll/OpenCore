@@ -316,6 +316,21 @@ commands:
     usage: /feed [player]
     permission: donutsmpcore.staff.feed
     permission-message: "&cNo permission!"
+  extinguish:
+    description: Extinguish yourself or another player
+    usage: /extinguish [player]
+    permission: donutsmpcore.staff.extinguish
+    permission-message: "&cNo permission!"
+  hat:
+    description: Put a player's skull on your head
+    usage: /hat [player]
+    permission: donutsmpcore.staff.hat
+    permission-message: "&cNo permission!"
+  head:
+    description: Get a player's skull item
+    usage: /head [player]
+    permission: donutsmpcore.staff.head
+    permission-message: "&cNo permission!"
   fly:
     description: Toggle flight for yourself or another player
     usage: /fly [player]
@@ -699,6 +714,15 @@ permissions:
     default: false
   donutsmpcore.staff.feed:
     description: Use /feed
+    default: false
+  donutsmpcore.staff.extinguish:
+    description: Use /extinguish
+    default: false
+  donutsmpcore.staff.hat:
+    description: Use /hat
+    default: false
+  donutsmpcore.staff.head:
+    description: Use /head
     default: false
   donutsmpcore.staff.fly:
     description: Use /fly

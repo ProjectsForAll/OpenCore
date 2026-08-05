@@ -20,8 +20,11 @@ Targeting other players often also needs `donutsmpcore.staff.others`.
 
 | Command | Permission | Usage |
 |---------|------------|-------|
-| `/heal` | `donutsmpcore.staff.heal` | `/heal [player]` |
+| `/heal` | `donutsmpcore.staff.heal` | `/heal [player]` (also extinguishes) |
 | `/feed` | `donutsmpcore.staff.feed` | `/feed [player]` |
+| `/extinguish` | `donutsmpcore.staff.extinguish` | `/extinguish [player]` |
+| `/hat` | `donutsmpcore.staff.hat` | `/hat [player]` — wear that player's skull (self if omitted) |
+| `/head` | `donutsmpcore.staff.head` | `/head [player]` — get that player's skull item (self if omitted) |
 | `/air` | `donutsmpcore.staff.air` | `/air [player]` |
 | `/fly` | `donutsmpcore.staff.fly` | `/fly [player]` |
 | `/flyspeed` | `donutsmpcore.staff.flyspeed` | `/flyspeed <1-10> [player]` |

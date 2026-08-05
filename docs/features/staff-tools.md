@@ -4,10 +4,10 @@ Readable implementation lives under `gg.drak.opendonut.staff` with offline-playe
 
 ## Toolkit summary
 
-Healing & movement: `/heal`, `/feed`, `/air`, `/fly`, `/flyspeed`, `/god`, `/jump`  
+Healing & movement: `/heal`, `/feed`, `/extinguish`, `/air`, `/fly`, `/flyspeed`, `/god`, `/jump`  
 Gamemode: `/gmc`, `/gma`, `/gms`, `/gmsp`  
 Teleport: `/tp`, `/tphere`, `/tppos`, `/tpo*`  
-Inventory: `/invsee`, `/i`  
+Inventory: `/invsee`, `/i`, `/hat`, `/head`  
 Moderation: `/freeze`, `/offend`, `/unban`, `/wipe`, `/kill`  
 Utility: `/findplayer`, `/clearlag`, `/spawnstash`
 

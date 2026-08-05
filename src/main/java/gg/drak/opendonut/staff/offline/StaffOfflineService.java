@@ -75,6 +75,11 @@ public final class StaffOfflineService {
             : 20.0D;
          player.setHealth(maxHealth);
          player.setFireTicks(0);
+         try {
+            player.setVisualFire(false);
+         } catch (NoSuchMethodError ignored) {
+            // Older API without visual-fire control.
+         }
          player.setFoodLevel(20);
          player.setSaturation(20.0F);
          return;
@@ -108,6 +113,20 @@ public final class StaffOfflineService {
       if (!OfflinePlayerDataService.restoreAir(target.uuid(), target.name())) {
          repository.queueAirOnJoin(target.uuid());
       }
+   }
+
+   public void extinguish(StaffTarget target) {
+      if (target.isOnline()) {
+         Player player = target.player().orElseThrow();
+         player.setFireTicks(0);
+         try {
+            player.setVisualFire(false);
+         } catch (NoSuchMethodError ignored) {
+            // Older API without visual-fire control.
+         }
+         return;
+      }
+      OfflinePlayerDataService.extinguish(target.uuid(), target.name());
    }
 
    public Optional<Location> resolveLocation(StaffTarget target) {

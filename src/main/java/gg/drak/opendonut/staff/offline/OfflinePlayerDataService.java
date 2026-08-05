@@ -154,6 +154,14 @@ public final class OfflinePlayerDataService {
       return updateCompound(uuid, name, compound -> {
          putFloat(compound, "Health", 20.0F);
          putShort(compound, "Air", (short) 300);
+         putShort(compound, "Fire", (short) -20);
+         return true;
+      });
+   }
+
+   public static boolean extinguish(UUID uuid, String name) {
+      return updateCompound(uuid, name, compound -> {
+         putShort(compound, "Fire", (short) -20);
          return true;
       });
    }

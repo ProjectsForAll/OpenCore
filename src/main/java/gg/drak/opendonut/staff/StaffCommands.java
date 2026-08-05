@@ -30,6 +30,9 @@ public final class StaffCommands {
 
       bind(plugin, "heal", new HealFeedCommand(true));
       bind(plugin, "feed", new HealFeedCommand(false));
+      bind(plugin, "extinguish", new ExtinguishCommand());
+      bind(plugin, "hat", new HatCommand());
+      bind(plugin, "head", new HeadCommand());
       bind(plugin, "fly", new FlyCommand());
       bind(plugin, "flyspeed", new FlyspeedCommand());
       bind(plugin, "god", godCommand);

@@ -32,6 +32,9 @@ Example: `donutsmpcore.respawnrtp.bypass` is `default: false` even for operators
 |------|---------|
 | `donutsmpcore.staff.heal` | false |
 | `donutsmpcore.staff.feed` | false |
+| `donutsmpcore.staff.extinguish` | false |
+| `donutsmpcore.staff.hat` | false |
+| `donutsmpcore.staff.head` | false |
 | `donutsmpcore.staff.fly` | false |
 | `donutsmpcore.staff.flyspeed` | false |
 | `donutsmpcore.staff.god` | false |
