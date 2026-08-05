@@ -47,6 +47,8 @@ def skidoWarmupOverrides = [
     'skido/oOKo0KKoOK.class',
     'skido/KKoOKoOoOK.class',
     'skido/oOoOoOoOo0K.class',
+    // Cross-server inventory sync: release Hikari connections before nested deletes.
+    'skido/oOo0KKKoOK.class',
 ]
 
 // Maven GAVs downloaded at runtime by Spigot/Paper via plugin.yml `libraries:` (never shaded).
