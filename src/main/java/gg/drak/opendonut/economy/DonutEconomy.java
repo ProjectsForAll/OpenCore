@@ -306,37 +306,46 @@ public class DonutEconomy implements Economy {
    }
 
    public void preloadBalance(UUID var1) {
-      try (Connection var2 = o0KoOo0o0K.getConnection()) {
-         String var3;
-         if (o0KoOo0o0K.isMySql()) {
-            var3 = "INSERT IGNORE INTO donut_economy (uuid, balance, player_name) VALUES (?, ?, ?)";
-         } else {
-            var3 = "INSERT OR IGNORE INTO donut_economy (uuid, balance, player_name) VALUES (?, ?, ?)";
+      // Join runs on the server thread — never borrow Hikari here. Inventory sync (and other
+      // async DB work) can hold the only available SQLite connection for a long time; waiting
+      // on the pool from PlayerJoinEvent freezes the whole server.
+      long startedAt = System.currentTimeMillis();
+      this.balanceCache.putIfAbsent(var1, new DonutEconomy.CachedBalance(this.startingBalance, startedAt));
+
+      String playerName = "Unknown";
+      OfflinePlayer offline = Bukkit.getOfflinePlayer(var1);
+      if (offline.getName() != null) {
+         playerName = offline.getName();
+      }
+      String resolvedName = playerName;
+
+      oOKoOoOK.getInstance().runAsync(() -> this.preloadBalanceSync(var1, resolvedName, startedAt));
+   }
+
+   private void preloadBalanceSync(UUID uuid, String playerName, long startedAt) {
+      try (Connection connection = o0KoOo0o0K.getConnection()) {
+         String insertSql = o0KoOo0o0K.isMySql()
+            ? "INSERT IGNORE INTO donut_economy (uuid, balance, player_name) VALUES (?, ?, ?)"
+            : "INSERT OR IGNORE INTO donut_economy (uuid, balance, player_name) VALUES (?, ?, ?)";
+
+         try (PreparedStatement insert = connection.prepareStatement(insertSql)) {
+            insert.setString(1, uuid.toString());
+            insert.setDouble(2, this.startingBalance);
+            insert.setString(3, playerName);
+            insert.executeUpdate();
          }
 
-         try (PreparedStatement var4 = var2.prepareStatement(var3)) {
-            var4.setString(1, var1.toString());
-            var4.setDouble(2, this.startingBalance);
-            String var5 = "Unknown";
-            OfflinePlayer var6 = Bukkit.getOfflinePlayer(var1);
-            if (var6.getName() != null) {
-               var5 = var6.getName();
+         try (PreparedStatement select = connection.prepareStatement("SELECT balance FROM donut_economy WHERE uuid = ?")) {
+            select.setString(1, uuid.toString());
+            try (ResultSet result = select.executeQuery()) {
+               double balance = result.next() ? result.getDouble("balance") : this.startingBalance;
+               this.putIfNewer(uuid, balance, startedAt);
             }
-
-            var4.setString(3, var5);
-            var4.executeUpdate();
          }
-
-         try (PreparedStatement var17 = var2.prepareStatement("SELECT balance FROM donut_economy WHERE uuid = ?")) {
-            var17.setString(1, var1.toString());
-
-            try (ResultSet var18 = var17.executeQuery()) {
-               double var19 = var18.next() ? var18.getDouble("balance") : this.startingBalance;
-               this.putIfNewer(var1, var19, System.currentTimeMillis());
-            }
-         }
-      } catch (SQLException var16) {
-         gg.drak.opendonut.DonutSMPCore.getInstance().getLogger().warning("[Economy] Failed to preload balance for " + var1 + ": " + var16.getMessage());
+      } catch (SQLException exception) {
+         gg.drak.opendonut.DonutSMPCore.getInstance().getLogger().warning(
+            "[Economy] Failed to preload balance for " + uuid + ": " + exception.getMessage()
+         );
       }
    }
 
@@ -533,35 +542,24 @@ public class DonutEconomy implements Economy {
    }
 
    public boolean createPlayerAccount(OfflinePlayer var1) {
-      try {
-         boolean var12;
-         try (Connection var2 = o0KoOo0o0K.getConnection()) {
-            String var3;
-            if (o0KoOo0o0K.isMySql()) {
-               var3 = "INSERT IGNORE INTO donut_economy (uuid, balance, player_name) VALUES (?, ?, ?)";
-            } else {
-               var3 = "INSERT OR IGNORE INTO donut_economy (uuid, balance, player_name) VALUES (?, ?, ?)";
-            }
-
-            try (PreparedStatement var4 = var2.prepareStatement(var3)) {
-               var4.setString(1, var1.getUniqueId().toString());
-               var4.setDouble(2, this.startingBalance);
-               var4.setString(3, var1.getName());
-               int var5 = var4.executeUpdate();
-               if (var5 > 0) {
-                  this.balanceCache.put(var1.getUniqueId(), new DonutEconomy.CachedBalance(this.startingBalance));
-                  return true;
-               }
-            }
-
-            var12 = false;
-         }
-
-         return var12;
-      } catch (SQLException var11) {
-         var11.printStackTrace();
+      UUID uuid = var1.getUniqueId();
+      if (this.balanceCache.containsKey(uuid)) {
          return false;
       }
+
+      long startedAt = System.currentTimeMillis();
+      DonutEconomy.CachedBalance previous = this.balanceCache.putIfAbsent(
+         uuid,
+         new DonutEconomy.CachedBalance(this.startingBalance, startedAt)
+      );
+      if (previous != null) {
+         return false;
+      }
+
+      String playerName = var1.getName() != null ? var1.getName() : "Unknown";
+      // Persist off-thread so Vault account creation during join cannot stall the server.
+      oOKoOoOK.getInstance().runAsync(() -> this.preloadBalanceSync(uuid, playerName, startedAt));
+      return true;
    }
 
    public boolean createPlayerAccount(String var1, String var2) {
