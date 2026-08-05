@@ -8,6 +8,7 @@ import gg.drak.opendonut.combat.CombatTags;
 import gg.drak.opendonut.karma.KarmaService;
 import gg.drak.opendonut.pacifism.PacifismService;
 import gg.drak.opendonut.progression.ProgressionChatFormatter;
+import gg.drak.opendonut.tags.TagManager;
 import gg.drak.opendonut.withertoggle.WitherToggleService;
 import gg.drak.opendonut.explosiontoggle.ExplosionToggleService;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
@@ -178,7 +179,32 @@ public final class OpenDonutPlaceholderExpansion extends PlaceholderExpansion {
          return manager.getNicknameOrName(online);
       }
 
+      if (params.equalsIgnoreCase("tag")
+         || params.equalsIgnoreCase("tag_left")
+         || params.equalsIgnoreCase("tag_right")) {
+         String tag = resolveActiveTag(online);
+         if (tag.isEmpty()) {
+            return "";
+         }
+         if (params.equalsIgnoreCase("tag_left")) {
+            return " " + tag;
+         }
+         if (params.equalsIgnoreCase("tag_right")) {
+            return tag + " ";
+         }
+         return tag;
+      }
+
       return null;
+   }
+
+   private static String resolveActiveTag(Player player) {
+      TagManager manager = TagManager.getInstance();
+      if (manager == null) {
+         return "";
+      }
+      String tag = manager.getActiveTagDisplay(player);
+      return tag == null ? "" : tag;
    }
 
    public static void registerIfAvailable(DonutSMPCore plugin) {

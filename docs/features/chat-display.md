@@ -43,7 +43,7 @@ connection-messages:
 |---------|------------|
 | `/nick <display> [player]` | `donutsmpcore.nick.use` / `.others` |
 
-Placeholders: `%opendonut_user_displayname%`, `%opendonut_user_nickname%`
+Placeholders: `%opendonut_user_displayname%`, `%opendonut_user_nickname%`, `%opendonut_tag%`, `%opendonut_tag_left%`, `%opendonut_tag_right%`
 
 ## Chat tags
 

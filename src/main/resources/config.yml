@@ -578,9 +578,10 @@ chat:
     # %opendonut_star_exp_<type>% - raw exp for a gainer type
     #   types: broken_blocks, placed_blocks, kills, mob_kills, fish_caught,
     #          items_enchanted, chat_messages, items_crafted, joins
+    # Chat tags (PlaceholderAPI / OpenDonut — also usable outside chat):
+    # %opendonut_tag% / %opendonut_tag_left% / %opendonut_tag_right%
     # Any PlaceholderAPI placeholder also works when 'placeholderapi' below is true
-    # and PAPI is installed. e.g. %deluxetags_tag% (DeluxeTags), %vault_eco_balance%,
-    # %player_world%, %essentials_afk%, etc.
+    # and PAPI is installed. e.g. %vault_eco_balance%, %player_world%, etc.
     placeholderapi: true
     format: "%opendonut_star_emoji% %opendonut_star_level% %opendonut_user_displayname%%tag-left% &8» &r%message%"
 

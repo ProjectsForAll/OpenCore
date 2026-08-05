@@ -18,6 +18,9 @@ Requires: PlaceholderAPI
 | `%opendonut_star_exp_<type>%` | Exp for a gainer type |
 | `%opendonut_user_displayname%` | Formatted display name (online) |
 | `%opendonut_user_nickname%` | Nick or username (online) |
+| `%opendonut_tag%` | Active chat tag (empty if none) |
+| `%opendonut_tag_left%` | `" "` + tag when active, otherwise empty |
+| `%opendonut_tag_right%` | tag + `" "` when active, otherwise empty |
 
 ### Star exp types
 
