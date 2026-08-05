@@ -89,7 +89,24 @@ public final class KarmaService {
    }
 
    public void loadPlayer(UUID uuid) {
-      this.cache.put(uuid, this.repository.load(uuid));
+      // Never block the server thread waiting on Hikari/SQLite.
+      this.runDb(() -> {
+         KarmaRow loaded = this.repository.load(uuid);
+         if (Bukkit.getPlayer(uuid) == null && !this.cache.containsKey(uuid)) {
+            return;
+         }
+         this.cache.compute(uuid, (key, existing) -> {
+            if (existing == null) {
+               return loaded;
+            }
+            // Keep in-memory toggles/awards that won the race against this load.
+            return new KarmaRow(
+               Math.max(existing.karma(), loaded.karma()),
+               existing.autoWb(),
+               existing.autoGg()
+            );
+         });
+      });
    }
 
    public void unloadPlayer(UUID uuid) {
@@ -97,7 +114,8 @@ public final class KarmaService {
    }
 
    public long getKarma(UUID uuid) {
-      return this.cache.computeIfAbsent(uuid, this.repository::load).karma();
+      KarmaRow row = this.cache.get(uuid);
+      return row == null ? 0L : row.karma();
    }
 
    public long getKarma(OfflinePlayer player) {
@@ -109,28 +127,34 @@ public final class KarmaService {
    }
 
    public boolean isAutoWb(UUID uuid) {
-      return this.cache.computeIfAbsent(uuid, this.repository::load).autoWb();
+      KarmaRow row = this.cache.get(uuid);
+      return row == null || row.autoWb();
    }
 
    public boolean isAutoGg(UUID uuid) {
-      return this.cache.computeIfAbsent(uuid, this.repository::load).autoGg();
+      KarmaRow row = this.cache.get(uuid);
+      return row == null || row.autoGg();
    }
 
    public boolean setAutoWb(UUID uuid, String playerName, boolean enabled) {
-      if (!this.repository.setAutoWb(uuid, playerName, enabled)) {
-         return false;
-      }
-      KarmaRow current = this.cache.computeIfAbsent(uuid, this.repository::load);
+      KarmaRow current = this.cache.getOrDefault(uuid, new KarmaRow(0L, true, true));
       this.cache.put(uuid, new KarmaRow(current.karma(), enabled, current.autoGg()));
+      this.runDb(() -> {
+         if (!this.repository.setAutoWb(uuid, playerName, enabled)) {
+            this.plugin.getLogger().warning("[Karma] Failed to persist auto WB for " + playerName);
+         }
+      });
       return true;
    }
 
    public boolean setAutoGg(UUID uuid, String playerName, boolean enabled) {
-      if (!this.repository.setAutoGg(uuid, playerName, enabled)) {
-         return false;
-      }
-      KarmaRow current = this.cache.computeIfAbsent(uuid, this.repository::load);
+      KarmaRow current = this.cache.getOrDefault(uuid, new KarmaRow(0L, true, true));
       this.cache.put(uuid, new KarmaRow(current.karma(), current.autoWb(), enabled));
+      this.runDb(() -> {
+         if (!this.repository.setAutoGg(uuid, playerName, enabled)) {
+            this.plugin.getLogger().warning("[Karma] Failed to persist auto GG for " + playerName);
+         }
+      });
       return true;
    }
 
@@ -138,15 +162,25 @@ public final class KarmaService {
       if (amount == 0L) {
          return true;
       }
-      this.repository.ensureRow(uuid, playerName);
-      if (!this.repository.addKarma(uuid, playerName, amount)) {
-         return false;
-      }
+      // Optimistic cache update; repository upsert creates the row if needed.
       this.cache.compute(uuid, (key, current) -> {
-         KarmaRow row = current == null ? this.repository.load(uuid) : current;
+         KarmaRow row = current == null ? new KarmaRow(0L, true, true) : current;
          return new KarmaRow(Math.max(0L, row.karma() + amount), row.autoWb(), row.autoGg());
       });
+      this.runDb(() -> {
+         if (!this.repository.addKarma(uuid, playerName, amount)) {
+            this.plugin.getLogger().warning("[Karma] Failed to persist +" + amount + " karma for " + playerName);
+         }
+      });
       return true;
+   }
+
+   private void runDb(Runnable task) {
+      if (Bukkit.isPrimaryThread()) {
+         Bukkit.getScheduler().runTaskAsynchronously(this.plugin, task);
+      } else {
+         task.run();
+      }
    }
 
    public void handleJoin(Player joiner, boolean firstJoin) {
@@ -318,7 +352,12 @@ public final class KarmaService {
          if (online.getUniqueId().equals(exclude)) {
             continue;
          }
-         if (welcomeBackToggle ? this.isAutoWb(online.getUniqueId()) : this.isAutoGg(online.getUniqueId())) {
+         // Only pick players already loaded into cache — never hit the DB on the server thread.
+         KarmaRow row = this.cache.get(online.getUniqueId());
+         if (row == null) {
+            continue;
+         }
+         if (welcomeBackToggle ? row.autoWb() : row.autoGg()) {
             candidates.add(online);
          }
       }

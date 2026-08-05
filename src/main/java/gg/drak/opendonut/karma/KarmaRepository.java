@@ -136,15 +136,28 @@ public final class KarmaRepository {
       if (!"auto_wb".equals(column) && !"auto_gg".equals(column)) {
          return false;
       }
-      this.ensureRow(uuid, playerName);
-      String sql = "UPDATE donut_karma SET " + column + " = ?, player_name = ? WHERE uuid = ?";
+
+      // Single upsert — avoid ensureRow + UPDATE (two pool borrows) under SQLite contention.
+      String sql;
+      if (o0KoOo0o0K.isMySql()) {
+         sql = "INSERT INTO donut_karma (uuid, karma, auto_wb, auto_gg, player_name) VALUES (?, 0, ?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE " + column + " = VALUES(" + column + "), player_name = VALUES(player_name)";
+      } else {
+         sql = "INSERT INTO donut_karma (uuid, karma, auto_wb, auto_gg, player_name) VALUES (?, 0, ?, ?, ?) "
+            + "ON CONFLICT(uuid) DO UPDATE SET " + column + " = excluded." + column
+            + ", player_name = excluded.player_name";
+      }
+
+      boolean autoWb = "auto_wb".equals(column) ? enabled : true;
+      boolean autoGg = "auto_gg".equals(column) ? enabled : true;
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(sql)
       ) {
-         statement.setInt(1, enabled ? 1 : 0);
-         statement.setString(2, playerName);
-         statement.setString(3, uuid.toString());
+         statement.setString(1, uuid.toString());
+         statement.setInt(2, autoWb ? 1 : 0);
+         statement.setInt(3, autoGg ? 1 : 0);
+         statement.setString(4, playerName);
          return statement.executeUpdate() > 0;
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Karma] Failed to set " + column + ": " + exception.getMessage());

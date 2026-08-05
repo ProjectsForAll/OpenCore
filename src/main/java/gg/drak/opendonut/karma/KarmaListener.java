@@ -33,7 +33,8 @@ public final class KarmaListener implements Listener {
    public void onChat(AsyncPlayerChatEvent event) {
       Player speaker = event.getPlayer();
       String message = event.getMessage();
-      // Award on main thread so inventory/cache updates stay consistent with auto awards.
+      // Claim pending awards on the main thread so they race safely with auto wb/gg tasks.
+      // KarmaService persists to DB asynchronously and never blocks the server thread.
       org.bukkit.Bukkit.getScheduler().runTask(
          gg.drak.opendonut.DonutSMPCore.getInstance(),
          () -> this.service.tryAwardFromChat(speaker, message)
