@@ -3,6 +3,7 @@ package gg.drak.opendonut.progression;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.VanillaStatsConfig;
+import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -45,17 +46,18 @@ public final class ProgressionListener implements Listener {
       // Seed star notification baseline so join doesn't spam LEVEL UP for derived stars.
       PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(player.getUniqueId());
 
-      if (VanillaStatsConfig.useProgressionVanillaStats()) {
-         // Read-through only — never copy vanilla totals into the database.
-         return;
-      }
-
+      // Joins have no vanilla total — always track in OpenDonut storage.
       this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.JOINS, 1.0D);
    }
 
    @EventHandler(priority = EventPriority.MONITOR)
    public void onQuit(PlayerQuitEvent event) {
-      this.service.unload(event.getPlayer().getUniqueId());
+      Player player = event.getPlayer();
+      if (isProgressionEnabled()) {
+         // Leaves have no vanilla total — always track before unload persists the row.
+         this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.LEAVES, 1.0D);
+      }
+      this.service.unload(player.getUniqueId());
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -170,12 +172,13 @@ public final class ProgressionListener implements Listener {
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-   public void onChat(AsyncPlayerChatEvent event) {
-      if (!isProgressionEnabled() || VanillaStatsConfig.useProgressionVanillaStats()) {
-         return;
-      }
-      Player player = event.getPlayer();
-      this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.CHAT_MESSAGES, 1.0D);
+   public void onLegacyChat(AsyncPlayerChatEvent event) {
+      ProgressionChatTracker.record(event.getPlayer());
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+   public void onPaperChat(AsyncChatEvent event) {
+      ProgressionChatTracker.record(event.getPlayer());
    }
 
    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

@@ -413,8 +413,8 @@ progression:
   skill-xp-per-level: 1000
   # When true, progression counters are read from vanilla Minecraft statistics (read-through).
   # Nothing is saved for those counters; live event tracking is skipped. Stars are always
-  # derived from total weighted XP (never stored). Chat messages and joins have no vanilla
-  # totals, so they stay tracked in OpenDonut storage either way.
+  # derived from total weighted XP (never stored). Chat messages, joins, and leaves have no
+  # vanilla totals, so they stay tracked in OpenDonut storage either way.
   use-vanilla-stats: false
 
 # Hypixel-style collection tracking with claimable karma rewards per completed level.

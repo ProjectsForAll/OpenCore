@@ -211,7 +211,7 @@ public final class ProgressionService {
    }
 
    public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
-      // Always-tracked stats (chat/joins) live in SQL even when vanilla read-through is on.
+      // Always-tracked stats (chat/joins/leaves) live in SQL even when vanilla read-through is on.
       if (PlayerStatsMiddleware.get().useVanillaProgression() && type != null && !type.isAlwaysTracked()) {
          return this.buildVanillaLeaderboard(limit, uuid -> PlayerStatsMiddleware.get().getProgressionStat(uuid, type));
       }

@@ -3,6 +3,7 @@ package gg.drak.opendonut.progression;
 import gg.drak.opendonut.gui.AbstractInventoryGui;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardCache;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardOpen;
 import java.util.HashMap;
 import java.util.List;
@@ -41,6 +42,7 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
          this.player,
          "#FFD700&lStars Leaderboard",
          "stars",
+         LeaderboardCache.PROGRESSION_STARS,
          () -> ProgressionService.getInstance().getStarsLeaderboard(LIMIT),
          () -> new ProgressionLeaderboardHubGui(this.player).open()
       );
@@ -51,6 +53,7 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
          this.player,
          "#38C1FC&lTotal Exp Leaderboard",
          "exp",
+         LeaderboardCache.PROGRESSION_WEIGHTED,
          () -> ProgressionService.getInstance().getWeightedExperienceLeaderboard(LIMIT),
          () -> new ProgressionLeaderboardHubGui(this.player).open()
       );
@@ -64,6 +67,7 @@ public final class ProgressionLeaderboardHubGui extends AbstractInventoryGui {
          this.player,
          "#00FC88&l" + type.getDisplayName() + " LB",
          type.getDisplayName().toLowerCase(),
+         LeaderboardCache.progressionStatKey(type),
          () -> ProgressionService.getInstance().getStatLeaderboard(type, LIMIT),
          () -> new ProgressionLeaderboardHubGui(this.player).open()
       );

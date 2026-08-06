@@ -40,7 +40,7 @@ public final class PlayerStatsMiddleware {
       if (uuid == null || type == null) {
          return 0.0D;
       }
-      // Chat / joins have no vanilla totals — always read from OpenDonut storage.
+      // Chat / joins / leaves have no vanilla totals — always read from OpenDonut storage.
       if (this.useVanillaProgression() && !type.isAlwaysTracked()) {
          return VanillaProgressionSync.read(uuid, type);
       }
@@ -74,7 +74,7 @@ public final class PlayerStatsMiddleware {
       if (amount == 0.0D || type == null || uuid == null) {
          return;
       }
-      // Vanilla mode skips live tracking for vanilla-backed stats; chat/joins still accumulate.
+      // Vanilla mode skips live tracking for vanilla-backed stats; chat/joins/leaves still accumulate.
       if (this.useVanillaProgression() && !type.isAlwaysTracked()) {
          return;
       }

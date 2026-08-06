@@ -3,6 +3,7 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.gui.AbstractInventoryGui;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardCache;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardOpen;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +43,7 @@ public final class CollectionsLeaderboardCategoryGui extends AbstractInventoryGu
          this.player,
          this.category.accentColor() + "&l" + this.category.displayName() + " Total",
          "collected",
+         LeaderboardCache.collectionsCategoryKey(this.category),
          () -> CollectionsService.getInstance().getCategoryLeaderboard(this.category, LIMIT),
          () -> new CollectionsLeaderboardCategoryGui(this.player, this.category).open()
       );
@@ -56,6 +58,7 @@ public final class CollectionsLeaderboardCategoryGui extends AbstractInventoryGu
          this.player,
          definition.category().accentColor() + "&l" + definition.displayName() + " LB",
          "collected",
+         LeaderboardCache.collectionsIdKey(collectionId),
          () -> CollectionsService.getInstance().getCollectionBoardEntries(collectionId, LIMIT),
          () -> new CollectionsLeaderboardCategoryGui(this.player, this.category).open()
       );

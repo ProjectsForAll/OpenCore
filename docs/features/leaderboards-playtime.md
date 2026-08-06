@@ -30,6 +30,8 @@ Also see progression/collections dedicated boards:
 - `/progressionleaderboard`
 - `/collectionsleaderboard`
 
+Progression, collections, and playtime leaderboard GUIs preload into an in-memory cache on server start (and refresh every 2 minutes) so opening boards does not wait on a cold database query.
+
 ## Playtime
 
 | Command | Permission |

@@ -7,7 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
- * Loads leaderboard rows off the main thread, then opens the head GUI on the entity thread.
+ * Loads leaderboard rows off the main thread (or from {@link LeaderboardCache}), then opens the head GUI.
  */
 public final class LeaderboardOpen {
    private LeaderboardOpen() {
@@ -20,8 +20,28 @@ public final class LeaderboardOpen {
       Supplier<List<LeaderboardEntry>> loader,
       Runnable backAction
    ) {
+      openAsync(viewer, titleRaw, scoreNoun, null, loader, backAction);
+   }
+
+   public static void openAsync(
+      Player viewer,
+      String titleRaw,
+      String scoreNoun,
+      String cacheKey,
+      Supplier<List<LeaderboardEntry>> loader,
+      Runnable backAction
+   ) {
       if (viewer == null || !viewer.isOnline()) {
          return;
+      }
+
+      LeaderboardCache cache = LeaderboardCache.getInstance();
+      if (cacheKey != null && cache != null) {
+         List<LeaderboardEntry> cached = cache.get(cacheKey);
+         if (cached != null) {
+            new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, cached, 0, backAction).open();
+            return;
+         }
       }
 
       DonutSMPCore plugin = DonutSMPCore.getInstance();
@@ -29,7 +49,11 @@ public final class LeaderboardOpen {
       Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
          List<LeaderboardEntry> entries;
          try {
-            entries = loader.get();
+            if (cacheKey != null && cache != null) {
+               entries = cache.getOrLoad(cacheKey, loader);
+            } else {
+               entries = loader.get();
+            }
          } catch (Exception exception) {
             plugin.getLogger().warning("[Leaderboard] Failed to load rows: " + exception.getMessage());
             entries = List.of();

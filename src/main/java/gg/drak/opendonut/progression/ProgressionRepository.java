@@ -297,7 +297,7 @@ public final class ProgressionRepository {
 
    /**
     * Vanilla mode: do not overwrite vanilla-backed counters; still persist name, skills,
-    * and always-tracked stats (chat / joins) that have no vanilla total.
+    * and always-tracked stats (chat / joins / leaves) that have no vanilla total.
     */
    public void saveSkillsAndName(ProgressionPlayerData data) {
       if (data == null) {

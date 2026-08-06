@@ -13,6 +13,7 @@ public enum ProgressionStatType {
    CHAT_MESSAGES(0.5D, "Chat Messages", Material.OAK_SIGN),
    ITEMS_CRAFTED(10.0D, "Items Crafted", Material.CRAFTING_TABLE),
    JOINS(0.5D, "Joins", Material.OAK_DOOR),
+   LEAVES(0.5D, "Leaves", Material.IRON_DOOR),
    ELYTRA_FLIGHT(1.0D, "Elytra Flight", Material.ELYTRA),
    WALKING(1.0D, "Walking", Material.LEATHER_BOOTS),
    SWIMMING(1.0D, "Swimming", Material.WATER_BUCKET),
@@ -56,7 +57,7 @@ public enum ProgressionStatType {
     * even when {@code progression.use-vanilla-stats} is enabled.
     */
    public boolean isAlwaysTracked() {
-      return this == CHAT_MESSAGES || this == JOINS;
+      return this == CHAT_MESSAGES || this == JOINS || this == LEAVES;
    }
 
    public static ProgressionStatType fromArg(String raw) {

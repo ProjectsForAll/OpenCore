@@ -816,6 +816,8 @@ public final class DonutSMPCore extends BetterPlugin {
                      }
 
                      ProgressionBootstrap.register(this);
+                     CollectionsBootstrap.register(this);
+                     gg.drak.opendonut.leaderboards.gui.LeaderboardCache.start(this);
 
                      String var20 = oOo0o0o0KoOK.get("general.reload-success");
                      var1x.sendMessage(var20);
@@ -1657,6 +1659,7 @@ public final class DonutSMPCore extends BetterPlugin {
       AfkBootstrap.register(this);
       StreamBootstrap.register(this);
       PlaytimeBootstrap.register(this);
+      gg.drak.opendonut.leaderboards.gui.LeaderboardCache.start(this);
       StoreBootstrap.register(this);
       GuideBootstrap.register(this);
       WitherToggleBootstrap.register(this);

@@ -3,6 +3,7 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.gui.AbstractInventoryGui;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardCache;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardOpen;
 import java.util.HashMap;
 import java.util.List;
@@ -46,6 +47,7 @@ public final class CollectionsLeaderboardHubGui extends AbstractInventoryGui {
          this.player,
          "#FFED6A&lOverall Collections",
          "collected",
+         LeaderboardCache.COLLECTIONS_OVERALL,
          () -> CollectionsService.getInstance().getOverallLeaderboard(LIMIT),
          () -> new CollectionsLeaderboardHubGui(this.player).open()
       );

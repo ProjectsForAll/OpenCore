@@ -39,7 +39,7 @@ public final class VanillaProgressionSync {
       put(values, ProgressionStatType.SWIMMING, cmToBlocks(untyped(player, Statistic.SWIM_ONE_CM)));
       put(values, ProgressionStatType.ITEMS_PICKED_UP, sumTyped(player, Statistic.PICKUP, false));
       put(values, ProgressionStatType.ITEMS_DROPPED, sumTyped(player, Statistic.DROP, false));
-      // CHAT_MESSAGES / JOINS have no faithful vanilla totals — middleware reads those from DB.
+      // CHAT_MESSAGES / JOINS / LEAVES have no faithful vanilla totals — middleware reads those from DB.
       return values;
    }
 
@@ -72,7 +72,7 @@ public final class VanillaProgressionSync {
          case SWIMMING -> Math.max(0.0D, cmToBlocks(untyped(player, Statistic.SWIM_ONE_CM)));
          case ITEMS_PICKED_UP -> Math.max(0.0D, sumTyped(player, Statistic.PICKUP, false));
          case ITEMS_DROPPED -> Math.max(0.0D, sumTyped(player, Statistic.DROP, false));
-         case CHAT_MESSAGES, JOINS -> 0.0D;
+         case CHAT_MESSAGES, JOINS, LEAVES -> 0.0D;
       };
    }
 
@@ -93,7 +93,7 @@ public final class VanillaProgressionSync {
 
    /**
     * Writes vanilla-derived counters into the progression DB (and in-memory cache), then forces a save.
-    * Does not overwrite CHAT_MESSAGES / JOINS (no faithful vanilla totals).
+    * Does not overwrite CHAT_MESSAGES / JOINS / LEAVES (no faithful vanilla totals).
     */
    public static SyncResult applyToDatabase(OfflinePlayer player) {
       if (player == null || player.getUniqueId() == null) {

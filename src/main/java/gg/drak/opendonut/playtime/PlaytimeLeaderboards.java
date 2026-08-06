@@ -1,5 +1,6 @@
 package gg.drak.opendonut.playtime;
 
+import gg.drak.opendonut.leaderboards.gui.LeaderboardCache;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardOpen;
 import java.util.ArrayList;
@@ -69,6 +70,7 @@ public final class PlaytimeLeaderboards {
          viewer,
          "#FFE600&lPlaytime Top",
          "playtime",
+         LeaderboardCache.PLAYTIME_TOP,
          PlaytimeLeaderboards::loadTop,
          backAction
       );

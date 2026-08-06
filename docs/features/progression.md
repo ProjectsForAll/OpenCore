@@ -31,6 +31,7 @@ weights:
   chat_messages: 0.5
   items_crafted: 10.0
   joins: 0.5
+  leaves: 0.5
   elytra_flight: 1.0
   walking: 1.0
   swimming: 1.0
@@ -38,7 +39,7 @@ weights:
   items_dropped: 0.5
 ```
 
-When `use-vanilla-stats: true`, most counters read through vanilla Minecraft statistics (not stored); stars still derive from weighted XP. `/progboard` ranks from those live vanilla stats for online and known players. **Chat messages** and **joins** have no vanilla totals, so they are always tracked in OpenDonut storage (and appear on `/progression` / `/progboard`) even in vanilla mode.
+When `use-vanilla-stats: true`, most counters read through vanilla Minecraft statistics (not stored); stars still derive from weighted XP. `/progboard` ranks from those live vanilla stats for online and known players. **Chat messages**, **joins**, and **leaves** have no vanilla totals, so they are always tracked in OpenDonut storage (and appear on `/progression` / `/progboard`) even in vanilla mode.
 
 ## Commands
 
@@ -57,7 +58,7 @@ Admin management: `donutsmpcore.progression.admin`
 - `%opendonut_star_exp%`
 - `%opendonut_star_exp_<type>%`
 
-Exp types include: `broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`, `elytra_flight`, `walking`, `swimming`, `items_picked_up`, `items_dropped`.
+Exp types include: `broken_blocks`, `placed_blocks`, `kills`, `mob_kills`, `fish_caught`, `items_enchanted`, `chat_messages`, `items_crafted`, `joins`, `leaves`, `elytra_flight`, `walking`, `swimming`, `items_picked_up`, `items_dropped`.
 
 Default weights (overridable in `progression.yml`):
 

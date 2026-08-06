@@ -28,6 +28,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.RegisteredServiceProvider;
+import gg.drak.opendonut.progression.ProgressionChatTracker;
 import gg.drak.opendonut.tags.TagManager;
 import skido.KoOKKo0K;
 import skido.oOo0o0o0KoOK;
@@ -120,6 +121,8 @@ public class ChatHoverListener implements Listener {
 
             Bukkit.getServer().spigot().broadcast(var11);
          }
+         // Custom format cancels the chat event — still count progression chat XP.
+         ProgressionChatTracker.record(var2);
       }
    }
 

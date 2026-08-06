@@ -14,6 +14,7 @@ weights:
   chat_messages: 0.5
   items_crafted: 10.0
   joins: 0.5
+  leaves: 0.5
   elytra_flight: 1.0      # per block flown
   walking: 1.0            # per block walked/sprinted
   swimming: 1.0           # per block swam
