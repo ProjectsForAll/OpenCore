@@ -468,6 +468,11 @@ commands:
     usage: /nick <display> [player]
     permission: donutsmpcore.nick.use
     permission-message: "&cNo permission!"
+  near:
+    description: List nearby players within a radius
+    usage: /near [distance]
+    permission: donutsmpcore.staff.near
+    permission-message: "&cNo permission!"
   jump:
     description: Teleport to the top of the block you are looking at
     usage: /jump
@@ -760,6 +765,9 @@ permissions:
     default: false
   donutsmpcore.staff.broadcast:
     description: Use /broadcast
+    default: false
+  donutsmpcore.staff.near:
+    description: Use /near to list nearby players
     default: false
   donutsmpcore.staff.jump:
     description: Use /jump

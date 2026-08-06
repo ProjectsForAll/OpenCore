@@ -44,6 +44,7 @@ Example: `donutsmpcore.respawnrtp.bypass` is `default: false` even for operators
 | `donutsmpcore.staff.tppos` | false |
 | `donutsmpcore.staff.freeze` | false |
 | `donutsmpcore.staff.broadcast` | false |
+| `donutsmpcore.staff.near` | false |
 | `donutsmpcore.staff.jump` | false |
 | `donutsmpcore.staff.item` | false |
 | `donutsmpcore.staff.invsee` | false |
