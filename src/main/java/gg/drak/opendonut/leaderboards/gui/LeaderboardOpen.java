@@ -4,6 +4,7 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -12,6 +13,9 @@ import org.bukkit.inventory.InventoryHolder;
 /**
  * Opens leaderboard GUIs from {@link LeaderboardCache} when available, then always
  * reloads that board asynchronously and recaches the result.
+ *
+ * <p>GUI opens are always scheduled for the next main-thread tick so they are not
+ * cancelled by the originating {@code InventoryClickEvent}.
  */
 public final class LeaderboardOpen {
    private LeaderboardOpen() {
@@ -40,12 +44,22 @@ public final class LeaderboardOpen {
       }
 
       DonutSMPCore plugin = DonutSMPCore.getInstance();
+      if (plugin == null) {
+         return;
+      }
+
       LeaderboardCache cache = LeaderboardCache.getInstance();
       List<LeaderboardEntry> cached = (cacheKey != null && cache != null) ? cache.get(cacheKey) : null;
+      AtomicLong version = new AtomicLong(0L);
 
       if (cached != null) {
-         // Instant open from cache, then refresh in the background.
-         new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, cached, 0, backAction).open();
+         long cacheVersion = version.get();
+         Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!viewer.isOnline() || version.get() != cacheVersion) {
+               return;
+            }
+            new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, cached, 0, backAction).open();
+         });
       } else {
          viewer.sendMessage(LegacyColors.color("#AAAAAALoading leaderboard..."));
       }
@@ -55,8 +69,10 @@ public final class LeaderboardOpen {
          try {
             if (cacheKey != null && cache != null) {
                entries = cache.reload(cacheKey, loader);
+            } else if (loader != null) {
+               entries = loader.get();
             } else {
-               entries = loader == null ? List.of() : loader.get();
+               entries = List.of();
             }
          } catch (Exception exception) {
             plugin.getLogger().warning("[Leaderboard] Failed to load rows: " + exception.getMessage());
@@ -64,20 +80,19 @@ public final class LeaderboardOpen {
          }
 
          List<LeaderboardEntry> finalEntries = entries == null ? List.of() : List.copyOf(entries);
+         long freshVersion = version.incrementAndGet();
          Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!viewer.isOnline()) {
+            if (!viewer.isOnline() || version.get() != freshVersion) {
                return;
             }
+
             int page = 0;
-            if (cached != null) {
-               // Only replace the open GUI when the player is still on this board.
-               InventoryHolder holder = viewer.getOpenInventory().getTopInventory().getHolder();
-               if (!(holder instanceof AsyncHeadLeaderboardGui openGui)
-                  || !Objects.equals(openGui.getTitleRaw(), titleRaw)) {
-                  return;
-               }
+            InventoryHolder holder = viewer.getOpenInventory().getTopInventory().getHolder();
+            if (holder instanceof AsyncHeadLeaderboardGui openGui
+               && Objects.equals(openGui.getTitleRaw(), titleRaw)) {
                page = openGui.getPage();
             }
+
             new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, finalEntries, page, backAction).open();
          });
       });

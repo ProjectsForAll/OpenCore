@@ -128,6 +128,13 @@ public final class LeaderboardCache {
 
    private List<LeaderboardEntry> loadAndPut(String key, Supplier<List<LeaderboardEntry>> loader) {
       List<LeaderboardEntry> loaded = loader == null ? List.of() : nullToEmpty(loader.get());
+      // Don't clobber a populated cache with a failed/empty reload.
+      if (loaded.isEmpty()) {
+         List<LeaderboardEntry> existing = this.get(key);
+         if (existing != null && !existing.isEmpty()) {
+            return existing;
+         }
+      }
       this.put(key, loaded);
       return loaded;
    }
@@ -161,31 +168,34 @@ public final class LeaderboardCache {
       try {
          ProgressionService progression = ProgressionService.getInstance();
          if (progression != null) {
-            this.put(PROGRESSION_STARS, progression.getStarsLeaderboard(LIMIT));
+            this.putIfUseful(PROGRESSION_STARS, progression.getStarsLeaderboard(LIMIT));
             count++;
-            this.put(PROGRESSION_WEIGHTED, progression.getWeightedExperienceLeaderboard(LIMIT));
+            this.putIfUseful(PROGRESSION_WEIGHTED, progression.getWeightedExperienceLeaderboard(LIMIT));
             count++;
             for (ProgressionStatType type : ProgressionStatType.values()) {
-               this.put(progressionStatKey(type), progression.getStatLeaderboard(type, LIMIT));
+               this.putIfUseful(progressionStatKey(type), progression.getStatLeaderboard(type, LIMIT));
                count++;
             }
          }
 
          CollectionsService collections = CollectionsService.getInstance();
          if (collections != null) {
-            this.put(COLLECTIONS_OVERALL, collections.getOverallLeaderboard(LIMIT));
+            this.putIfUseful(COLLECTIONS_OVERALL, collections.getOverallLeaderboard(LIMIT));
             count++;
             for (CollectionCategory category : CollectionCategory.values()) {
-               this.put(collectionsCategoryKey(category), collections.getCategoryLeaderboard(category, LIMIT));
+               this.putIfUseful(collectionsCategoryKey(category), collections.getCategoryLeaderboard(category, LIMIT));
                count++;
             }
             for (CollectionDefinition definition : collections.getConfig().getDefinitionsById().values()) {
-               this.put(collectionsIdKey(definition.id()), collections.getCollectionBoardEntries(definition.id(), LIMIT));
+               this.putIfUseful(
+                  collectionsIdKey(definition.id()),
+                  collections.getCollectionBoardEntries(definition.id(), LIMIT)
+               );
                count++;
             }
          }
 
-         this.put(PLAYTIME_TOP, PlaytimeLeaderboards.loadTop());
+         this.putIfUseful(PLAYTIME_TOP, PlaytimeLeaderboards.loadTop());
          count++;
 
          if (log) {
@@ -197,5 +207,17 @@ public final class LeaderboardCache {
       } finally {
          this.refreshing.set(false);
       }
+   }
+
+   /** Stores rows unless they are empty and a non-empty cache already exists. */
+   private void putIfUseful(String key, List<LeaderboardEntry> entries) {
+      List<LeaderboardEntry> loaded = nullToEmpty(entries);
+      if (loaded.isEmpty()) {
+         List<LeaderboardEntry> existing = this.get(key);
+         if (existing != null && !existing.isEmpty()) {
+            return;
+         }
+      }
+      this.put(key, loaded);
    }
 }
