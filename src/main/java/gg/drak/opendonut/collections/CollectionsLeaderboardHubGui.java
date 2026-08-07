@@ -15,7 +15,7 @@ import org.bukkit.inventory.ItemStack;
 public final class CollectionsLeaderboardHubGui extends AbstractInventoryGui {
    public static final String TITLE_RAW = "#FFED6A&lCollections Leaderboards";
    public static final String KEY_OVERALL = "overall";
-   public static final int LIMIT = 100;
+   public static final int LIMIT = LeaderboardCache.LIMIT;
 
    private static final int[] CATEGORY_SLOTS = {20, 21, 22, 23, 24};
    private static final CollectionCategory[] CATEGORY_ORDER = {

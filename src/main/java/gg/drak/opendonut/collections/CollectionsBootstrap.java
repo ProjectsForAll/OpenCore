@@ -58,6 +58,15 @@ public final class CollectionsBootstrap {
 
       startReminderTask(plugin, service);
 
+      // Ensure collection boards are in the shared leaderboard cache (overall / category / per-id).
+      gg.drak.opendonut.leaderboards.gui.LeaderboardCache cache =
+         gg.drak.opendonut.leaderboards.gui.LeaderboardCache.getInstance();
+      if (cache != null) {
+         cache.refreshAsync(plugin, false);
+      } else {
+         gg.drak.opendonut.leaderboards.gui.LeaderboardCache.start(plugin);
+      }
+
       plugin.getLogger().info("[Collections] Initialized " + service.getConfig().totalCollections() + " collection definitions.");
    }
 

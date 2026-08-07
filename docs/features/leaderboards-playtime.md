@@ -30,7 +30,13 @@ Also see progression/collections dedicated boards:
 - `/progressionleaderboard`
 - `/collectionsleaderboard`
 
-Progression, collections, and playtime leaderboard GUIs preload into an in-memory cache on server start (and refresh every 3 minutes). Opening a board shows the cache immediately when available, then reloads that board asynchronously and recaches the result (refreshing the open GUI if the player is still viewing it).
+Progression (`/progboard`), collections (`/clb` / `/collectionsleaderboard`), and playtime leaderboard GUIs share one in-memory cache:
+
+- Preload on server start (and again when collections finishes initializing)
+- Full refresh every 3 minutes
+- Opening any board shows the cache immediately when available, then reloads that board asynchronously and recaches the result
+
+When `collections.use-vanilla-stats` is enabled, collection boards rank from live vanilla statistics (SQL counters are not written in that mode).
 
 ## Playtime
 

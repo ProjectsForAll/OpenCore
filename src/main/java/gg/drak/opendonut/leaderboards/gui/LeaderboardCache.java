@@ -183,6 +183,10 @@ public final class LeaderboardCache {
             this.putIfUseful(COLLECTIONS_OVERALL, collections.getOverallLeaderboard(LIMIT));
             count++;
             for (CollectionCategory category : CollectionCategory.values()) {
+               if (category == CollectionCategory.BOSS
+                  && collections.getConfig().getDefinitions(category).isEmpty()) {
+                  continue;
+               }
                this.putIfUseful(collectionsCategoryKey(category), collections.getCategoryLeaderboard(category, LIMIT));
                count++;
             }

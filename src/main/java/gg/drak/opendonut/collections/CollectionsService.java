@@ -5,11 +5,14 @@ import gg.drak.opendonut.karma.KarmaService;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToLongFunction;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public final class CollectionsService {
@@ -206,6 +209,9 @@ public final class CollectionsService {
    }
 
    public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getOverallLeaderboard(int limit) {
+      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
+         return this.buildVanillaLeaderboard(limit, uuid -> PlayerStatsMiddleware.get().getTotalCollected(uuid));
+      }
       return this.repository.getOverallLeaderboard(limit);
    }
 
@@ -219,13 +225,84 @@ public final class CollectionsService {
       for (CollectionDefinition definition : this.config.getDefinitions(category)) {
          ids.add(definition.id());
       }
+      if (ids.isEmpty()) {
+         return List.of();
+      }
+      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
+         return this.buildVanillaLeaderboard(limit, uuid -> {
+            long total = 0L;
+            for (String id : ids) {
+               total += PlayerStatsMiddleware.get().getCollectionAmount(uuid, id);
+            }
+            return total;
+         });
+      }
       return this.repository.getIdsLeaderboard(ids, limit);
    }
 
    public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getCollectionBoardEntries(
       String collectionId, int limit
    ) {
+      if (collectionId == null || collectionId.isBlank()) {
+         return List.of();
+      }
+      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
+         return this.buildVanillaLeaderboard(
+            limit,
+            uuid -> PlayerStatsMiddleware.get().getCollectionAmount(uuid, collectionId)
+         );
+      }
       return this.repository.getCollectionLeaderboardEntries(collectionId, limit);
+   }
+
+   /**
+    * Vanilla mode never writes collection amounts to the DB, so /clb must rank from
+    * live Bukkit statistics for known + online players instead of stale SQL rows.
+    */
+   private List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> buildVanillaLeaderboard(
+      int limit, ToLongFunction<UUID> scoreOf
+   ) {
+      if (limit <= 0) {
+         return List.of();
+      }
+
+      LinkedHashMap<UUID, String> candidates = new LinkedHashMap<>(this.repository.listAllPlayers());
+      for (Player online : Bukkit.getOnlinePlayers()) {
+         candidates.put(online.getUniqueId(), online.getName());
+      }
+
+      ArrayList<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> scored = new ArrayList<>(candidates.size());
+      for (Map.Entry<UUID, String> entry : candidates.entrySet()) {
+         long score = scoreOf.applyAsLong(entry.getKey());
+         if (score <= 0L) {
+            continue;
+         }
+         scored.add(gg.drak.opendonut.leaderboards.gui.LeaderboardEntry.of(
+            0, entry.getKey(), entry.getValue(), score
+         ));
+      }
+
+      scored.sort((left, right) -> {
+         int byScore = Double.compare(right.score(), left.score());
+         if (byScore != 0) {
+            return byScore;
+         }
+         return left.playerName().compareToIgnoreCase(right.playerName());
+      });
+
+      int size = Math.min(limit, scored.size());
+      ArrayList<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> ranked = new ArrayList<>(size);
+      for (int index = 0; index < size; index++) {
+         gg.drak.opendonut.leaderboards.gui.LeaderboardEntry entry = scored.get(index);
+         ranked.add(new gg.drak.opendonut.leaderboards.gui.LeaderboardEntry(
+            index + 1,
+            entry.uuid(),
+            entry.playerName(),
+            entry.score(),
+            entry.scoreLabel()
+         ));
+      }
+      return ranked;
    }
 
    public int countMaxed(UUID uuid) {
