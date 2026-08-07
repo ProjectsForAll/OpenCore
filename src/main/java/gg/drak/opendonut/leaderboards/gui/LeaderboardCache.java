@@ -15,12 +15,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 /**
- * Preloads and periodically refreshes progression / collections / playtime leaderboards
- * so GUI opens do not hit the database on the critical path.
+ * Preloads and periodically refreshes progression / collections / playtime leaderboards.
+ * Individual boards are also re-fetched asynchronously whenever someone opens them.
  */
 public final class LeaderboardCache {
    public static final int LIMIT = 100;
-   private static final long REFRESH_PERIOD_TICKS = 20L * 120L; // 2 minutes
+   private static final long REFRESH_PERIOD_TICKS = 20L * 180L; // 3 minutes
 
    public static final String PROGRESSION_STARS = "progression:stars";
    public static final String PROGRESSION_WEIGHTED = "progression:weighted";
@@ -30,6 +30,7 @@ public final class LeaderboardCache {
    private static LeaderboardCache instance;
 
    private final ConcurrentHashMap<String, List<LeaderboardEntry>> boards = new ConcurrentHashMap<>();
+   private final ConcurrentHashMap<String, Boolean> keyRefreshing = new ConcurrentHashMap<>();
    private final AtomicBoolean refreshing = new AtomicBoolean(false);
    private BukkitTask refreshTask;
 
@@ -102,12 +103,53 @@ public final class LeaderboardCache {
       if (cached != null) {
          return cached;
       }
-      List<LeaderboardEntry> loaded = loader == null ? List.of() : loader.get();
-      if (loaded == null) {
-         loaded = List.of();
+      return this.loadAndPut(key, loader);
+   }
+
+   /**
+    * Always runs the loader and stores the result. Returns the fresh rows.
+    * Concurrent refreshes for the same key are coalesced (one loader at a time).
+    */
+   public List<LeaderboardEntry> reload(String key, Supplier<List<LeaderboardEntry>> loader) {
+      if (key == null) {
+         return loader == null ? List.of() : nullToEmpty(loader.get());
       }
+      if (this.keyRefreshing.putIfAbsent(key, Boolean.TRUE) != null) {
+         // Another reload is in flight — wait briefly for it, then return whatever is cached.
+         List<LeaderboardEntry> waiting = this.awaitKey(key, 2_000L);
+         return waiting != null ? waiting : this.getOrLoad(key, loader);
+      }
+      try {
+         return this.loadAndPut(key, loader);
+      } finally {
+         this.keyRefreshing.remove(key);
+      }
+   }
+
+   private List<LeaderboardEntry> loadAndPut(String key, Supplier<List<LeaderboardEntry>> loader) {
+      List<LeaderboardEntry> loaded = loader == null ? List.of() : nullToEmpty(loader.get());
       this.put(key, loaded);
       return loaded;
+   }
+
+   private List<LeaderboardEntry> awaitKey(String key, long timeoutMs) {
+      long deadline = System.currentTimeMillis() + timeoutMs;
+      while (System.currentTimeMillis() < deadline) {
+         if (!this.keyRefreshing.containsKey(key)) {
+            return this.get(key);
+         }
+         try {
+            Thread.sleep(25L);
+         } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return this.get(key);
+         }
+      }
+      return this.get(key);
+   }
+
+   private static List<LeaderboardEntry> nullToEmpty(List<LeaderboardEntry> entries) {
+      return entries == null ? List.of() : entries;
    }
 
    private void refreshAll(boolean log) {

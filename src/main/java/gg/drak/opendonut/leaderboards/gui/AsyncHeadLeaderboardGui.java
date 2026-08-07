@@ -110,6 +110,10 @@ public final class AsyncHeadLeaderboardGui extends AbstractInventoryGui {
       return this.page;
    }
 
+   public String getTitleRaw() {
+      return this.titleRaw;
+   }
+
    public Runnable getBackAction() {
       return this.backAction;
    }
