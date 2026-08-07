@@ -15,6 +15,8 @@ public final class HomeCommands {
       bind(plugin, "homes", homeCommand, homeCommand);
       bind(plugin, "sethome", setHomeCommand, setHomeCommand);
       bind(plugin, "delhome", delHomeCommand, delHomeCommand);
+
+      plugin.getServer().getPluginManager().registerEvents(new HomesGuiListener(), plugin);
    }
 
    private static void bind(

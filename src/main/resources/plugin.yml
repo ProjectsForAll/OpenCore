@@ -998,6 +998,7 @@ permissions:
   # Home slot limits — grant donuthomes.<N> where N is the max number of homes
   # (e.g. donuthomes.1 = 1 home, donuthomes.5 = 5 homes). Checked by the homes
   # command handler; /sethome and /delhome are available whenever homes are enabled.
+  # donuthomes.unlimited bypasses the cap entirely (admins).
   donuthomes.1:
     description: Allow 1 personal home
     default: true
@@ -1012,6 +1013,9 @@ permissions:
     default: false
   donuthomes.5:
     description: Allow 5 personal homes
+    default: false
+  donuthomes.unlimited:
+    description: Allow unlimited personal homes
     default: false
   donuthomes.use:
     description: Legacy homes permission node (no longer gates /sethome)

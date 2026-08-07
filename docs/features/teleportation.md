@@ -24,9 +24,10 @@ tpa:
 | `/sethome [name]` | Set next free slot |
 | `/delhome <number\|name>` | Delete |
 
-Permissions: `donuthomes.1` … `donuthomes.5` control max slots.
+Permissions: `donuthomes.1` … `donuthomes.5` control max slots.  
+`donuthomes.unlimited` grants infinite homes (admins).
 
-GUI: `guis/donuthomesgui.yml`
+GUI: `/homes` shows the first 5 set homes. If more than 5 are set, an **All Homes** button opens a paginated list.
 
 ### Legacy CMI homes
 

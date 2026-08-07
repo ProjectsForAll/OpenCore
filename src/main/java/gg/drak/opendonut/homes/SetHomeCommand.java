@@ -1,24 +1,20 @@
 package gg.drak.opendonut.homes;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import skido.KKo0KKoOK;
-import skido.oOoOKoOoOK;
 
 /**
  * Handles {@code /sethome} and {@code /sethome <name>}.
- * Unnamed calls keep the legacy next-free-slot behaviour.
+ * Unnamed calls claim the next free slot. {@code donuthomes.unlimited} removes the slot cap.
  */
 public final class SetHomeCommand implements CommandExecutor, TabCompleter {
-   private final oOoOKoOoOK legacy = new oOoOKoOoOK();
 
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -28,7 +24,8 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 0) {
-         return legacy.onCommand(sender, command, label, args);
+         setUnnamed(player);
+         return true;
       }
 
       String rawName = HomesSupport.normalizeName(String.join(" ", args));
@@ -43,7 +40,7 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
          HomesSupport.send(player, "homes.name-too-long", "&eName too long! Trimmed to 30 characters.");
       }
 
-      int maxHomes = HomesSupport.manager().getMaxHomes(player);
+      int maxHomes = HomesSupport.getMaxHomes(player);
       HomesSupport.getHomes(player.getUniqueId()).whenComplete((homes, error) -> HomesSupport.runOnPlayer(player, () -> {
          if (error != null) {
             HomesSupport.send(player, "homes.set-failed", "&cFailed to save home!");
@@ -62,11 +59,41 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
          if (existing.isPresent()) {
             slot = existing.get().getNumber();
          } else {
-            slot = pickFreeSlot(current, maxHomes);
+            slot = HomesSupport.pickFreeSlot(current, maxHomes);
             if (slot < 0) {
                HomesSupport.send(player, "homes.limit-reached", "&cYou reached home limits.");
                return;
             }
+         }
+
+         saveNamed(player, slot, name);
+      }));
+      return true;
+   }
+
+   private static void setUnnamed(Player player) {
+      int maxHomes = HomesSupport.getMaxHomes(player);
+      if (maxHomes <= 0) {
+         HomesSupport.send(player, "homes.limit-reached", "&cYou reached home limits.");
+         return;
+      }
+
+      HomesSupport.getHomes(player.getUniqueId()).whenComplete((homes, error) -> HomesSupport.runOnPlayer(player, () -> {
+         if (error != null) {
+            HomesSupport.send(player, "homes.set-failed", "&cFailed to save home!");
+            return;
+         }
+
+         List<KKo0KKoOK> current = homes == null ? List.of() : homes;
+         if (!HomesSupport.canSetMoreHomes(player, current)) {
+            HomesSupport.send(player, "homes.limit-reached", "&cYou reached home limits.");
+            return;
+         }
+
+         int slot = HomesSupport.pickFreeSlot(current, maxHomes);
+         if (slot < 0) {
+            HomesSupport.send(player, "homes.limit-reached", "&cYou reached home limits.");
+            return;
          }
 
          HomesSupport.manager().setHome(player, slot).whenComplete((saved, saveError) -> HomesSupport.runOnPlayer(player, () -> {
@@ -74,18 +101,33 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
                HomesSupport.send(player, "homes.set-failed", "&cFailed to save home!");
                return;
             }
-
-            HomesSupport.manager().renameHome(player.getUniqueId(), slot, name)
-               .whenComplete((renamed, renameError) -> HomesSupport.runOnPlayer(player, () -> {
-                  if (renameError != null || renamed == null || !renamed) {
-                     HomesSupport.send(player, "homes.set-failed", "&cFailed to save home!");
-                     return;
-                  }
-                  HomesSupport.send(player, "homes.set-named", "&7Home set as #37A2FF%name%", "%name%", name);
-               }));
+            HomesSupport.send(
+               player,
+               "homes.set",
+               "&7Home #37A2FF%number% &7set!",
+               "%number%",
+               Integer.toString(slot)
+            );
          }));
       }));
-      return true;
+   }
+
+   private static void saveNamed(Player player, int slot, String name) {
+      HomesSupport.manager().setHome(player, slot).whenComplete((saved, saveError) -> HomesSupport.runOnPlayer(player, () -> {
+         if (saveError != null || saved == null || !saved) {
+            HomesSupport.send(player, "homes.set-failed", "&cFailed to save home!");
+            return;
+         }
+
+         HomesSupport.manager().renameHome(player.getUniqueId(), slot, name)
+            .whenComplete((renamed, renameError) -> HomesSupport.runOnPlayer(player, () -> {
+               if (renameError != null || renamed == null || !renamed) {
+                  HomesSupport.send(player, "homes.set-failed", "&cFailed to save home!");
+                  return;
+               }
+               HomesSupport.send(player, "homes.set-named", "&7Home set as #37A2FF%name%", "%name%", name);
+            }));
+      }));
    }
 
    @Override
@@ -103,23 +145,5 @@ public final class SetHomeCommand implements CommandExecutor, TabCompleter {
          .distinct()
          .sorted(String.CASE_INSENSITIVE_ORDER)
          .toList();
-   }
-
-   private static int pickFreeSlot(List<KKo0KKoOK> homes, int maxHomes) {
-      if (maxHomes <= 0) {
-         return -1;
-      }
-
-      Set<Integer> used = new HashSet<>();
-      for (KKo0KKoOK home : homes) {
-         used.add(home.getNumber());
-      }
-
-      for (int slot = 1; slot <= maxHomes; slot++) {
-         if (!used.contains(slot)) {
-            return slot;
-         }
-      }
-      return -1;
    }
 }

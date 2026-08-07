@@ -8,7 +8,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import skido.KKo0KKoOK;
-import skido.oOo0o0o0K;
 
 /**
  * Handles {@code /home} and {@code /homes}.
@@ -18,7 +17,6 @@ import skido.oOo0o0o0K;
  * </ul>
  */
 public final class HomeCommand implements CommandExecutor, TabCompleter {
-   private final oOo0o0o0K guiCommand = new oOo0o0o0K();
 
    @Override
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -28,12 +26,14 @@ public final class HomeCommand implements CommandExecutor, TabCompleter {
       }
 
       if (args.length == 0) {
-         return guiCommand.onCommand(sender, command, label, args);
+         HomesMainGui.open(player);
+         return true;
       }
 
       String query = String.join(" ", args).trim();
       if (query.isEmpty()) {
-         return guiCommand.onCommand(sender, command, label, new String[0]);
+         HomesMainGui.open(player);
+         return true;
       }
 
       HomesSupport.getHomes(player.getUniqueId()).whenComplete((homes, error) -> HomesSupport.runOnPlayer(player, () -> {

@@ -89,6 +89,7 @@ donutalias.admin
 donutsmpcore.progression.admin
 donutcc.live.streamer
 donutsmpcore.admin.wipe
+donuthomes.unlimited
 # plus full staff set
 ```
 
