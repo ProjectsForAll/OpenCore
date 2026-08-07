@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.database.SchemaMigrations;
+import gg.drak.opendonut.database.SeasonConfig;
 import gg.drak.opendonut.leaderboards.LeaderboardRankConfig.LeaderboardDefinition;
 import skido.o0KoOo0o0K;
 
@@ -24,58 +26,7 @@ public final class LeaderboardStatRepository {
    }
 
    private void createTables() {
-      try (
-         Connection connection = o0KoOo0o0K.getConnection();
-         PreparedStatement statement = connection.prepareStatement(
-            "CREATE TABLE IF NOT EXISTS donut_leaderboard_stats ("
-               + "leaderboard_id VARCHAR(64) NOT NULL,"
-               + "uuid VARCHAR(36) NOT NULL,"
-               + "player_name VARCHAR(16),"
-               + "value DOUBLE NOT NULL DEFAULT 0,"
-               + "updated_at BIGINT NOT NULL DEFAULT 0,"
-               + "PRIMARY KEY (leaderboard_id, uuid)"
-               + ")"
-         );
-      ) {
-         statement.executeUpdate();
-      } catch (SQLException exception) {
-         DonutSMPCore.getInstance()
-            .getLogger()
-            .severe("[LeaderboardRanks] Failed to create stats table: " + exception.getMessage());
-      }
-
-      this.createIndexIfNeeded();
-   }
-
-   private void createIndexIfNeeded() {
-      try (Connection connection = o0KoOo0o0K.getConnection()) {
-         if (o0KoOo0o0K.isMySql()) {
-            try (
-               PreparedStatement check = connection.prepareStatement(
-                  "SELECT COUNT(*) FROM information_schema.statistics WHERE table_name = 'donut_leaderboard_stats' AND index_name = 'idx_lb_stats_value'"
-               );
-               ResultSet result = check.executeQuery()
-            ) {
-               if (result.next() && result.getInt(1) == 0) {
-                  try (PreparedStatement create = connection.prepareStatement(
-                     "CREATE INDEX idx_lb_stats_value ON donut_leaderboard_stats(leaderboard_id, value DESC)"
-                  )) {
-                     create.executeUpdate();
-                  }
-               }
-            }
-         } else {
-            try (PreparedStatement create = connection.prepareStatement(
-               "CREATE INDEX IF NOT EXISTS idx_lb_stats_value ON donut_leaderboard_stats(leaderboard_id, value DESC)"
-            )) {
-               create.executeUpdate();
-            }
-         }
-      } catch (SQLException exception) {
-         DonutSMPCore.getInstance()
-            .getLogger()
-            .warning("[LeaderboardRanks] Index migration warning: " + exception.getMessage());
-      }
+      SchemaMigrations.ensureStatsSeasonSchema();
    }
 
    /**
@@ -105,12 +56,14 @@ public final class LeaderboardStatRepository {
       return topsByLeaderboard;
    }
 
-   private void upsertValues(Connection connection, String leaderboardId, Map<UUID, LeaderboardPlayerValue> values) throws SQLException {
+   private void upsertValues(Connection connection, String leaderboardId, Map<UUID, LeaderboardPlayerValue> values)
+      throws SQLException {
       if (values.isEmpty()) {
          return;
       }
 
       long now = System.currentTimeMillis();
+      int seasonId = SeasonConfig.current();
       String sql = buildUpsertSql();
 
       try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -118,11 +71,12 @@ public final class LeaderboardStatRepository {
 
          for (Map.Entry<UUID, LeaderboardPlayerValue> entry : values.entrySet()) {
             LeaderboardPlayerValue value = entry.getValue();
-            statement.setString(1, leaderboardId);
-            statement.setString(2, entry.getKey().toString());
-            statement.setString(3, value.playerName());
-            statement.setDouble(4, value.value());
-            statement.setLong(5, now);
+            statement.setInt(1, seasonId);
+            statement.setString(2, leaderboardId);
+            statement.setString(3, entry.getKey().toString());
+            statement.setString(4, value.playerName());
+            statement.setDouble(5, value.value());
+            statement.setLong(6, now);
             statement.addBatch();
             batchCount++;
 
@@ -138,20 +92,24 @@ public final class LeaderboardStatRepository {
       }
    }
 
-   private List<LeaderboardPlayerValue> getTopPlayers(Connection connection, String leaderboardId, int limit) throws SQLException {
+   private List<LeaderboardPlayerValue> getTopPlayers(Connection connection, String leaderboardId, int limit)
+      throws SQLException {
       if (limit <= 0) {
          return List.of();
       }
 
+      int seasonId = SeasonConfig.current();
       ArrayList<LeaderboardPlayerValue> top = new ArrayList<>(limit);
 
       try (
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT uuid, player_name, value FROM donut_leaderboard_stats WHERE leaderboard_id = ? ORDER BY value DESC, player_name ASC LIMIT ?"
+            "SELECT uuid, player_name, value FROM donut_leaderboard_stats "
+               + "WHERE season_id = ? AND leaderboard_id = ? ORDER BY value DESC, player_name ASC LIMIT ?"
          )
       ) {
-         statement.setString(1, leaderboardId);
-         statement.setInt(2, limit);
+         statement.setInt(1, seasonId);
+         statement.setString(2, leaderboardId);
+         statement.setInt(3, limit);
 
          try (ResultSet result = statement.executeQuery()) {
             while (result.next()) {
@@ -171,14 +129,15 @@ public final class LeaderboardStatRepository {
 
    private static String buildUpsertSql() {
       if (o0KoOo0o0K.isMySql()) {
-         return "INSERT INTO donut_leaderboard_stats (leaderboard_id, uuid, player_name, value, updated_at) "
-            + "VALUES (?, ?, ?, ?, ?) "
+         return "INSERT INTO donut_leaderboard_stats (season_id, leaderboard_id, uuid, player_name, value, updated_at) "
+            + "VALUES (?, ?, ?, ?, ?, ?) "
             + "ON DUPLICATE KEY UPDATE player_name = VALUES(player_name), value = VALUES(value), updated_at = VALUES(updated_at)";
       }
 
-      return "INSERT INTO donut_leaderboard_stats (leaderboard_id, uuid, player_name, value, updated_at) "
-         + "VALUES (?, ?, ?, ?, ?) "
-         + "ON CONFLICT(leaderboard_id, uuid) DO UPDATE SET player_name = excluded.player_name, value = excluded.value, updated_at = excluded.updated_at";
+      return "INSERT INTO donut_leaderboard_stats (season_id, leaderboard_id, uuid, player_name, value, updated_at) "
+         + "VALUES (?, ?, ?, ?, ?, ?) "
+         + "ON CONFLICT(season_id, leaderboard_id, uuid) DO UPDATE SET player_name = excluded.player_name, "
+         + "value = excluded.value, updated_at = excluded.updated_at";
    }
 
    public record LeaderboardPlayerValue(UUID uuid, String playerName, double value) {

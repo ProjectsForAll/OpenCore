@@ -67,6 +67,7 @@ import gg.drak.opendonut.economy.DonutEconomy;
 import gg.drak.opendonut.commands.CommandSupport;
 import gg.drak.opendonut.commands.CratesCommand;
 import gg.drak.opendonut.commands.SellHistoryCommand;
+import gg.drak.opendonut.database.DonutDbCommand;
 import gg.drak.opendonut.claims.ClaimsBootstrap;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
 import gg.drak.opendonut.fixes.BatPhantomMembraneListener;
@@ -1637,6 +1638,8 @@ public final class DonutSMPCore extends BetterPlugin {
             "grindstone", "loom", "cartography", "enchanting", "etable"
          );
       }
+      DonutDbCommand donutDbCommand = new DonutDbCommand();
+      CommandSupport.bind(this, "donutdb", donutDbCommand, donutDbCommand);
       ClaimsBootstrap.register(this);
       ProgressionBootstrap.register(this);
       CollectionsBootstrap.register(this);

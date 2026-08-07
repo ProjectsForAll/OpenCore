@@ -26,6 +26,9 @@ world-servers:
 
 database:
   type: sqlite  # 'sqlite' for single-server, 'mysql' for cross-server, 'mongodb' for MongoDB
+  # Active season for progression/collections/leaderboard/player_stats.
+  # Bump this to start a fresh season; legacy rows keep their stamped season_id.
+  season: 1
   mysql:
     host: localhost
     port: 3306

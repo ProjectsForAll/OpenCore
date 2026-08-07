@@ -647,6 +647,12 @@ commands:
     permission: donutsmpcore.stats.fix
     permission-message: "&cNo permission!"
     aliases: [ rebuildstats, syncstats ]
+  donutdb:
+    description: Database admin tools (migrate stats between SQLite and MySQL)
+    usage: /donutdb migrate <SQLITE|MYSQL> <seasonId>
+    permission: donutsmpcore.donutdb
+    permission-message: "&cNo permission!"
+    aliases: [ opendonutdb ]
   serversettings:
     description: Open the live server settings toggle GUI
     usage: /serversettings
@@ -828,6 +834,9 @@ permissions:
     default: op
   donutsmpcore.stats.fix:
     description: Rebuild progression/collections from vanilla stats and persist to the database
+    default: op
+  donutsmpcore.donutdb:
+    description: Use /donutdb to migrate stats between SQLite and MySQL
     default: op
   donutsmpcore.serversettings:
     description: Open and change live server config toggles in-game

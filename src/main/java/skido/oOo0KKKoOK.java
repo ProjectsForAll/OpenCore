@@ -1,6 +1,8 @@
 package skido;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.database.SchemaMigrations;
+import gg.drak.opendonut.database.SeasonConfig;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.sql.Connection;
@@ -86,24 +88,9 @@ public class oOo0KKKoOK implements Listener {
 
    private void createStatsTable() {
       oOKoOoOK.getInstance().runAsync(() -> {
-         String sql =
-            "CREATE TABLE IF NOT EXISTS player_stats ("
-               + "uuid VARCHAR(36) PRIMARY KEY,"
-               + "player_kills INT NOT NULL DEFAULT 0,"
-               + "deaths INT NOT NULL DEFAULT 0,"
-               + "mob_kills INT NOT NULL DEFAULT 0,"
-               + "playtime_ticks BIGINT NOT NULL DEFAULT 0,"
-               + "blocks_broken BIGINT NOT NULL DEFAULT 0,"
-               + "blocks_placed BIGINT NOT NULL DEFAULT 0,"
-               + "gamemode VARCHAR(20) NOT NULL DEFAULT 'SURVIVAL',"
-               + "updated_at BIGINT NOT NULL DEFAULT 0"
-               + ")";
-         try (
-            Connection connection = o0KoOo0o0K.getConnection();
-            PreparedStatement statement = connection.prepareStatement(sql)
-         ) {
-            statement.executeUpdate();
-         } catch (SQLException exception) {
+         try {
+            SchemaMigrations.ensureStatsSeasonSchema();
+         } catch (Exception exception) {
             plugin.getLogger().warning(
                "[CrossServer] Failed to create stats sync table: " + exception.getMessage()
             );
@@ -344,14 +331,16 @@ public class oOo0KKKoOK implements Listener {
          int mobKills;
          long playtime;
          String gamemode;
+         int seasonId = SeasonConfig.current();
          try (
             Connection connection = o0KoOo0o0K.getConnection();
             PreparedStatement statement = connection.prepareStatement(
                "SELECT player_kills, deaths, mob_kills, playtime_ticks, gamemode "
-                  + "FROM player_stats WHERE uuid = ?"
+                  + "FROM player_stats WHERE season_id = ? AND uuid = ?"
             )
          ) {
-            statement.setString(1, uuid);
+            statement.setInt(1, seasonId);
+            statement.setString(2, uuid);
             try (ResultSet result = statement.executeQuery()) {
                if (!result.next()) {
                   return;
@@ -415,25 +404,30 @@ public class oOo0KKKoOK implements Listener {
       String gamemode = player.getGameMode().name();
 
       oOKoOoOK.getInstance().runAsync(() -> {
+         int seasonId = SeasonConfig.current();
          String sql = o0KoOo0o0K.isMySql()
-            ? "INSERT INTO player_stats (uuid, player_kills, deaths, mob_kills, playtime_ticks, gamemode, updated_at) "
-               + "VALUES (?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE "
+            ? "INSERT INTO player_stats (season_id, uuid, player_kills, deaths, mob_kills, playtime_ticks, gamemode, updated_at) "
+               + "VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE "
                + "player_kills=VALUES(player_kills), deaths=VALUES(deaths), mob_kills=VALUES(mob_kills), "
                + "playtime_ticks=VALUES(playtime_ticks), gamemode=VALUES(gamemode), updated_at=VALUES(updated_at)"
-            : "INSERT OR REPLACE INTO player_stats (uuid, player_kills, deaths, mob_kills, playtime_ticks, "
-               + "gamemode, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            : "INSERT INTO player_stats (season_id, uuid, player_kills, deaths, mob_kills, playtime_ticks, "
+               + "gamemode, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) "
+               + "ON CONFLICT(season_id, uuid) DO UPDATE SET "
+               + "player_kills=excluded.player_kills, deaths=excluded.deaths, mob_kills=excluded.mob_kills, "
+               + "playtime_ticks=excluded.playtime_ticks, gamemode=excluded.gamemode, updated_at=excluded.updated_at";
 
          try (
             Connection connection = o0KoOo0o0K.getConnection();
             PreparedStatement statement = connection.prepareStatement(sql)
          ) {
-            statement.setString(1, uuid);
-            statement.setInt(2, kills);
-            statement.setInt(3, deaths);
-            statement.setInt(4, mobKills);
-            statement.setLong(5, playtime);
-            statement.setString(6, gamemode);
-            statement.setLong(7, System.currentTimeMillis());
+            statement.setInt(1, seasonId);
+            statement.setString(2, uuid);
+            statement.setInt(3, kills);
+            statement.setInt(4, deaths);
+            statement.setInt(5, mobKills);
+            statement.setLong(6, playtime);
+            statement.setString(7, gamemode);
+            statement.setLong(8, System.currentTimeMillis());
             statement.executeUpdate();
          } catch (SQLException exception) {
             plugin.getLogger().warning(

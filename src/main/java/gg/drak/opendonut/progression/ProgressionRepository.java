@@ -1,6 +1,8 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.database.SchemaMigrations;
+import gg.drak.opendonut.database.SeasonConfig;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -19,57 +21,28 @@ public final class ProgressionRepository {
    }
 
    private void createTables() {
-      try (
-         Connection connection = o0KoOo0o0K.getConnection();
-         PreparedStatement players = connection.prepareStatement(
-            "CREATE TABLE IF NOT EXISTS donut_progression_players ("
-               + "uuid VARCHAR(36) PRIMARY KEY,"
-               + "name VARCHAR(16) NOT NULL,"
-               + "stars BIGINT NOT NULL DEFAULT 0,"
-               + "counted_exp DOUBLE NOT NULL DEFAULT 0"
-               + ")"
-         );
-         PreparedStatement stats = connection.prepareStatement(
-            "CREATE TABLE IF NOT EXISTS donut_progression_stats ("
-               + "uuid VARCHAR(36) NOT NULL,"
-               + "type VARCHAR(64) NOT NULL,"
-               + "value DOUBLE NOT NULL DEFAULT 0,"
-               + "PRIMARY KEY (uuid, type)"
-               + ")"
-         );
-         PreparedStatement skills = connection.prepareStatement(
-            "CREATE TABLE IF NOT EXISTS donut_progression_skills ("
-               + "uuid VARCHAR(36) NOT NULL,"
-               + "skill VARCHAR(64) NOT NULL,"
-               + "xp DOUBLE NOT NULL DEFAULT 0,"
-               + "PRIMARY KEY (uuid, skill)"
-               + ")"
-         )
-      ) {
-         players.executeUpdate();
-         stats.executeUpdate();
-         skills.executeUpdate();
-      } catch (SQLException exception) {
-         DonutSMPCore.getInstance().getLogger().severe("[Progression] Failed to create tables: " + exception.getMessage());
-      }
+      SchemaMigrations.ensureStatsSeasonSchema();
    }
 
-   /** All known progression players (uuid → last known name). */
+   /** All known progression players for the active season (uuid → last known name). */
    public Map<UUID, String> listAllPlayers() {
       LinkedHashMap<UUID, String> players = new LinkedHashMap<>();
+      int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT uuid, name FROM donut_progression_players"
-         );
-         ResultSet result = statement.executeQuery()
+            "SELECT uuid, name FROM donut_progression_players WHERE season_id = ?"
+         )
       ) {
-         while (result.next()) {
-            try {
-               UUID uuid = UUID.fromString(result.getString("uuid"));
-               String name = result.getString("name");
-               players.put(uuid, name == null || name.isBlank() ? uuid.toString() : name);
-            } catch (IllegalArgumentException ignored) {
+         statement.setInt(1, seasonId);
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               try {
+                  UUID uuid = UUID.fromString(result.getString("uuid"));
+                  String name = result.getString("name");
+                  players.put(uuid, name == null || name.isBlank() ? uuid.toString() : name);
+               } catch (IllegalArgumentException ignored) {
+               }
             }
          }
       } catch (SQLException exception) {
@@ -82,13 +55,15 @@ public final class ProgressionRepository {
 
    public ProgressionPlayerData load(UUID uuid) {
       ProgressionPlayerData data = null;
+      int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT name FROM donut_progression_players WHERE uuid = ?"
+            "SELECT name FROM donut_progression_players WHERE season_id = ? AND uuid = ?"
          )
       ) {
-         statement.setString(1, uuid.toString());
+         statement.setInt(1, seasonId);
+         statement.setString(2, uuid.toString());
          try (ResultSet result = statement.executeQuery()) {
             if (result.next()) {
                data = new ProgressionPlayerData(uuid, result.getString("name"));
@@ -110,13 +85,15 @@ public final class ProgressionRepository {
    }
 
    private void loadStats(UUID uuid, ProgressionPlayerData data) {
+      int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT type, value FROM donut_progression_stats WHERE uuid = ?"
+            "SELECT type, value FROM donut_progression_stats WHERE season_id = ? AND uuid = ?"
          )
       ) {
-         statement.setString(1, uuid.toString());
+         statement.setInt(1, seasonId);
+         statement.setString(2, uuid.toString());
          try (ResultSet result = statement.executeQuery()) {
             while (result.next()) {
                try {
@@ -132,13 +109,15 @@ public final class ProgressionRepository {
    }
 
    private void loadSkills(UUID uuid, ProgressionPlayerData data) {
+      int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT skill, xp FROM donut_progression_skills WHERE uuid = ?"
+            "SELECT skill, xp FROM donut_progression_skills WHERE season_id = ? AND uuid = ?"
          )
       ) {
-         statement.setString(1, uuid.toString());
+         statement.setInt(1, seasonId);
+         statement.setString(2, uuid.toString());
          try (ResultSet result = statement.executeQuery()) {
             while (result.next()) {
                try {
@@ -158,19 +137,21 @@ public final class ProgressionRepository {
          return List.of();
       }
 
+      int seasonId = SeasonConfig.current();
       ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
             "SELECT s.uuid, COALESCE(p.name, s.uuid) AS name, s.value "
                + "FROM donut_progression_stats s "
-               + "LEFT JOIN donut_progression_players p ON p.uuid = s.uuid "
-               + "WHERE s.type = ? "
+               + "LEFT JOIN donut_progression_players p ON p.uuid = s.uuid AND p.season_id = s.season_id "
+               + "WHERE s.season_id = ? AND s.type = ? "
                + "ORDER BY s.value DESC, name ASC LIMIT ?"
          )
       ) {
-         statement.setString(1, type.name());
-         statement.setInt(2, limit);
+         statement.setInt(1, seasonId);
+         statement.setString(2, type.name());
+         statement.setInt(3, limit);
          try (ResultSet result = statement.executeQuery()) {
             int rank = 1;
             while (result.next()) {
@@ -208,16 +189,19 @@ public final class ProgressionRepository {
          + weighted
          + " AS weighted "
          + "FROM donut_progression_stats s "
-         + "LEFT JOIN donut_progression_players p ON p.uuid = s.uuid "
+         + "LEFT JOIN donut_progression_players p ON p.uuid = s.uuid AND p.season_id = s.season_id "
+         + "WHERE s.season_id = ? "
          + "GROUP BY s.uuid "
          + "ORDER BY weighted DESC, name ASC LIMIT ?";
 
+      int seasonId = SeasonConfig.current();
       ArrayList<LeaderboardEntry> entries = new ArrayList<>(limit);
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(sql)
       ) {
-         statement.setInt(1, limit);
+         statement.setInt(1, seasonId);
+         statement.setInt(2, limit);
          try (ResultSet result = statement.executeQuery()) {
             int rank = 1;
             while (result.next()) {
@@ -244,36 +228,39 @@ public final class ProgressionRepository {
       }
 
       UUID uuid = data.getUuid();
+      int seasonId = SeasonConfig.current();
       String playerSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
+         ? "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
             + " ON DUPLICATE KEY UPDATE name = VALUES(name), stars = 0, counted_exp = 0"
-         : "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
-            + " ON CONFLICT(uuid) DO UPDATE SET name = excluded.name, stars = 0, counted_exp = 0";
+         : "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
+            + " ON CONFLICT(season_id, uuid) DO UPDATE SET name = excluded.name, stars = 0, counted_exp = 0";
 
       String statSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
+         ? "INSERT INTO donut_progression_stats (season_id, uuid, type, value) VALUES (?, ?, ?, ?)"
             + " ON DUPLICATE KEY UPDATE value = VALUES(value)"
-         : "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
-            + " ON CONFLICT(uuid, type) DO UPDATE SET value = excluded.value";
+         : "INSERT INTO donut_progression_stats (season_id, uuid, type, value) VALUES (?, ?, ?, ?)"
+            + " ON CONFLICT(season_id, uuid, type) DO UPDATE SET value = excluded.value";
 
       String skillSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
+         ? "INSERT INTO donut_progression_skills (season_id, uuid, skill, xp) VALUES (?, ?, ?, ?)"
             + " ON DUPLICATE KEY UPDATE xp = VALUES(xp)"
-         : "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
-            + " ON CONFLICT(uuid, skill) DO UPDATE SET xp = excluded.xp";
+         : "INSERT INTO donut_progression_skills (season_id, uuid, skill, xp) VALUES (?, ?, ?, ?)"
+            + " ON CONFLICT(season_id, uuid, skill) DO UPDATE SET xp = excluded.xp";
 
       try (Connection connection = o0KoOo0o0K.getConnection()) {
          try (PreparedStatement statement = connection.prepareStatement(playerSql)) {
-            statement.setString(1, uuid.toString());
-            statement.setString(2, data.getName());
+            statement.setInt(1, seasonId);
+            statement.setString(2, uuid.toString());
+            statement.setString(3, data.getName());
             statement.executeUpdate();
          }
 
          try (PreparedStatement statement = connection.prepareStatement(statSql)) {
             for (ProgressionStatType type : ProgressionStatType.values()) {
-               statement.setString(1, uuid.toString());
-               statement.setString(2, type.name());
-               statement.setDouble(3, data.getStat(type));
+               statement.setInt(1, seasonId);
+               statement.setString(2, uuid.toString());
+               statement.setString(3, type.name());
+               statement.setDouble(4, data.getStat(type));
                statement.addBatch();
             }
             statement.executeBatch();
@@ -281,9 +268,10 @@ public final class ProgressionRepository {
 
          try (PreparedStatement statement = connection.prepareStatement(skillSql)) {
             for (SkillType skill : SkillType.values()) {
-               statement.setString(1, uuid.toString());
-               statement.setString(2, skill.name());
-               statement.setDouble(3, data.getSkillXp(skill));
+               statement.setInt(1, seasonId);
+               statement.setString(2, uuid.toString());
+               statement.setString(3, skill.name());
+               statement.setDouble(4, data.getSkillXp(skill));
                statement.addBatch();
             }
             statement.executeBatch();
@@ -305,28 +293,30 @@ public final class ProgressionRepository {
       }
 
       UUID uuid = data.getUuid();
+      int seasonId = SeasonConfig.current();
       String playerSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
+         ? "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
             + " ON DUPLICATE KEY UPDATE name = VALUES(name)"
-         : "INSERT INTO donut_progression_players (uuid, name, stars, counted_exp) VALUES (?, ?, 0, 0)"
-            + " ON CONFLICT(uuid) DO UPDATE SET name = excluded.name";
+         : "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
+            + " ON CONFLICT(season_id, uuid) DO UPDATE SET name = excluded.name";
 
       String skillSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
+         ? "INSERT INTO donut_progression_skills (season_id, uuid, skill, xp) VALUES (?, ?, ?, ?)"
             + " ON DUPLICATE KEY UPDATE xp = VALUES(xp)"
-         : "INSERT INTO donut_progression_skills (uuid, skill, xp) VALUES (?, ?, ?)"
-            + " ON CONFLICT(uuid, skill) DO UPDATE SET xp = excluded.xp";
+         : "INSERT INTO donut_progression_skills (season_id, uuid, skill, xp) VALUES (?, ?, ?, ?)"
+            + " ON CONFLICT(season_id, uuid, skill) DO UPDATE SET xp = excluded.xp";
 
       String statSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
+         ? "INSERT INTO donut_progression_stats (season_id, uuid, type, value) VALUES (?, ?, ?, ?)"
             + " ON DUPLICATE KEY UPDATE value = VALUES(value)"
-         : "INSERT INTO donut_progression_stats (uuid, type, value) VALUES (?, ?, ?)"
-            + " ON CONFLICT(uuid, type) DO UPDATE SET value = excluded.value";
+         : "INSERT INTO donut_progression_stats (season_id, uuid, type, value) VALUES (?, ?, ?, ?)"
+            + " ON CONFLICT(season_id, uuid, type) DO UPDATE SET value = excluded.value";
 
       try (Connection connection = o0KoOo0o0K.getConnection()) {
          try (PreparedStatement statement = connection.prepareStatement(playerSql)) {
-            statement.setString(1, uuid.toString());
-            statement.setString(2, data.getName());
+            statement.setInt(1, seasonId);
+            statement.setString(2, uuid.toString());
+            statement.setString(3, data.getName());
             statement.executeUpdate();
          }
 
@@ -335,9 +325,10 @@ public final class ProgressionRepository {
                if (!type.isAlwaysTracked()) {
                   continue;
                }
-               statement.setString(1, uuid.toString());
-               statement.setString(2, type.name());
-               statement.setDouble(3, data.getStat(type));
+               statement.setInt(1, seasonId);
+               statement.setString(2, uuid.toString());
+               statement.setString(3, type.name());
+               statement.setDouble(4, data.getStat(type));
                statement.addBatch();
             }
             statement.executeBatch();
@@ -345,9 +336,10 @@ public final class ProgressionRepository {
 
          try (PreparedStatement statement = connection.prepareStatement(skillSql)) {
             for (SkillType skill : SkillType.values()) {
-               statement.setString(1, uuid.toString());
-               statement.setString(2, skill.name());
-               statement.setDouble(3, data.getSkillXp(skill));
+               statement.setInt(1, seasonId);
+               statement.setString(2, uuid.toString());
+               statement.setString(3, skill.name());
+               statement.setDouble(4, data.getSkillXp(skill));
                statement.addBatch();
             }
             statement.executeBatch();
