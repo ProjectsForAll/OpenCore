@@ -8,7 +8,11 @@ import gg.drak.opendonut.progression.ProgressionService;
 import gg.drak.opendonut.progression.ProgressionStatType;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -16,7 +20,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 /**
  * Preloads and periodically refreshes progression / collections / playtime leaderboards.
- * Individual boards are also re-fetched asynchronously whenever someone opens them.
+ * Board opens load on a dedicated executor so they are never stuck behind the full refresh.
  */
 public final class LeaderboardCache {
    public static final int LIMIT = 100;
@@ -30,11 +34,18 @@ public final class LeaderboardCache {
    private static LeaderboardCache instance;
 
    private final ConcurrentHashMap<String, List<LeaderboardEntry>> boards = new ConcurrentHashMap<>();
-   private final ConcurrentHashMap<String, Boolean> keyRefreshing = new ConcurrentHashMap<>();
    private final AtomicBoolean refreshing = new AtomicBoolean(false);
+   private final ExecutorService loadExecutor;
    private BukkitTask refreshTask;
 
    private LeaderboardCache() {
+      AtomicInteger threadNumber = new AtomicInteger();
+      ThreadFactory factory = runnable -> {
+         Thread thread = new Thread(runnable, "opendonut-leaderboard-" + threadNumber.incrementAndGet());
+         thread.setDaemon(true);
+         return thread;
+      };
+      this.loadExecutor = Executors.newCachedThreadPool(factory);
    }
 
    public static LeaderboardCache getInstance() {
@@ -51,6 +62,23 @@ public final class LeaderboardCache {
 
    public static String collectionsIdKey(String collectionId) {
       return "collections:id:" + collectionId;
+   }
+
+   /** Run a leaderboard load off the Bukkit async pool (avoids queueing behind refreshAll). */
+   public static void loadAsync(Runnable task) {
+      LeaderboardCache cache = instance;
+      if (cache != null) {
+         cache.loadExecutor.execute(task);
+         return;
+      }
+      JavaPlugin plugin = gg.drak.opendonut.DonutSMPCore.getInstance();
+      if (plugin != null) {
+         Bukkit.getScheduler().runTaskAsynchronously(plugin, task);
+      } else {
+         Thread thread = new Thread(task, "opendonut-leaderboard-fallback");
+         thread.setDaemon(true);
+         thread.start();
+      }
    }
 
    /**
@@ -77,7 +105,7 @@ public final class LeaderboardCache {
    }
 
    public void refreshAsync(JavaPlugin plugin, boolean log) {
-      Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> this.refreshAll(log));
+      loadAsync(() -> this.refreshAll(log));
    }
 
    public List<LeaderboardEntry> get(String key) {
@@ -100,59 +128,32 @@ public final class LeaderboardCache {
     */
    public List<LeaderboardEntry> getOrLoad(String key, Supplier<List<LeaderboardEntry>> loader) {
       List<LeaderboardEntry> cached = this.get(key);
-      if (cached != null) {
+      if (cached != null && !cached.isEmpty()) {
          return cached;
       }
-      return this.loadAndPut(key, loader);
-   }
-
-   /**
-    * Always runs the loader and stores the result. Returns the fresh rows.
-    * Concurrent refreshes for the same key are coalesced (one loader at a time).
-    */
-   public List<LeaderboardEntry> reload(String key, Supplier<List<LeaderboardEntry>> loader) {
-      if (key == null) {
-         return loader == null ? List.of() : nullToEmpty(loader.get());
-      }
-      if (this.keyRefreshing.putIfAbsent(key, Boolean.TRUE) != null) {
-         // Another reload is in flight — wait briefly for it, then return whatever is cached.
-         List<LeaderboardEntry> waiting = this.awaitKey(key, 2_000L);
-         return waiting != null ? waiting : this.getOrLoad(key, loader);
-      }
-      try {
-         return this.loadAndPut(key, loader);
-      } finally {
-         this.keyRefreshing.remove(key);
-      }
-   }
-
-   private List<LeaderboardEntry> loadAndPut(String key, Supplier<List<LeaderboardEntry>> loader) {
       List<LeaderboardEntry> loaded = loader == null ? List.of() : nullToEmpty(loader.get());
-      // Don't clobber a populated cache with a failed/empty reload.
-      if (loaded.isEmpty()) {
-         List<LeaderboardEntry> existing = this.get(key);
-         if (existing != null && !existing.isEmpty()) {
-            return existing;
-         }
-      }
       this.put(key, loaded);
       return loaded;
    }
 
-   private List<LeaderboardEntry> awaitKey(String key, long timeoutMs) {
-      long deadline = System.currentTimeMillis() + timeoutMs;
-      while (System.currentTimeMillis() < deadline) {
-         if (!this.keyRefreshing.containsKey(key)) {
-            return this.get(key);
-         }
-         try {
-            Thread.sleep(25L);
-         } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            return this.get(key);
+   /**
+    * Always runs the loader and stores the result when useful.
+    */
+   public List<LeaderboardEntry> reload(String key, Supplier<List<LeaderboardEntry>> loader) {
+      List<LeaderboardEntry> loaded = loader == null ? List.of() : nullToEmpty(loader.get());
+      if (key != null) {
+         if (!loaded.isEmpty()) {
+            this.put(key, loaded);
+         } else {
+            List<LeaderboardEntry> existing = this.get(key);
+            if (existing == null || existing.isEmpty()) {
+               this.put(key, loaded);
+            } else {
+               return existing;
+            }
          }
       }
-      return this.get(key);
+      return loaded;
    }
 
    private static List<LeaderboardEntry> nullToEmpty(List<LeaderboardEntry> entries) {
@@ -166,41 +167,9 @@ public final class LeaderboardCache {
       long started = System.currentTimeMillis();
       int count = 0;
       try {
-         ProgressionService progression = ProgressionService.getInstance();
-         if (progression != null) {
-            this.putIfUseful(PROGRESSION_STARS, progression.getStarsLeaderboard(LIMIT));
-            count++;
-            this.putIfUseful(PROGRESSION_WEIGHTED, progression.getWeightedExperienceLeaderboard(LIMIT));
-            count++;
-            for (ProgressionStatType type : ProgressionStatType.values()) {
-               this.putIfUseful(progressionStatKey(type), progression.getStatLeaderboard(type, LIMIT));
-               count++;
-            }
-         }
-
-         CollectionsService collections = CollectionsService.getInstance();
-         if (collections != null) {
-            this.putIfUseful(COLLECTIONS_OVERALL, collections.getOverallLeaderboard(LIMIT));
-            count++;
-            for (CollectionCategory category : CollectionCategory.values()) {
-               if (category == CollectionCategory.BOSS
-                  && collections.getConfig().getDefinitions(category).isEmpty()) {
-                  continue;
-               }
-               this.putIfUseful(collectionsCategoryKey(category), collections.getCategoryLeaderboard(category, LIMIT));
-               count++;
-            }
-            for (CollectionDefinition definition : collections.getConfig().getDefinitionsById().values()) {
-               this.putIfUseful(
-                  collectionsIdKey(definition.id()),
-                  collections.getCollectionBoardEntries(definition.id(), LIMIT)
-               );
-               count++;
-            }
-         }
-
-         this.putIfUseful(PLAYTIME_TOP, PlaytimeLeaderboards.loadTop());
-         count++;
+         count += this.refreshProgression();
+         count += this.refreshCollections();
+         count += this.refreshPlaytime();
 
          if (log) {
             long elapsed = System.currentTimeMillis() - started;
@@ -213,6 +182,67 @@ public final class LeaderboardCache {
       }
    }
 
+   private int refreshProgression() {
+      int count = 0;
+      try {
+         ProgressionService progression = ProgressionService.getInstance();
+         if (progression == null) {
+            return 0;
+         }
+         this.putIfUseful(PROGRESSION_STARS, progression.getStarsLeaderboard(LIMIT));
+         count++;
+         this.putIfUseful(PROGRESSION_WEIGHTED, progression.getWeightedExperienceLeaderboard(LIMIT));
+         count++;
+         for (ProgressionStatType type : ProgressionStatType.values()) {
+            this.putIfUseful(progressionStatKey(type), progression.getStatLeaderboard(type, LIMIT));
+            count++;
+         }
+      } catch (Exception exception) {
+         Bukkit.getLogger().warning("[Leaderboards] Progression cache refresh failed: " + exception.getMessage());
+      }
+      return count;
+   }
+
+   private int refreshCollections() {
+      int count = 0;
+      try {
+         CollectionsService collections = CollectionsService.getInstance();
+         if (collections == null) {
+            return 0;
+         }
+         this.putIfUseful(COLLECTIONS_OVERALL, collections.getOverallLeaderboard(LIMIT));
+         count++;
+         for (CollectionCategory category : CollectionCategory.values()) {
+            if (category == CollectionCategory.BOSS
+               && collections.getConfig().getDefinitions(category).isEmpty()) {
+               continue;
+            }
+            this.putIfUseful(collectionsCategoryKey(category), collections.getCategoryLeaderboard(category, LIMIT));
+            count++;
+         }
+         for (CollectionDefinition definition : collections.getConfig().getDefinitionsById().values()) {
+            this.putIfUseful(
+               collectionsIdKey(definition.id()),
+               collections.getCollectionBoardEntries(definition.id(), LIMIT)
+            );
+            count++;
+         }
+      } catch (Exception exception) {
+         Bukkit.getLogger().warning("[Leaderboards] Collections cache refresh failed: " + exception.getMessage());
+      }
+      return count;
+   }
+
+   private int refreshPlaytime() {
+      try {
+         this.putIfUseful(PLAYTIME_TOP, PlaytimeLeaderboards.loadTop());
+         return 1;
+      } catch (Exception exception) {
+         Bukkit.getLogger().warning("[Leaderboards] Playtime cache refresh failed: " + exception.getMessage());
+         return 0;
+      }
+   }
+
    /** Stores rows unless they are empty and a non-empty cache already exists. */
    private void putIfUseful(String key, List<LeaderboardEntry> entries) {
       List<LeaderboardEntry> loaded = nullToEmpty(entries);
@@ -221,6 +251,9 @@ public final class LeaderboardCache {
          if (existing != null && !existing.isEmpty()) {
             return;
          }
+         // Do not cache a cold empty miss — keep the key absent so opens show "Loading..."
+         // and hit the database instead of a permanent blank board.
+         return;
       }
       this.put(key, loaded);
    }

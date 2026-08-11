@@ -34,7 +34,8 @@ Progression (`/progboard`), collections (`/clb` / `/collectionsleaderboard`), an
 
 - Preload on server start (and again when collections finishes initializing)
 - Full refresh every 3 minutes
-- Opening any board shows the cache immediately when available, then reloads that board asynchronously and recaches the result
+- Opening any board shows a **non-empty** cache immediately when available, then reloads that board on a dedicated executor (so opens are never stuck behind the full refresh) and recaches the result
+- Empty refresh results are not cached, so boards keep hitting the loader instead of staying blank
 
 When `collections.use-vanilla-stats` is enabled, collection boards rank from live vanilla statistics (SQL counters are not written in that mode).
 

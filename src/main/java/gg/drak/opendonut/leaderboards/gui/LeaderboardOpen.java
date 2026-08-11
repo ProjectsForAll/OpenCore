@@ -4,18 +4,15 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryHolder;
+import skido.oOKoOoOK;
 
 /**
- * Opens leaderboard GUIs from {@link LeaderboardCache} when available, then always
- * reloads that board asynchronously and recaches the result.
- *
- * <p>GUI opens are always scheduled for the next main-thread tick so they are not
- * cancelled by the originating {@code InventoryClickEvent}.
+ * Opens leaderboard GUIs from a warm {@link LeaderboardCache} when available, then always
+ * reloads that board on a dedicated executor and recaches the result.
  */
 public final class LeaderboardOpen {
    private LeaderboardOpen() {
@@ -50,51 +47,73 @@ public final class LeaderboardOpen {
 
       LeaderboardCache cache = LeaderboardCache.getInstance();
       List<LeaderboardEntry> cached = (cacheKey != null && cache != null) ? cache.get(cacheKey) : null;
-      AtomicLong version = new AtomicLong(0L);
+      // Empty lists are not a warm cache — show loading and fetch for real.
+      boolean warm = cached != null && !cached.isEmpty();
+      AtomicBoolean opened = new AtomicBoolean(false);
 
-      if (cached != null) {
-         long cacheVersion = version.get();
-         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!viewer.isOnline() || version.get() != cacheVersion) {
+      if (warm) {
+         runOnPlayer(viewer, () -> {
+            if (!viewer.isOnline() || opened.get()) {
                return;
             }
             new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, cached, 0, backAction).open();
+            opened.set(true);
          });
       } else {
          viewer.sendMessage(LegacyColors.color("#AAAAAALoading leaderboard..."));
       }
 
-      Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+      LeaderboardCache.loadAsync(() -> {
          List<LeaderboardEntry> entries;
          try {
-            if (cacheKey != null && cache != null) {
-               entries = cache.reload(cacheKey, loader);
-            } else if (loader != null) {
-               entries = loader.get();
-            } else {
+            entries = loader == null ? List.of() : loader.get();
+            if (entries == null) {
                entries = List.of();
+            }
+            if (cacheKey != null && cache != null && (!entries.isEmpty() || !warm)) {
+               cache.put(cacheKey, entries);
             }
          } catch (Exception exception) {
             plugin.getLogger().warning("[Leaderboard] Failed to load rows: " + exception.getMessage());
-            entries = cached != null ? cached : List.of();
+            entries = warm ? cached : List.of();
          }
 
-         List<LeaderboardEntry> finalEntries = entries == null ? List.of() : List.copyOf(entries);
-         long freshVersion = version.incrementAndGet();
-         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!viewer.isOnline() || version.get() != freshVersion) {
+         List<LeaderboardEntry> finalEntries = List.copyOf(entries);
+         runOnPlayer(viewer, () -> {
+            if (!viewer.isOnline()) {
                return;
             }
 
             int page = 0;
             InventoryHolder holder = viewer.getOpenInventory().getTopInventory().getHolder();
-            if (holder instanceof AsyncHeadLeaderboardGui openGui
-               && Objects.equals(openGui.getTitleRaw(), titleRaw)) {
-               page = openGui.getPage();
+            boolean viewingThis = holder instanceof AsyncHeadLeaderboardGui openGui
+               && Objects.equals(openGui.getTitleRaw(), titleRaw);
+            if (viewingThis) {
+               page = ((AsyncHeadLeaderboardGui) holder).getPage();
+            } else if (opened.get()) {
+               // Player left the preview board; cache is already updated.
+               return;
             }
 
             new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, finalEntries, page, backAction).open();
+            opened.set(true);
          });
       });
+   }
+
+   private static void runOnPlayer(Player player, Runnable task) {
+      try {
+         oOKoOoOK scheduler = oOKoOoOK.getInstance();
+         if (scheduler != null) {
+            scheduler.runAtEntity(player, task);
+            return;
+         }
+      } catch (Throwable ignored) {
+         // Fall through to Bukkit scheduler.
+      }
+      DonutSMPCore plugin = DonutSMPCore.getInstance();
+      if (plugin != null) {
+         plugin.getServer().getScheduler().runTask(plugin, task);
+      }
    }
 }
