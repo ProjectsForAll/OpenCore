@@ -12,7 +12,8 @@ import skido.KKo0KKoOK;
 
 /**
  * Handles {@code /sethome} and {@code /sethome <name>}.
- * Unnamed calls claim the next free slot. {@code donuthomes.unlimited} removes the slot cap.
+ * Unnamed calls claim the next free slot. Cap from {@code donuthomes.<N>} (up to 100);
+ * {@code donuthomes.unlimited} removes the slot cap.
  */
 public final class SetHomeCommand implements CommandExecutor, TabCompleter {
 

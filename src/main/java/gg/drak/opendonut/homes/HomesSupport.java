@@ -18,6 +18,8 @@ import skido.oOo0o0o0KoOK;
 final class HomesSupport {
    static final int MAX_NAME_LENGTH = 30;
    static final int MAIN_GUI_HOME_COUNT = 5;
+   /** Highest {@code donuthomes.<N>} node scanned when resolving the player's cap. */
+   static final int MAX_PERMISSION_HOMES = 100;
    static final String UNLIMITED_PERMISSION = "donuthomes.unlimited";
 
    private HomesSupport() {
@@ -32,7 +34,10 @@ final class HomesSupport {
    }
 
    /**
-    * Effective home cap. {@link #UNLIMITED_PERMISSION} bypasses the legacy 1–5 scan.
+    * Effective home cap from {@code donuthomes.<N>} (highest granted N wins).
+    * {@link #UNLIMITED_PERMISSION} removes the cap entirely.
+    *
+    * <p>Implemented here instead of the legacy manager, which only scanned 1–5.
     */
    static int getMaxHomes(Player player) {
       if (player == null) {
@@ -41,8 +46,12 @@ final class HomesSupport {
       if (hasUnlimited(player)) {
          return Integer.MAX_VALUE;
       }
-      oOKoOo0o0K manager = manager();
-      return manager == null ? 0 : manager.getMaxHomes(player);
+      for (int amount = MAX_PERMISSION_HOMES; amount >= 1; amount--) {
+         if (player.hasPermission("donuthomes." + amount)) {
+            return amount;
+         }
+      }
+      return 0;
    }
 
    static boolean canSetMoreHomes(Player player, List<KKo0KKoOK> homes) {

@@ -98,7 +98,7 @@ donuthomes.unlimited
 Grant the highest slot permission you want:
 
 ```
-/lp group vip permission set donuthomes.5 true
+/lp group vip permission set donuthomes.10 true
 ```
 
 ## Auction limits

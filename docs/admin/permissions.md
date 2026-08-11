@@ -12,7 +12,7 @@ Example: `donutsmpcore.respawnrtp.bypass` is `default: false` even for operators
 
 | Node | Default | Meaning |
 |------|---------|---------|
-| `donuthomes.1` … `donuthomes.5` | `1` true; others false | Max home slots |
+| `donuthomes.<N>` (1–100) | `1` true; others false | Max home slots (highest N wins) |
 | `donuthomes.unlimited` | false | Infinite homes (admins) |
 | `donuthomes.use` | true | Legacy; no longer gates `/sethome` |
 | `donuthomes.cmi` | false | `/cmihomes` |

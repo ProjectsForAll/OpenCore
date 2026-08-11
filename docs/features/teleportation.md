@@ -24,7 +24,8 @@ tpa:
 | `/sethome [name]` | Set next free slot |
 | `/delhome <number\|name>` | Delete |
 
-Permissions: `donuthomes.1` … `donuthomes.5` control max slots.  
+Permissions: `donuthomes.<N>` control max slots (highest granted N wins; scanned up to 100).
+Examples: `donuthomes.5`, `donuthomes.10`, `donuthomes.25`.
 `donuthomes.unlimited` grants infinite homes (admins).
 
 GUI: `/homes` shows the first 5 set homes. If more than 5 are set, an **All Homes** button opens a paginated list.
