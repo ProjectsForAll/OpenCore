@@ -27,6 +27,8 @@ public final class VanillaCollectionsSync {
       accumulate(totals, CollectionsListener.blockCollections(), player, Statistic.MINE_BLOCK);
       accumulate(totals, CollectionsListener.dropCollections(), player, Statistic.PICKUP);
       accumulate(totals, CollectionsListener.fishCollections(), player, Statistic.PICKUP);
+      // Best-effort: vanilla has no fill-specific stat split by liquid; USE_ITEM counts placing those buckets.
+      accumulate(totals, CollectionsListener.bucketCollections(), player, Statistic.USE_ITEM);
       return totals;
    }
 

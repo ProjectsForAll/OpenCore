@@ -23,3 +23,7 @@ collections:
 | `/collsyncstats [player]` | `donutsmpcore.collections.syncstats` | Sync from vanilla stats |
 
 Aliases: `collection`, `col`, `clb`, `collectionslb`, etc.
+
+## Tracked collections
+
+Defaults cover farming, mining (incl. nether blocks, copper, amethyst, dirt), combat drops, foraging (logs, nether stems, leaves), fishing, plus water/lava bucket fills.

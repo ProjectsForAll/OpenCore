@@ -110,6 +110,7 @@ public final class CollectionsConfig {
          def("cactus", CollectionCategory.FARMING, Material.CACTUS, "Cactus", tiers),
          def("cocoa", CollectionCategory.FARMING, Material.COCOA_BEANS, "Cocoa Beans", tiers),
          def("nether_wart", CollectionCategory.FARMING, Material.NETHER_WART, "Nether Wart", tiers),
+         def("bamboo", CollectionCategory.FARMING, Material.BAMBOO, "Bamboo", tiers),
          def("chicken", CollectionCategory.FARMING, Material.CHICKEN, "Raw Chicken", tiers),
          def("pork", CollectionCategory.FARMING, Material.PORKCHOP, "Raw Porkchop", tiers),
          def("beef", CollectionCategory.FARMING, Material.BEEF, "Raw Beef", tiers),
@@ -122,17 +123,25 @@ public final class CollectionsConfig {
          def("coal", CollectionCategory.MINING, Material.COAL, "Coal", tiers),
          def("iron", CollectionCategory.MINING, Material.IRON_INGOT, "Iron", tiers),
          def("gold", CollectionCategory.MINING, Material.GOLD_INGOT, "Gold", tiers),
+         def("copper", CollectionCategory.MINING, Material.COPPER_INGOT, "Copper", tiers),
          def("diamond", CollectionCategory.MINING, Material.DIAMOND, "Diamond", tiers),
          def("emerald", CollectionCategory.MINING, Material.EMERALD, "Emerald", tiers),
          def("redstone", CollectionCategory.MINING, Material.REDSTONE, "Redstone", tiers),
          def("lapis", CollectionCategory.MINING, Material.LAPIS_LAZULI, "Lapis Lazuli", tiers),
          def("quartz", CollectionCategory.MINING, Material.QUARTZ, "Nether Quartz", tiers),
+         def("amethyst", CollectionCategory.MINING, Material.AMETHYST_SHARD, "Amethyst", tiers),
          def("obsidian", CollectionCategory.MINING, Material.OBSIDIAN, "Obsidian", tiers),
          def("netherrack", CollectionCategory.MINING, Material.NETHERRACK, "Netherrack", tiers),
+         def("soul_sand", CollectionCategory.MINING, Material.SOUL_SAND, "Soul Sand", tiers),
+         def("basalt", CollectionCategory.MINING, Material.BASALT, "Basalt", tiers),
+         def("blackstone", CollectionCategory.MINING, Material.BLACKSTONE, "Blackstone", tiers),
+         def("magma_block", CollectionCategory.MINING, Material.MAGMA_BLOCK, "Magma Block", tiers),
          def("end_stone", CollectionCategory.MINING, Material.END_STONE, "End Stone", tiers),
          def("glowstone", CollectionCategory.MINING, Material.GLOWSTONE_DUST, "Glowstone", tiers),
          def("gravel", CollectionCategory.MINING, Material.GRAVEL, "Gravel", tiers),
          def("sand", CollectionCategory.MINING, Material.SAND, "Sand", tiers),
+         def("dirt", CollectionCategory.MINING, Material.DIRT, "Dirt", tiers),
+         def("lava_bucket", CollectionCategory.MINING, Material.LAVA_BUCKET, "Lava Bucket", tiers),
 
          def("rotten_flesh", CollectionCategory.COMBAT, Material.ROTTEN_FLESH, "Rotten Flesh", tiers),
          def("bone", CollectionCategory.COMBAT, Material.BONE, "Bone", tiers),
@@ -151,6 +160,11 @@ public final class CollectionsConfig {
          def("jungle_log", CollectionCategory.FORAGING, Material.JUNGLE_LOG, "Jungle Log", tiers),
          def("acacia_log", CollectionCategory.FORAGING, Material.ACACIA_LOG, "Acacia Log", tiers),
          def("dark_oak_log", CollectionCategory.FORAGING, Material.DARK_OAK_LOG, "Dark Oak Log", tiers),
+         def("mangrove_log", CollectionCategory.FORAGING, Material.MANGROVE_LOG, "Mangrove Log", tiers),
+         def("cherry_log", CollectionCategory.FORAGING, Material.CHERRY_LOG, "Cherry Log", tiers),
+         def("crimson_stem", CollectionCategory.FORAGING, Material.CRIMSON_STEM, "Crimson Stem", tiers),
+         def("warped_stem", CollectionCategory.FORAGING, Material.WARPED_STEM, "Warped Stem", tiers),
+         def("leaves", CollectionCategory.FORAGING, Material.OAK_LEAVES, "Leaves", tiers),
 
          def("cod", CollectionCategory.FISHING, Material.COD, "Raw Cod", tiers),
          def("salmon", CollectionCategory.FISHING, Material.SALMON, "Raw Salmon", tiers),
@@ -160,7 +174,8 @@ public final class CollectionsConfig {
          def("ink_sac", CollectionCategory.FISHING, Material.INK_SAC, "Ink Sac", tiers),
          def("clay", CollectionCategory.FISHING, Material.CLAY_BALL, "Clay", tiers),
          def("prismarine_shard", CollectionCategory.FISHING, Material.PRISMARINE_SHARD, "Prismarine Shard", tiers),
-         def("sponge", CollectionCategory.FISHING, Material.SPONGE, "Sponge", tiers)
+         def("sponge", CollectionCategory.FISHING, Material.SPONGE, "Sponge", tiers),
+         def("water_bucket", CollectionCategory.FISHING, Material.WATER_BUCKET, "Water Bucket", tiers)
       );
    }
 
