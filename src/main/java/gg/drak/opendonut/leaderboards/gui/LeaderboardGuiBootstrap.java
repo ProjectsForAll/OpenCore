@@ -14,5 +14,6 @@ public final class LeaderboardGuiBootstrap {
          return;
       }
       plugin.getServer().getPluginManager().registerEvents(new LeaderboardGuiListener(), plugin);
+      plugin.getServer().getPluginManager().registerEvents(new LeaderboardsHubGuiListener(), plugin);
    }
 }

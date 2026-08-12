@@ -170,6 +170,7 @@ public final class LeaderboardCache {
          count += this.refreshProgression();
          count += this.refreshCollections();
          count += this.refreshPlaytime();
+         count += this.refreshServerBoards();
 
          if (log) {
             long elapsed = System.currentTimeMillis() - started;
@@ -241,6 +242,21 @@ public final class LeaderboardCache {
          Bukkit.getLogger().warning("[Leaderboards] Playtime cache refresh failed: " + exception.getMessage());
          return 0;
       }
+   }
+
+   private int refreshServerBoards() {
+      int count = 0;
+      for (ServerLeaderboardType type : ServerLeaderboardType.values()) {
+         try {
+            this.putIfUseful(type.cacheKey(), ServerLeaderboards.load(type));
+            count++;
+         } catch (Exception exception) {
+            Bukkit.getLogger().warning(
+               "[Leaderboards] Server board " + type.name() + " refresh failed: " + exception.getMessage()
+            );
+         }
+      }
+      return count;
    }
 
    /** Stores rows unless they are empty and a non-empty cache already exists. */

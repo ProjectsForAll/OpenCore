@@ -208,7 +208,6 @@ import skido.o0oOKo0K;
 import skido.o0oOKo0oOK;
 import skido.o0oOKoOK;
 import skido.o0oOKoOo0K;
-import skido.o0oOo0KKoOK;
 import skido.o0oOo0Ko0K;
 import skido.o0oOo0KoOoOK;
 import skido.o0oOo0o0K;
@@ -1431,9 +1430,10 @@ public final class DonutSMPCore extends BetterPlugin {
          }
       });
       if (this.isFeatureEnabled("features.leaderboards-enabled")) {
+         gg.drak.opendonut.leaderboards.gui.LeaderboardGuiBootstrap.ensureRegistered(this);
          this.getCommand("leaderboards").setExecutor((var0, var1x, var2x, var3x) -> {
             if (var0 instanceof Player var4x) {
-               new o0oOo0KKoOK(var4x).open();
+               new gg.drak.opendonut.leaderboards.gui.LeaderboardsHubGui(var4x).open();
                return true;
             } else {
                var0.sendMessage(ChatColor.RED + "Only players can use this command!");
