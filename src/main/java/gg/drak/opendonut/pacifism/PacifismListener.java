@@ -2,7 +2,6 @@ package gg.drak.opendonut.pacifism;
 
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import org.bukkit.Bukkit;
@@ -146,9 +145,9 @@ public final class PacifismListener implements Listener {
          return;
       }
       // Snowballs / eggs deal no damage on some versions — still cancel the hit side-effects.
+      // Wind charges must still burst for mobility; knockback is filtered separately.
       String type = projectile.getType().name();
-      if (("SNOWBALL".equals(type) || "EGG".equals(type) || PacifismDamage.isWindCharge(projectile))
-         && this.blockInteraction(attacker, victim)) {
+      if (("SNOWBALL".equals(type) || "EGG".equals(type)) && this.blockInteraction(attacker, victim)) {
          event.setCancelled(true);
          victim.setVelocity(new Vector(0, 0, 0));
       }
@@ -158,6 +157,9 @@ public final class PacifismListener implements Listener {
    public void onExplosionPrime(ExplosionPrimeEvent event) {
       Entity entity = event.getEntity();
       if (!PacifismDamage.isExplosiveEntity(entity)) {
+         return;
+      }
+      if (PacifismDamage.isWindCharge(entity)) {
          return;
       }
       if (!this.service.canWorldPacify(entity.getWorld())) {
@@ -176,7 +178,7 @@ public final class PacifismListener implements Listener {
       }
 
       if (PacifismDamage.isWindCharge(entity)) {
-         this.neutralizeWindCharge(event.getLocation());
+         this.neutralizeWindCharge(event.getLocation(), PacifismDamage.resolveAttacker(entity));
          return;
       }
 
@@ -271,43 +273,54 @@ public final class PacifismListener implements Listener {
       if (!(event.getEntity() instanceof Player victim)) {
          return;
       }
-      if (!PacifismDamage.isWindCharge(event.getSourceEntity())) {
+      Entity source = event.getSourceEntity();
+      if (!PacifismDamage.isWindCharge(source)) {
          return;
       }
       if (!this.service.canWorldPacify(victim.getWorld())) {
          return;
       }
-
-      Player attacker = PacifismDamage.resolveAttacker(event.getSourceEntity());
-      if (attacker != null) {
-         if (this.blockInteraction(attacker, victim)) {
-            event.setCancelled(true);
-         }
-         return;
-      }
-      if (this.service.isPacifist(victim)) {
+      Player attacker = PacifismDamage.resolveAttacker(source);
+      if (this.shouldBlockWindChargeKnockback(attacker, victim)) {
          event.setCancelled(true);
+         victim.setVelocity(new Vector(0, 0, 0));
       }
    }
 
-   private void neutralizeWindCharge(Location location) {
-      List<Player> pacifists = new ArrayList<>();
+   private void neutralizeWindCharge(Location location, Player attacker) {
+      if (location.getWorld() == null) {
+         return;
+      }
       double radius = this.service.windChargeRadius();
+      ArrayList<Player> blocked = new ArrayList<>();
       for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
-         if (entity instanceof Player player && this.service.isPacifist(player)) {
-            pacifists.add(player);
+         if (entity instanceof Player player && this.shouldBlockWindChargeKnockback(attacker, player)) {
+            blocked.add(player);
          }
       }
-      if (pacifists.isEmpty()) {
+      if (blocked.isEmpty()) {
          return;
       }
       Bukkit.getScheduler().runTaskLater(gg.drak.opendonut.DonutSMPCore.getInstance(), () -> {
-         for (Player player : pacifists) {
+         for (Player player : blocked) {
             if (player.isOnline()) {
                player.setVelocity(new Vector(0, 0, 0));
             }
          }
       }, 1L);
+   }
+
+   private boolean shouldBlockWindChargeKnockback(Player attacker, Player victim) {
+      if (victim == null) {
+         return false;
+      }
+      if (attacker != null && attacker.getUniqueId().equals(victim.getUniqueId())) {
+         return false;
+      }
+      if (attacker != null) {
+         return this.shouldBlock(attacker, victim);
+      }
+      return this.service.isPacifist(victim);
    }
 
    private boolean blockInteraction(Player attacker, Player victim) {
