@@ -20,7 +20,7 @@ import org.bukkit.inventory.PlayerInventory;
 public final class ShopEditorListener implements Listener {
    @EventHandler
    public void onInventoryClick(InventoryClickEvent event) {
-      InventoryHolder holder = event.getInventory().getHolder();
+      InventoryHolder holder = event.getView().getTopInventory().getHolder();
       if (holder instanceof ShopDeleteConfirmGui confirm) {
          this.handleDeleteConfirm(event, confirm);
          return;
@@ -45,7 +45,7 @@ public final class ShopEditorListener implements Listener {
 
    @EventHandler
    public void onInventoryDrag(InventoryDragEvent event) {
-      InventoryHolder holder = event.getInventory().getHolder();
+      InventoryHolder holder = event.getView().getTopInventory().getHolder();
       if (holder instanceof ShopDeleteConfirmGui) {
          event.setCancelled(true);
          return;
@@ -86,13 +86,22 @@ public final class ShopEditorListener implements Listener {
       }
       try {
          ShopYamlStore.deleteShop(confirm.getShopId());
-         ShopYamlStore.reloadRuntimeShop();
-         player.sendMessage(LegacyColors.color("#FF5555Deleted shop #FFAA00" + confirm.getShopId() + "#FF5555."));
-         ShopEditorGui.shopList(player, 0).openShopList();
       } catch (IllegalArgumentException | IOException exception) {
          player.sendMessage(LegacyColors.color("#FF5555Failed to delete shop: " + exception.getMessage()));
          ShopEditorGui.shopOptions(player, confirm.getShopId()).openShopOptions();
+         return;
       }
+      try {
+         ShopYamlStore.reloadRuntimeShop();
+      } catch (RuntimeException exception) {
+         player.sendMessage(LegacyColors.color(
+            "#FFAA00Shop files were deleted, but /shop failed to reload: #FFFFFF"
+               + exception.getMessage()
+         ));
+         player.sendMessage(LegacyColors.color("#AAAAAARun #FFAA00/donutsmpcore reload #AAAAAAif the old menu is still open."));
+      }
+      player.sendMessage(LegacyColors.color("#FF5555Deleted shop #FFAA00" + confirm.getShopId() + "#FF5555."));
+      ShopEditorGui.shopList(player, 0).openShopList();
    }
 
    private void handleShopListClick(

@@ -62,6 +62,7 @@ import gg.drak.opendonut.crates.CrateTypeRegistry;
 import gg.drak.opendonut.shop.ShopAddHandItemCommand;
 import gg.drak.opendonut.shop.ShopEditorCommand;
 import gg.drak.opendonut.shop.ShopEditorListener;
+import gg.drak.opendonut.shop.ShopYamlStore;
 import gg.drak.opendonut.util.ChatPromptManager;
 import gg.drak.opendonut.economy.DonutEconomy;
 import gg.drak.opendonut.commands.CommandSupport;
@@ -431,6 +432,7 @@ public final class DonutSMPCore extends BetterPlugin {
       if (this.isFeatureEnabled("features.shards-enabled")) {
          oOoOo0o0K.load();
       }
+      ShopYamlStore.pruneRemovedShops();
 
       o0oOo0o0K.load();
       oOo0o0o0KoOK.load();
@@ -760,6 +762,7 @@ public final class DonutSMPCore extends BetterPlugin {
                      if (this.isFeatureEnabled("features.shards-enabled")) {
                         oOoOo0o0K.load();
                      }
+                     ShopYamlStore.pruneRemovedShops();
 
                      o0oOo0o0K.load();
                      oOo0o0o0KoOK.load();

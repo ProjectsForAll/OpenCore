@@ -3,20 +3,30 @@ package gg.drak.opendonut.shop;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.gui.GuiLayout;
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
+import skido.o0KoOKo0K;
+import skido.o0oOKKKoOK;
+import skido.o0oOo0o0oOK;
 import skido.oOKo0Ko0K;
+import skido.oOo0KoOK;
+import skido.oOoOo0o0K;
 
 public final class ShopYamlStore {
    private static final String SHOP_FOLDER = "guis/shop";
+   private static final String REMOVED_FILE = "removed.yml";
 
    private ShopYamlStore() {
    }
@@ -102,8 +112,45 @@ public final class ShopYamlStore {
    }
 
    public static void reloadRuntimeShop() {
-      oOKo0Ko0K.reload();
-      skido.o0KoOKo0K.reload();
+      // /shop reads oOo0KoOK (shopgui.yml categories). Individual category GUIs
+      // are the other loaders — the same set DonutSMPCore uses on plugin reload.
+      loadShopRuntime(oOo0KoOK::load);
+      loadShopRuntime(o0oOo0o0oOK::load);
+      loadShopRuntime(oOKo0Ko0K::load);
+      loadShopRuntime(o0KoOKo0K::load);
+      loadShopRuntime(o0oOKKKoOK::load);
+      DonutSMPCore plugin = DonutSMPCore.getInstance();
+      if (plugin != null && plugin.isFeatureEnabled("features.shards-enabled")) {
+         loadShopRuntime(oOoOo0o0K::load);
+      }
+      pruneRemovedShops();
+   }
+
+   private static void loadShopRuntime(Runnable loader) {
+      try {
+         loader.run();
+      } catch (RuntimeException exception) {
+         DonutSMPCore plugin = DonutSMPCore.getInstance();
+         if (plugin != null) {
+            plugin.getLogger().warning("[OpenDonut] Shop reload failed: " + exception.getMessage());
+         }
+      }
+   }
+
+   /**
+    * Default shop classes copy missing YAML back from the jar. Delete those
+    * restores so removed shops stay gone after /shopeditor and plugin reload.
+    */
+   public static void pruneRemovedShops() {
+      for (String shopId : loadRemovedShopIds()) {
+         File file = getShopFile(shopId);
+         if (file.exists()) {
+            try {
+               deleteShopFile(file);
+            } catch (IOException ignored) {
+            }
+         }
+      }
    }
 
    public static int getShopSize(String shopId) {
@@ -237,6 +284,9 @@ public final class ShopYamlStore {
                shopFile = key + "shop.yml";
             }
             String shopId = shopFile.replace(".yml", "");
+            if (isRemovedShop(shopId) || isRemovedShop(key)) {
+               continue;
+            }
             byShopId.put(
                shopId,
                new ShopCategory(
@@ -251,7 +301,10 @@ public final class ShopYamlStore {
          }
       }
       for (String file : listShopFiles()) {
-         if ("shopgui".equals(file)) {
+         if ("shopgui".equals(file) || REMOVED_FILE.replace(".yml", "").equals(file)) {
+            continue;
+         }
+         if (isRemovedShop(file)) {
             continue;
          }
          byShopId.putIfAbsent(
@@ -321,7 +374,8 @@ public final class ShopYamlStore {
          throw new IllegalArgumentException("bad_name");
       }
       String shopId = id.endsWith("shop") ? id : id + "shop";
-      if (getShopFile(shopId).exists() || getCategory(shopId) != null || getCategory(id) != null) {
+      boolean recreating = isRemovedShop(shopId) || isRemovedShop(id);
+      if (!recreating && (getShopFile(shopId).exists() || getCategory(shopId) != null || getCategory(id) != null)) {
          throw new IllegalArgumentException("exists");
       }
 
@@ -343,22 +397,133 @@ public final class ShopYamlStore {
       main.set(path + ".lore", List.of("#FFFFFFClick to view the " + id + " shop"));
       main.set(path + ".shop-file", shopId + ".yml");
       main.save(getShopFile("shopgui"));
+      unmarkRemovedShop(id);
+      unmarkRemovedShop(shopId);
       return shopId;
    }
 
    public static void deleteShop(String shopId) throws IOException {
-      if (shopId == null || "shopgui".equalsIgnoreCase(shopId)) {
+      if (shopId == null || "shopgui".equalsIgnoreCase(shopId.replace(".yml", ""))) {
          throw new IllegalArgumentException("protected");
       }
-      ShopCategory category = getCategory(shopId);
-      File file = getShopFile(shopId);
-      if (file.exists() && !file.delete()) {
-         throw new IOException("Could not delete " + file.getName());
+      String resolved = shopId.replace(".yml", "");
+      ShopCategory category = getCategory(resolved);
+
+      YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
+      ConfigurationSection categories = main.getConfigurationSection("categories");
+      boolean removedCategory = false;
+      if (categories != null) {
+         ArrayList<String> toRemove = new ArrayList<>();
+         for (String key : categories.getKeys(false)) {
+            String shopFile = categories.getString(key + ".shop-file", key + "shop.yml");
+            String mappedId = shopFile.replace(".yml", "");
+            if (mappedId.equalsIgnoreCase(resolved)
+               || key.equalsIgnoreCase(resolved)
+               || category != null && key.equalsIgnoreCase(category.categoryId())) {
+               toRemove.add(key);
+            }
+         }
+         for (String key : toRemove) {
+            main.set("categories." + key, null);
+            removedCategory = true;
+         }
+         if (removedCategory) {
+            main.save(getShopFile("shopgui"));
+         }
       }
+
+      File file = getShopFile(resolved);
+      boolean fileGone = !file.exists();
+      if (file.exists()) {
+         deleteShopFile(file);
+         fileGone = !file.exists();
+      }
+
+      if (!removedCategory && !fileGone) {
+         throw new IOException("Shop not found: " + resolved);
+      }
+      markRemovedShop(resolved);
       if (category != null) {
-         YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
-         main.set("categories." + category.categoryId(), null);
-         main.save(getShopFile("shopgui"));
+         markRemovedShop(category.categoryId());
+      }
+   }
+
+   private static File getRemovedFile() {
+      return new File(getShopFolder(), REMOVED_FILE);
+   }
+
+   private static Set<String> loadRemovedShopIds() {
+      File file = getRemovedFile();
+      if (!file.exists()) {
+         return Set.of();
+      }
+      YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+      HashSet<String> ids = new HashSet<>();
+      for (String id : config.getStringList("shops")) {
+         if (id != null && !id.isBlank()) {
+            ids.add(id.toLowerCase(Locale.ROOT).replace(".yml", ""));
+         }
+      }
+      return ids;
+   }
+
+   private static boolean isRemovedShop(String shopId) {
+      if (shopId == null || shopId.isBlank()) {
+         return false;
+      }
+      String id = shopId.toLowerCase(Locale.ROOT).replace(".yml", "");
+      Set<String> removed = loadRemovedShopIds();
+      return removed.contains(id) || removed.contains(id + "shop") || removed.contains(id.replace("shop", ""));
+   }
+
+   private static void markRemovedShop(String shopId) throws IOException {
+      if (shopId == null || shopId.isBlank() || "shopgui".equalsIgnoreCase(shopId)) {
+         return;
+      }
+      String id = shopId.toLowerCase(Locale.ROOT).replace(".yml", "");
+      YamlConfiguration config = YamlConfiguration.loadConfiguration(getRemovedFile());
+      ArrayList<String> shops = new ArrayList<>(config.getStringList("shops"));
+      if (!shops.contains(id)) {
+         shops.add(id);
+         config.set("shops", shops);
+         config.save(getRemovedFile());
+      }
+   }
+
+   private static void unmarkRemovedShop(String shopId) throws IOException {
+      if (shopId == null || shopId.isBlank()) {
+         return;
+      }
+      String id = shopId.toLowerCase(Locale.ROOT).replace(".yml", "");
+      File file = getRemovedFile();
+      if (!file.exists()) {
+         return;
+      }
+      YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+      ArrayList<String> shops = new ArrayList<>(config.getStringList("shops"));
+      boolean changed = shops.removeIf(existing -> existing.equalsIgnoreCase(id));
+      if (changed) {
+         config.set("shops", shops);
+         config.save(file);
+      }
+   }
+
+   private static void deleteShopFile(File file) throws IOException {
+      try {
+         Files.deleteIfExists(file.toPath());
+      } catch (IOException ignored) {
+         file.setWritable(true);
+         try {
+            Files.deleteIfExists(file.toPath());
+         } catch (IOException retry) {
+            try (FileOutputStream ignoredStream = new FileOutputStream(file)) {
+               // truncate so a locked copy cannot keep serving old items
+            }
+            Files.deleteIfExists(file.toPath());
+         }
+      }
+      if (file.exists()) {
+         throw new IOException("Could not delete " + file.getName() + " (file in use). Close it and try again.");
       }
    }
 
