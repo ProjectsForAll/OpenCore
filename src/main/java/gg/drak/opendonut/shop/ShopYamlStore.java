@@ -1,6 +1,7 @@
 package gg.drak.opendonut.shop;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.gui.GuiLayout;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -221,6 +222,224 @@ public final class ShopYamlStore {
       return -1;
    }
 
+   public static List<ShopCategory> listEditorShops() {
+      LinkedHashMap<String, ShopCategory> byShopId = new LinkedHashMap<>();
+      YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
+      ConfigurationSection categories = main.getConfigurationSection("categories");
+      if (categories != null) {
+         for (String key : categories.getKeys(false)) {
+            ConfigurationSection section = categories.getConfigurationSection(key);
+            if (section == null) {
+               continue;
+            }
+            String shopFile = section.getString("shop-file");
+            if (shopFile == null || shopFile.isBlank()) {
+               shopFile = key + "shop.yml";
+            }
+            String shopId = shopFile.replace(".yml", "");
+            byShopId.put(
+               shopId,
+               new ShopCategory(
+                  key,
+                  shopId,
+                  section.getString("material", "CHEST"),
+                  section.getInt("slot", 0),
+                  section.getString("name", key),
+                  section.getStringList("lore")
+               )
+            );
+         }
+      }
+      for (String file : listShopFiles()) {
+         if ("shopgui".equals(file)) {
+            continue;
+         }
+         byShopId.putIfAbsent(
+            file,
+            new ShopCategory(file.replace("shop", ""), file, "CHEST", -1, file, List.of())
+         );
+      }
+      return new ArrayList<>(byShopId.values());
+   }
+
+   public static ShopCategory getCategory(String shopId) {
+      if (shopId == null || shopId.isBlank()) {
+         return null;
+      }
+      String key = shopId.toLowerCase(Locale.ROOT).replace(".yml", "");
+      for (ShopCategory category : listEditorShops()) {
+         if (category.shopId().equalsIgnoreCase(key) || category.categoryId().equalsIgnoreCase(key)) {
+            return category;
+         }
+      }
+      return null;
+   }
+
+   public static String getShopTitle(String shopId) {
+      return loadShop(shopId).getString("title", shopId);
+   }
+
+   public static boolean isShardShop(String shopId) {
+      return loadShop(shopId).getBoolean("shard-shop", false);
+   }
+
+   public static String capitalizeUnderscored(String id) {
+      if (id == null || id.isBlank()) {
+         return "";
+      }
+      String[] parts = id.split("_");
+      StringBuilder builder = new StringBuilder();
+      for (String part : parts) {
+         if (part.isEmpty()) {
+            continue;
+         }
+         if (builder.length() > 0) {
+            builder.append(' ');
+         }
+         builder.append(Character.toUpperCase(part.charAt(0)));
+         if (part.length() > 1) {
+            builder.append(part.substring(1).toLowerCase(Locale.ROOT));
+         }
+      }
+      return builder.toString();
+   }
+
+   public static String normalizeShopId(String rawId) {
+      if (rawId == null) {
+         return null;
+      }
+      String id = rawId.trim().toLowerCase(Locale.ROOT);
+      if (!id.matches("[a-z0-9_]+")) {
+         return null;
+      }
+      return id;
+   }
+
+   public static String createShop(String rawId) throws IOException {
+      String id = normalizeShopId(rawId);
+      if (id == null || "shopgui".equals(id)) {
+         throw new IllegalArgumentException("bad_name");
+      }
+      String shopId = id.endsWith("shop") ? id : id + "shop";
+      if (getShopFile(shopId).exists() || getCategory(shopId) != null || getCategory(id) != null) {
+         throw new IllegalArgumentException("exists");
+      }
+
+      String display = capitalizeUnderscored(id);
+      YamlConfiguration shop = new YamlConfiguration();
+      shop.set("title", "ѕʜᴏᴘ - " + display);
+      shop.set("size", 27);
+      shop.set("back.material", "OAK_DOOR");
+      shop.set("back.slot", 22);
+      shop.set("back.name", "#FF0000ʙᴀᴄᴋ");
+      shop.set("back.lore", List.of("#FFFFFFClick to return"));
+      saveShop(shopId, shop);
+
+      YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
+      String path = "categories." + id;
+      main.set(path + ".material", "CHEST");
+      main.set(path + ".slot", findNextMenuSlot(main));
+      main.set(path + ".name", "#00FC88" + display);
+      main.set(path + ".lore", List.of("#FFFFFFClick to view the " + id + " shop"));
+      main.set(path + ".shop-file", shopId + ".yml");
+      main.save(getShopFile("shopgui"));
+      return shopId;
+   }
+
+   public static void deleteShop(String shopId) throws IOException {
+      if (shopId == null || "shopgui".equalsIgnoreCase(shopId)) {
+         throw new IllegalArgumentException("protected");
+      }
+      ShopCategory category = getCategory(shopId);
+      File file = getShopFile(shopId);
+      if (file.exists() && !file.delete()) {
+         throw new IOException("Could not delete " + file.getName());
+      }
+      if (category != null) {
+         YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
+         main.set("categories." + category.categoryId(), null);
+         main.save(getShopFile("shopgui"));
+      }
+   }
+
+   public static void setCategoryName(String shopId, String name) throws IOException {
+      mutateCategory(shopId, (main, categoryId) -> main.set("categories." + categoryId + ".name", name));
+      YamlConfiguration shop = loadShop(shopId);
+      shop.set("title", name);
+      saveShop(shopId, shop);
+   }
+
+   public static void setCategoryLore(String shopId, List<String> lore) throws IOException {
+      mutateCategory(shopId, (main, categoryId) -> main.set("categories." + categoryId + ".lore", lore));
+   }
+
+   public static void setCategoryMaterial(String shopId, String material) throws IOException {
+      mutateCategory(shopId, (main, categoryId) -> main.set("categories." + categoryId + ".material", material));
+   }
+
+   public static void setCategorySlot(String shopId, int slot) throws IOException {
+      mutateCategory(shopId, (main, categoryId) -> main.set("categories." + categoryId + ".slot", slot));
+   }
+
+   public static void setShopSize(String shopId, int size) throws IOException {
+      YamlConfiguration config = loadShop(shopId);
+      config.set("size", size);
+      if (!config.contains("back.material")) {
+         config.set("back.material", "OAK_DOOR");
+         config.set("back.name", "#FF0000ʙᴀᴄᴋ");
+         config.set("back.lore", List.of("#FFFFFFClick to return"));
+      }
+      config.set("back.slot", GuiLayout.defaultBackSlot(size));
+      saveShop(shopId, config);
+   }
+
+   public static int nextShopSize(int current) {
+      return switch (current) {
+         case 27 -> 36;
+         case 36 -> 54;
+         default -> 27;
+      };
+   }
+
+   private static void mutateCategory(String shopId, java.util.function.BiConsumer<YamlConfiguration, String> mutator)
+      throws IOException {
+      ShopCategory category = getCategory(shopId);
+      String categoryId = category != null ? category.categoryId() : shopId.replace("shop", "");
+      if (categoryId == null || categoryId.isBlank()) {
+         categoryId = shopId;
+      }
+      YamlConfiguration main = YamlConfiguration.loadConfiguration(getShopFile("shopgui"));
+      String path = "categories." + categoryId;
+      if (main.getConfigurationSection(path) == null) {
+         main.set(path + ".material", "CHEST");
+         main.set(path + ".slot", findNextMenuSlot(main));
+         main.set(path + ".name", "#00FC88" + categoryId);
+         main.set(path + ".lore", List.of("#FFFFFFClick to view the " + categoryId + " shop"));
+         main.set(path + ".shop-file", shopId + ".yml");
+      }
+      mutator.accept(main, categoryId);
+      main.save(getShopFile("shopgui"));
+   }
+
+   private static int findNextMenuSlot(YamlConfiguration main) {
+      ConfigurationSection categories = main.getConfigurationSection("categories");
+      boolean[] used = new boolean[27];
+      if (categories != null) {
+         for (String key : categories.getKeys(false)) {
+            int slot = categories.getInt(key + ".slot", -1);
+            if (slot >= 0 && slot < 27) {
+               used[slot] = true;
+            }
+         }
+      }
+      for (int slot = 0; slot < 27; slot++) {
+         if (!used[slot]) {
+            return slot;
+         }
+      }
+      return 0;
+   }
+
    public static ShopItemEntry fromItemStack(
       String key,
       int slot,
@@ -294,6 +513,19 @@ public final class ShopYamlStore {
 
       public boolean hasItemMetadata() {
          return ShopItemMetadata.hasPersistentMetadata(this.displayName, this.enchantments, this.effects);
+      }
+   }
+
+   public record ShopCategory(
+      String categoryId,
+      String shopId,
+      String material,
+      int slot,
+      String name,
+      List<String> lore
+   ) {
+      public ShopCategory {
+         lore = lore == null ? List.of() : List.copyOf(lore);
       }
    }
 }

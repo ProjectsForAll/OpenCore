@@ -1,7 +1,7 @@
 package gg.drak.opendonut.shop;
 
-import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.util.ChatPromptManager;
+import gg.drak.opendonut.util.LegacyColors;
 import java.util.Collections;
 import java.util.List;
 import org.bukkit.command.Command;
@@ -9,7 +9,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
 
 public final class ShopEditorCommand implements CommandExecutor, TabCompleter {
    @Override
@@ -25,12 +24,16 @@ public final class ShopEditorCommand implements CommandExecutor, TabCompleter {
 
       ChatPromptManager.getInstance().cancel(player);
       if (args.length >= 1) {
-         String shopId = args[0].replace(".yml", "");
-         ShopEditorGui.shopLayout(player, shopId).openShopLayout();
+         String shopId = ShopYamlStore.resolveShopId(args[0]);
+         if (shopId == null) {
+            player.sendMessage(LegacyColors.color("#FF5555Unknown shop: #FFAA00" + args[0]));
+            return true;
+         }
+         ShopEditorGui.shopOptions(player, shopId).openShopOptions();
          return true;
       }
 
-      new ShopEditorGui(player).openShopList();
+      ShopEditorGui.shopList(player, 0).openShopList();
       return true;
    }
 

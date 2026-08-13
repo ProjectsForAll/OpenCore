@@ -4,6 +4,7 @@ import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Material;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -25,6 +26,12 @@ public final class GuiItems {
       return item;
    }
 
+   public static ItemStack fillerHidden(Material material) {
+      ItemStack item = filler(material);
+      item.editMeta(meta -> meta.setHideTooltip(true));
+      return item;
+   }
+
    public static ItemStack button(Material material, String name, List<String> lore) {
       ItemStack item = new ItemStack(material);
       ItemMeta meta = item.getItemMeta();
@@ -39,6 +46,12 @@ public final class GuiItems {
          }
          item.setItemMeta(meta);
       }
+      return item;
+   }
+
+   public static ItemStack editorButton(Material material, String name, List<String> lore) {
+      ItemStack item = button(material, name, lore);
+      item.editMeta(meta -> meta.addItemFlags(ItemFlag.values()));
       return item;
    }
 

@@ -20,6 +20,20 @@ public final class GuiLayout {
    public static final int OPTIONS_SECONDARY_SLOT = 15;
    public static final int OPTIONS_DELETE_SLOT = 22;
 
+   /** ExcellentShop virtual-shop editor content slots (inner 3x7). */
+   public static final int[] EXCELLENT_SHOP_SLOTS = {
+      10, 11, 12, 13, 14, 15, 16,
+      19, 20, 21, 22, 23, 24, 25,
+      28, 29, 30, 31, 32, 33, 34
+   };
+   public static final int EXCELLENT_PREV_PAGE_SLOT = 18;
+   public static final int EXCELLENT_NEXT_PAGE_SLOT = 26;
+   public static final int EXCELLENT_ADD_OR_RETURN_SLOT = 49;
+   public static final int EXCELLENT_DELETE_SLOT = 53;
+   public static final int[] EXCELLENT_GRAY_SLOTS = {
+      0, 1, 2, 3, 4, 5, 6, 7, 8, 17, 26, 35, 9, 18, 27, 36, 37, 38, 39, 40, 41, 42, 43, 44
+   };
+
    /** @deprecated Use {@link #defaultBackSlot(int)} instead. */
    @Deprecated
    public static final int RETURN_SLOT = defaultBackSlot(SIZE_LARGE);
@@ -115,5 +129,38 @@ public final class GuiLayout {
    @Deprecated
    public static void fillCorners(ItemStack[] contents, int size, CornerColor cornerColor) {
       fillShell(contents, size, cornerColor);
+   }
+
+   /**
+    * ExcellentShop 9x6 editor chrome: gray border on the first five rows, black bottom row.
+    */
+   public static void fillExcellentShopEditor(ItemStack[] contents, boolean optionsSpacerRow) {
+      ItemStack gray = GuiItems.fillerHidden(Material.GRAY_STAINED_GLASS_PANE);
+      ItemStack black = GuiItems.fillerHidden(Material.BLACK_STAINED_GLASS_PANE);
+      for (int slot : EXCELLENT_GRAY_SLOTS) {
+         if (slot < contents.length) {
+            contents[slot] = gray.clone();
+         }
+      }
+      for (int slot = 45; slot < 54 && slot < contents.length; slot++) {
+         contents[slot] = black.clone();
+      }
+      if (optionsSpacerRow) {
+         ItemStack spacer = GuiItems.fillerHidden(Material.GLASS_PANE);
+         for (int slot = 19; slot <= 25 && slot < contents.length; slot++) {
+            contents[slot] = spacer.clone();
+         }
+      }
+   }
+
+   public static void fillExcellentProductOptions(ItemStack[] contents) {
+      ItemStack gray = GuiItems.fillerHidden(Material.GRAY_STAINED_GLASS_PANE);
+      ItemStack black = GuiItems.fillerHidden(Material.BLACK_STAINED_GLASS_PANE);
+      for (int slot = 0; slot < 27 && slot < contents.length; slot++) {
+         contents[slot] = gray.clone();
+      }
+      for (int slot = 27; slot < 36 && slot < contents.length; slot++) {
+         contents[slot] = black.clone();
+      }
    }
 }
