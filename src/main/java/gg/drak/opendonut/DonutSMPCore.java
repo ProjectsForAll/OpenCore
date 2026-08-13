@@ -62,7 +62,13 @@ import gg.drak.opendonut.crates.CrateTypeRegistry;
 import gg.drak.opendonut.shop.ShopAddHandItemCommand;
 import gg.drak.opendonut.shop.ShopEditorCommand;
 import gg.drak.opendonut.shop.ShopEditorListener;
-import gg.drak.opendonut.shop.ShopYamlStore;
+import gg.drak.opendonut.shop.virtual.CentralShopMenu;
+import gg.drak.opendonut.shop.virtual.RotationScheduler;
+import gg.drak.opendonut.shop.virtual.ShopAliasCommands;
+import gg.drak.opendonut.shop.virtual.VirtualShop;
+import gg.drak.opendonut.shop.virtual.VirtualShopCommand;
+import gg.drak.opendonut.shop.virtual.VirtualShopGuiListener;
+import gg.drak.opendonut.shop.virtual.VirtualShopRegistry;
 import gg.drak.opendonut.util.ChatPromptManager;
 import gg.drak.opendonut.economy.DonutEconomy;
 import gg.drak.opendonut.commands.CommandSupport;
@@ -424,15 +430,8 @@ public final class DonutSMPCore extends BetterPlugin {
       this.reloadConfig();
       CrateTypeRegistry.applyRuntimeConfigBridge();
       Ko0KoOoOK.init(legacy());
-      oOo0KoOK.load();
-      o0oOo0o0oOK.load();
-      oOKo0Ko0K.load();
-      o0KoOKo0K.load();
-      o0oOKKKoOK.load();
-      if (this.isFeatureEnabled("features.shards-enabled")) {
-         oOoOo0o0K.load();
-      }
-      ShopYamlStore.pruneRemovedShops();
+      VirtualShopRegistry.get().load();
+      RotationScheduler.get().start();
 
       o0oOo0o0K.load();
       oOo0o0o0KoOK.load();
@@ -754,15 +753,8 @@ public final class DonutSMPCore extends BetterPlugin {
                   } else {
                      this.reloadConfig();
                      CrateTypeRegistry.applyRuntimeConfigBridge();
-                     oOo0KoOK.load();
-                     o0oOo0o0oOK.load();
-                     oOKo0Ko0K.load();
-                     o0KoOKo0K.load();
-                     o0oOKKKoOK.load();
-                     if (this.isFeatureEnabled("features.shards-enabled")) {
-                        oOoOo0o0K.load();
-                     }
-                     ShopYamlStore.pruneRemovedShops();
+                     VirtualShopRegistry.get().load();
+                     RotationScheduler.get().start();
 
                      o0oOo0o0K.load();
                      oOo0o0o0KoOK.load();
@@ -1278,14 +1270,27 @@ public final class DonutSMPCore extends BetterPlugin {
       }
       this.getServer().getPluginManager().registerEvents(new CrateEditorListener(), this);
       this.getServer().getPluginManager().registerEvents(new ShopEditorListener(), this);
+      this.getServer().getPluginManager().registerEvents(new VirtualShopGuiListener(), this);
 
       ShopAddHandItemCommand shopAddHandItemCommand = new ShopAddHandItemCommand();
       this.getCommand("shopaddhanditem").setExecutor(shopAddHandItemCommand);
       this.getCommand("shopaddhanditem").setTabCompleter(shopAddHandItemCommand);
       if (this.isFeatureEnabled("features.shop-enabled")) {
-         this.getCommand("shop").setExecutor(new o0KKoOoOK());
+         this.getCommand("shop").setExecutor(new VirtualShopCommand());
          if (this.isFeatureEnabled("features.shards-enabled")) {
-            this.getCommand("shardshop").setExecutor(new Ko0K());
+            this.getCommand("shardshop").setExecutor((sender, command, label, args) -> {
+               if (!(sender instanceof Player player)) {
+                  sender.sendMessage("Only players!");
+                  return true;
+               }
+               VirtualShop shop = VirtualShopRegistry.get().shop("shardshop");
+               if (shop == null) {
+                  player.sendMessage(LegacyColors.color("#FF5555Shard shop is not configured."));
+                  return true;
+               }
+               CentralShopMenu.openShop(player, shop, 1);
+               return true;
+            });
          } else {
             CommandSupport.bindDisabled(this, "shardshop", "shards-shop", "shardstore", "ss");
          }
@@ -1403,7 +1408,12 @@ public final class DonutSMPCore extends BetterPlugin {
                KoOKKo0K.sendActionBarAndChat(var5x, "&cDirect shard shop access is disabled. Use /shop instead.");
                return true;
             } else {
-               new oOo0o0KoOoOK(var5x).open();
+               VirtualShop shop = VirtualShopRegistry.get().shop("shardshop");
+               if (shop == null) {
+                  var5x.sendMessage(LegacyColors.color("#FF5555Shard shop is not configured."));
+                  return true;
+               }
+               CentralShopMenu.openShop(var5x, shop, 1);
                return true;
             }
          });
@@ -1913,6 +1923,12 @@ public final class DonutSMPCore extends BetterPlugin {
    public void onBaseDisable() {
       // Unregister before closing the classloader JAR so PacketEvents cannot call into a closed ZipFile.
       this.unregisterPacketListeners();
+      try {
+         RotationScheduler.get().stop();
+         VirtualShopRegistry.get().saveState();
+         ShopAliasCommands.get().unregisterAll();
+      } catch (Throwable ignored) {
+      }
       if (this.antiHealthIndicator != null) {
          try {
             this.antiHealthIndicator.shutdown();

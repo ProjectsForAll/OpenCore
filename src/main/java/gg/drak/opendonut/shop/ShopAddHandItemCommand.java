@@ -1,5 +1,8 @@
 package gg.drak.opendonut.shop;
 
+import gg.drak.opendonut.shop.virtual.VirtualProduct;
+import gg.drak.opendonut.shop.virtual.VirtualShop;
+import gg.drak.opendonut.shop.virtual.VirtualShopRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.io.IOException;
 import java.util.Collections;
@@ -72,7 +75,7 @@ public final class ShopAddHandItemCommand implements CommandExecutor, TabComplet
             player.sendMessage(LegacyColors.color("#ff6a6aInvalid slot."));
             return true;
          }
-         int size = ShopYamlStore.getShopSize(shopId);
+         int size = 45;
          if (slot < 0 || slot >= size) {
             player.sendMessage(LegacyColors.color("#ff6a6aSlot must be between 0 and " + (size - 1) + "."));
             return true;
@@ -86,18 +89,28 @@ public final class ShopAddHandItemCommand implements CommandExecutor, TabComplet
       }
 
       try {
-         ShopYamlStore.ShopItemEntry existing = ShopYamlStore.getItemBySlot(shopId, slot);
-         String key = existing != null ? existing.key() : ShopYamlStore.createItemKey(shopId, slot);
-         String giveCommand = existing != null ? existing.giveCommand() : null;
-         ShopYamlStore.ShopItemEntry entry = ShopYamlStore.fromItemStack(key, slot, hand.clone(), price, giveCommand);
-         ShopYamlStore.saveItem(shopId, entry);
-         ShopYamlStore.reloadRuntimeShop();
+         VirtualShop shop = VirtualShopRegistry.get().shop(shopId);
+         if (shop == null) {
+            player.sendMessage(LegacyColors.color("#ff6a6aUnknown shop: #ffed6a" + shopId));
+            return true;
+         }
+         VirtualProduct existing = shop.productAt(1, slot);
+         VirtualProduct product = existing == null ? new VirtualProduct() : existing;
+         if (existing == null) {
+            product.setKey(ShopEditorGui.createFreshKey(shop, slot));
+         }
+         product.setItem(hand.clone());
+         product.setSlot(slot);
+         product.setPage(1);
+         product.setCurrency(shop.defaultCurrency());
+         product.pricing().setBuy(price);
+         shop.putProduct(product);
+         VirtualShopRegistry.get().save(shop);
          player.sendMessage(LegacyColors.color(
             "#bbff6aAdded #ffed6a" + hand.getType().name()
                + "#bbff6a to #ffed6a" + shopId
                + "#bbff6a slot #ffed6a" + slot
                + "#bbff6a for #ffed6a" + KoOKKo0K.formatPrice(price)
-               + (entry.hasItemMetadata() ? " #bbff6a(with metadata)" : "")
                + "#bbff6a."
          ));
       } catch (IOException exception) {

@@ -48,8 +48,14 @@ public abstract class AbstractInventoryGui implements InventoryHolder {
    }
 
    protected void finishAndOpen(ItemStack[] contents) {
+      this.finishAndOpen(contents, true);
+   }
+
+   protected void finishAndOpen(ItemStack[] contents, boolean reopen) {
       this.inventory.setContents(contents);
-      this.player.openInventory(this.inventory);
+      if (reopen || this.player.getOpenInventory().getTopInventory() != this.inventory) {
+         this.player.openInventory(this.inventory);
+      }
    }
 
    protected int resolveBackSlot(int size) {

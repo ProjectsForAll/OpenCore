@@ -1,0 +1,20 @@
+schema-version: 1
+settings:
+  title: "&8Shop → %shop_name% (%page%/%pages%)"
+  size: 54
+buttons:
+  previous-page:
+    material: ARROW
+    slot: 45
+  next-page:
+    material: ARROW
+    slot: 53
+  back:
+    material: ENDER_EYE
+    slot: 49
+  balance:
+    material: PLAYER_HEAD
+    slot: 47
+  sell-all:
+    material: GOLD_INGOT
+    slot: 51

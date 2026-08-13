@@ -34,6 +34,13 @@ public final class GuiLayout {
       0, 1, 2, 3, 4, 5, 6, 7, 8, 17, 26, 35, 9, 18, 27, 36, 37, 38, 39, 40, 41, 42, 43, 44
    };
 
+   public static final int VIRTUAL_PRODUCT_SLOTS = 45;
+   public static final int VIRTUAL_PREV_SLOT = 45;
+   public static final int VIRTUAL_BALANCE_SLOT = 47;
+   public static final int VIRTUAL_BACK_SLOT = 49;
+   public static final int VIRTUAL_SELL_ALL_SLOT = 51;
+   public static final int VIRTUAL_NEXT_SLOT = 53;
+
    /** @deprecated Use {@link #defaultBackSlot(int)} instead. */
    @Deprecated
    public static final int RETURN_SLOT = defaultBackSlot(SIZE_LARGE);
