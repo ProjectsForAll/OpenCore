@@ -365,6 +365,9 @@ features:
   auction-enabled: true
   worth-enabled: true
   rtp-enabled: true
+  rtp-overworld-enabled: true
+  rtp-nether-enabled: true
+  rtp-end-enabled: true
   stats-enabled: true
   leaderboards-enabled: true
   leaderboard-ranks-enabled: true  # Assign LuckPerms groups to top players (see leaderboards.yml)

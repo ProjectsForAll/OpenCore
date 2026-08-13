@@ -1,4 +1,5 @@
 overworld:
+  enabled: true
   world-name: "world"  # Change this to your overworld name (e.g., "Donut")"
   use-world-border: false
   biomes: []
@@ -11,6 +12,7 @@ overworld:
   min-y: -64
 
 nether:
+  enabled: true
   world-name: "world_nether"  # Change this to your nether name (e.g., "Donut_nether")"
   use-world-border: false
   biomes: []
@@ -23,6 +25,7 @@ nether:
   min-y: 30
 
 end:
+  enabled: true
   world-name: "world_the_end"  # Change this to your end name (e.g., "Donut_the_end")"
   use-world-border: false
   biomes: []

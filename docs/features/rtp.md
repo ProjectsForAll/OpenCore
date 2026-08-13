@@ -5,6 +5,14 @@
 Toggle: `features.rtp-enabled`  
 Command: `/rtp` — permission `donutrtp.use`
 
+Per-world RTP can be turned off independently:
+
+- `features.rtp-overworld-enabled`
+- `features.rtp-nether-enabled`
+- `features.rtp-end-enabled`
+
+These are also on `/serversettings`, and each world section in `donutrtpconfig.yml` has an `enabled` flag. Disabled worlds reply with `rtp.world-disabled`.
+
 World radii and shapes: [RTP config](../configuration/rtp.md) (`donutrtpconfig.yml`).
 
 GUI: `guis/donutrtpgui.yml`

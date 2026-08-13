@@ -23,6 +23,7 @@ public final class RuntimeJarPatcher {
       targets.addAll(TeleportWarmupClassPatcher.targetEntries());
       targets.addAll(WorthClassPatcher.targetEntries());
       targets.addAll(BillfordClassPatcher.targetEntries());
+      targets.addAll(RtpClassPatcher.targetEntries());
 
       Files.createDirectories(outputJar.getParent());
       try (ZipFile zip = new ZipFile(inputJar.toFile());
@@ -39,6 +40,7 @@ public final class RuntimeJarPatcher {
                   bytes = TeleportWarmupClassPatcher.maybePatch(entry.getName(), bytes);
                   bytes = WorthClassPatcher.maybePatch(entry.getName(), bytes);
                   bytes = BillfordClassPatcher.maybePatch(entry.getName(), bytes);
+                  bytes = RtpClassPatcher.maybePatch(entry.getName(), bytes);
                   out.write(bytes);
                } else {
                   in.transferTo(out);

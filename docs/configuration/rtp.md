@@ -1,7 +1,7 @@
 # RTP configuration
 
 Primary file: `plugins/OpenDonut/donutrtpconfig.yml`  
-Related: `config.yml` → `first-join-rtp`, `respawn-rtp`, `rtp-zone`, `features.rtp-enabled`
+Related: `config.yml` → `first-join-rtp`, `respawn-rtp`, `rtp-zone`, `features.rtp-enabled`, `features.rtp-overworld-enabled`, `features.rtp-nether-enabled`, `features.rtp-end-enabled`
 
 ## World sections
 
@@ -9,6 +9,7 @@ Each of `overworld`, `nether`, `end` supports:
 
 | Key | Meaning |
 |-----|---------|
+| `enabled` | `false` blocks `/rtp` to this world (message: `rtp.world-disabled`) |
 | `world-name` | Bukkit world name |
 | `use-world-border` | Clamp RTP to world border |
 | `biomes` | Optional biome allow-list (`[]` = any) |
@@ -21,6 +22,7 @@ Example:
 
 ```yaml
 overworld:
+  enabled: true
   world-name: "world"
   use-world-border: false
   max-radius: 10000
@@ -31,6 +33,8 @@ overworld:
   max-y: 320
   min-y: -64
 ```
+
+Live toggles also exist in `config.yml` (`features.rtp-overworld-enabled`, `rtp-nether-enabled`, `rtp-end-enabled`) and `/serversettings`. A world is usable only when **both** the feature flag and `donutrtpconfig.yml` `enabled` are true.
 
 ## Cross-server regions GUI
 

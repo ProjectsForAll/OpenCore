@@ -108,6 +108,7 @@ rtp:
   teleporting: "&aTeletransportándose a una ubicación aleatoria..."
   failed: "&cNo se pudo encontrar una ubicación segura."
   cooldown: "&cEspere&f%time%&cantes de volver a usar RTP."
+  world-disabled: "&c¡No puedes hacer RTP a este mundo en este servidor!"
 
 crates:
   no-key: "&c¡Necesitas una llave&f%crate%&cpara abrir esta caja!"

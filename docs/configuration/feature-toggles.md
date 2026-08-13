@@ -19,6 +19,9 @@ They can also be flipped live with `/serversettings` (permission `donutsmpcore.s
 | `auction-enabled` | `true` | `/ah` |
 | `worth-enabled` | `true` | `/worth` + price lore |
 | `rtp-enabled` | `true` | `/rtp` |
+| `rtp-overworld-enabled` | `true` | `/rtp` to the overworld |
+| `rtp-nether-enabled` | `true` | `/rtp` to the nether |
+| `rtp-end-enabled` | `true` | `/rtp` to the end |
 | `stats-enabled` | `true` | `/stats` |
 | `leaderboards-enabled` | `true` | Leaderboard GUIs |
 | `leaderboard-ranks-enabled` | `true` | LuckPerms rank rewards from boards |

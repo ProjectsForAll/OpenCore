@@ -222,6 +222,7 @@ rtp:
   respawn-failed: "#FF5555Teleport failed. Please try /rtp."
   world-not-exist: "&cThis world does not exist!"
   world-config-not-found: "&cWorld configuration not found!"
+  world-disabled: "&cYou cannot RTP to this world on this server!"
 
 crates:
   no-key: "&cYou need a &f%crate% Key &cto open this crate!"
