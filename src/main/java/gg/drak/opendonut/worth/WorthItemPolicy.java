@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.gui.RuntimeGuiSupport;
+import gg.drak.opendonut.shop.virtual.ShopSellPriceLookup;
 import skido.KKoOoOKoOK;
 
 /**
@@ -25,6 +26,24 @@ public final class WorthItemPolicy {
    private static Method asBukkitCopyMethod;
 
    private WorthItemPolicy() {
+   }
+
+   /**
+    * Shop sell price for this stack, or {@code null} to fall back to {@code itemprices.yml}.
+    * Called from the patched {@link skido.Ko0o0KoOoOK#getPrice(ItemStack)} before the worth list.
+    */
+   public static Double shopSellPrice(ItemStack stack) {
+      if (stack == null || stack.getType().isAir()) {
+         return null;
+      }
+      if (RuntimeGuiSupport.isDecorativeFiller(stack)) {
+         return null;
+      }
+      try {
+         return ShopSellPriceLookup.unitMoneySellPrice(stack);
+      } catch (RuntimeException ignored) {
+         return null;
+      }
    }
 
    /**

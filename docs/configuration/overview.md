@@ -9,7 +9,7 @@ OpenDonut loads YAML from `plugins/OpenDonut/`. Defaults ship in the jar under `
 | `config.yml` | Master settings: DB, Redis, features, combat, claims, crates, chat, … |
 | `messages.yml` | Localized / styled messages |
 | `donutrtpconfig.yml` | RTP radii, worlds, optional region GUI |
-| `itemprices.yml` | Worth / sell prices |
+| `itemprices.yml` | Worth / sell fallback prices (shop sell price wins when set) |
 | `sellmultiplier.yml` | Sell multiplier tiers |
 | `leaderboards.yml` | LuckPerms rank rewards for top players |
 | `amethyst_tools.yml` | Timed special tools |

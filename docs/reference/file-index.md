@@ -14,7 +14,7 @@
 | `config.yml` | Master configuration |
 | `messages.yml` | Messages |
 | `donutrtpconfig.yml` | RTP |
-| `itemprices.yml` | Prices |
+| `itemprices.yml` | Worth / sell fallback prices |
 | `sellmultiplier.yml` | Sell multi tiers |
 | `leaderboards.yml` | LP rank rewards |
 | `amethyst_tools.yml` | Special tools |

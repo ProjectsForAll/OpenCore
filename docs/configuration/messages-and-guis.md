@@ -63,7 +63,7 @@ Prefer `/shopeditor` for item edits when possible — see [In-game editors](../a
 
 | File | Use |
 |------|-----|
-| `itemprices.yml` | Worth / sell base prices |
+| `itemprices.yml` | Worth / sell fallback prices when the shop has no sell price |
 | `sellmultiplier.yml` | Sell multi upgrade tiers |
 | `leaderboards.yml` | LP group rewards for top ranks |
 

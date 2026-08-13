@@ -19,7 +19,7 @@ features:
 
 ## Sell
 
-- `/sell` — quick-sell GUI using `itemprices.yml`
+- `/sell` — quick-sell GUI. Unit price comes from the virtual shop sell price when a matching money product can be sold; otherwise `itemprices.yml`.
 - `/sellmulti` — upgrade sell multiplier (`sellmultiplier.yml`)
 - `/sellhistory` — past sales (`guis/sellhistorygui.yml`)
 
@@ -39,7 +39,12 @@ worth:
   respect-metadata: true
 ```
 
-When `worth.respect-metadata` is true, only plain vanilla stacks (plus enchanted books matched by stored enchants) can be sold / show worth lore.
+Worth lore and `/sell` both go through `getPrice`. That method uses the shop first:
+
+1. If a loaded virtual shop has a matching **item** product with a **money sell price** (`sell >= 0`), that unit price is used. NBT-strict products win over material-only matches. Shard-currency products are ignored.
+2. Otherwise the price comes from `itemprices.yml`.
+
+When `worth.respect-metadata` is true, only plain vanilla stacks (plus enchanted books matched by stored enchants) can be sold / show worth lore from the worth list. Shop sell prices still apply to stacks that match the shop product (including custom NBT when `compare-nbt` is on).
 
 ## Buy metadata
 

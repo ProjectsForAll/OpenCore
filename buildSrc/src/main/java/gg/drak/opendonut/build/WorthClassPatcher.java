@@ -16,7 +16,7 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
 /**
- * Injects worth policy guards into obfuscated sell/worth classes.
+ * Injects shop-first sell pricing and worth policy guards into obfuscated sell/worth classes.
  */
 public final class WorthClassPatcher {
    private static final String PRICE_CLASS = "skido/Ko0o0KoOoOK.class";
@@ -73,12 +73,7 @@ public final class WorthClassPatcher {
             if (PRICE_CLASS.equals(entryName)
                && "getPrice".equals(name)
                && "(Lorg/bukkit/inventory/ItemStack;)Ljava/lang/Double;".equals(descriptor)) {
-               return new GuardMethodVisitor(
-                  mv,
-                  "(Lorg/bukkit/inventory/ItemStack;)Z",
-                  "shouldPriceItem",
-                  1
-               );
+               return new PriceMethodVisitor(mv, 1);
             }
             if (LORE_CLASS.equals(entryName)
                && "addWorthLore".equals(name)
@@ -95,6 +90,59 @@ public final class WorthClassPatcher {
       }, 0);
 
       return writer.toByteArray();
+   }
+
+   /**
+    * Shop sell price first, then the metadata/filler guard, then {@code itemprices.yml}.
+    */
+   private static final class PriceMethodVisitor extends MethodVisitor {
+      private final int itemSlot;
+      private boolean injected;
+
+      private PriceMethodVisitor(MethodVisitor mv, int itemSlot) {
+         super(Opcodes.ASM9, mv);
+         this.itemSlot = itemSlot;
+      }
+
+      @Override
+      public void visitCode() {
+         super.visitCode();
+         if (injected) {
+            return;
+         }
+         injected = true;
+
+         Label afterShop = new Label();
+         mv.visitVarInsn(Opcodes.ALOAD, itemSlot);
+         mv.visitMethodInsn(
+            Opcodes.INVOKESTATIC,
+            POLICY,
+            "shopSellPrice",
+            "(Lorg/bukkit/inventory/ItemStack;)Ljava/lang/Double;",
+            false
+         );
+         mv.visitInsn(Opcodes.DUP);
+         mv.visitJumpInsn(Opcodes.IFNULL, afterShop);
+         mv.visitInsn(Opcodes.ARETURN);
+         mv.visitLabel(afterShop);
+         mv.visitInsn(Opcodes.POP);
+         mv.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+
+         Label continueLabel = new Label();
+         mv.visitVarInsn(Opcodes.ALOAD, itemSlot);
+         mv.visitMethodInsn(
+            Opcodes.INVOKESTATIC,
+            POLICY,
+            "shouldPriceItem",
+            "(Lorg/bukkit/inventory/ItemStack;)Z",
+            false
+         );
+         mv.visitJumpInsn(Opcodes.IFNE, continueLabel);
+         mv.visitInsn(Opcodes.ACONST_NULL);
+         mv.visitInsn(Opcodes.ARETURN);
+         mv.visitLabel(continueLabel);
+         mv.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+      }
    }
 
    private static final class GuardMethodVisitor extends MethodVisitor {
