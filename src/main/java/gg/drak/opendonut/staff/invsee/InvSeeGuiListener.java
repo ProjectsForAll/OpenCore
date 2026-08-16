@@ -3,6 +3,7 @@ package gg.drak.opendonut.staff.invsee;
 import gg.drak.opendonut.staff.StaffSupport;
 import gg.drak.opendonut.staff.StaffTarget;
 import gg.drak.opendonut.staff.offline.OfflinePlayerDataService;
+import gg.drak.opendonut.staff.offline.StaffInventorySyncService;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
 import java.util.Map;
@@ -55,8 +56,11 @@ public final class InvSeeGuiListener implements Listener {
          return true;
       }
 
-      OfflinePlayerDataService.OfflineInventoryData data = OfflinePlayerDataService.loadInventory(target.uuid(), target.name())
-         .orElse(OfflinePlayerDataService.OfflineInventoryData.empty());
+      StaffInventorySyncService inventorySync = StaffInventorySyncService.getInstance();
+      OfflinePlayerDataService.OfflineInventoryData data = inventorySync == null
+         ? OfflinePlayerDataService.loadInventory(target.uuid(), target.name())
+            .orElse(OfflinePlayerDataService.OfflineInventoryData.empty())
+         : inventorySync.loadForOffline(target.uuid(), target.name());
       InvSeeSession session = InvSeeSession.openOffline(plugin, viewer, target.uuid(), target.name(), data, canEdit, showLocation);
       register(session);
       viewer.openInventory(session.inventory());

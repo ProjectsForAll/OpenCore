@@ -3,6 +3,7 @@ package gg.drak.opendonut.staff;
 import gg.drak.opendonut.commands.CommandSupport;
 import gg.drak.opendonut.staff.invsee.InvSeeCommand;
 import gg.drak.opendonut.staff.invsee.InvSeeGuiListener;
+import gg.drak.opendonut.staff.offline.StaffInventorySyncService;
 import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -22,6 +23,7 @@ public final class StaffCommands {
 
    public static void register(JavaPlugin plugin) {
       new StaffOfflineService(plugin);
+      new StaffInventorySyncService(plugin);
 
       GodCommand godCommand = new GodCommand();
       InvSeeGuiListener invSeeListener = new InvSeeGuiListener(plugin);

@@ -25,6 +25,14 @@ public final class HatCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
+      if (args.length == 0) {
+         ItemStack hand = player.getInventory().getItemInMainHand();
+         if (hand != null && !hand.getType().isAir() && !hand.isEmpty()) {
+            wearHeldItem(player, sender);
+            return true;
+         }
+      }
+
       StaffTarget skullOwner;
       if (args.length >= 1) {
          skullOwner = StaffSupport.resolvePlayer(args[0]).orElse(null);
@@ -37,18 +45,23 @@ public final class HatCommand implements CommandExecutor, TabCompleter {
       }
 
       ItemStack skull = PlayerSkullSupport.create(skullOwner.offline());
+      if (skull == null || skull.getType().isAir() || skull.isEmpty()) {
+         sender.sendMessage(StaffMessages.get("staff.hat-failed", "#FF5555Could not create that player's head."));
+         return true;
+      }
+
       PlayerInventory inventory = player.getInventory();
       ItemStack previousHelmet = inventory.getHelmet();
       ItemStack mainHand = inventory.getItemInMainHand();
 
-      // Put the skull on the head and trade the previous helmet into main hand.
-      inventory.setHelmet(skull);
-      if (previousHelmet != null && previousHelmet.getType() != Material.AIR) {
-         inventory.setItemInMainHand(previousHelmet);
-         if (mainHand != null && mainHand.getType() != Material.AIR) {
+      inventory.setHelmet(skull.clone());
+      if (previousHelmet != null && !previousHelmet.getType().isAir() && !previousHelmet.isEmpty()) {
+         inventory.setItemInMainHand(previousHelmet.clone());
+         if (mainHand != null && !mainHand.getType().isAir() && !mainHand.isEmpty()) {
             giveOrDrop(player, mainHand);
          }
       }
+      player.updateInventory();
 
       boolean self = player.getUniqueId().equals(skullOwner.uuid());
       if (self) {
@@ -61,6 +74,21 @@ public final class HatCommand implements CommandExecutor, TabCompleter {
          ));
       }
       return true;
+   }
+
+   private static void wearHeldItem(Player player, CommandSender sender) {
+      PlayerInventory inventory = player.getInventory();
+      ItemStack hand = inventory.getItemInMainHand();
+      ItemStack previousHelmet = inventory.getHelmet();
+
+      inventory.setHelmet(hand.clone());
+      if (previousHelmet != null && !previousHelmet.getType().isAir() && !previousHelmet.isEmpty()) {
+         inventory.setItemInMainHand(previousHelmet.clone());
+      } else {
+         inventory.setItemInMainHand(ItemStack.empty());
+      }
+      player.updateInventory();
+      sender.sendMessage(StaffMessages.get("staff.hat-item", "#00FC88You put the item in your hand on your head."));
    }
 
    private static void giveOrDrop(Player player, ItemStack item) {

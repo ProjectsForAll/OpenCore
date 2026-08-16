@@ -1,6 +1,7 @@
 package gg.drak.opendonut.staff.invsee;
 
 import gg.drak.opendonut.staff.offline.OfflinePlayerDataService;
+import gg.drak.opendonut.staff.offline.StaffInventorySyncService;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.List;
@@ -207,7 +208,13 @@ final class InvSeeSession implements InventoryHolder {
          cacheTargetState();
          return;
       }
-      OfflinePlayerDataService.saveInventory(targetUuid, targetName, toOfflineData());
+      OfflinePlayerDataService.OfflineInventoryData data = toOfflineData();
+      StaffInventorySyncService inventorySync = StaffInventorySyncService.getInstance();
+      if (inventorySync != null) {
+         inventorySync.saveOfflineEdit(targetUuid, targetName, data);
+      } else {
+         OfflinePlayerDataService.saveInventory(targetUuid, targetName, data);
+      }
    }
 
    void applyOfflineData(OfflinePlayerDataService.OfflineInventoryData data) {

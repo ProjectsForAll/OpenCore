@@ -332,6 +332,8 @@ staff:
   extinguish-target: "#00FC88A staff member extinguished you."
   hat-self: "#00FC88You put your own head on."
   hat-other: "#00FC88You put #38C1FC%player%#00FC88's head on."
+  hat-item: "#00FC88You put the item in your hand on your head."
+  hat-failed: "#FF5555Could not create that player's head."
   head-self: "#00FC88You received your own head."
   head-other: "#00FC88You received #38C1FC%player%#00FC88's head."
   fly-enabled-self: "#00FC88Flight enabled."
