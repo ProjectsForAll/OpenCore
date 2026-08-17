@@ -10,6 +10,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Base64;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -34,6 +36,7 @@ import org.bukkit.util.io.BukkitObjectOutputStream;
  */
 public class oOo0KKKoOK implements Listener {
    private static final long STALE_SNAPSHOT_MS = 300_000L;
+   private static volatile oOo0KKKoOK instance;
 
    private final DonutSMPCore plugin;
    private final boolean inventorySyncEnabled;
@@ -45,6 +48,7 @@ public class oOo0KKKoOK implements Listener {
 
    public oOo0KKKoOK(DonutSMPCore plugin) {
       this.plugin = plugin;
+      instance = this;
       this.inventorySyncEnabled = plugin.getConfig().getBoolean("cross-server.inventory-sync", false);
       this.statsSyncEnabled = plugin.getConfig().getBoolean("redis.enabled", false);
 
@@ -56,6 +60,49 @@ public class oOo0KKKoOK implements Listener {
          createStatsTable();
          plugin.getLogger().info("[CrossServer] Stats sync enabled (kills, deaths, playtime, mob kills).");
       }
+   }
+
+   /** Returns the live saver registered by OpenDonut, for integrations that need a read-only view. */
+   public static oOo0KKKoOK getInstance() {
+      return instance;
+   }
+
+   /**
+    * Reads a recent offline inventory snapshot without applying or deleting it.
+    *
+    * <p>The read uses OpenDonut's own async database executor and deliberately shares the same
+    * stale-snapshot rule as join restoration. This is an integration API for stats exporters; it
+    * does not change the normal one-time restore-on-join behavior.
+    */
+   public CompletableFuture<SavedInventory> getSavedInventory(UUID uuid) {
+      CompletableFuture<SavedInventory> result = new CompletableFuture<>();
+      if (!inventorySyncEnabled || uuid == null) {
+         result.complete(null);
+         return result;
+      }
+
+      try {
+         oOKoOoOK.getInstance().runAsync(() -> {
+            try {
+               LoadedInventory loaded = loadInventoryRow(uuid.toString());
+               if (loaded == null || System.currentTimeMillis() - loaded.savedAt > STALE_SNAPSHOT_MS) {
+                  result.complete(null);
+                  return;
+               }
+               result.complete(new SavedInventory(
+                  deserializeItems(loaded.inventory),
+                  deserializeItems(loaded.armor),
+                  deserializeItems(loaded.offhand),
+                  loaded.savedAt
+               ));
+            } catch (Exception exception) {
+               result.completeExceptionally(exception);
+            }
+         });
+      } catch (Exception exception) {
+         result.completeExceptionally(exception);
+      }
+      return result;
    }
 
    private void createTable() {
@@ -488,6 +535,15 @@ public class oOo0KKKoOK implements Listener {
       double health,
       int foodLevel,
       float saturation,
+      long savedAt
+   ) {
+   }
+
+   /** Immutable, deserialized view of an inventory saved by OpenDonut's cross-server saver. */
+   public record SavedInventory(
+      ItemStack[] contents,
+      ItemStack[] armor,
+      ItemStack[] offhand,
       long savedAt
    ) {
    }
