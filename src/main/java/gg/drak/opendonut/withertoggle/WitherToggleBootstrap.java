@@ -9,13 +9,14 @@ public final class WitherToggleBootstrap {
    private WitherToggleBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+   }
+
    public static void register(JavaPlugin plugin) {
       WitherToggleService service = WitherToggleService.getInstance();
-      if (service == null) {
+      if (!listenersRegistered || service == null) {
          service = new WitherToggleService(plugin);
-      }
-
-      if (!listenersRegistered) {
          plugin.getServer().getPluginManager().registerEvents(new WitherToggleListener(service), plugin);
          listenersRegistered = true;
       }

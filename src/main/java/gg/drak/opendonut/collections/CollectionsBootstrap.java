@@ -18,6 +18,11 @@ public final class CollectionsBootstrap {
    private CollectionsBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+      cancelReminderTask();
+   }
+
    public static void register(JavaPlugin plugin) {
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.collections-enabled")) {

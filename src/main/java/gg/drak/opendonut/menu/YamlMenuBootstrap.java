@@ -8,6 +8,10 @@ public final class YamlMenuBootstrap {
    private YamlMenuBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenerRegistered = false;
+   }
+
    public static void ensureListener(JavaPlugin plugin) {
       if (listenerRegistered) {
          return;

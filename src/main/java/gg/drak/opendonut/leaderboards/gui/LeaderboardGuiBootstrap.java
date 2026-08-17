@@ -9,6 +9,10 @@ public final class LeaderboardGuiBootstrap {
    private LeaderboardGuiBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      REGISTERED.set(false);
+   }
+
    public static void ensureRegistered(JavaPlugin plugin) {
       if (plugin == null || !REGISTERED.compareAndSet(false, true)) {
          return;

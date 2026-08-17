@@ -313,7 +313,7 @@ donutpunishments:
     footer: "DonutSMP Punishments"
 
 # Small command toggles. Disabled commands show a "feature disabled"
-# message and are removed from tab-complete. Reload via /donutsmpcore reload.
+# message and are removed from tab-complete. Reload via /opendonut reload.
 commands:
   kill: true
   discord: true

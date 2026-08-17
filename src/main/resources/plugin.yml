@@ -129,10 +129,10 @@ commands:
     usage: /help
   donutsmpcore:
     description: Admin command for OpenDonut
-    usage: /donutsmpcore give <player> amethyst-pickaxe [duration]
+    usage: /opendonut <reload|give <player> amethyst-pickaxe [duration]>
     permission: donutcore.admin
     permission-message: "&cNo permission!"
-    aliases: [ dsc ]
+    aliases: [ opendonut, dsc ]
   rtpzone:
     description: RTP Zone management and selection wand
     permission: donutcore.admin
@@ -1063,7 +1063,7 @@ permissions:
     description: View and teleport to homes from the legacy CMI database via /cmihomes
     default: false
   donutcore.admin:
-    description: OpenDonut admin commands such as /setspawn and /donutsmpcore
+    description: OpenDonut admin commands such as /setspawn and /opendonut
     default: false
   donutback.use.back:
     description: Use /back to return to your previous location

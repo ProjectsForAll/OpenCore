@@ -13,6 +13,10 @@ public final class PacifismBootstrap {
    private PacifismBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+   }
+
    public static void register(JavaPlugin plugin) {
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.pacifism-enabled")) {

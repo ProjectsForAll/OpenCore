@@ -27,7 +27,8 @@ Many toggles are also editable live with [`/serversettings`](../admin/server-set
 ## Reload behavior
 
 - Prefer a full restart after changing database, Redis, or dependency-related settings.
-- Some admin commands expose targeted reloads (e.g. `/clearlag reload`, alias editor reload, RTP zone reload).
+- Some admin commands expose targeted reloads (e.g. `/opendonut reload`, `/clearlag reload`, alias editor reload, RTP zone reload).
+- With PlugMan or PlugManX, reload the plugin by name: `/plugman reload OpenDonut`.
 - GUI YAML edits usually need a restart or a feature-specific reload if available.
 
 ## Color codes

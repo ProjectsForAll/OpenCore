@@ -82,33 +82,101 @@ public final class StaffInventoryRepository {
    }
 
    public void saveSnapshot(UUID uuid, String playerName, OfflinePlayerDataService.OfflineInventoryData inventory) {
-      save(uuid, playerName, inventory, false);
+      saveSnapshot(uuid, playerName, inventory, System.currentTimeMillis());
+   }
+
+   public void saveSnapshot(
+      UUID uuid,
+      String playerName,
+      OfflinePlayerDataService.OfflineInventoryData inventory,
+      long syncedAt
+   ) {
+      save(uuid, playerName, inventory, false, syncedAt);
    }
 
    public void saveOfflineEdit(UUID uuid, String playerName, OfflinePlayerDataService.OfflineInventoryData inventory) {
-      save(uuid, playerName, inventory, true);
+      saveOfflineEdit(uuid, playerName, inventory, System.currentTimeMillis());
+   }
+
+   public void saveOfflineEdit(
+      UUID uuid,
+      String playerName,
+      OfflinePlayerDataService.OfflineInventoryData inventory,
+      long syncedAt
+   ) {
+      save(uuid, playerName, inventory, true, syncedAt);
+   }
+
+   /**
+    * Replaces a pending edit with the inventory that was actually applied to the
+    * player, and clears the pending flag in the same database operation.
+    */
+   public boolean saveAppliedOfflineEdit(
+      UUID uuid,
+      String playerName,
+      OfflinePlayerDataService.OfflineInventoryData inventory,
+      long expectedEditAt,
+      long syncedAt
+   ) {
+      String sql =
+         "UPDATE donut_staff_inventory_cache SET player_name = ?, inventory = ?, armor = ?, offhand = ?, "
+            + "synced_at = ?, pending_offline_edit = 0 "
+            + "WHERE uuid = ? AND pending_offline_edit = 1 AND synced_at = ?";
+
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         statement.setString(1, playerName == null || playerName.isBlank() ? uuid.toString() : playerName);
+         statement.setString(2, StaffInventoryCodec.serializeItems(inventory.contents()));
+         statement.setString(3, StaffInventoryCodec.serializeItems(inventory.armor()));
+         statement.setString(4, StaffInventoryCodec.serializeItem(inventory.offHand()));
+         statement.setLong(5, syncedAt);
+         statement.setString(6, uuid.toString());
+         statement.setLong(7, expectedEditAt);
+         return statement.executeUpdate() > 0;
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[StaffInventory] Failed to apply cache for " + uuid + ": " + exception.getMessage()
+         );
+         return false;
+      }
    }
 
    private void save(
       UUID uuid,
       String playerName,
       OfflinePlayerDataService.OfflineInventoryData inventory,
-      boolean pendingOfflineEdit
+      boolean pendingOfflineEdit,
+      long syncedAt
    ) {
       String sql = o0KoOo0o0K.isMySql()
          ? "INSERT INTO donut_staff_inventory_cache "
             + "(uuid, player_name, inventory, armor, offhand, synced_at, pending_offline_edit) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?) "
-            + "ON DUPLICATE KEY UPDATE player_name=VALUES(player_name), inventory=VALUES(inventory), "
-            + "armor=VALUES(armor), offhand=VALUES(offhand), synced_at=VALUES(synced_at), "
-            + "pending_offline_edit=VALUES(pending_offline_edit)"
+            + "ON DUPLICATE KEY UPDATE "
+            + "player_name=IF(VALUES(synced_at) >= synced_at "
+            + "AND (VALUES(pending_offline_edit) = 1 OR pending_offline_edit = 0), VALUES(player_name), player_name), "
+            + "inventory=IF(VALUES(synced_at) >= synced_at "
+            + "AND (VALUES(pending_offline_edit) = 1 OR pending_offline_edit = 0), VALUES(inventory), inventory), "
+            + "armor=IF(VALUES(synced_at) >= synced_at "
+            + "AND (VALUES(pending_offline_edit) = 1 OR pending_offline_edit = 0), VALUES(armor), armor), "
+            + "offhand=IF(VALUES(synced_at) >= synced_at "
+            + "AND (VALUES(pending_offline_edit) = 1 OR pending_offline_edit = 0), VALUES(offhand), offhand), "
+            + "synced_at=IF(VALUES(synced_at) >= synced_at "
+            + "AND (VALUES(pending_offline_edit) = 1 OR pending_offline_edit = 0), VALUES(synced_at), synced_at), "
+            + "pending_offline_edit=IF(VALUES(synced_at) >= synced_at "
+            + "AND (VALUES(pending_offline_edit) = 1 OR pending_offline_edit = 0), "
+            + "VALUES(pending_offline_edit), pending_offline_edit)"
          : "INSERT INTO donut_staff_inventory_cache "
             + "(uuid, player_name, inventory, armor, offhand, synced_at, pending_offline_edit) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?) "
             + "ON CONFLICT(uuid) DO UPDATE SET "
             + "player_name=excluded.player_name, inventory=excluded.inventory, armor=excluded.armor, "
             + "offhand=excluded.offhand, synced_at=excluded.synced_at, "
-            + "pending_offline_edit=excluded.pending_offline_edit";
+            + "pending_offline_edit=excluded.pending_offline_edit "
+            + "WHERE excluded.synced_at >= donut_staff_inventory_cache.synced_at "
+            + "AND (excluded.pending_offline_edit = 1 OR donut_staff_inventory_cache.pending_offline_edit = 0)";
 
       try (
          Connection connection = o0KoOo0o0K.getConnection();
@@ -119,7 +187,7 @@ public final class StaffInventoryRepository {
          statement.setString(3, StaffInventoryCodec.serializeItems(inventory.contents()));
          statement.setString(4, StaffInventoryCodec.serializeItems(inventory.armor()));
          statement.setString(5, StaffInventoryCodec.serializeItem(inventory.offHand()));
-         statement.setLong(6, System.currentTimeMillis());
+         statement.setLong(6, syncedAt);
          statement.setInt(7, pendingOfflineEdit ? 1 : 0);
          statement.executeUpdate();
       } catch (SQLException exception) {

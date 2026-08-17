@@ -13,6 +13,10 @@ public final class AfkBootstrap {
    private AfkBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+   }
+
    public static void register(JavaPlugin plugin) {
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.afk-enabled")) {

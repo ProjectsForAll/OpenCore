@@ -1,6 +1,8 @@
 package gg.drak.opendonut.staff.offline;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -27,6 +29,7 @@ public final class StaffInventorySyncService implements Listener {
 
    private final JavaPlugin plugin;
    private final StaffInventoryRepository repository;
+   private final Map<UUID, PendingOfflineEdit> pendingOfflineEdits = new ConcurrentHashMap<>();
    private int periodicTaskId = -1;
 
    public StaffInventorySyncService(JavaPlugin plugin) {
@@ -47,13 +50,25 @@ public final class StaffInventorySyncService implements Listener {
    }
 
    public OfflinePlayerDataService.OfflineInventoryData loadForOffline(UUID uuid, String playerName) {
-      return repository.load(uuid)
-         .map(StaffInventoryRepository.CachedInventory::toOfflineData)
-         .orElseGet(() -> migrateFromPlayerData(uuid, playerName));
+      StaffInventoryRepository.CachedInventory cached = repository.load(uuid).orElse(null);
+      PendingOfflineEdit pending = pendingOfflineEdits.get(uuid);
+      if (pending != null && (cached == null || !cached.pendingOfflineEdit() || pending.savedAt() >= cached.syncedAt())) {
+         return pending.inventory();
+      }
+      return cached == null ? migrateFromPlayerData(uuid, playerName) : cached.toOfflineData();
    }
 
    public void saveOfflineEdit(UUID uuid, String playerName, OfflinePlayerDataService.OfflineInventoryData inventory) {
-      oOKoOoOK.getInstance().runAsync(() -> repository.saveOfflineEdit(uuid, playerName, inventory));
+      PendingOfflineEdit pending = new PendingOfflineEdit(
+         inventory,
+         System.currentTimeMillis()
+      );
+      pendingOfflineEdits.compute(uuid, (ignored, previous) ->
+         previous == null || pending.savedAt() >= previous.savedAt() ? pending : previous
+      );
+      oOKoOoOK.getInstance().runAsync(() ->
+         repository.saveOfflineEdit(uuid, playerName, inventory, pending.savedAt())
+      );
    }
 
    @EventHandler(priority = EventPriority.MONITOR)
@@ -100,14 +115,40 @@ public final class StaffInventorySyncService implements Listener {
 
       UUID uuid = player.getUniqueId();
       StaffInventoryRepository.CachedInventory cached = repository.load(uuid).orElse(null);
+      PendingOfflineEdit pending = pendingOfflineEdits.get(uuid);
+      if (pending != null && (cached == null || !cached.pendingOfflineEdit() || pending.savedAt() >= cached.syncedAt())) {
+         applyToPlayer(player, pending.inventory());
+         finishOfflineEdit(player, pending, true, pending.savedAt());
+         return;
+      }
       if (cached != null && cached.pendingOfflineEdit()) {
          applyToPlayer(player, cached.toOfflineData());
-         repository.clearPendingOfflineEdit(uuid);
-         captureFromPlayer(player, false);
+         finishOfflineEdit(player, null, false, cached.syncedAt());
          return;
       }
 
       captureFromPlayer(player, false);
+   }
+
+   private void finishOfflineEdit(
+      Player player,
+      PendingOfflineEdit pending,
+      boolean ensurePendingRow,
+      long expectedEditAt
+   ) {
+      UUID uuid = player.getUniqueId();
+      String name = player.getName() == null ? uuid.toString() : player.getName();
+      OfflinePlayerDataService.OfflineInventoryData applied = snapshot(player);
+      long appliedAt = System.currentTimeMillis();
+      oOKoOoOK.getInstance().runAsync(() -> {
+         if (ensurePendingRow && pending != null) {
+            repository.saveOfflineEdit(uuid, name, pending.inventory(), pending.savedAt());
+         }
+         boolean saved = repository.saveAppliedOfflineEdit(uuid, name, applied, expectedEditAt, appliedAt);
+         if (saved && pending != null) {
+            pendingOfflineEdits.remove(uuid, pending);
+         }
+      });
    }
 
    private void syncAllOnlinePlayers() {
@@ -124,11 +165,12 @@ public final class StaffInventorySyncService implements Listener {
       OfflinePlayerDataService.OfflineInventoryData snapshot = snapshot(player);
       UUID uuid = player.getUniqueId();
       String name = player.getName() == null ? uuid.toString() : player.getName();
+      long capturedAt = System.currentTimeMillis();
       oOKoOoOK.getInstance().runAsync(() -> {
          if (pendingOfflineEdit) {
-            repository.saveOfflineEdit(uuid, name, snapshot);
+            repository.saveOfflineEdit(uuid, name, snapshot, capturedAt);
          } else {
-            repository.saveSnapshot(uuid, name, snapshot);
+            repository.saveSnapshot(uuid, name, snapshot, capturedAt);
          }
       });
    }
@@ -206,5 +248,11 @@ public final class StaffInventorySyncService implements Listener {
          Bukkit.getScheduler().cancelTask(periodicTaskId);
          periodicTaskId = -1;
       }
+   }
+
+   private record PendingOfflineEdit(
+      OfflinePlayerDataService.OfflineInventoryData inventory,
+      long savedAt
+   ) {
    }
 }

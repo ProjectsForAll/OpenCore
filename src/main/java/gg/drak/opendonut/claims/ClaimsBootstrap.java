@@ -14,6 +14,11 @@ public final class ClaimsBootstrap {
    private ClaimsBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+      rentService = null;
+   }
+
    public static void register(JavaPlugin plugin) {
       DonutSMPCore core = DonutSMPCore.getInstance();
       if (core == null || !core.isFeatureEnabled("features.claims-enabled")) {
@@ -24,7 +29,7 @@ public final class ClaimsBootstrap {
 
       ClaimsConfig.ensureDefaults(plugin);
       ClaimsConfig config = ClaimsConfig.load(plugin);
-      if (ClaimsService.getInstance() == null) {
+      if (!listenersRegistered || ClaimsService.getInstance() == null) {
          ClaimsRepository repository = new ClaimsRepository();
          new ClaimsService(repository, config);
          new NationService(repository);

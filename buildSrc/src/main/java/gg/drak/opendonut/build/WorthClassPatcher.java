@@ -57,7 +57,10 @@ public final class WorthClassPatcher {
 
    private static byte[] patchClass(String entryName, byte[] classBytes) {
       ClassReader reader = new ClassReader(classBytes);
-      ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS) {
+      // The injected guards add branch targets before the original method body.
+      // Recompute stack-map frames as well as max stack, otherwise Java 25/Paper
+      // can reject the class with VerifyError during a PlugMan reload.
+      ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES) {
          @Override
          protected String getCommonSuperClass(String type1, String type2) {
             return "java/lang/Object";
@@ -87,7 +90,7 @@ public final class WorthClassPatcher {
             }
             return mv;
          }
-      }, 0);
+      }, ClassReader.EXPAND_FRAMES);
 
       return writer.toByteArray();
    }
@@ -126,7 +129,6 @@ public final class WorthClassPatcher {
          mv.visitInsn(Opcodes.ARETURN);
          mv.visitLabel(afterShop);
          mv.visitInsn(Opcodes.POP);
-         mv.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
 
          Label continueLabel = new Label();
          mv.visitVarInsn(Opcodes.ALOAD, itemSlot);
@@ -141,7 +143,6 @@ public final class WorthClassPatcher {
          mv.visitInsn(Opcodes.ACONST_NULL);
          mv.visitInsn(Opcodes.ARETURN);
          mv.visitLabel(continueLabel);
-         mv.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
       }
    }
 

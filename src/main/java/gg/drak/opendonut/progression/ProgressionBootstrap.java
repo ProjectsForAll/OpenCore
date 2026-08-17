@@ -20,6 +20,11 @@ public final class ProgressionBootstrap {
    private ProgressionBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+      cancelSaveTask();
+   }
+
    public static void register(JavaPlugin plugin) {
       ProgressionConfig.reload();
 

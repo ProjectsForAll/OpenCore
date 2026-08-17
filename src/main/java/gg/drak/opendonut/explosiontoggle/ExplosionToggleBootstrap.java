@@ -9,13 +9,14 @@ public final class ExplosionToggleBootstrap {
    private ExplosionToggleBootstrap() {
    }
 
+   public static void resetForPluginReload() {
+      listenersRegistered = false;
+   }
+
    public static void register(JavaPlugin plugin) {
       ExplosionToggleService service = ExplosionToggleService.getInstance();
-      if (service == null) {
+      if (!listenersRegistered || service == null) {
          service = new ExplosionToggleService(plugin);
-      }
-
-      if (!listenersRegistered) {
          plugin.getServer().getPluginManager().registerEvents(new ExplosionToggleListener(service), plugin);
          listenersRegistered = true;
       }

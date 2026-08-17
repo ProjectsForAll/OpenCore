@@ -82,6 +82,7 @@ import gg.drak.opendonut.fixes.ChainmailRespawnListener;
 import gg.drak.opendonut.fixes.GuiFilterDirectionListener;
 import gg.drak.opendonut.fixes.RespawnKitStripListener;
 import gg.drak.opendonut.progression.ProgressionBootstrap;
+import gg.drak.opendonut.progression.ProgressionService;
 import gg.drak.opendonut.recipes.RecipesBootstrap;
 import gg.drak.opendonut.serversettings.ServerSettingsBootstrap;
 import gg.drak.opendonut.stream.StreamBootstrap;
@@ -97,6 +98,8 @@ import gg.drak.opendonut.gui.RuntimeGuiShellListener;
 import gg.drak.opendonut.fixes.SellAxeSellMultiListener;
 import gg.drak.opendonut.fixes.SellGuiFillerGuardListener;
 import gg.drak.opendonut.leaderboards.LeaderboardRankManager;
+import gg.drak.opendonut.leaderboards.gui.LeaderboardGuiBootstrap;
+import gg.drak.opendonut.menu.YamlMenuBootstrap;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerCommon;
@@ -106,6 +109,7 @@ import gg.drak.opendonut.msg.MsgManager;
 import gg.drak.opendonut.lobby.DoubleJumpListener;
 import gg.drak.opendonut.lobby.DoubleJumpWorldGuard;
 import gg.drak.opendonut.staff.StaffCommands;
+import gg.drak.opendonut.staff.offline.StaffInventorySyncService;
 import gg.drak.opendonut.tags.TagCommands;
 import skido.KKKKo0K;
 import skido.KKKKoOK;
@@ -115,6 +119,7 @@ import skido.KKKoOK;
 import skido.KKKoOoOK;
 import skido.KKKoOoOoOK;
 import skido.KKo0Ko0K;
+import skido.KKo0K;
 import skido.KKo0o0K;
 import skido.KKo0o0o0K;
 import skido.KKo0oOK;
@@ -130,6 +135,7 @@ import skido.KKoOo0KoOK;
 import skido.KKoOoOoOK;
 import skido.Ko0K;
 import skido.Ko0Ko0o0K;
+import skido.Ko0Ko0KoOK;
 import skido.Ko0KoOoOK;
 import skido.Ko0o0KKoOK;
 import skido.Ko0o0Ko0K;
@@ -422,6 +428,7 @@ public final class DonutSMPCore extends BetterPlugin {
       this.getLogger().info("\u001b[34m\\____/\\____/\\_/  \\|\\____/ \\_/ \\____/\\_/  \\|\\_/     \\____/\\____/\\_/\\_\\\\____\\");
       this.getLogger().info("\u001b[0m");
       instance = this;
+      CommandSupport.ensureAllPluginCommands(this);
       o0oOKKoOoOK.init(this);
       ConfigProtection.protectAndUpdateConfigs(this, () -> {
          // checkAndRepairConfigs replaces config.yml when crate type ids differ from jar defaults.
@@ -1368,7 +1375,31 @@ public final class DonutSMPCore extends BetterPlugin {
       o0Ko0K.load();
       this.getCommand("spawn").setExecutor((var0, var1x, var2x, var3x) -> {
          if (var0 instanceof Player var4x) {
-            new o0oOoOK(var4x, 0).open();
+            if (var3x.length == 0) {
+               new o0oOoOK(var4x, 0).open();
+               return true;
+            }
+
+            if (var3x.length > 1) {
+               var4x.sendMessage(ChatColor.RED + "Usage: /spawn [spawn-id]");
+               return true;
+            }
+
+            final int spawnId;
+            try {
+               spawnId = Integer.parseInt(var3x[0]);
+            } catch (NumberFormatException exception) {
+               var4x.sendMessage(ChatColor.RED + "Spawn ID must be a number.");
+               return true;
+            }
+
+            KKo0K spawn = o0Ko0K.getSpawn(spawnId);
+            if (spawn == null) {
+               var4x.sendMessage(ChatColor.RED + "That spawn does not exist.");
+               return true;
+            }
+
+            new Ko0Ko0KoOK(var4x, spawn).start();
             return true;
          } else {
             var0.sendMessage("Only players!");
@@ -1921,6 +1952,52 @@ public final class DonutSMPCore extends BetterPlugin {
 
    @Override
    public void onBaseDisable() {
+      try {
+         ProgressionService progression = ProgressionService.getInstance();
+         if (progression != null) {
+            progression.saveDirtyPlayers();
+         }
+      } catch (Throwable ignored) {
+      }
+
+      try {
+         gg.drak.opendonut.afk.AfkService afk = gg.drak.opendonut.afk.AfkService.getInstance();
+         if (afk != null) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+               afk.unloadPlayer(player);
+            }
+         }
+      } catch (Throwable ignored) {
+      }
+
+      // Stop leaderboard refreshes before closing the database. Their own
+      // executor is separate from Bukkit's task scheduler.
+      gg.drak.opendonut.leaderboards.gui.LeaderboardCache.resetForPluginReload();
+
+      // PlugMan may re-enable the same plugin instance. Clear lifecycle guards
+      // before Bukkit unregisters listeners so every bootstrap registers its
+      // listeners again on the next enable.
+      AfkBootstrap.resetForPluginReload();
+      ClaimsBootstrap.resetForPluginReload();
+      CollectionsBootstrap.resetForPluginReload();
+      ExplosionToggleBootstrap.resetForPluginReload();
+      KarmaBootstrap.resetForPluginReload();
+      PacifismBootstrap.resetForPluginReload();
+      RecipesBootstrap.resetForPluginReload();
+      WitherToggleBootstrap.resetForPluginReload();
+      ProgressionBootstrap.resetForPluginReload();
+      LeaderboardGuiBootstrap.resetForPluginReload();
+      YamlMenuBootstrap.resetForPluginReload();
+
+      try {
+         StaffInventorySyncService service = StaffInventorySyncService.getInstance();
+         if (service != null) {
+            service.shutdown();
+         }
+      } catch (Throwable ignored) {
+      }
+
+      CommandSupport.unregisterPluginCommands(this);
       // Unregister before closing the classloader JAR so PacketEvents cannot call into a closed ZipFile.
       this.unregisterPacketListeners();
       try {
@@ -2074,9 +2151,25 @@ public final class DonutSMPCore extends BetterPlugin {
          }
       }
 
+      // Cancel delayed work before the classloader/database is torn down.
+      // The final call below remains as a defensive cleanup for tasks queued
+      // during the shutdown sequence.
+      try {
+         oOKoOoOK.getInstance().cancelAllTasks();
+      } catch (Exception ignored) {
+      }
+
       if (var1) {
          o0KoOo0o0K.close();
       }
+
+      try {
+         this.getServer().getServicesManager().unregisterAll(this);
+      } catch (Throwable ignored) {
+      }
+      this.economy = null;
+      this.economyFeaturesInitialized = false;
+      instance = null;
 
       try {
          oOKoOoOK.getInstance().cancelAllTasks();

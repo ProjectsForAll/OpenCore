@@ -80,13 +80,20 @@ public final class ConfigProtection {
       if (!guisFolder.isDirectory()) {
          return;
       }
+      repairYamlFiles(plugin, guisFolder, "guis");
+   }
 
-      File[] guiFiles = guisFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-      if (guiFiles == null) {
+   private static void repairYamlFiles(JavaPlugin plugin, File folder, String resourceFolder) {
+      File[] files = folder.listFiles();
+      if (files == null) {
          return;
       }
-      for (File guiFile : guiFiles) {
-         repairIfInvalid(plugin, guiFile, "guis/" + guiFile.getName());
+      for (File file : files) {
+         if (file.isDirectory()) {
+            repairYamlFiles(plugin, file, resourceFolder + "/" + file.getName());
+         } else if (file.getName().endsWith(".yml") && !file.getName().endsWith(".invalid.yml")) {
+            repairIfInvalid(plugin, file, resourceFolder + "/" + file.getName());
+         }
       }
    }
 

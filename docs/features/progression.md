@@ -18,7 +18,7 @@ progression:
   use-vanilla-stats: false
 ```
 
-`progression.yml` (XP weights per category — edit then `/donutsmpcore reload`):
+`progression.yml` (XP weights per category — edit then `/opendonut reload`):
 
 ```yaml
 weights:

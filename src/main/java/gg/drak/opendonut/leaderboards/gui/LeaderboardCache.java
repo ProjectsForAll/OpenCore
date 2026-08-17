@@ -37,6 +37,7 @@ public final class LeaderboardCache {
    private final AtomicBoolean refreshing = new AtomicBoolean(false);
    private final ExecutorService loadExecutor;
    private BukkitTask refreshTask;
+   private volatile boolean closed;
 
    private LeaderboardCache() {
       AtomicInteger threadNumber = new AtomicInteger();
@@ -50,6 +51,18 @@ public final class LeaderboardCache {
 
    public static LeaderboardCache getInstance() {
       return instance;
+   }
+
+   /**
+    * Stops all cache work owned by the current plugin lifecycle. PlugMan can
+    * disable and re-enable the same classloader, so leaving this executor or
+    * timer alive causes old refreshes to run against a closed database.
+    */
+   public static void resetForPluginReload() {
+      LeaderboardCache cache = instance;
+      if (cache != null) {
+         cache.shutdown();
+      }
    }
 
    public static String progressionStatKey(ProgressionStatType type) {
@@ -68,16 +81,14 @@ public final class LeaderboardCache {
    public static void loadAsync(Runnable task) {
       LeaderboardCache cache = instance;
       if (cache != null) {
-         cache.loadExecutor.execute(task);
+         if (!cache.closed && !cache.loadExecutor.isShutdown()) {
+            cache.loadExecutor.execute(task);
+         }
          return;
       }
       JavaPlugin plugin = gg.drak.opendonut.DonutSMPCore.getInstance();
-      if (plugin != null) {
+      if (plugin != null && plugin.isEnabled()) {
          Bukkit.getScheduler().runTaskAsynchronously(plugin, task);
-      } else {
-         Thread thread = new Thread(task, "opendonut-leaderboard-fallback");
-         thread.setDaemon(true);
-         thread.start();
       }
    }
 
@@ -85,7 +96,7 @@ public final class LeaderboardCache {
     * Starts an immediate async preload and a periodic refresh. Safe to call more than once.
     */
    public static void start(JavaPlugin plugin) {
-      if (instance == null) {
+      if (instance == null || instance.closed || instance.loadExecutor.isShutdown()) {
          instance = new LeaderboardCache();
       }
       instance.schedule(plugin);
@@ -105,7 +116,19 @@ public final class LeaderboardCache {
    }
 
    public void refreshAsync(JavaPlugin plugin, boolean log) {
+      if (this.closed) {
+         return;
+      }
       loadAsync(() -> this.refreshAll(log));
+   }
+
+   private void shutdown() {
+      this.closed = true;
+      if (this.refreshTask != null) {
+         this.refreshTask.cancel();
+         this.refreshTask = null;
+      }
+      this.loadExecutor.shutdownNow();
    }
 
    public List<LeaderboardEntry> get(String key) {
@@ -161,6 +184,9 @@ public final class LeaderboardCache {
    }
 
    private void refreshAll(boolean log) {
+      if (this.closed) {
+         return;
+      }
       if (!this.refreshing.compareAndSet(false, true)) {
          return;
       }
@@ -168,8 +194,17 @@ public final class LeaderboardCache {
       int count = 0;
       try {
          count += this.refreshProgression();
+         if (this.closed) {
+            return;
+         }
          count += this.refreshCollections();
+         if (this.closed) {
+            return;
+         }
          count += this.refreshPlaytime();
+         if (this.closed) {
+            return;
+         }
          count += this.refreshServerBoards();
 
          if (log) {
@@ -177,7 +212,9 @@ public final class LeaderboardCache {
             Bukkit.getLogger().info("[Leaderboards] Cached " + count + " leaderboard(s) in " + elapsed + "ms.");
          }
       } catch (Exception exception) {
-         Bukkit.getLogger().warning("[Leaderboards] Cache refresh failed: " + exception.getMessage());
+         if (!this.closed) {
+            Bukkit.getLogger().warning("[Leaderboards] Cache refresh failed: " + exception.getMessage());
+         }
       } finally {
          this.refreshing.set(false);
       }
@@ -199,7 +236,9 @@ public final class LeaderboardCache {
             count++;
          }
       } catch (Exception exception) {
-         Bukkit.getLogger().warning("[Leaderboards] Progression cache refresh failed: " + exception.getMessage());
+         if (!this.closed) {
+            Bukkit.getLogger().warning("[Leaderboards] Progression cache refresh failed: " + exception.getMessage());
+         }
       }
       return count;
    }
@@ -229,7 +268,9 @@ public final class LeaderboardCache {
             count++;
          }
       } catch (Exception exception) {
-         Bukkit.getLogger().warning("[Leaderboards] Collections cache refresh failed: " + exception.getMessage());
+         if (!this.closed) {
+            Bukkit.getLogger().warning("[Leaderboards] Collections cache refresh failed: " + exception.getMessage());
+         }
       }
       return count;
    }
@@ -239,7 +280,9 @@ public final class LeaderboardCache {
          this.putIfUseful(PLAYTIME_TOP, PlaytimeLeaderboards.loadTop());
          return 1;
       } catch (Exception exception) {
-         Bukkit.getLogger().warning("[Leaderboards] Playtime cache refresh failed: " + exception.getMessage());
+         if (!this.closed) {
+            Bukkit.getLogger().warning("[Leaderboards] Playtime cache refresh failed: " + exception.getMessage());
+         }
          return 0;
       }
    }
@@ -251,9 +294,11 @@ public final class LeaderboardCache {
             this.putIfUseful(type.cacheKey(), ServerLeaderboards.load(type));
             count++;
          } catch (Exception exception) {
-            Bukkit.getLogger().warning(
-               "[Leaderboards] Server board " + type.name() + " refresh failed: " + exception.getMessage()
-            );
+            if (!this.closed) {
+               Bukkit.getLogger().warning(
+                  "[Leaderboards] Server board " + type.name() + " refresh failed: " + exception.getMessage()
+               );
+            }
          }
       }
       return count;
