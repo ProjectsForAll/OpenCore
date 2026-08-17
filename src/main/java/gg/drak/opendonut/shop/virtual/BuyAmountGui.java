@@ -1,7 +1,6 @@
 package gg.drak.opendonut.shop.virtual;
 
 import gg.drak.opendonut.gui.AbstractInventoryGui;
-import gg.drak.opendonut.gui.CornerColor;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
 import java.util.List;
@@ -20,13 +19,21 @@ public final class BuyAmountGui extends AbstractInventoryGui {
 
    private final VirtualShop shop;
    private final String productKey;
+   private final int page;
    private int amount;
 
    public BuyAmountGui(Player player, VirtualShop shop, VirtualProduct product) {
+      this(player, shop, product, product.page());
+   }
+
+   public BuyAmountGui(Player player, VirtualShop shop, VirtualProduct product, int page) {
       super(GuiConfig.builder(player).cornerColorFromTitle(shop.name()).build());
       this.shop = shop;
       this.productKey = product.key();
-      this.amount = Math.max(1, product.amount());
+      this.page = Math.max(1, page);
+      // A product's amount is the quantity in one purchase, not the initial
+      // number of purchases selected in this screen.
+      this.amount = 1;
       ItemStack[] contents = this.beginShell(GuiLayout.SIZE_SMALL, "&0Buy " + product.key());
       this.inventory.setContents(contents);
       this.render();
@@ -85,5 +92,9 @@ public final class BuyAmountGui extends AbstractInventoryGui {
 
    public int getAmount() {
       return this.amount;
+   }
+
+   public int getPage() {
+      return this.page;
    }
 }

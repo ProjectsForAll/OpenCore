@@ -210,6 +210,7 @@ public final class VirtualShopMenu extends AbstractInventoryGui {
 
    private static String formatLive(VirtualProduct product, boolean buy) {
       ShopRuntimeState.ProductState state = VirtualShopRegistry.get().state().product(product.uuid());
+      ShopTransactionService.refreshProductState(product, state);
       double value = buy ? product.pricing().currentBuy(state) : product.pricing().currentSell(state);
       if ((buy && !product.pricing().canBuy()) || (!buy && !product.pricing().canSell())) {
          return "N/A";

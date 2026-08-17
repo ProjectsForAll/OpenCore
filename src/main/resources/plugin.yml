@@ -82,8 +82,8 @@ commands:
     description: Opens the Media Rank information GUI
     usage: /media
   spawn:
-    description: Opens the spawns menu
-    usage: /spawn
+    description: Teleports to a spawn or opens the spawns menu
+    usage: /spawn [spawn-id]
   warp:
     description: Warp to preset locations
     usage: /warp <destination>

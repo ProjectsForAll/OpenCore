@@ -86,7 +86,9 @@ public final class VirtualShopStore {
    }
 
    public static List<String> listShopFiles() {
-      File[] files = getShopFolder().listFiles((dir, name) -> name.endsWith(".yml"));
+      File[] files = getShopFolder().listFiles(
+         (dir, name) -> name.endsWith(".yml") && !name.endsWith(".invalid.yml")
+      );
       if (files == null) {
          return Collections.emptyList();
       }
@@ -483,10 +485,20 @@ public final class VirtualShopStore {
          product.pricing().setType(PriceType.from(price.getString("type", "flat")));
          product.pricing().setBuy(price.getDouble("buy", ProductPricing.DISABLED));
          product.pricing().setSell(price.getDouble("sell", ProductPricing.DISABLED));
-         product.pricing().setBuyMin(price.getDouble("buy-min", price.getDouble("BUY.Min", 0.0D)));
-         product.pricing().setBuyMax(price.getDouble("buy-max", price.getDouble("BUY.Max", 0.0D)));
-         product.pricing().setSellMin(price.getDouble("sell-min", 0.0D));
-         product.pricing().setSellMax(price.getDouble("sell-max", 0.0D));
+         double buyMin = price.getDouble("buy-min", price.getDouble("BUY.Min", ProductPricing.DISABLED));
+         double sellMin = price.getDouble("sell-min", price.getDouble("SELL.Min", ProductPricing.DISABLED));
+         if (buyMin < 0.0D && product.pricing().buy() >= 0.0D) {
+            buyMin = product.pricing().buy();
+         }
+         if (sellMin < 0.0D && product.pricing().sell() >= 0.0D) {
+            sellMin = product.pricing().sell();
+         }
+         double buyMax = price.getDouble("buy-max", price.getDouble("BUY.Max", buyMin));
+         double sellMax = price.getDouble("sell-max", price.getDouble("SELL.Max", sellMin));
+         product.pricing().setBuyMin(buyMin);
+         product.pricing().setBuyMax(buyMax);
+         product.pricing().setSellMin(sellMin);
+         product.pricing().setSellMax(sellMax);
          product.pricing().setFloatRefresh(RefreshType.from(price.getString("refresh.type")));
          product.pricing().setFloatIntervalSeconds(price.getInt("refresh.interval-seconds", 3600));
          product.pricing().setRoundDecimals(price.getBoolean("round-decimals", false));
@@ -502,6 +514,28 @@ public final class VirtualShopStore {
          product.pricing().setPlayersOffsetPercent(price.getDouble("players-offset", 0.0D));
          product.pricing().setPlayersMinOffset(price.getDouble("players-min-offset", 0.0D));
          product.pricing().setPlayersMaxOffset(price.getDouble("players-max-offset", 50.0D));
+         if (product.pricing().type() == PriceType.FLOAT) {
+            if (!product.pricing().canBuy() && buyMin >= 0.0D) {
+               product.pricing().setBuy(buyMin);
+            }
+            if (!product.pricing().canSell() && sellMin >= 0.0D) {
+               product.pricing().setSell(sellMin);
+            }
+         } else if (product.pricing().type() == PriceType.DYNAMIC) {
+            if (!product.pricing().canBuy() && product.pricing().buyStart() >= 0.0D) {
+               product.pricing().setBuy(product.pricing().buyStart());
+            }
+            if (!product.pricing().canSell() && product.pricing().sellStart() >= 0.0D) {
+               product.pricing().setSell(product.pricing().sellStart());
+            }
+         } else if (product.pricing().type() == PriceType.PLAYERS) {
+            if (!product.pricing().canBuy() && product.pricing().playersStart() >= 0.0D) {
+               product.pricing().setBuy(product.pricing().playersStart());
+            }
+            if (!product.pricing().canSell() && product.pricing().playersStart() >= 0.0D) {
+               product.pricing().setSell(product.pricing().playersStart());
+            }
+         }
          ConfigurationSection days = price.getConfigurationSection("refresh.fixed");
          if (days != null) {
             for (String day : days.getKeys(false)) {

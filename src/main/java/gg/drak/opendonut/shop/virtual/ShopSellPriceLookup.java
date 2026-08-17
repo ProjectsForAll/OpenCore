@@ -3,8 +3,6 @@ package gg.drak.opendonut.shop.virtual;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.shop.virtual.ShopEnums.ProductType;
 import gg.drak.opendonut.shop.virtual.ShopEnums.ShopCurrency;
-import java.util.Map;
-import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -30,7 +28,6 @@ public final class ShopSellPriceLookup {
       }
 
       VirtualShopRegistry registry = VirtualShopRegistry.get();
-      Map<UUID, ShopRuntimeState.ProductState> productStates = registry.state().products();
       Double materialPrice = null;
       Material type = stack.getType();
 
@@ -42,7 +39,9 @@ public final class ShopSellPriceLookup {
             if (!ShopTransactionService.matches(product, stack)) {
                continue;
             }
-            double unit = product.pricing().currentSell(productStates.get(product.uuid()));
+            ShopRuntimeState.ProductState state = registry.state().product(product.uuid());
+            ShopTransactionService.refreshProductState(product, state);
+            double unit = product.pricing().currentSell(state);
             if (unit < 0.0D) {
                continue;
             }

@@ -5,7 +5,6 @@ import gg.drak.opendonut.shop.virtual.ShopEnums.ProductType;
 import gg.drak.opendonut.shop.virtual.ShopEnums.ShopCurrency;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import net.milkbowl.vault.economy.Economy;
@@ -55,6 +54,11 @@ public final class ShopTransactionService {
          player.sendMessage(LegacyColors.color("#FF5555This product cannot be bought."));
          return false;
       }
+      if (product.type() == ProductType.COMMAND
+         && product.commands().stream().noneMatch(command -> command != null && !command.isBlank())) {
+         player.sendMessage(LegacyColors.color("#FF5555This product is not configured correctly."));
+         return false;
+      }
       ShopRuntimeState state = VirtualShopRegistry.get().state();
       refreshProductState(product, state.product(product.uuid()));
       ShopRuntimeState.PlayerLimitState limits = refreshPlayerLimits(player.getUniqueId(), product, state);
@@ -69,6 +73,15 @@ public final class ShopTransactionService {
       }
       double unit = product.pricing().currentBuy(productState);
       double total = unit * amount;
+      ItemStack give = null;
+      if (product.type() != ProductType.COMMAND) {
+         give = product.createGiveItem();
+         long itemCount = (long) product.amount() * amount;
+         if (itemCount <= 0L || !canFitAmount(player.getInventory(), give, itemCount)) {
+            player.sendMessage(LegacyColors.color("#FF5555Not enough inventory space."));
+            return false;
+         }
+      }
       if (!withdraw(player, product.currency(), total)) {
          return false;
       }
@@ -77,9 +90,7 @@ public final class ShopTransactionService {
             runCommands(player, product, 1);
          }
       } else {
-         ItemStack give = product.createGiveItem();
-         give.setAmount(Math.max(1, product.amount()));
-         if (!giveItems(player, give, amount)) {
+         if (!giveItemAmount(player, give, (long) product.amount() * amount)) {
             deposit(player, product.currency(), total);
             player.sendMessage(LegacyColors.color("#FF5555Not enough inventory space."));
             return false;
@@ -125,13 +136,21 @@ public final class ShopTransactionService {
          player.sendMessage(LegacyColors.color("#FF5555You have nothing to sell."));
          return 0;
       }
+      double unit = product.pricing().currentSell(productState);
+      double total = unit * amount;
       if (!removeMatching(player, product, amount)) {
          player.sendMessage(LegacyColors.color("#FF5555Could not remove items."));
          return 0;
       }
-      double unit = product.pricing().currentSell(productState);
-      double total = unit * amount;
-      deposit(player, product.currency(), total);
+      if (!deposit(player, product.currency(), total)) {
+         // A failed payout must not destroy the player's items. Restore the
+         // removed quantity as individual items so bundle-sized products work.
+         ItemStack restore = product.createGiveItem();
+         restore.setAmount(1);
+         giveItemAmount(player, restore, amount);
+         player.sendMessage(LegacyColors.color("#FF5555Could not pay for those items."));
+         return 0;
+      }
       if (product.stock().enabled()) {
          productState.setStock(productState.stock() + amount);
       }
@@ -150,8 +169,14 @@ public final class ShopTransactionService {
       int sold = 0;
       for (VirtualProduct product : shop.normalProducts()) {
          if (product.pricing().canSell() && product.type() == ProductType.ITEM) {
-            sold += sell(player, shop, product, Integer.MAX_VALUE);
+            int matching = countMatching(player, product);
+            if (matching > 0) {
+               sold += sell(player, shop, product, matching);
+            }
          }
+      }
+      if (sold == 0) {
+         player.sendMessage(LegacyColors.color("#FF5555You have nothing to sell."));
       }
       return sold;
    }
@@ -294,22 +319,30 @@ public final class ShopTransactionService {
          player.sendMessage(LegacyColors.color("#FF5555You don't have enough money."));
          return false;
       }
-      economy.withdrawPlayer(player, amount);
+      if (!economy.withdrawPlayer(player, amount).transactionSuccess()) {
+         player.sendMessage(LegacyColors.color("#FF5555The payment could not be processed."));
+         return false;
+      }
       return true;
    }
 
-   private static void deposit(Player player, ShopCurrency currency, double amount) {
+   private static boolean deposit(Player player, ShopCurrency currency, double amount) {
       if (amount <= 0.0D) {
-         return;
+         return true;
       }
       if (currency == ShopCurrency.SHARDS) {
-         KoOKKoOoOK.getInstance().addShards(player, (int) Math.floor(amount));
-         return;
+         int shards = (int) Math.floor(amount);
+         if (shards <= 0) {
+            return false;
+         }
+         KoOKKoOoOK.getInstance().addShards(player, shards);
+         return true;
       }
       Economy economy = DonutSMPCore.getInstance().getEconomy();
-      if (economy != null) {
-         economy.depositPlayer(player, amount);
+      if (economy == null) {
+         return false;
       }
+      return economy.depositPlayer(player, amount).transactionSuccess();
    }
 
    private static void runCommands(Player player, VirtualProduct product, int amount) {
@@ -325,20 +358,53 @@ public final class ShopTransactionService {
       }
    }
 
-   private static boolean giveItems(Player player, ItemStack template, int stacks) {
-      HashMap<Integer, ItemStack> leftover = new HashMap<>();
-      for (int i = 0; i < stacks; i++) {
-         leftover.putAll(player.getInventory().addItem(template.clone()));
+   private static boolean giveItemAmount(Player player, ItemStack template, long amount) {
+      if (template == null || template.getType().isAir()) {
+         return false;
+      }
+      if (amount <= 0L) {
+         return true;
+      }
+      if (!canFitAmount(player.getInventory(), template, amount)) {
+         return false;
+      }
+      int maxStack = Math.max(1, template.getMaxStackSize());
+      long remaining = amount;
+      while (remaining > 0L) {
+         ItemStack stack = template.clone();
+         int stackAmount = (int) Math.min(maxStack, remaining);
+         stack.setAmount(stackAmount);
+         HashMap<Integer, ItemStack> leftover = new HashMap<>(player.getInventory().addItem(stack));
          if (!leftover.isEmpty()) {
             return false;
          }
+         remaining -= stackAmount;
       }
       return true;
    }
 
+   private static boolean canFitAmount(PlayerInventory inventory, ItemStack template, long required) {
+      if (template == null || template.getType().isAir() || required <= 0L) {
+         return false;
+      }
+      long capacity = 0L;
+      int templateMax = Math.max(1, template.getMaxStackSize());
+      for (ItemStack item : inventory.getStorageContents()) {
+         if (item == null || item.getType().isAir()) {
+            capacity += templateMax;
+         } else if (item.isSimilar(template)) {
+            capacity += Math.max(0, Math.min(templateMax, item.getMaxStackSize()) - item.getAmount());
+         }
+         if (capacity >= required) {
+            return true;
+         }
+      }
+      return capacity >= required;
+   }
+
    public static int countMatching(Player player, VirtualProduct product) {
       int count = 0;
-      for (ItemStack item : player.getInventory().getContents()) {
+      for (ItemStack item : player.getInventory().getStorageContents()) {
          if (matches(product, item)) {
             count += item.getAmount();
          }
@@ -362,7 +428,7 @@ public final class ShopTransactionService {
    private static boolean removeMatching(Player player, VirtualProduct product, int amount) {
       int remaining = amount;
       PlayerInventory inventory = player.getInventory();
-      ItemStack[] contents = inventory.getContents();
+      ItemStack[] contents = inventory.getStorageContents();
       for (int i = 0; i < contents.length && remaining > 0; i++) {
          ItemStack item = contents[i];
          if (!matches(product, item)) {

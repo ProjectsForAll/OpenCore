@@ -35,7 +35,7 @@ Commands most players use day-to-day. Permissions listed are the primary gate; m
 | `/tpaccept` | `/tpaccept [player]` | Accept request |
 | `/tpauto` | `/tpauto` | Auto-accept toggle |
 | `/tpacancel` | `/tpacancel [player]` | Cancel outgoing |
-| `/spawn` | `/spawn` | Spawn menu |
+| `/spawn [spawn-id]` | `/spawn [spawn-id]` | Teleport to a spawn, or open the spawn menu without an ID |
 | `/warp` | `/warp <destination>` | Preset warps |
 | `/back` | `/back` | Previous location (`donutback.use.back`) |
 | `/dback` | `/dback` | Death location (`donutback.use.death`) |

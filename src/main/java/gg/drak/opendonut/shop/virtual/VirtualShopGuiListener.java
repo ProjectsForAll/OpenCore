@@ -42,7 +42,7 @@ public final class VirtualShopGuiListener implements Listener {
          }
          int slot = event.getRawSlot();
          if (slot == BuyAmountGui.SLOT_CANCEL) {
-            VirtualShopMenu.open(player, buy.getShop(), 1, VirtualShopMenu.ViewMode.NORMAL, null);
+            VirtualShopMenu.open(player, buy.getShop(), buy.getPage(), VirtualShopMenu.ViewMode.NORMAL, null);
             return;
          }
          if (slot == BuyAmountGui.SLOT_MINUS_1) {
@@ -66,7 +66,7 @@ public final class VirtualShopGuiListener implements Listener {
             if (product != null) {
                ShopTransactionService.buy(player, buy.getShop(), product, buy.getAmount());
             }
-            VirtualShopMenu.open(player, buy.getShop(), 1, VirtualShopMenu.ViewMode.NORMAL, null);
+            VirtualShopMenu.open(player, buy.getShop(), buy.getPage(), VirtualShopMenu.ViewMode.NORMAL, null);
          }
          return;
       }
@@ -154,16 +154,23 @@ public final class VirtualShopGuiListener implements Listener {
          if (product == null) {
             return;
          }
-         if (event.isRightClick() && menu.getShop().selling()) {
+         if (event.isRightClick()) {
+            if (!menu.getShop().selling() || !product.pricing().canSell()) {
+               player.sendMessage(LegacyColors.color("#FF5555This product cannot be sold."));
+               return;
+            }
             ShopTransactionService.sell(player, menu.getShop(), product, ShopTransactionService.countMatching(player, product));
             VirtualShopMenu.open(player, menu.getShop(), menu.getPage(), menu.getViewMode(), null);
+            return;
+         }
+         if (!event.isLeftClick()) {
             return;
          }
          if (!product.pricing().canBuy()) {
             player.sendMessage(LegacyColors.color("#FF5555This product cannot be bought."));
             return;
          }
-         new BuyAmountGui(player, menu.getShop(), product).open();
+         new BuyAmountGui(player, menu.getShop(), product, menu.getPage()).open();
          return;
       }
       if (event.getClickedInventory() instanceof PlayerInventory && (event.getClick() == ClickType.SHIFT_LEFT || event.getClick() == ClickType.SHIFT_RIGHT)) {

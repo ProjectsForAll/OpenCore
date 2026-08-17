@@ -65,7 +65,7 @@ spawns:
 
 | Command | Permission |
 |---------|------------|
-| `/spawn` | players |
+| `/spawn [spawn-id]` | players — omit the ID to open the spawn menu |
 | `/setspawn` | `donutcore.admin` |
 | `/donutcorewand` | `donutcore.admin` |
 
