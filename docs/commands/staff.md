@@ -41,8 +41,8 @@ Targeting other players often also needs `donutsmpcore.staff.others`.
 
 | Command | Permission | Notes |
 |---------|------------|-------|
-| `/tp` | `donutsmpcore.staff.tp` | Teleport to player |
-| `/tphere` | `donutsmpcore.staff.tphere` | Pull player |
+| `/tp` | `donutsmpcore.staff.tp` | Teleport to player (offline uses last logout location) |
+| `/tphere` | `donutsmpcore.staff.tphere` | Pull player (offline applies on next join) |
 | `/tppos` | `donutsmpcore.staff.tppos` | Coordinates |
 | `/tpo` `/tpohere` `/tpopos` | same as tp/tphere/tppos | Force variants |
 | `/jump` | `donutsmpcore.staff.jump` | Top of looked block |

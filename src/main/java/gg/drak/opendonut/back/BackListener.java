@@ -7,6 +7,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
@@ -38,8 +39,19 @@ public final class BackListener implements Listener {
       BackLocationManager.getInstance().setPreviousLocation(event.getPlayer().getUniqueId(), from);
    }
 
-   @EventHandler
+   @EventHandler(priority = EventPriority.MONITOR)
+   public void onJoin(PlayerJoinEvent event) {
+      UUID playerId = event.getPlayer().getUniqueId();
+      BackLocationManager manager = BackLocationManager.getInstance();
+      manager.markIgnoreNextTeleport(playerId);
+      manager.hydrate(playerId);
+   }
+
+   @EventHandler(priority = EventPriority.MONITOR)
    public void onQuit(PlayerQuitEvent event) {
-      BackLocationManager.getInstance().clearPlayer(event.getPlayer().getUniqueId());
+      Player player = event.getPlayer();
+      BackLocationManager manager = BackLocationManager.getInstance();
+      manager.setLogoutLocation(player.getUniqueId(), player.getLocation());
+      manager.rememberSession(player.getUniqueId());
    }
 }

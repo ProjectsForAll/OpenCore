@@ -82,6 +82,8 @@ spawns:
 
 Both are allowed during combat by default (`combat.allowed-commands`).
 
+Logout, `/back`, and `/dback` locations are saved to the database. They survive reconnects, and staff `/tp` to an offline player uses the last logout location (or an admin-updated pending location from `/tphere` / `/tppos`).
+
 ## Double jump
 
 ```yaml

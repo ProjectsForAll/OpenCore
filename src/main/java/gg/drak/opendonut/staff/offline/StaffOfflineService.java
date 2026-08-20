@@ -1,5 +1,7 @@
 package gg.drak.opendonut.staff.offline;
 
+import gg.drak.opendonut.back.BackLocationManager;
+import gg.drak.opendonut.back.PlayerLocationRepository;
 import gg.drak.opendonut.staff.GodCommand;
 import gg.drak.opendonut.staff.StaffSupport;
 import gg.drak.opendonut.staff.StaffTarget;
@@ -133,17 +135,40 @@ public final class StaffOfflineService {
       if (target.isOnline()) {
          return target.player().map(Player::getLocation);
       }
+
+      Optional<Location> pending = toLocation(repository.loadPendingTeleport(target.uuid()));
+      if (pending.isPresent()) {
+         return pending;
+      }
+
+      Location saved = BackLocationManager.getInstance().resolveOfflineLocation(target.uuid());
+      if (saved != null && saved.getWorld() != null) {
+         return Optional.of(saved);
+      }
+
       return OfflinePlayerDataService.getLastLocation(target.uuid(), target.name());
    }
 
    public boolean teleportOffline(StaffTarget target, Location location) {
+      if (location == null || location.getWorld() == null) {
+         return false;
+      }
       if (target.isOnline()) {
          StaffSupport.teleport(target.player().orElseThrow(), location);
          return true;
       }
-      if (OfflinePlayerDataService.setLastLocation(target.uuid(), target.name(), location)) {
-         return true;
+
+      BackLocationManager locations = BackLocationManager.getInstance();
+      Location previous = locations.getLogoutLocation(target.uuid());
+      if (previous == null) {
+         previous = OfflinePlayerDataService.getLastLocation(target.uuid(), target.name()).orElse(null);
       }
+      if (previous != null && previous.getWorld() != null) {
+         locations.setPreviousLocation(target.uuid(), previous);
+         locations.repository().save(target.uuid(), PlayerLocationRepository.Kind.BACK, previous);
+      }
+      locations.setLogoutLocation(target.uuid(), location);
+
       repository.savePendingTeleport(target.uuid(), new StaffOfflineStateRepository.PendingTeleport(
          location.getWorld().getName(),
          location.getX(),
@@ -152,6 +177,7 @@ public final class StaffOfflineService {
          location.getYaw(),
          location.getPitch()
       ));
+      OfflinePlayerDataService.setLastLocation(target.uuid(), target.name(), location);
       return true;
    }
 
@@ -196,14 +222,34 @@ public final class StaffOfflineService {
 
       StaffOfflineStateRepository.PendingTeleport pending = repository.loadPendingTeleport(uuid);
       if (pending.isPresent()) {
+         BackLocationManager.getInstance().markIgnoreNextTeleport(uuid);
          WorldLookup.applyPendingTeleport(player, pending);
          repository.clearPendingTeleport(uuid);
       }
    }
 
+   public Optional<Location> pendingTeleportLocation(UUID uuid) {
+      return toLocation(repository.loadPendingTeleport(uuid));
+   }
+
+   private static Optional<Location> toLocation(StaffOfflineStateRepository.PendingTeleport pending) {
+      if (pending == null || !pending.isPresent()) {
+         return Optional.empty();
+      }
+      Location location = WorldLookup.toLocation(pending);
+      return location.getWorld() == null ? Optional.empty() : Optional.of(location);
+   }
+
    private static final class WorldLookup {
       private static void applyPendingTeleport(Player player, StaffOfflineStateRepository.PendingTeleport pending) {
-         Location location = new Location(
+         Location location = toLocation(pending);
+         if (location.getWorld() != null) {
+            StaffSupport.teleport(player, location);
+         }
+      }
+
+      private static Location toLocation(StaffOfflineStateRepository.PendingTeleport pending) {
+         return new Location(
             Bukkit.getWorld(pending.world()),
             pending.x(),
             pending.y(),
@@ -211,9 +257,6 @@ public final class StaffOfflineService {
             pending.yaw(),
             pending.pitch()
          );
-         if (location.getWorld() != null) {
-            StaffSupport.teleport(player, location);
-         }
       }
    }
 }

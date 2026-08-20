@@ -6,7 +6,9 @@ Readable implementation lives under `gg.drak.opendonut.staff` with offline-playe
 
 Healing & movement: `/heal`, `/feed`, `/extinguish`, `/air`, `/fly`, `/flyspeed`, `/god`, `/jump`  
 Gamemode: `/gmc`, `/gma`, `/gms`, `/gmsp`  
-Teleport: `/tp`, `/tphere`, `/tppos`, `/tpo*`  
+Teleport: `/tp`, `/tphere`, `/tppos`, `/tpo*`
+
+`/tp` to an offline player uses their last logout location. `/tphere` and `/tppos` on an offline player store a pending location that is applied when they next join.  
 Inventory: `/invsee`, `/i`, `/hat`, `/head`  
 Moderation: `/freeze`, `/offend`, `/unban`, `/wipe`, `/kill`  
 Utility: `/broadcast`, `/findplayer`, `/clearlag`, `/spawnstash`

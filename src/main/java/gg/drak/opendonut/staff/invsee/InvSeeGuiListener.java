@@ -4,10 +4,13 @@ import gg.drak.opendonut.staff.StaffSupport;
 import gg.drak.opendonut.staff.StaffTarget;
 import gg.drak.opendonut.staff.offline.OfflinePlayerDataService;
 import gg.drak.opendonut.staff.offline.StaffInventorySyncService;
+import gg.drak.opendonut.staff.offline.StaffOfflineService;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -259,14 +262,23 @@ public final class InvSeeGuiListener implements Listener {
          return;
       }
       if (slot == InvSeeSession.SLOT_MAP && viewer.hasPermission(LOCATION_PERMISSION)) {
-         if (session.onlineTarget() == null || session.onlineTarget().getLocation().getWorld() == null) {
-            OfflinePlayerDataService.getLastLocation(session.targetUuid(), session.targetName()).ifPresent(location -> {
-               StaffSupport.teleport(viewer, location);
-               viewer.sendMessage(LegacyColors.color("#00FC88Teleported to #38C1FC" + session.targetName() + "#00FC88."));
-            });
+         Location destination;
+         if (session.onlineTarget() != null && session.onlineTarget().getLocation().getWorld() != null) {
+            destination = session.onlineTarget().getLocation();
+         } else {
+            StaffOfflineService offlineService = StaffOfflineService.getInstance();
+            destination = offlineService == null
+               ? OfflinePlayerDataService.getLastLocation(session.targetUuid(), session.targetName()).orElse(null)
+               : offlineService.resolveLocation(new StaffTarget(
+                  Bukkit.getOfflinePlayer(session.targetUuid()),
+                  null
+               )).orElse(null);
+         }
+         if (destination == null || destination.getWorld() == null) {
+            viewer.sendMessage(LegacyColors.color("#FF5555Could not resolve that player's location."));
             return;
          }
-         StaffSupport.teleport(viewer, session.onlineTarget().getLocation());
+         StaffSupport.teleport(viewer, destination);
          viewer.sendMessage(LegacyColors.color("#00FC88Teleported to #38C1FC" + session.targetName() + "#00FC88."));
       }
    }
