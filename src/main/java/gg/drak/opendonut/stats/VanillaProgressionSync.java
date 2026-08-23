@@ -110,10 +110,18 @@ public final class VanillaProgressionSync {
          : uuid.toString();
 
       Map<ProgressionStatType, Double> values = compute(player);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.getOrCreate(uuid, name);
       int updated = 0;
-      for (Map.Entry<ProgressionStatType, Double> entry : values.entrySet()) {
-         service.dbSetStat(uuid, name, entry.getKey(), entry.getValue());
-         updated++;
+      if (container != null) {
+         container.setName(name);
+         container.applyProgression(values, true);
+         updated = values.size();
+      } else {
+         for (Map.Entry<ProgressionStatType, Double> entry : values.entrySet()) {
+            service.dbSetStat(uuid, name, entry.getKey(), entry.getValue());
+            updated++;
+         }
       }
       service.forcePersist(uuid);
       long stars = PlayerStatsMiddleware.get().getStars(uuid);

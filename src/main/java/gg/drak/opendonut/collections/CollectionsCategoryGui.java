@@ -3,6 +3,9 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.gui.AbstractInventoryGui;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsGuiRefresh;
+import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,12 +28,20 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
       this.category = category;
       this.targetUuid = targetUuid;
       this.targetName = targetName;
-      this.populate();
    }
 
    public void open() {
-      this.populate();
-      this.player.openInventory(this.inventory);
+      StatsGuiRefresh.open(
+         this.player,
+         this.targetUuid,
+         this.targetName,
+         this,
+         () -> {
+            this.populate();
+            this.player.openInventory(this.inventory);
+         },
+         this::populate
+      );
    }
 
    public CollectionCategory getCategory() {
@@ -56,7 +67,7 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
    private void populate() {
       this.slotCollections.clear();
       String title = this.category.accentColor() + "&l" + this.category.displayName() + " Collections";
-      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, title);
+      ItemStack[] contents = this.beginOrReuseShell(GuiLayout.SIZE_LARGE, title);
       ItemStack filler = GuiItems.filler(Material.GRAY_STAINED_GLASS_PANE);
 
       for (int slot = 0; slot < contents.length; slot++) {
@@ -66,13 +77,16 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
       }
 
       CollectionsService service = CollectionsService.getInstance();
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer stats = registry == null ? null : registry.getOrCreate(this.targetUuid, this.targetName);
+      boolean ready = stats != null && stats.isHydrated();
       List<CollectionDefinition> definitions = service.getConfig().getDefinitions(this.category);
       int[] contentSlots = GuiLayout.listContentSlots(GuiLayout.SIZE_LARGE);
 
       for (int i = 0; i < definitions.size() && i < contentSlots.length; i++) {
          CollectionDefinition definition = definitions.get(i);
          int slot = contentSlots[i];
-         long amount = service.getAmount(this.targetUuid, definition);
+         long amount = ready ? service.getAmount(this.targetUuid, definition) : 0L;
          int tier = definition.getTier(amount);
          int totalTiers = definition.tiers().length;
          long next = definition.getNextThreshold(amount);
@@ -84,22 +98,26 @@ public final class CollectionsCategoryGui extends AbstractInventoryGui {
             String tierLabel = tier > 0 ? " " + CollectionsFormat.toRoman(tier) : "";
             meta.setDisplayName(LegacyColors.color("#FFFFFF" + definition.displayName() + tierLabel));
             List<String> lore = new ArrayList<>();
-            lore.add(LegacyColors.color("#AAAAAACollected: #FFFFFF" + CollectionsFormat.formatAmount(amount)));
-            lore.add(LegacyColors.color(
-               "#AAAAAATier: #FFFFFF" + tier + "/" + totalTiers
-                  + " #AAAAAA(" + CollectionsFormat.formatPercent(tier, totalTiers) + "%)"
-            ));
-            if (maxed) {
-               lore.add(LegacyColors.color("#00FC88MAXED OUT"));
+            if (!ready) {
+               lore.add(LegacyColors.color("#AAAAAALoading..."));
             } else {
-               lore.add(LegacyColors.color("#AAAAAANext tier at: #FFFFFF" + CollectionsFormat.formatAmount(next)));
-            }
-            if (this.targetUuid.equals(this.player.getUniqueId()) && service.getConfig().tierRewardsEnabled()) {
-               int waiting = service.countUnclaimedForCollection(this.targetUuid, definition);
-               if (waiting > 0) {
-                  lore.add(LegacyColors.color(
-                     "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " ready to claim!"
-                  ));
+               lore.add(LegacyColors.color("#AAAAAACollected: #FFFFFF" + CollectionsFormat.formatAmount(amount)));
+               lore.add(LegacyColors.color(
+                  "#AAAAAATier: #FFFFFF" + tier + "/" + totalTiers
+                     + " #AAAAAA(" + CollectionsFormat.formatPercent(tier, totalTiers) + "%)"
+               ));
+               if (maxed) {
+                  lore.add(LegacyColors.color("#00FC88MAXED OUT"));
+               } else {
+                  lore.add(LegacyColors.color("#AAAAAANext tier at: #FFFFFF" + CollectionsFormat.formatAmount(next)));
+               }
+               if (this.targetUuid.equals(this.player.getUniqueId()) && service.getConfig().tierRewardsEnabled()) {
+                  int waiting = service.countUnclaimedForCollection(this.targetUuid, definition);
+                  if (waiting > 0) {
+                     lore.add(LegacyColors.color(
+                        "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " ready to claim!"
+                     ));
+                  }
                }
             }
             lore.add("");

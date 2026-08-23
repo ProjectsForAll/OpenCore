@@ -817,6 +817,7 @@ public final class DonutSMPCore extends BetterPlugin {
                         this.inventoryBackupService.reload();
                      }
 
+                     gg.drak.opendonut.stats.StatsRegistry.start(this);
                      ProgressionBootstrap.register(this);
                      CollectionsBootstrap.register(this);
                      gg.drak.opendonut.leaderboards.gui.LeaderboardCache.start(this);
@@ -1685,6 +1686,7 @@ public final class DonutSMPCore extends BetterPlugin {
       DonutDbCommand donutDbCommand = new DonutDbCommand();
       CommandSupport.bind(this, "donutdb", donutDbCommand, donutDbCommand);
       ClaimsBootstrap.register(this);
+      gg.drak.opendonut.stats.StatsRegistry.start(this);
       ProgressionBootstrap.register(this);
       CollectionsBootstrap.register(this);
       RecipesBootstrap.register(this);
@@ -1953,6 +1955,10 @@ public final class DonutSMPCore extends BetterPlugin {
    @Override
    public void onBaseDisable() {
       try {
+         gg.drak.opendonut.stats.StatsRegistry registry = gg.drak.opendonut.stats.StatsRegistry.get();
+         if (registry != null) {
+            registry.saveDirty();
+         }
          ProgressionService progression = ProgressionService.getInstance();
          if (progression != null) {
             progression.saveDirtyPlayers();
@@ -1972,6 +1978,7 @@ public final class DonutSMPCore extends BetterPlugin {
 
       // Stop leaderboard refreshes before closing the database. Their own
       // executor is separate from Bukkit's task scheduler.
+      gg.drak.opendonut.stats.StatsRegistry.resetForPluginReload();
       gg.drak.opendonut.leaderboards.gui.LeaderboardCache.resetForPluginReload();
 
       // PlugMan may re-enable the same plugin instance. Clear lifecycle guards

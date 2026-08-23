@@ -59,9 +59,10 @@ public final class LeaderboardOpen {
             new AsyncHeadLeaderboardGui(viewer, titleRaw, scoreNoun, cached, 0, backAction).open();
             opened.set(true);
          });
-      } else {
-         viewer.sendMessage(LegacyColors.color("#AAAAAALoading leaderboard..."));
+         return;
       }
+
+      viewer.sendMessage(LegacyColors.color("#AAAAAALoading leaderboard..."));
 
       LeaderboardCache.loadAsync(() -> {
          List<LeaderboardEntry> entries;

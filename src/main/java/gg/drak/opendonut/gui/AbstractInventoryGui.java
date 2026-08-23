@@ -35,6 +35,15 @@ public abstract class AbstractInventoryGui implements InventoryHolder {
       return GuiLayout.createShell(size, this.cornerColor);
    }
 
+   /** Rebuilds shell contents without replacing the already-open inventory. */
+   protected ItemStack[] beginOrReuseShell(int size, String title) {
+      if (this.inventory != null && this.inventory.getSize() == size) {
+         this.slotKeys.clear();
+         return GuiLayout.createShell(size, this.cornerColor);
+      }
+      return this.beginShell(size, title);
+   }
+
    protected ItemStack[] beginShell(int size, String title, CornerColor cornerColor) {
       this.slotKeys.clear();
       this.inventory = Bukkit.createInventory(this, size, LegacyColors.color(title));

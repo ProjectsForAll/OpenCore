@@ -3,6 +3,9 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.gui.AbstractInventoryGui;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsGuiRefresh;
+import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,12 +35,20 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
       super(GuiConfig.builder(viewer).cornerColorFromTitle(TITLE_RAW).build());
       this.targetUuid = targetUuid;
       this.targetName = targetName;
-      this.populate();
    }
 
    public void open() {
-      this.populate();
-      this.player.openInventory(this.inventory);
+      StatsGuiRefresh.open(
+         this.player,
+         this.targetUuid,
+         this.targetName,
+         this,
+         () -> {
+            this.populate();
+            this.player.openInventory(this.inventory);
+         },
+         this::populate
+      );
    }
 
    public UUID getTargetUuid() {
@@ -58,7 +69,7 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
    }
 
    private void populate() {
-      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, TITLE_RAW);
+      ItemStack[] contents = this.beginOrReuseShell(GuiLayout.SIZE_LARGE, TITLE_RAW);
       ItemStack filler = GuiItems.filler(Material.GRAY_STAINED_GLASS_PANE);
 
       for (int slot = 0; slot < contents.length; slot++) {
@@ -68,7 +79,10 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
       }
 
       CollectionsService service = CollectionsService.getInstance();
-      CollectionsService.Progress overall = service.getProgress(this.targetUuid);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer stats = registry == null ? null : registry.getOrCreate(this.targetUuid, this.targetName);
+      boolean ready = stats != null && stats.isHydrated();
+      CollectionsService.Progress overall = ready ? service.getProgress(this.targetUuid) : null;
 
       ItemStack summary = new ItemStack(Material.BOOK);
       ItemMeta summaryMeta = summary.getItemMeta();
@@ -79,21 +93,25 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
             lore.add(LegacyColors.color("#AAAAAAViewing: #FFFFFF" + this.targetName));
             lore.add("");
          }
-         lore.add(LegacyColors.color("#AAAAAATier Progress: #00FC88" + overall.tierPercent() + "%"));
-         lore.add(LegacyColors.color(
-            "#AAAAAATiers: #00FC88" + overall.completedTiers()
-               + "#AAAAAA/#FFFFFF" + overall.totalTiers()
-         ));
-         lore.add(LegacyColors.color(
-            "#AAAAAAMaxed: #00FC88" + overall.maxedCollections()
-               + "#AAAAAA/#FFFFFF" + overall.totalCollections()
-         ));
-         if (this.targetUuid.equals(this.player.getUniqueId()) && service.getConfig().tierRewardsEnabled()) {
-            int waiting = service.countUnclaimedRewards(this.targetUuid);
-            if (waiting > 0) {
-               lore.add(LegacyColors.color(
-                  "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " waiting to claim!"
-               ));
+         if (!ready || overall == null) {
+            lore.add(LegacyColors.color("#AAAAAALoading..."));
+         } else {
+            lore.add(LegacyColors.color("#AAAAAATier Progress: #00FC88" + overall.tierPercent() + "%"));
+            lore.add(LegacyColors.color(
+               "#AAAAAATiers: #00FC88" + overall.completedTiers()
+                  + "#AAAAAA/#FFFFFF" + overall.totalTiers()
+            ));
+            lore.add(LegacyColors.color(
+               "#AAAAAAMaxed: #00FC88" + overall.maxedCollections()
+                  + "#AAAAAA/#FFFFFF" + overall.totalCollections()
+            ));
+            if (this.targetUuid.equals(this.player.getUniqueId()) && service.getConfig().tierRewardsEnabled()) {
+               int waiting = service.countUnclaimedRewards(this.targetUuid);
+               if (waiting > 0) {
+                  lore.add(LegacyColors.color(
+                     "#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " waiting to claim!"
+                  ));
+               }
             }
          }
          lore.add("");
@@ -106,25 +124,28 @@ public final class CollectionsMainGui extends AbstractInventoryGui {
       for (int i = 0; i < CATEGORY_ORDER.length; i++) {
          CollectionCategory category = CATEGORY_ORDER[i];
          int slot = CATEGORY_SLOTS[i];
-         CollectionsService.Progress categoryProgress = service.getProgress(category, this.targetUuid);
-
          ItemStack item = new ItemStack(category.icon());
          ItemMeta meta = item.getItemMeta();
          if (meta != null) {
             meta.setDisplayName(LegacyColors.color(category.accentColor() + "&l" + category.displayName()));
-            meta.setLore(List.of(
-               LegacyColors.color(
-                  "#AAAAAAProgress: #FFFFFF" + categoryProgress.completedTiers()
-                     + "/" + categoryProgress.totalTiers()
-                     + " #AAAAAA(" + categoryProgress.tierPercent() + "%)"
-               ),
-               LegacyColors.color(
-                  "#AAAAAAMaxed: #FFFFFF" + categoryProgress.maxedCollections()
-                     + "/" + categoryProgress.totalCollections()
-               ),
-               "",
-               LegacyColors.color("#38C1FCClick to view " + category.displayName() + " collections!")
-            ));
+            if (!ready) {
+               meta.setLore(List.of(LegacyColors.color("#AAAAAALoading...")));
+            } else {
+               CollectionsService.Progress categoryProgress = service.getProgress(category, this.targetUuid);
+               meta.setLore(List.of(
+                  LegacyColors.color(
+                     "#AAAAAAProgress: #FFFFFF" + categoryProgress.completedTiers()
+                        + "/" + categoryProgress.totalTiers()
+                        + " #AAAAAA(" + categoryProgress.tierPercent() + "%)"
+                  ),
+                  LegacyColors.color(
+                     "#AAAAAAMaxed: #FFFFFF" + categoryProgress.maxedCollections()
+                        + "/" + categoryProgress.totalCollections()
+                  ),
+                  "",
+                  LegacyColors.color("#38C1FCClick to view " + category.displayName() + " collections!")
+               ));
+            }
             item.setItemMeta(meta);
          }
 

@@ -1,100 +1,82 @@
 package gg.drak.opendonut.progression;
 
-import java.util.EnumMap;
+import gg.drak.opendonut.stats.StatsContainer;
 import java.util.Map;
 import java.util.UUID;
 
+/** Compatibility view over the player's single {@link StatsContainer}. */
 public final class ProgressionPlayerData {
-   private final UUID uuid;
-   private String name;
-   private final EnumMap<ProgressionStatType, Double> stats;
-   private final EnumMap<SkillType, Double> skillXp;
-   private volatile boolean dirty;
-   /** In-memory only: last star level we already notified for (not persisted). */
-   private long lastNotifiedStars = -1L;
+   private final StatsContainer stats;
+
+   public ProgressionPlayerData(StatsContainer stats) {
+      this.stats = stats;
+   }
 
    public ProgressionPlayerData(UUID uuid, String name) {
-      this.uuid = uuid;
-      this.name = name == null ? "" : name;
-      this.stats = new EnumMap<>(ProgressionStatType.class);
-      this.skillXp = new EnumMap<>(SkillType.class);
-      for (ProgressionStatType type : ProgressionStatType.values()) {
-         this.stats.put(type, 0.0D);
-      }
-      for (SkillType skill : SkillType.values()) {
-         this.skillXp.put(skill, 0.0D);
-      }
+      this.stats = new StatsContainer(uuid, name);
    }
 
-   public UUID getUuid() {
-      return this.uuid;
-   }
-
-   public String getName() {
-      return this.name;
-   }
-
-   public void setName(String name) {
-      if (name != null && !name.equals(this.name)) {
-         this.name = name;
-         this.dirty = true;
-      }
-   }
-
-   public Map<ProgressionStatType, Double> getStats() {
+   public StatsContainer stats() {
       return this.stats;
    }
 
+   public UUID getUuid() {
+      return this.stats.getUuid();
+   }
+
+   public String getName() {
+      return this.stats.getName();
+   }
+
+   public void setName(String name) {
+      this.stats.setName(name);
+   }
+
+   public Map<ProgressionStatType, Double> getStats() {
+      return this.stats.progressionSnapshot();
+   }
+
    public Map<SkillType, Double> getSkillXp() {
-      return this.skillXp;
+      return this.stats.skillSnapshot();
    }
 
    public double getStat(ProgressionStatType type) {
-      return this.stats.getOrDefault(type, 0.0D);
+      return this.stats.getProgression(type);
    }
 
    public double getSkillXp(SkillType skill) {
-      return this.skillXp.getOrDefault(skill, 0.0D);
+      return this.stats.getSkillXp(skill);
    }
 
    public void addStat(ProgressionStatType type, double amount) {
-      if (amount == 0.0D) {
-         return;
-      }
-      this.stats.merge(type, amount, Double::sum);
-      this.dirty = true;
+      this.stats.addProgression(type, amount);
    }
 
    public void setStat(ProgressionStatType type, double value) {
-      this.stats.put(type, Math.max(0.0D, value));
-      this.dirty = true;
+      this.stats.setProgression(type, value);
    }
 
    public void addSkillXp(SkillType skill, double amount) {
-      if (amount == 0.0D) {
-         return;
-      }
-      this.skillXp.merge(skill, amount, Double::sum);
-      this.dirty = true;
+      this.stats.addSkillXp(skill, amount);
    }
 
    public long getLastNotifiedStars() {
-      return this.lastNotifiedStars;
+      return this.stats.getLastNotifiedStars();
    }
 
    public void setLastNotifiedStars(long lastNotifiedStars) {
-      this.lastNotifiedStars = lastNotifiedStars;
+      this.stats.setLastNotifiedStars(lastNotifiedStars);
    }
 
    public boolean isDirty() {
-      return this.dirty;
+      return this.stats.isDirty();
    }
 
    public void markClean() {
-      this.dirty = false;
+      this.stats.markClean();
    }
 
    public void markDirty() {
-      this.dirty = true;
+      this.stats.markDirty();
    }
 }

@@ -24,7 +24,7 @@ import org.bukkit.scheduler.BukkitTask;
  */
 public final class LeaderboardCache {
    public static final int LIMIT = 100;
-   private static final long REFRESH_PERIOD_TICKS = 20L * 180L; // 3 minutes
+   private static final long REFRESH_PERIOD_TICKS = 20L * 60L;
 
    public static final String PROGRESSION_STARS = "progression:stars";
    public static final String PROGRESSION_WEIGHTED = "progression:weighted";
@@ -223,6 +223,18 @@ public final class LeaderboardCache {
    private int refreshProgression() {
       int count = 0;
       try {
+         gg.drak.opendonut.stats.StatsRegistry registry = gg.drak.opendonut.stats.StatsRegistry.get();
+         if (registry != null && registry.isReady()) {
+            this.putIfUseful(PROGRESSION_STARS, registry.starsLeaderboard(LIMIT));
+            count++;
+            this.putIfUseful(PROGRESSION_WEIGHTED, registry.weightedLeaderboard(LIMIT));
+            count++;
+            for (ProgressionStatType type : ProgressionStatType.values()) {
+               this.putIfUseful(progressionStatKey(type), registry.statLeaderboard(type, LIMIT));
+               count++;
+            }
+            return count;
+         }
          ProgressionService progression = ProgressionService.getInstance();
          if (progression == null) {
             return 0;
@@ -246,6 +258,27 @@ public final class LeaderboardCache {
    private int refreshCollections() {
       int count = 0;
       try {
+         gg.drak.opendonut.stats.StatsRegistry registry = gg.drak.opendonut.stats.StatsRegistry.get();
+         if (registry != null && registry.isReady()) {
+            this.putIfUseful(COLLECTIONS_OVERALL, registry.collectionsOverall(LIMIT));
+            count++;
+            CollectionsService collections = CollectionsService.getInstance();
+            if (collections != null) {
+               for (CollectionCategory category : CollectionCategory.values()) {
+                  if (category == CollectionCategory.BOSS
+                     && collections.getConfig().getDefinitions(category).isEmpty()) {
+                     continue;
+                  }
+                  this.putIfUseful(collectionsCategoryKey(category), registry.collectionsCategory(category, LIMIT));
+                  count++;
+               }
+               for (CollectionDefinition definition : collections.getConfig().getDefinitionsById().values()) {
+                  this.putIfUseful(collectionsIdKey(definition.id()), registry.collectionBoard(definition.id(), LIMIT));
+                  count++;
+               }
+            }
+            return count;
+         }
          CollectionsService collections = CollectionsService.getInstance();
          if (collections == null) {
             return 0;

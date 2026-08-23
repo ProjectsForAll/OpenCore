@@ -46,7 +46,6 @@ public final class CollectionsCommand implements CommandExecutor, TabCompleter {
             viewer.sendMessage(LegacyColors.color("#FF5555Unknown collection: #FFFFFF" + args[1]));
             return true;
          }
-         service.loadPlayer(viewer.getUniqueId());
          new CollectionDetailGui(viewer, definition, viewer.getUniqueId(), viewer.getName()).open();
          return true;
       }
@@ -69,9 +68,6 @@ public final class CollectionsCommand implements CommandExecutor, TabCompleter {
          targetUuid = target.getUniqueId();
          targetName = target.getName() == null ? args[0] : target.getName();
       }
-
-      // Always refresh before opening so progress is never stuck on a stale/empty cache.
-      service.loadPlayer(targetUuid);
 
       new CollectionsMainGui(viewer, targetUuid, targetName).open();
       return true;

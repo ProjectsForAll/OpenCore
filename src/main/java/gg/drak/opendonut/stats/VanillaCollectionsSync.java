@@ -65,10 +65,22 @@ public final class VanillaCollectionsSync {
          : uuid.toString();
 
       Map<String, Long> totals = compute(player);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.getOrCreate(uuid, name);
       int updated = 0;
-      for (Map.Entry<String, Long> entry : totals.entrySet()) {
-         if (service.dbSetAmount(uuid, name, entry.getKey(), entry.getValue())) {
-            updated++;
+      if (container != null) {
+         container.setName(name);
+         container.applyCollections(totals);
+         updated = totals.size();
+         if (registry != null) {
+            container.markDirty();
+            registry.saveOne(uuid);
+         }
+      } else {
+         for (Map.Entry<String, Long> entry : totals.entrySet()) {
+            if (service.dbSetAmount(uuid, name, entry.getKey(), entry.getValue())) {
+               updated++;
+            }
          }
       }
       return SyncResult.ok(updated, "Saved " + updated + " collection amounts.");

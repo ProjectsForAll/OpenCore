@@ -4,11 +4,14 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.database.SchemaMigrations;
 import gg.drak.opendonut.database.SeasonConfig;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
+import gg.drak.opendonut.stats.StatsContainer;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,7 +57,19 @@ public final class ProgressionRepository {
    }
 
    public ProgressionPlayerData load(UUID uuid) {
-      ProgressionPlayerData data = null;
+      StatsContainer container = new StatsContainer(uuid, "");
+      if (!this.loadInto(container)) {
+         return null;
+      }
+      return new ProgressionPlayerData(container);
+   }
+
+   public boolean loadInto(StatsContainer container) {
+      if (container == null) {
+         return false;
+      }
+      UUID uuid = container.getUuid();
+      boolean found = false;
       int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
@@ -66,25 +81,75 @@ public final class ProgressionRepository {
          statement.setString(2, uuid.toString());
          try (ResultSet result = statement.executeQuery()) {
             if (result.next()) {
-               data = new ProgressionPlayerData(uuid, result.getString("name"));
-               data.markClean();
+               container.setName(result.getString("name"));
+               found = true;
             }
          }
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load player: " + exception.getMessage());
       }
 
-      if (data == null) {
-         return null;
-      }
-
-      this.loadStats(uuid, data);
-      this.loadSkills(uuid, data);
-      data.markClean();
-      return data;
+      this.loadStats(uuid, container);
+      this.loadSkills(uuid, container);
+      container.markClean();
+      return found;
    }
 
-   private void loadStats(UUID uuid, ProgressionPlayerData data) {
+   public Map<UUID, Map<ProgressionStatType, Double>> loadAllStats() {
+      HashMap<UUID, Map<ProgressionStatType, Double>> all = new HashMap<>();
+      int seasonId = SeasonConfig.current();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, type, value FROM donut_progression_stats WHERE season_id = ?"
+         )
+      ) {
+         statement.setInt(1, seasonId);
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               try {
+                  UUID uuid = UUID.fromString(result.getString("uuid"));
+                  ProgressionStatType type = ProgressionStatType.valueOf(result.getString("type"));
+                  all.computeIfAbsent(uuid, ignored -> new EnumMap<>(ProgressionStatType.class))
+                     .put(type, result.getDouble("value"));
+               } catch (IllegalArgumentException ignored) {
+               }
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load all stats: " + exception.getMessage());
+      }
+      return all;
+   }
+
+   public Map<UUID, Map<SkillType, Double>> loadAllSkills() {
+      HashMap<UUID, Map<SkillType, Double>> all = new HashMap<>();
+      int seasonId = SeasonConfig.current();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, skill, xp FROM donut_progression_skills WHERE season_id = ?"
+         )
+      ) {
+         statement.setInt(1, seasonId);
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               try {
+                  UUID uuid = UUID.fromString(result.getString("uuid"));
+                  SkillType skill = SkillType.valueOf(result.getString("skill"));
+                  all.computeIfAbsent(uuid, ignored -> new EnumMap<>(SkillType.class))
+                     .put(skill, result.getDouble("xp"));
+               } catch (IllegalArgumentException ignored) {
+               }
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to load all skills: " + exception.getMessage());
+      }
+      return all;
+   }
+
+   private void loadStats(UUID uuid, StatsContainer container) {
       int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
@@ -98,7 +163,7 @@ public final class ProgressionRepository {
             while (result.next()) {
                try {
                   ProgressionStatType type = ProgressionStatType.valueOf(result.getString("type"));
-                  data.getStats().put(type, result.getDouble("value"));
+                  container.setProgression(type, result.getDouble("value"));
                } catch (IllegalArgumentException ignored) {
                }
             }
@@ -108,7 +173,7 @@ public final class ProgressionRepository {
       }
    }
 
-   private void loadSkills(UUID uuid, ProgressionPlayerData data) {
+   private void loadSkills(UUID uuid, StatsContainer container) {
       int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
@@ -122,7 +187,7 @@ public final class ProgressionRepository {
             while (result.next()) {
                try {
                   SkillType skill = SkillType.valueOf(result.getString("skill"));
-                  data.getSkillXp().put(skill, result.getDouble("xp"));
+                  container.setSkillXp(skill, result.getDouble("xp"));
                } catch (IllegalArgumentException ignored) {
                }
             }
@@ -223,6 +288,12 @@ public final class ProgressionRepository {
 
    /** Persists name + stats + skills. Stars/counted_exp columns are written as 0 (legacy unused). */
    public void save(ProgressionPlayerData data) {
+      if (data != null) {
+         this.save(data.stats());
+      }
+   }
+
+   public void save(StatsContainer data) {
       if (data == null) {
          return;
       }
@@ -260,7 +331,7 @@ public final class ProgressionRepository {
                statement.setInt(1, seasonId);
                statement.setString(2, uuid.toString());
                statement.setString(3, type.name());
-               statement.setDouble(4, data.getStat(type));
+               statement.setDouble(4, data.getProgression(type));
                statement.addBatch();
             }
             statement.executeBatch();

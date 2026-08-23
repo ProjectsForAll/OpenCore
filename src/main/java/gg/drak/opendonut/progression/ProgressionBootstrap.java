@@ -65,7 +65,6 @@ public final class ProgressionBootstrap {
       CommandSupport.bind(plugin, "fixstats", fixStatsCommand, fixStatsCommand);
 
       cancelSaveTask();
-      saveTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, service::saveDirtyPlayers, 400L, 400L);
 
       plugin.getLogger().info("[Progression] Cosmetic progression module initialized.");
    }

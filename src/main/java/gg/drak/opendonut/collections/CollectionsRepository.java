@@ -57,6 +57,99 @@ public final class CollectionsRepository {
       return players;
    }
 
+   public Map<UUID, Map<String, Long>> loadAllAmounts() {
+      HashMap<UUID, Map<String, Long>> all = new HashMap<>();
+      int seasonId = SeasonConfig.current();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, player_name, collection_id, amount FROM donut_collections WHERE season_id = ?"
+         )
+      ) {
+         statement.setInt(1, seasonId);
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               try {
+                  UUID uuid = UUID.fromString(result.getString("uuid"));
+                  String id = result.getString("collection_id");
+                  if (id == null) {
+                     continue;
+                  }
+                  all.computeIfAbsent(uuid, ignored -> new HashMap<>()).put(id, result.getLong("amount"));
+               } catch (IllegalArgumentException ignored) {
+               }
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to load all amounts: " + exception.getMessage()
+         );
+      }
+      return all;
+   }
+
+   public Map<UUID, Set<String>> loadAllClaims() {
+      HashMap<UUID, Set<String>> all = new HashMap<>();
+      int seasonId = SeasonConfig.current();
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(
+            "SELECT uuid, collection_id, tier FROM donut_collection_tier_claims WHERE season_id = ?"
+         )
+      ) {
+         statement.setInt(1, seasonId);
+         try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+               try {
+                  UUID uuid = UUID.fromString(result.getString("uuid"));
+                  all.computeIfAbsent(uuid, ignored -> new HashSet<>())
+                     .add(claimKey(result.getString("collection_id"), result.getInt("tier")));
+               } catch (IllegalArgumentException ignored) {
+               }
+            }
+         }
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to load all claims: " + exception.getMessage()
+         );
+      }
+      return all;
+   }
+
+   public void saveAll(UUID uuid, String playerName, Map<String, Long> amounts) {
+      if (uuid == null || amounts == null || amounts.isEmpty()) {
+         return;
+      }
+      int seasonId = SeasonConfig.current();
+      String sql = o0KoOo0o0K.isMySql()
+         ? "INSERT INTO donut_collections (season_id, uuid, collection_id, amount, player_name) VALUES (?, ?, ?, ?, ?) "
+            + "ON DUPLICATE KEY UPDATE amount = VALUES(amount), player_name = VALUES(player_name)"
+         : "INSERT INTO donut_collections (season_id, uuid, collection_id, amount, player_name) VALUES (?, ?, ?, ?, ?) "
+            + "ON CONFLICT(season_id, uuid, collection_id) DO UPDATE SET amount = excluded.amount, player_name = excluded.player_name";
+      try (
+         Connection connection = o0KoOo0o0K.getConnection();
+         PreparedStatement statement = connection.prepareStatement(sql)
+      ) {
+         String name = playerName == null ? "" : playerName;
+         for (Map.Entry<String, Long> entry : amounts.entrySet()) {
+            if (entry.getKey() == null) {
+               continue;
+            }
+            statement.setInt(1, seasonId);
+            statement.setString(2, uuid.toString());
+            statement.setString(3, entry.getKey());
+            statement.setLong(4, Math.max(0L, entry.getValue() == null ? 0L : entry.getValue()));
+            statement.setString(5, name);
+            statement.addBatch();
+         }
+         statement.executeBatch();
+      } catch (SQLException exception) {
+         DonutSMPCore.getInstance().getLogger().warning(
+            "[Collections] Failed to save collection amounts: " + exception.getMessage()
+         );
+      }
+   }
+
    public Map<String, Long> loadAll(UUID uuid) {
       HashMap<String, Long> amounts = new HashMap<>();
       int seasonId = SeasonConfig.current();

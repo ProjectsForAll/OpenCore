@@ -4,13 +4,12 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.StarsFormula;
+import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -20,7 +19,6 @@ public final class ProgressionService {
    private static ProgressionService instance;
 
    private final ProgressionRepository repository;
-   private final ConcurrentHashMap<UUID, ProgressionPlayerData> cache = new ConcurrentHashMap<>();
 
    public ProgressionService(JavaPlugin plugin, ProgressionRepository repository) {
       this.repository = repository;
@@ -34,55 +32,38 @@ public final class ProgressionService {
    }
 
    public Map<UUID, String> listAllPlayers() {
-      return this.repository.listAllPlayers();
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? this.repository.listAllPlayers() : registry.listPlayers();
    }
 
    public ProgressionPlayerData get(UUID uuid) {
-      return this.cache.get(uuid);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.get(uuid);
+      return container == null ? null : new ProgressionPlayerData(container);
    }
 
    public ProgressionPlayerData load(UUID uuid, String name) {
-      ProgressionPlayerData cached = this.cache.get(uuid);
-      if (cached != null) {
-         if (name != null && !name.isBlank()) {
-            cached.setName(name);
-         }
-         return cached;
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null
+         ? new StatsContainer(uuid, name)
+         : registry.getOrCreate(uuid, name);
+      if (name != null && !name.isBlank()) {
+         container.setName(name);
       }
-
-      ProgressionPlayerData loaded = this.repository.load(uuid);
-      if (loaded == null) {
-         loaded = new ProgressionPlayerData(uuid, name == null ? "" : name);
-         loaded.markDirty();
-      } else if (name != null && !name.isBlank()) {
-         loaded.setName(name);
-      }
-
-      this.cache.put(uuid, loaded);
-      return loaded;
+      return new ProgressionPlayerData(container);
    }
 
    public void unload(UUID uuid) {
-      ProgressionPlayerData data = this.cache.remove(uuid);
-      if (data != null && data.isDirty() && !PlayerStatsMiddleware.get().useVanillaProgression()) {
-         this.repository.save(data);
-      } else if (data != null && data.isDirty()) {
-         // Vanilla mode: persist skills/name only, never progression counters.
-         this.repository.saveSkillsAndName(data);
+      StatsRegistry registry = StatsRegistry.get();
+      if (registry != null) {
+         registry.saveOne(uuid);
       }
    }
 
    public void saveDirtyPlayers() {
-      boolean vanilla = PlayerStatsMiddleware.get().useVanillaProgression();
-      for (ProgressionPlayerData data : this.cache.values()) {
-         if (!data.isDirty()) {
-            continue;
-         }
-         if (vanilla) {
-            this.repository.saveSkillsAndName(data);
-         } else {
-            this.repository.save(data);
-         }
+      StatsRegistry registry = StatsRegistry.get();
+      if (registry != null) {
+         registry.saveDirty();
       }
    }
 
@@ -185,92 +166,24 @@ public final class ProgressionService {
    }
 
    public double getSkillXp(UUID uuid, SkillType skill) {
-      ProgressionPlayerData data = this.cache.get(uuid);
-      if (data != null) {
-         return data.getSkillXp(skill);
-      }
-
-      ProgressionPlayerData loaded = this.repository.load(uuid);
-      return loaded == null ? 0.0D : loaded.getSkillXp(skill);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.get(uuid);
+      return container == null ? 0.0D : container.getSkillXp(skill);
    }
 
    public List<LeaderboardEntry> getStarsLeaderboard(int limit) {
-      List<LeaderboardEntry> weighted = this.getWeightedExperienceLeaderboard(limit);
-      ArrayList<LeaderboardEntry> stars = new ArrayList<>(weighted.size());
-      for (LeaderboardEntry entry : weighted) {
-         long starCount = StarsFormula.starsFromTotalXp(entry.score());
-         stars.add(new LeaderboardEntry(
-            entry.rank(),
-            entry.uuid(),
-            entry.playerName(),
-            starCount,
-            String.valueOf(starCount)
-         ));
-      }
-      return stars;
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? List.of() : registry.starsLeaderboard(limit);
    }
 
    public List<LeaderboardEntry> getStatLeaderboard(ProgressionStatType type, int limit) {
-      // Always-tracked stats (chat/joins/leaves) live in SQL even when vanilla read-through is on.
-      if (PlayerStatsMiddleware.get().useVanillaProgression() && type != null && !type.isAlwaysTracked()) {
-         return this.buildVanillaLeaderboard(limit, uuid -> PlayerStatsMiddleware.get().getProgressionStat(uuid, type));
-      }
-      this.saveDirtyPlayers();
-      return this.repository.getStatLeaderboard(type, limit);
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? List.of() : registry.statLeaderboard(type, limit);
    }
 
    public List<LeaderboardEntry> getWeightedExperienceLeaderboard(int limit) {
-      if (PlayerStatsMiddleware.get().useVanillaProgression()) {
-         return this.buildVanillaLeaderboard(limit, PlayerStatsMiddleware.get()::getTotalWeightedXp);
-      }
-      this.saveDirtyPlayers();
-      return this.repository.getWeightedExperienceLeaderboard(limit);
-   }
-
-   /**
-    * Vanilla mode never writes progression counters to the DB, so /progboard must rank from
-    * live Bukkit statistics for known + online players instead of stale SQL rows.
-    */
-   private List<LeaderboardEntry> buildVanillaLeaderboard(int limit, java.util.function.ToDoubleFunction<UUID> scoreOf) {
-      if (limit <= 0) {
-         return List.of();
-      }
-
-      LinkedHashMap<UUID, String> candidates = new LinkedHashMap<>(this.repository.listAllPlayers());
-      for (Player online : Bukkit.getOnlinePlayers()) {
-         candidates.put(online.getUniqueId(), online.getName());
-      }
-
-      ArrayList<LeaderboardEntry> scored = new ArrayList<>(candidates.size());
-      for (Map.Entry<UUID, String> entry : candidates.entrySet()) {
-         double score = scoreOf.applyAsDouble(entry.getKey());
-         if (score <= 0.0D) {
-            continue;
-         }
-         scored.add(LeaderboardEntry.of(0, entry.getKey(), entry.getValue(), score));
-      }
-
-      scored.sort((left, right) -> {
-         int byScore = Double.compare(right.score(), left.score());
-         if (byScore != 0) {
-            return byScore;
-         }
-         return left.playerName().compareToIgnoreCase(right.playerName());
-      });
-
-      int size = Math.min(limit, scored.size());
-      ArrayList<LeaderboardEntry> ranked = new ArrayList<>(size);
-      for (int index = 0; index < size; index++) {
-         LeaderboardEntry entry = scored.get(index);
-         ranked.add(new LeaderboardEntry(
-            index + 1,
-            entry.uuid(),
-            entry.playerName(),
-            entry.score(),
-            entry.scoreLabel()
-         ));
-      }
-      return ranked;
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? List.of() : registry.weightedLeaderboard(limit);
    }
 
    // ── DB backend used only by PlayerStatsMiddleware ─────────────────────────
@@ -279,12 +192,9 @@ public final class ProgressionService {
       if (type == null) {
          return 0.0D;
       }
-      ProgressionPlayerData data = this.cache.get(uuid);
-      if (data != null) {
-         return data.getStat(type);
-      }
-      ProgressionPlayerData loaded = this.repository.load(uuid);
-      return loaded == null ? 0.0D : loaded.getStat(type);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.get(uuid);
+      return container == null ? 0.0D : container.getProgression(type);
    }
 
    public void dbAddStat(UUID uuid, String name, ProgressionStatType type, double amount) {
@@ -303,14 +213,14 @@ public final class ProgressionService {
 
    /** Force a full DB write of counters + skills, ignoring vanilla read-through save policy. */
    public void forcePersist(UUID uuid) {
-      if (uuid == null) {
-         return;
+      StatsRegistry registry = StatsRegistry.get();
+      if (registry != null) {
+         StatsContainer container = registry.get(uuid);
+         if (container != null) {
+            container.markDirty();
+         }
+         registry.saveOne(uuid);
       }
-      ProgressionPlayerData data = this.cache.get(uuid);
-      if (data == null) {
-         return;
-      }
-      this.repository.save(data);
    }
 
    public void dbRemoveStat(UUID uuid, String name, ProgressionStatType type, double amount) {
@@ -335,8 +245,9 @@ public final class ProgressionService {
 
    private void tickOnlinePlayers() {
       PlayerStatsMiddleware middleware = PlayerStatsMiddleware.get();
+      StatsRegistry registry = StatsRegistry.get();
       for (Player player : Bukkit.getOnlinePlayers()) {
-         if (this.cache.containsKey(player.getUniqueId())) {
+         if (registry != null && registry.get(player.getUniqueId()) != null) {
             middleware.notifyStarUpsIfNeeded(player.getUniqueId());
          }
       }

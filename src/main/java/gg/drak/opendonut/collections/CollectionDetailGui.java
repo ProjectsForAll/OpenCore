@@ -3,6 +3,9 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.gui.AbstractInventoryGui;
 import gg.drak.opendonut.gui.GuiItems;
 import gg.drak.opendonut.gui.GuiLayout;
+import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsGuiRefresh;
+import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,12 +49,20 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
       this.definition = definition;
       this.targetUuid = targetUuid;
       this.targetName = targetName;
-      this.populate();
    }
 
    public void open() {
-      this.populate();
-      this.player.openInventory(this.inventory);
+      StatsGuiRefresh.open(
+         this.player,
+         this.targetUuid,
+         this.targetName,
+         this,
+         () -> {
+            this.populate();
+            this.player.openInventory(this.inventory);
+         },
+         this::populate
+      );
    }
 
    public CollectionDefinition getDefinition() {
@@ -88,7 +99,7 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
 
    private void populate() {
       String title = "#FFFFFF&l" + this.definition.displayName();
-      ItemStack[] contents = this.beginShell(GuiLayout.SIZE_LARGE, title);
+      ItemStack[] contents = this.beginOrReuseShell(GuiLayout.SIZE_LARGE, title);
       ItemStack filler = GuiItems.filler(Material.GRAY_STAINED_GLASS_PANE);
 
       for (int slot = 0; slot < contents.length; slot++) {
@@ -98,7 +109,10 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
       }
 
       CollectionsService service = CollectionsService.getInstance();
-      long amount = service.getAmount(this.targetUuid, this.definition);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer stats = registry == null ? null : registry.getOrCreate(this.targetUuid, this.targetName);
+      boolean ready = stats != null && stats.isHydrated();
+      long amount = ready ? service.getAmount(this.targetUuid, this.definition) : 0L;
       int currentTier = this.definition.getTier(amount);
       int nextTierIndex = currentTier >= this.definition.tiers().length ? -1 : currentTier + 1;
       boolean viewingSelf = this.targetUuid.equals(this.player.getUniqueId());
@@ -113,7 +127,11 @@ public final class CollectionDetailGui extends AbstractInventoryGui {
             iconLore.add(LegacyColors.color("#AAAAAAPlayer: #FFFFFF" + this.targetName));
             iconLore.add("");
          }
-         iconLore.add(LegacyColors.color("#AAAAAACollected: #FFFFFF" + CollectionsFormat.formatAmount(amount)));
+         if (!ready) {
+            iconLore.add(LegacyColors.color("#AAAAAALoading..."));
+         } else {
+            iconLore.add(LegacyColors.color("#AAAAAACollected: #FFFFFF" + CollectionsFormat.formatAmount(amount)));
+         }
          iconLore.add(LegacyColors.color(
             "#AAAAAATier: #FFFFFF" + currentTier + "/" + this.definition.tiers().length
                + " #AAAAAA(" + CollectionsFormat.formatPercent(currentTier, this.definition.tiers().length) + "%)"

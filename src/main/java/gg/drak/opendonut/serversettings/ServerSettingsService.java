@@ -57,7 +57,12 @@ public final class ServerSettingsService {
          }
       }
 
-      // progression/collections.use-vanilla-stats: PlayerStatsMiddleware reads live — no DB write.
+      if ("progression.use-vanilla-stats".equals(path) || "collections.use-vanilla-stats".equals(path)) {
+         gg.drak.opendonut.stats.StatsRegistry registry = gg.drak.opendonut.stats.StatsRegistry.get();
+         if (registry != null) {
+            registry.refreshAsync(false);
+         }
+      }
 
       if (path.startsWith("features.")) {
          this.reloadLegacyFeatures();

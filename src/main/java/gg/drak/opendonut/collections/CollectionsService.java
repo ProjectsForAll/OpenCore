@@ -3,16 +3,13 @@ package gg.drak.opendonut.collections;
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.karma.KarmaService;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
+import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.ToLongFunction;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public final class CollectionsService {
@@ -20,8 +17,6 @@ public final class CollectionsService {
 
    private final CollectionsRepository repository;
    private volatile CollectionsConfig config;
-   private final ConcurrentHashMap<UUID, ConcurrentHashMap<String, Long>> cache = new ConcurrentHashMap<>();
-   private final ConcurrentHashMap<UUID, Set<String>> claimsCache = new ConcurrentHashMap<>();
 
    public CollectionsService(CollectionsRepository repository, CollectionsConfig config) {
       this.repository = repository;
@@ -34,7 +29,8 @@ public final class CollectionsService {
    }
 
    public Map<UUID, String> listAllPlayers() {
-      return this.repository.listAllPlayers();
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? this.repository.listAllPlayers() : registry.listPlayers();
    }
 
    public CollectionsConfig getConfig() {
@@ -53,21 +49,21 @@ public final class CollectionsService {
       if (uuid == null) {
          return;
       }
-      this.claimsCache.put(uuid, ConcurrentHashMap.newKeySet());
-      this.claimsCache.get(uuid).addAll(this.repository.loadClaims(uuid));
-
-      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
-         // Vanilla mode is read-through — do not cache empty maps that would shadow DB reads
-         // if the setting is toggled off mid-session without a reload.
-         this.cache.remove(uuid);
+      StatsRegistry registry = StatsRegistry.get();
+      if (registry == null) {
          return;
       }
-      this.cache.put(uuid, new ConcurrentHashMap<>(this.repository.loadAll(uuid)));
+      StatsContainer container = registry.getOrCreate(uuid, "");
+      if (!container.isClaimsLoaded()) {
+         container.setClaims(this.repository.loadClaims(uuid));
+      }
    }
 
    public void unloadPlayer(UUID uuid) {
-      this.cache.remove(uuid);
-      this.claimsCache.remove(uuid);
+      StatsRegistry registry = StatsRegistry.get();
+      if (registry != null) {
+         registry.saveOne(uuid);
+      }
    }
 
    public long getAmount(UUID uuid, String collectionId) {
@@ -90,14 +86,15 @@ public final class CollectionsService {
       if (uuid == null || collectionId == null || tier < 1) {
          return false;
       }
-      Set<String> claims = this.claimsCache.get(uuid);
-      if (claims == null) {
-         claims = this.repository.loadClaims(uuid);
-         this.claimsCache.put(uuid, ConcurrentHashMap.newKeySet());
-         this.claimsCache.get(uuid).addAll(claims);
-         claims = this.claimsCache.get(uuid);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.getOrCreate(uuid, "");
+      if (container == null) {
+         return false;
       }
-      return claims.contains(CollectionsRepository.claimKey(collectionId, tier));
+      if (!container.isClaimsLoaded()) {
+         return false;
+      }
+      return container.isClaimed(CollectionsRepository.claimKey(collectionId, tier));
    }
 
    public int countUnclaimedRewards(UUID uuid) {
@@ -178,16 +175,21 @@ public final class CollectionsService {
 
       long karma = this.config.karmaForLevel(tier);
       if (!this.repository.tryClaimTier(player.getUniqueId(), collectionId, tier, karma)) {
-         // Race: another claim won, or DB error — refresh claim cache from DB.
-         this.claimsCache.put(player.getUniqueId(), ConcurrentHashMap.newKeySet());
-         this.claimsCache.get(player.getUniqueId()).addAll(this.repository.loadClaims(player.getUniqueId()));
+         StatsRegistry registry = StatsRegistry.get();
+         StatsContainer container = registry == null ? null : registry.getOrCreate(player.getUniqueId(), player.getName());
+         if (container != null) {
+            container.setClaims(this.repository.loadClaims(player.getUniqueId()));
+         }
          return this.isClaimed(player.getUniqueId(), collectionId, tier)
             ? ClaimResult.ALREADY_CLAIMED
             : ClaimResult.FAILED;
       }
 
-      Set<String> claims = this.claimsCache.computeIfAbsent(player.getUniqueId(), ignored -> ConcurrentHashMap.newKeySet());
-      claims.add(CollectionsRepository.claimKey(collectionId, tier));
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.getOrCreate(player.getUniqueId(), player.getName());
+      if (container != null) {
+         container.addClaim(CollectionsRepository.claimKey(collectionId, tier));
+      }
 
       if (karma > 0L && !karmaService.addKarma(player.getUniqueId(), player.getName(), karma)) {
          DonutSMPCore.getInstance().getLogger().warning(
@@ -205,104 +207,39 @@ public final class CollectionsService {
    }
 
    public List<LeaderboardEntry> getLeaderboard(String collectionId, int limit) {
-      return this.repository.getLeaderboard(collectionId, limit);
+      StatsRegistry registry = StatsRegistry.get();
+      List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> rows = registry == null
+         ? List.of()
+         : registry.collectionBoard(collectionId, limit);
+      ArrayList<LeaderboardEntry> entries = new ArrayList<>(rows.size());
+      for (gg.drak.opendonut.leaderboards.gui.LeaderboardEntry entry : rows) {
+         entries.add(new LeaderboardEntry(
+            entry.rank(),
+            entry.uuid(),
+            entry.playerName(),
+            (long) Math.round(entry.score())
+         ));
+      }
+      return entries;
    }
 
    public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getOverallLeaderboard(int limit) {
-      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
-         return this.buildVanillaLeaderboard(limit, uuid -> PlayerStatsMiddleware.get().getTotalCollected(uuid));
-      }
-      return this.repository.getOverallLeaderboard(limit);
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? List.of() : registry.collectionsOverall(limit);
    }
 
    public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getCategoryLeaderboard(
       CollectionCategory category, int limit
    ) {
-      if (category == null) {
-         return List.of();
-      }
-      List<String> ids = new ArrayList<>();
-      for (CollectionDefinition definition : this.config.getDefinitions(category)) {
-         ids.add(definition.id());
-      }
-      if (ids.isEmpty()) {
-         return List.of();
-      }
-      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
-         return this.buildVanillaLeaderboard(limit, uuid -> {
-            long total = 0L;
-            for (String id : ids) {
-               total += PlayerStatsMiddleware.get().getCollectionAmount(uuid, id);
-            }
-            return total;
-         });
-      }
-      return this.repository.getIdsLeaderboard(ids, limit);
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? List.of() : registry.collectionsCategory(category, limit);
    }
 
    public List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> getCollectionBoardEntries(
       String collectionId, int limit
    ) {
-      if (collectionId == null || collectionId.isBlank()) {
-         return List.of();
-      }
-      if (PlayerStatsMiddleware.get().useVanillaCollections()) {
-         return this.buildVanillaLeaderboard(
-            limit,
-            uuid -> PlayerStatsMiddleware.get().getCollectionAmount(uuid, collectionId)
-         );
-      }
-      return this.repository.getCollectionLeaderboardEntries(collectionId, limit);
-   }
-
-   /**
-    * Vanilla mode never writes collection amounts to the DB, so /clb must rank from
-    * live Bukkit statistics for known + online players instead of stale SQL rows.
-    */
-   private List<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> buildVanillaLeaderboard(
-      int limit, ToLongFunction<UUID> scoreOf
-   ) {
-      if (limit <= 0) {
-         return List.of();
-      }
-
-      LinkedHashMap<UUID, String> candidates = new LinkedHashMap<>(this.repository.listAllPlayers());
-      for (Player online : Bukkit.getOnlinePlayers()) {
-         candidates.put(online.getUniqueId(), online.getName());
-      }
-
-      ArrayList<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> scored = new ArrayList<>(candidates.size());
-      for (Map.Entry<UUID, String> entry : candidates.entrySet()) {
-         long score = scoreOf.applyAsLong(entry.getKey());
-         if (score <= 0L) {
-            continue;
-         }
-         scored.add(gg.drak.opendonut.leaderboards.gui.LeaderboardEntry.of(
-            0, entry.getKey(), entry.getValue(), score
-         ));
-      }
-
-      scored.sort((left, right) -> {
-         int byScore = Double.compare(right.score(), left.score());
-         if (byScore != 0) {
-            return byScore;
-         }
-         return left.playerName().compareToIgnoreCase(right.playerName());
-      });
-
-      int size = Math.min(limit, scored.size());
-      ArrayList<gg.drak.opendonut.leaderboards.gui.LeaderboardEntry> ranked = new ArrayList<>(size);
-      for (int index = 0; index < size; index++) {
-         gg.drak.opendonut.leaderboards.gui.LeaderboardEntry entry = scored.get(index);
-         ranked.add(new gg.drak.opendonut.leaderboards.gui.LeaderboardEntry(
-            index + 1,
-            entry.uuid(),
-            entry.playerName(),
-            entry.score(),
-            entry.scoreLabel()
-         ));
-      }
-      return ranked;
+      StatsRegistry registry = StatsRegistry.get();
+      return registry == null ? List.of() : registry.collectionBoard(collectionId, limit);
    }
 
    public int countMaxed(UUID uuid) {
@@ -372,21 +309,23 @@ public final class CollectionsService {
    // ── DB backend used only by PlayerStatsMiddleware ─────────────────────────
 
    public long dbGetAmount(UUID uuid, String collectionId) {
-      ConcurrentHashMap<String, Long> playerData = this.cache.get(uuid);
-      if (playerData != null) {
-         return playerData.getOrDefault(collectionId, 0L);
-      }
-      return this.repository.getAmount(uuid, collectionId);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.get(uuid);
+      return container == null ? 0L : container.getCollection(collectionId);
    }
 
    public boolean dbSetAmount(UUID uuid, String playerName, String collectionId, long amount) {
       if (uuid == null || collectionId == null || this.config.getDefinition(collectionId) == null) {
          return false;
       }
-      long safe = Math.max(0L, amount);
-      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
-      playerData.put(collectionId, safe);
-      return this.repository.setAmount(uuid, playerName == null ? "" : playerName, collectionId, safe);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.getOrCreate(uuid, playerName);
+      if (container == null) {
+         return false;
+      }
+      container.setName(playerName);
+      container.setCollection(collectionId, amount);
+      return true;
    }
 
    public void dbIncrement(Player player, String collectionId, long delta) {
@@ -395,15 +334,16 @@ public final class CollectionsService {
       }
 
       CollectionDefinition definition = this.config.getDefinition(collectionId);
-      UUID uuid = player.getUniqueId();
-      ConcurrentHashMap<String, Long> playerData = this.cache.computeIfAbsent(uuid, ignored -> new ConcurrentHashMap<>());
-      long previous = playerData.getOrDefault(collectionId, 0L);
-      long updated = playerData.merge(collectionId, delta, Long::sum);
-
-      if (!this.repository.increment(uuid, player.getName(), collectionId, delta)) {
-         playerData.put(collectionId, updated - delta);
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null
+         ? null
+         : registry.getOrCreate(player.getUniqueId(), player.getName());
+      if (container == null) {
          return;
       }
+
+      long previous = container.getCollection(collectionId);
+      long updated = container.addCollection(collectionId, delta);
 
       if (definition != null && this.config.tierRewardsEnabled()) {
          int oldTier = definition.getTier(previous);
@@ -415,18 +355,9 @@ public final class CollectionsService {
    }
 
    public long dbGetTotalCollected(UUID uuid) {
-      long total = 0L;
-      ConcurrentHashMap<String, Long> playerData = this.cache.get(uuid);
-      if (playerData != null) {
-         for (long amount : playerData.values()) {
-            total += amount;
-         }
-         return total;
-      }
-      for (CollectionDefinition definition : this.config.getDefinitionsById().values()) {
-         total += this.repository.getAmount(uuid, definition.id());
-      }
-      return total;
+      StatsRegistry registry = StatsRegistry.get();
+      StatsContainer container = registry == null ? null : registry.get(uuid);
+      return container == null ? 0L : container.totalCollected();
    }
 
    public record LeaderboardEntry(int rank, UUID uuid, String playerName, long amount) {
