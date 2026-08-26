@@ -2,6 +2,7 @@ package gg.drak.opendonut.back;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Location;
 import skido.oOKoOoOK;
@@ -68,7 +69,7 @@ public final class BackLocationManager {
    public void setLogoutLocation(UUID playerId, Location location) {
       Location stored = store(logoutLocations, playerId, location);
       if (stored != null) {
-         repository.save(playerId, PlayerLocationRepository.Kind.LOGOUT, stored);
+         persistAsync(playerId, PlayerLocationRepository.Kind.LOGOUT, stored);
       }
    }
 
@@ -118,7 +119,7 @@ public final class BackLocationManager {
    private void persistAsync(UUID playerId, PlayerLocationRepository.Kind kind, Location location) {
       oOKoOoOK folia = oOKoOoOK.getInstance();
       if (folia == null) {
-         repository.save(playerId, kind, location);
+         CompletableFuture.runAsync(() -> repository.save(playerId, kind, location));
          return;
       }
       folia.runAsync(() -> repository.save(playerId, kind, location));
@@ -127,7 +128,7 @@ public final class BackLocationManager {
    private void persistAsyncDelete(UUID playerId, PlayerLocationRepository.Kind kind) {
       oOKoOoOK folia = oOKoOoOK.getInstance();
       if (folia == null) {
-         repository.delete(playerId, kind);
+         CompletableFuture.runAsync(() -> repository.delete(playerId, kind));
          return;
       }
       folia.runAsync(() -> repository.delete(playerId, kind));
@@ -135,7 +136,7 @@ public final class BackLocationManager {
 
    private void persistIfPresent(UUID playerId, PlayerLocationRepository.Kind kind, Location location) {
       if (location != null && location.getWorld() != null) {
-         repository.save(playerId, kind, location.clone());
+         persistAsync(playerId, kind, location.clone());
       }
    }
 

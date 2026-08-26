@@ -13,13 +13,16 @@ import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import skido.oOKoOoOK;
 
 public final class StaffOfflineService {
    private static StaffOfflineService instance;
 
+   private final JavaPlugin plugin;
    private final StaffOfflineStateRepository repository;
 
    public StaffOfflineService(JavaPlugin plugin) {
+      this.plugin = plugin;
       this.repository = new StaffOfflineStateRepository();
       instance = this;
       plugin.getServer().getPluginManager().registerEvents(new StaffOfflineJoinListener(this), plugin);
@@ -44,8 +47,18 @@ public final class StaffOfflineService {
 
    /** Clears persisted god mode so it does not return on the next join. */
    public void clearGodOnQuit(Player player) {
-      repository.saveGodMode(player.getUniqueId(), false);
+      UUID uuid = player.getUniqueId();
       GodCommand.applyGodState(player, false);
+      runAsync(() -> repository.saveGodMode(uuid, false));
+   }
+
+   private void runAsync(Runnable task) {
+      oOKoOoOK folia = oOKoOoOK.getInstance();
+      if (folia != null) {
+         folia.runAsync(task);
+      } else {
+         this.plugin.getServer().getScheduler().runTaskAsynchronously(this.plugin, task);
+      }
    }
 
    public boolean toggleFly(StaffTarget target) {
