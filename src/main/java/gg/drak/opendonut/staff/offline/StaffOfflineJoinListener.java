@@ -8,7 +8,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import skido.oOKoOoOK;
 
 final class StaffOfflineJoinListener implements Listener {
@@ -32,5 +34,19 @@ final class StaffOfflineJoinListener implements Listener {
    public void onJoin(PlayerJoinEvent event) {
       Player player = event.getPlayer();
       oOKoOoOK.getInstance().runAtEntityLater(player, () -> service.applyOnJoin(player), 1L);
+   }
+
+   /**
+    * Flight permissions are commonly per-world, so re-check on every world change.
+    */
+   @EventHandler
+   public void onWorldChange(PlayerChangedWorldEvent event) {
+      Player player = event.getPlayer();
+      oOKoOoOK.getInstance().runAtEntityLater(player, () -> service.refreshFlightState(player), 1L);
+   }
+
+   @EventHandler
+   public void onQuit(PlayerQuitEvent event) {
+      service.saveFlyOnQuit(event.getPlayer());
    }
 }

@@ -61,11 +61,49 @@ public final class StaffOfflineService {
       }
    }
 
+   /**
+    * Toggles flight. For an online player the live {@code allowFlight} flag is the
+    * source of truth so the toggle always matches what the player currently has,
+    * even if something else changed it since the value was persisted. Offline
+    * players fall back to the stored value and apply on their next join.
+    */
    public boolean toggleFly(StaffTarget target) {
-      boolean enabled = !repository.loadFlyEnabled(target.uuid()).orElse(false);
-      repository.saveFlyEnabled(target.uuid(), enabled);
-      target.player().ifPresent(player -> StaffSupport.applyFlightState(player, enabled));
+      UUID uuid = target.uuid();
+      Player online = target.player().orElse(null);
+
+      boolean current = online != null
+         ? online.getAllowFlight()
+         : repository.loadFlyEnabled(uuid).orElse(false);
+      boolean enabled = !current;
+
+      if (online != null) {
+         StaffSupport.applyFlightState(online, enabled, enabled);
+         runAsync(() -> repository.saveFlyEnabled(uuid, enabled));
+      } else {
+         repository.saveFlyEnabled(uuid, enabled);
+      }
       return enabled;
+   }
+
+   /**
+    * Persists flight on quit. A player standing on the ground is stored as
+    * disabled so they do not come back airborne after logging out on foot;
+    * only a player who logs out actually flying keeps it for the next join.
+    * Creative and spectator players fly by game mode, so their state is left
+    * alone rather than being recorded as staff flight.
+    */
+   public void saveFlyOnQuit(Player player) {
+      if (StaffSupport.isSelfFlyingGameMode(player)) {
+         return;
+      }
+      UUID uuid = player.getUniqueId();
+      boolean enabled = player.getAllowFlight() && player.isFlying() && !player.isOnGround();
+      runAsync(() -> repository.saveFlyEnabled(uuid, enabled));
+   }
+
+   /** Re-checks flight permission and persisted state, for join and world change. */
+   public void refreshFlightState(Player player) {
+      StaffSupport.reconcileFlightState(player, repository.loadFlyEnabled(player.getUniqueId()).orElse(false));
    }
 
    public void setFlySpeed(StaffTarget target, float speed) {
@@ -201,18 +239,20 @@ public final class StaffOfflineService {
       // from a previous session cannot stick after god was turned off.
       GodCommand.applyGodState(player, repository.loadGodMode(uuid).orElse(false));
 
-      repository.loadFlyEnabled(uuid).ifPresent(enabled ->
-         StaffSupport.applyFlightState(player, enabled)
-      );
-
-      repository.loadFlySpeed(uuid).ifPresent(player::setFlySpeed);
-
+      // Game mode first: the flight gate below skips creative and spectator, so it
+      // has to see the mode the player is actually restored into.
       repository.loadGamemode(uuid).ifPresent(value -> {
          GameMode mode = GameMode.getByValue(value);
          if (mode != null) {
             player.setGameMode(mode);
          }
       });
+
+      // Always reconcile (including the absent/false case) so a leftover vanilla
+      // flight NBT flag cannot survive a logout on the ground or a lost permission.
+      StaffSupport.reconcileFlightState(player, repository.loadFlyEnabled(uuid).orElse(false));
+
+      repository.loadFlySpeed(uuid).ifPresent(player::setFlySpeed);
 
       StaffOfflineStateRepository.JoinFlags flags = repository.loadJoinFlags(uuid);
       if (flags.heal()) {

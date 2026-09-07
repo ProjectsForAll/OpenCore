@@ -87,12 +87,47 @@ public final class StaffSupport {
       skido.oOKoOoOK.getInstance().teleportAsync(player, location);
    }
 
-   public static void applyFlightState(Player player, boolean enabled) {
-      player.setAllowFlight(enabled);
-      player.setFlying(enabled);
-      if (!enabled && player.getGameMode() == GameMode.SURVIVAL) {
-         player.setFlying(false);
+   /** Permission node that grants persistent staff flight. */
+   public static final String FLY_PERMISSION = "donutsmpcore.staff.fly";
+
+   /**
+    * Game modes that fly on their own. Their flight flags are managed by the
+    * server, so staff flight state must never be forced onto them.
+    */
+   public static boolean isSelfFlyingGameMode(Player player) {
+      GameMode mode = player.getGameMode();
+      return mode == GameMode.CREATIVE || mode == GameMode.SPECTATOR;
+   }
+
+   /**
+    * Applies flight to a live player. {@code airborne} is only honoured when
+    * flight is allowed; clearing always drops the player out of the air first so
+    * a stale flying flag cannot survive.
+    */
+   public static void applyFlightState(Player player, boolean enabled, boolean airborne) {
+      if (enabled) {
+         player.setAllowFlight(true);
+         player.setFlying(airborne);
+         return;
       }
+      player.setFlying(false);
+      player.setAllowFlight(false);
+   }
+
+   /**
+    * Reconciles a live player's flight with the persisted state, used on join and
+    * on world change. Creative and spectator players are left untouched because
+    * their flight is not ours to manage. Otherwise flight is granted only when the
+    * player both still holds the permission and has it enabled in the database;
+    * any other case explicitly clears the flags so a leftover vanilla
+    * {@code abilities.mayfly}/{@code flying} NBT value cannot stick.
+    */
+   public static void reconcileFlightState(Player player, boolean persistedEnabled) {
+      if (isSelfFlyingGameMode(player)) {
+         return;
+      }
+      boolean allowed = persistedEnabled && player.hasPermission(FLY_PERMISSION);
+      applyFlightState(player, allowed, allowed);
    }
 
    public static List<String> tabCompletePlayerNames(CommandSender sender, String prefix) {
