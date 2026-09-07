@@ -21,5 +21,6 @@ public final class BackCommands {
          return;
       }
       command.setExecutor(handler);
+      command.setTabCompleter(handler);
    }
 }

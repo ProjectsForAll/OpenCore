@@ -353,6 +353,14 @@ duels:
   # missing/dropped duel requests between servers.
   cross-server-debug: false
 
+# /back settings
+back:
+  # How many previous locations are kept per player. /back uses the most
+  # recent unless a depth is given, e.g. /back 3.
+  history-size: 5
+  # Save a player ender chest on death, if it changed since the last save.
+  save-enderchest-on-death: true
+
 features:
   shop-enabled: true
   sell-enabled: true

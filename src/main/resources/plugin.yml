@@ -515,13 +515,13 @@ commands:
     permission: donutcredits.admin
     permission-message: "&cNo permission!"
   back:
-    description: Teleport to your previous location
-    usage: /back
+    description: Teleport to a previous location
+    usage: /back [n] [player] [target]
     permission: donutback.use.back
     permission-message: "&cYou don't have permission!"
   dback:
-    description: Teleport to your last death location
-    usage: /dback
+    description: Teleport to a last death location
+    usage: /dback [player] [target]
     permission: donutback.use.death
     permission-message: "&cYou don't have permission!"
   donutinvs:

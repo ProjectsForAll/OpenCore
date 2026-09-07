@@ -1,7 +1,6 @@
 package gg.drak.opendonut.staff.offline;
 
 import gg.drak.opendonut.back.BackLocationManager;
-import gg.drak.opendonut.back.PlayerLocationRepository;
 import gg.drak.opendonut.staff.GodCommand;
 import gg.drak.opendonut.staff.StaffSupport;
 import gg.drak.opendonut.staff.StaffTarget;
@@ -223,8 +222,8 @@ public final class StaffOfflineService {
          previous = OfflinePlayerDataService.getLastLocation(target.uuid(), target.name()).orElse(null);
       }
       if (previous != null && previous.getWorld() != null) {
-         locations.setPreviousLocation(target.uuid(), previous);
-         locations.repository().save(target.uuid(), PlayerLocationRepository.Kind.BACK, previous);
+         // Goes through the history so an offline teleport still gives them a /back.
+         locations.pushOfflineHistory(target.uuid(), previous);
       }
       locations.setLogoutLocation(target.uuid(), location);
 
