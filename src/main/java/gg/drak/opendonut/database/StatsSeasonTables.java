@@ -11,6 +11,7 @@ public final class StatsSeasonTables {
          + "name VARCHAR(16) NOT NULL,"
          + "stars BIGINT NOT NULL DEFAULT 0,"
          + "counted_exp DOUBLE NOT NULL DEFAULT 0,"
+         + "last_star_level BIGINT NOT NULL DEFAULT 0,"
          + "PRIMARY KEY (season_id, uuid)",
       new String[] {"uuid", "name", "stars", "counted_exp"}
    );

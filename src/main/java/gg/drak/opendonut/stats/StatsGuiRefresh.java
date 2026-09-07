@@ -60,6 +60,9 @@ public final class StatsGuiRefresh {
          return;
       }
       prune();
+      // A player can only view one top inventory at a time. Retaining older
+      // registrations causes every later refresh to rebuild stale GUI objects.
+      OPEN.removeIf(open -> viewer.getUniqueId().equals(open.viewer));
       OPEN.add(new OpenGui(viewer.getUniqueId(), target, gui, refreshDisplay));
    }
 
@@ -94,6 +97,7 @@ public final class StatsGuiRefresh {
          }
          InventoryHolder holder = viewer.getOpenInventory().getTopInventory().getHolder();
          if (holder != open.gui) {
+            OPEN.remove(open);
             return;
          }
          open.refresh.run();

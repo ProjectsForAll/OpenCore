@@ -49,7 +49,7 @@ public final class ProgressionBootstrap {
       }
 
       for (Player online : Bukkit.getOnlinePlayers()) {
-         service.load(online.getUniqueId(), online.getName());
+         service.initializeStarLevel(online);
       }
 
       ProgressionCommand command = new ProgressionCommand(service);

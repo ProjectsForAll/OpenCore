@@ -1,7 +1,6 @@
 package gg.drak.opendonut.progression;
 
 import gg.drak.opendonut.DonutSMPCore;
-import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.VanillaStatsConfig;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import org.bukkit.GameMode;
@@ -42,12 +41,10 @@ public final class ProgressionListener implements Listener {
       }
 
       Player player = event.getPlayer();
-      this.service.load(player.getUniqueId(), player.getName());
-      // Seed star notification baseline so join doesn't spam LEVEL UP for derived stars.
-      PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(player.getUniqueId());
-
-      // Joins have no vanilla total — always track in OpenDonut storage.
-      this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.JOINS, 1.0D);
+      this.service.initializeStarLevel(player, () ->
+         // Joins have no vanilla total — always track in OpenDonut storage.
+         this.service.addStat(player.getUniqueId(), player.getName(), ProgressionStatType.JOINS, 1.0D)
+      );
    }
 
    @EventHandler(priority = EventPriority.MONITOR)

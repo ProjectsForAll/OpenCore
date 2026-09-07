@@ -44,8 +44,21 @@ public final class SchemaMigrations {
       for (SeasonTable table : StatsSeasonTables.ALL) {
          ensureSeasonTable(connection, mysql, table, seasonId);
       }
+      ensureLastStarLevelColumn(connection, mysql);
       ensureCollectionsLeaderboardIndex(connection, mysql);
       ensureLeaderboardValueIndex(connection, mysql);
+   }
+
+   private static void ensureLastStarLevelColumn(Connection connection, boolean mysql) throws SQLException {
+      if (!tableExists(connection, mysql, "donut_progression_players")
+         || columnExists(connection, mysql, "donut_progression_players", "last_star_level")) {
+         return;
+      }
+      execute(
+         connection,
+         "ALTER TABLE donut_progression_players ADD COLUMN last_star_level BIGINT NOT NULL DEFAULT 0"
+      );
+      logger().info("[Database] Added donut_progression_players.last_star_level.");
    }
 
    public static void ensureSeasonTable(Connection connection, boolean mysql, SeasonTable table, int seasonId)

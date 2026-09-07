@@ -80,6 +80,13 @@ dependencies {
     // Runtime libs are loaded by Spigot's library downloader — compileOnly only.
     spigotLibraries.each { compileOnly it }
     // FastBoard is vendored from MrMicky-FR/FastBoard PR #85 for Paper/Minecraft 26.2 support.
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 /**

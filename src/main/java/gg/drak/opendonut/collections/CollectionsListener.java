@@ -329,7 +329,9 @@ public final class CollectionsListener implements Listener {
       putAll(map, "pufferfish", Material.PUFFERFISH);
       putAll(map, "lily_pad", Material.LILY_PAD);
       putAll(map, "ink_sac", Material.INK_SAC);
-      putAll(map, "clay", Material.CLAY_BALL);
+      // Vanilla represents clay drops as clay balls, while custom fishing
+      // loot commonly uses the placeable clay block item.
+      putAll(map, "clay", Material.CLAY_BALL, Material.CLAY);
       putAll(map, "prismarine_shard", Material.PRISMARINE_SHARD);
       putAll(map, "sponge", Material.SPONGE);
       return Map.copyOf(map);

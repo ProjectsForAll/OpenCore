@@ -12,35 +12,40 @@ public final class StarsFormula {
 
    public static double formulaMultiplier() {
       DonutSMPCore core = DonutSMPCore.getInstance();
-      return core == null ? 250.0D : core.getConfig().getDouble("progression.formula-multiplier", 250.0D);
+      return configured(core, "progression.formula-multiplier", 250.0D);
    }
 
    public static double formulaBase() {
       DonutSMPCore core = DonutSMPCore.getInstance();
-      return core == null ? 500.0D : core.getConfig().getDouble("progression.formula-base", 500.0D);
+      return configured(core, "progression.formula-base", 500.0D);
    }
 
    public static double maxNeeded() {
       DonutSMPCore core = DonutSMPCore.getInstance();
-      return core == null ? 5000.0D : core.getConfig().getDouble("progression.max-needed", 5000.0D);
+      return configured(core, "progression.max-needed", 5000.0D);
    }
 
    /** XP cost to go from {@code stars} → {@code stars + 1}. */
    public static double costForNextStar(long stars) {
+      return costForNextStar(stars, formulaMultiplier(), formulaBase(), maxNeeded());
+   }
+
+   static double costForNextStar(long stars, double multiplier, double base, double max) {
       long safe = Math.max(0L, stars);
-      return Math.min(maxNeeded(), safe * formulaMultiplier() + formulaBase());
+      return Math.min(max, safe * multiplier + base);
    }
 
    /** Total weighted XP required to reach exactly {@code stars} (sum of prior level costs). */
    public static double xpRequiredForStars(long stars) {
+      return xpRequiredForStars(stars, formulaMultiplier(), formulaBase(), maxNeeded());
+   }
+
+   static double xpRequiredForStars(long stars, double multiplier, double base, double max) {
       long safe = Math.max(0L, stars);
       if (safe == 0L) {
          return 0.0D;
       }
 
-      double multiplier = formulaMultiplier();
-      double base = formulaBase();
-      double max = maxNeeded();
       double total = 0.0D;
 
       // cost(i) = min(max, i*mult + base). Once capped, remaining levels cost `max` each.
@@ -60,16 +65,30 @@ public final class StarsFormula {
    }
 
    public static long starsFromTotalXp(double totalXp) {
+      return starsFromTotalXp(totalXp, formulaMultiplier(), formulaBase(), maxNeeded());
+   }
+
+   static long starsFromTotalXp(double totalXp, double multiplier, double base, double max) {
       double total = Math.max(0.0D, totalXp);
       if (total <= 0.0D) {
          return 0L;
       }
 
       long lo = 0L;
-      long hi = 1_000_000L;
+      // Do not impose an arbitrary one-million-star ceiling. Expand the
+      // search range until it brackets the player's XP, while still avoiding
+      // overflow for configurations that produce zero-cost stars.
+      long hi = 1L;
+      while (hi < Long.MAX_VALUE && xpRequiredForStars(hi, multiplier, base, max) <= total) {
+         if (hi > Long.MAX_VALUE / 2L) {
+            hi = Long.MAX_VALUE;
+         } else {
+            hi *= 2L;
+         }
+      }
       while (lo < hi) {
          long mid = (lo + hi + 1L) >>> 1;
-         if (xpRequiredForStars(mid) <= total) {
+         if (xpRequiredForStars(mid, multiplier, base, max) <= total) {
             lo = mid;
          } else {
             hi = mid - 1L;
@@ -92,5 +111,10 @@ public final class StarsFormula {
       double raw = xpIntoCurrentStar(totalXp) / needed;
       raw = Math.max(0.0D, Math.min(1.0D, raw));
       return Math.round(raw * 100.0D) / 100.0D;
+   }
+
+   private static double configured(DonutSMPCore core, String path, double fallback) {
+      double value = core == null ? fallback : core.getConfig().getDouble(path, fallback);
+      return Double.isFinite(value) && value >= 0.0D ? value : fallback;
    }
 }

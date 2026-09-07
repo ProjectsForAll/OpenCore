@@ -211,10 +211,19 @@ public final class PacifismListener implements Listener {
          && cause != BlockIgniteEvent.IgniteCause.FIREBALL) {
          return;
       }
+      // BlockIgniteEvent is also fired when flint and steel lights an existing
+      // block such as a candle, campfire, or TNT. Only protect ignition that
+      // will actually place a fire block in an air block.
+      if (!event.getBlock().getType().isAir()) {
+         return;
+      }
       if (!this.service.canWorldPacify(event.getBlock().getWorld())) {
          return;
       }
-      if (!this.service.isPacifistInRadius(event.getBlock().getLocation(), this.service.fireRadius())) {
+      Player igniter = event.getPlayer();
+      UUID ignoredPlayer = igniter == null ? null : igniter.getUniqueId();
+      if (!this.service.isPacifistInRadius(
+         event.getBlock().getLocation(), this.service.fireRadius(), ignoredPlayer)) {
          return;
       }
 

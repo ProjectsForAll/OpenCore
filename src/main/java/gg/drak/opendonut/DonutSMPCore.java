@@ -77,6 +77,7 @@ import gg.drak.opendonut.commands.SellHistoryCommand;
 import gg.drak.opendonut.database.DonutDbCommand;
 import gg.drak.opendonut.claims.ClaimsBootstrap;
 import gg.drak.opendonut.collections.CollectionsBootstrap;
+import gg.drak.opendonut.community.CommunityGoalsBootstrap;
 import gg.drak.opendonut.fixes.BatPhantomMembraneListener;
 import gg.drak.opendonut.fixes.ChainmailRespawnListener;
 import gg.drak.opendonut.fixes.GuiFilterDirectionListener;
@@ -820,6 +821,7 @@ public final class DonutSMPCore extends BetterPlugin {
                      gg.drak.opendonut.stats.StatsRegistry.start(this);
                      ProgressionBootstrap.register(this);
                      CollectionsBootstrap.register(this);
+                     CommunityGoalsBootstrap.register(this);
                      gg.drak.opendonut.leaderboards.gui.LeaderboardCache.start(this);
 
                      String var20 = oOo0o0o0KoOK.get("general.reload-success");
@@ -1689,6 +1691,7 @@ public final class DonutSMPCore extends BetterPlugin {
       gg.drak.opendonut.stats.StatsRegistry.start(this);
       ProgressionBootstrap.register(this);
       CollectionsBootstrap.register(this);
+      CommunityGoalsBootstrap.register(this);
       RecipesBootstrap.register(this);
       ServerSettingsBootstrap.register(this);
       BackCommands.register(this);
@@ -1987,6 +1990,7 @@ public final class DonutSMPCore extends BetterPlugin {
       AfkBootstrap.resetForPluginReload();
       ClaimsBootstrap.resetForPluginReload();
       CollectionsBootstrap.resetForPluginReload();
+      CommunityGoalsBootstrap.resetForPluginReload();
       ExplosionToggleBootstrap.resetForPluginReload();
       KarmaBootstrap.resetForPluginReload();
       PacifismBootstrap.resetForPluginReload();

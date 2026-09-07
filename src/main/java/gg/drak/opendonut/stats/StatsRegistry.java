@@ -8,15 +8,19 @@ import gg.drak.opendonut.collections.CollectionsService;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardCache;
 import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import gg.drak.opendonut.progression.ProgressionRepository;
+import gg.drak.opendonut.progression.ProgressionPlayerData;
 import gg.drak.opendonut.progression.ProgressionStatType;
 import gg.drak.opendonut.progression.SkillType;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
@@ -43,6 +47,8 @@ public final class StatsRegistry {
    private final ProgressionRepository progressionRepository;
    private final CollectionsRepository collectionsRepository;
    private final ExecutorService executor;
+   private final java.util.Set<UUID> loadingPlayers = ConcurrentHashMap.newKeySet();
+   private final ConcurrentHashMap<UUID, CopyOnWriteArrayList<Runnable>> loadCallbacks = new ConcurrentHashMap<>();
    private final AtomicBoolean refreshing = new AtomicBoolean(false);
    private final AtomicBoolean loading = new AtomicBoolean(false);
    private volatile boolean closed;
@@ -161,14 +167,31 @@ public final class StatsRegistry {
          }
          return;
       }
+      if (onReady != null) {
+         this.loadCallbacks.computeIfAbsent(uuid, ignored -> new CopyOnWriteArrayList<>()).add(onReady);
+      }
+      if (!this.loadingPlayers.add(uuid)) {
+         return;
+      }
       this.executor.execute(() -> {
-         this.loadOne(container);
-         this.overlayVanilla(container);
-         container.setHydrated(true);
-         if (onReady != null) {
-            onReady.run();
+         try {
+            synchronized (container) {
+               if (!container.isHydrated()) {
+                  this.loadOne(container);
+                  this.overlayVanilla(container);
+                  container.setHydrated(true);
+               }
+            }
+         } finally {
+            this.loadingPlayers.remove(uuid);
+            CopyOnWriteArrayList<Runnable> callbacks = this.loadCallbacks.remove(uuid);
+            if (callbacks != null) {
+               for (Runnable callback : callbacks) {
+                  callback.run();
+               }
+            }
+            StatsGuiRefresh.notifyTarget(uuid);
          }
-         StatsGuiRefresh.notifyTarget(uuid);
       });
    }
 
@@ -228,55 +251,66 @@ public final class StatsRegistry {
          return;
       }
       try {
+         CompletableFuture<Map<UUID, ProgressionRepository.PlayerIndexEntry>> progressionPlayersFuture =
+            CompletableFuture.supplyAsync(this.progressionRepository::loadPlayerIndex, this.executor);
+         CompletableFuture<Map<UUID, Map<ProgressionStatType, Double>>> statsFuture =
+            CompletableFuture.supplyAsync(this.progressionRepository::loadAllStats, this.executor);
+         CompletableFuture<Map<UUID, Map<SkillType, Double>>> skillsFuture =
+            CompletableFuture.supplyAsync(this.progressionRepository::loadAllSkills, this.executor);
+         CompletableFuture<CollectionsRepository.CollectionLoadResult> collectionsFuture =
+            CompletableFuture.supplyAsync(this.collectionsRepository::loadAllData, this.executor);
+         CompletableFuture<Map<UUID, java.util.Set<String>>> claimsFuture =
+            CompletableFuture.supplyAsync(this.collectionsRepository::loadAllClaims, this.executor);
+         CompletableFuture.allOf(
+            progressionPlayersFuture, statsFuture, skillsFuture, collectionsFuture, claimsFuture
+         ).join();
+
+         Map<UUID, ProgressionRepository.PlayerIndexEntry> progressionPlayers = progressionPlayersFuture.join();
          Map<UUID, String> names = new LinkedHashMap<>();
-         names.putAll(this.progressionRepository.listAllPlayers());
-         names.putAll(this.collectionsRepository.listAllPlayers());
-
-         Map<UUID, Map<ProgressionStatType, Double>> stats = this.progressionRepository.loadAllStats();
-         Map<UUID, Map<SkillType, Double>> skills = this.progressionRepository.loadAllSkills();
-         Map<UUID, Map<String, Long>> collections = this.collectionsRepository.loadAllAmounts();
-         Map<UUID, java.util.Set<String>> claims = this.collectionsRepository.loadAllClaims();
-
-         for (Map.Entry<UUID, String> entry : names.entrySet()) {
-            StatsContainer container = this.getOrCreate(entry.getKey(), entry.getValue());
-            container.setName(entry.getValue());
-            container.applyProgression(stats.get(entry.getKey()), false);
-            container.applySkills(skills.get(entry.getKey()));
-            container.applyCollections(collections.get(entry.getKey()));
-            java.util.Set<String> playerClaims = claims.get(entry.getKey());
-            if (playerClaims != null) {
-               container.setClaims(playerClaims);
-            } else {
-               container.setClaims(java.util.Set.of());
-            }
-            container.markClean();
-            container.setHydrated(true);
+         for (Map.Entry<UUID, ProgressionRepository.PlayerIndexEntry> entry : progressionPlayers.entrySet()) {
+            names.put(entry.getKey(), entry.getValue().name());
          }
+         CollectionsRepository.CollectionLoadResult collectionData = collectionsFuture.join();
+         collectionData.players().forEach(names::putIfAbsent);
 
-         for (Map.Entry<UUID, Map<ProgressionStatType, Double>> entry : stats.entrySet()) {
-            if (names.containsKey(entry.getKey())) {
-               continue;
-            }
-            StatsContainer container = this.getOrCreate(entry.getKey(), entry.getKey().toString());
-            container.applyProgression(entry.getValue(), false);
-            container.applySkills(skills.get(entry.getKey()));
-            container.applyCollections(collections.get(entry.getKey()));
-            container.setClaims(claims.getOrDefault(entry.getKey(), java.util.Set.of()));
-            container.markClean();
-            container.setHydrated(true);
-         }
+         Map<UUID, Map<ProgressionStatType, Double>> stats = statsFuture.join();
+         Map<UUID, Map<SkillType, Double>> skills = skillsFuture.join();
+         Map<UUID, Map<String, Long>> collections = collectionData.amounts();
+         Map<UUID, java.util.Set<String>> claims = claimsFuture.join();
 
-         for (Map.Entry<UUID, Map<String, Long>> entry : collections.entrySet()) {
-            if (this.containers.containsKey(entry.getKey()) && this.containers.get(entry.getKey()).isHydrated()) {
-               continue;
+         // Skill-only and claim-only rows still identify players and must be
+         // represented in the shared cache as well.
+         HashSet<UUID> playerIds = new HashSet<>();
+         playerIds.addAll(names.keySet());
+         playerIds.addAll(stats.keySet());
+         playerIds.addAll(skills.keySet());
+         playerIds.addAll(collections.keySet());
+         playerIds.addAll(claims.keySet());
+
+         for (UUID uuid : playerIds) {
+            String name = names.getOrDefault(uuid, uuid.toString());
+            StatsContainer container = this.getOrCreate(uuid, name);
+            synchronized (container) {
+               if (container.isHydrated()) {
+                  continue;
+               }
+               container.setName(name);
+               ProgressionRepository.PlayerIndexEntry playerIndex = progressionPlayers.get(uuid);
+               if (playerIndex != null) {
+                  container.setLastStarLevel(playerIndex.lastStarLevel());
+               }
+               container.applyProgression(stats.get(uuid), false);
+               container.applySkills(skills.get(uuid));
+               container.applyCollections(collections.get(uuid));
+               java.util.Set<String> playerClaims = claims.get(uuid);
+               if (playerClaims != null) {
+                  container.setClaims(playerClaims);
+               } else {
+                  container.setClaims(java.util.Set.of());
+               }
+               container.markClean();
+               container.setHydrated(true);
             }
-            StatsContainer container = this.getOrCreate(entry.getKey(), entry.getKey().toString());
-            container.applyCollections(entry.getValue());
-            container.applyProgression(stats.get(entry.getKey()), false);
-            container.applySkills(skills.get(entry.getKey()));
-            container.setClaims(claims.getOrDefault(entry.getKey(), java.util.Set.of()));
-            container.markClean();
-            container.setHydrated(true);
          }
 
          this.ensureOnlinePlayers();
@@ -338,10 +372,10 @@ public final class StatsRegistry {
       }
 
       if (progression) {
-         container.applyProgression(VanillaProgressionSync.compute(player), true);
+         container.applyProgressionReadThrough(VanillaProgressionSync.compute(player), true);
       }
       if (collections) {
-         container.applyCollections(VanillaCollectionsSync.compute(player));
+         container.applyCollectionsReadThrough(VanillaCollectionsSync.compute(player));
       }
       container.markVanillaRefreshed();
    }
@@ -354,20 +388,51 @@ public final class StatsRegistry {
          if (!container.isDirty()) {
             continue;
          }
-         this.progressionRepository.save(container);
-         this.collectionsRepository.saveAll(container.getUuid(), container.getName(), container.collectionSnapshot());
-         container.markClean();
+         this.saveContainer(container, false, false);
       }
    }
 
    public void saveOne(UUID uuid) {
+      this.saveOne(uuid, false, false);
+   }
+
+   /** Persist selected read-through counters for an explicit admin sync. */
+   public void saveOne(UUID uuid, boolean forceProgression, boolean forceCollections) {
       StatsContainer container = this.get(uuid);
-      if (container == null || !container.isDirty()) {
+      if (container == null || !shouldPersist(container.isDirty(), forceProgression, forceCollections)) {
          return;
       }
-      this.progressionRepository.save(container);
-      this.collectionsRepository.saveAll(container.getUuid(), container.getName(), container.collectionSnapshot());
-      container.markClean();
+      this.saveContainer(container, forceProgression, forceCollections);
+   }
+
+   static boolean shouldPersist(boolean dirty, boolean forceProgression, boolean forceCollections) {
+      return dirty || forceProgression || forceCollections;
+   }
+
+   /** Persist all cached counters, including read-through values. */
+   public void saveOne(UUID uuid, boolean forceAll) {
+      this.saveOne(uuid, forceAll, forceAll);
+   }
+
+   private boolean saveContainer(StatsContainer container, boolean forceProgression, boolean forceCollections) {
+      boolean progressionSaved;
+      if (!forceProgression && VanillaStatsConfig.useProgressionVanillaStats()) {
+         progressionSaved = this.progressionRepository.saveSkillsAndName(new ProgressionPlayerData(container));
+      } else {
+         progressionSaved = this.progressionRepository.save(container);
+      }
+
+      // Read-through collection values must never be copied into OpenDonut's
+      // collection table. An empty snapshot is still a successful no-op.
+      boolean collectionsSaved = !forceCollections && VanillaStatsConfig.useCollectionsVanillaStats()
+         || this.collectionsRepository.saveAll(
+            container.getUuid(), container.getName(), container.collectionSnapshot()
+         );
+      if (progressionSaved && collectionsSaved) {
+         container.markClean();
+         return true;
+      }
+      return false;
    }
 
    public void rebuildLeaderboards() {

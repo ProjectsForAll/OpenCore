@@ -137,7 +137,7 @@ public final class PlayerStatsMiddleware {
       return StarsFormula.progressToNextStar(this.getTotalWeightedXp(uuid));
    }
 
-   /** Notify the online player if derived stars increased since last notification. */
+   /** Notify once when the derived star level changes above the persisted baseline. */
    public void notifyStarUpsIfNeeded(UUID uuid) {
       if (uuid == null) {
          return;
@@ -151,23 +151,26 @@ public final class PlayerStatsMiddleware {
          return;
       }
       StatsContainer container = this.containerOrCreate(uuid, player.getName());
-      if (container == null) {
+      if (container == null || !container.isHydrated()) {
          return;
       }
-      long stars = this.getStars(uuid);
-      long last = container.getLastNotifiedStars();
-      if (last < 0L) {
-         container.setLastNotifiedStars(stars);
+      long newStarLevel = this.getStars(uuid);
+      long lastStarLevel = container.getLastStarLevel();
+      if (lastStarLevel == newStarLevel) {
          return;
       }
-      if (stars > last) {
-         for (long s = last + 1L; s <= stars; s++) {
-            service.playStarUpEffects(player, s);
-         }
-         container.setLastNotifiedStars(stars);
-      } else if (stars < last) {
-         container.setLastNotifiedStars(stars);
+
+      // Store the new baseline first so repeated refreshes cannot replay it.
+      container.setLastStarLevel(newStarLevel);
+      if (shouldAnnounceStarUp(lastStarLevel, newStarLevel)) {
+         // A player may have gained several levels while offline; announce only
+         // the newly found level once instead of cycling through every level.
+         service.playStarUpEffects(player, newStarLevel);
       }
+   }
+
+   static boolean shouldAnnounceStarUp(long lastStarLevel, long newStarLevel) {
+      return lastStarLevel >= 0L && newStarLevel > lastStarLevel;
    }
 
    // ── Collections ───────────────────────────────────────────────────────────

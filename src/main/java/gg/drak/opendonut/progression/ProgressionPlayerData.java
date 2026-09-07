@@ -60,12 +60,24 @@ public final class ProgressionPlayerData {
       this.stats.addSkillXp(skill, amount);
    }
 
-   public long getLastNotifiedStars() {
-      return this.stats.getLastNotifiedStars();
+   public long getLastStarLevel() {
+      return this.stats.getLastStarLevel();
    }
 
+   public void setLastStarLevel(long lastStarLevel) {
+      this.stats.setLastStarLevel(lastStarLevel);
+   }
+
+   /** @deprecated use {@link #getLastStarLevel()}. */
+   @Deprecated
+   public long getLastNotifiedStars() {
+      return this.getLastStarLevel();
+   }
+
+   /** @deprecated use {@link #setLastStarLevel(long)}. */
+   @Deprecated
    public void setLastNotifiedStars(long lastNotifiedStars) {
-      this.stats.setLastNotifiedStars(lastNotifiedStars);
+      this.setLastStarLevel(lastNotifiedStars);
    }
 
    public boolean isDirty() {

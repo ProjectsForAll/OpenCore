@@ -74,7 +74,7 @@ public final class VanillaCollectionsSync {
          updated = totals.size();
          if (registry != null) {
             container.markDirty();
-            registry.saveOne(uuid);
+            registry.saveOne(uuid, false, true);
          }
       } else {
          for (Map.Entry<String, Long> entry : totals.entrySet()) {

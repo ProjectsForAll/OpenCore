@@ -58,7 +58,13 @@ public final class CollectionsRepository {
    }
 
    public Map<UUID, Map<String, Long>> loadAllAmounts() {
+      return this.loadAllData().amounts();
+   }
+
+   /** Loads collection amounts and names in one indexed table scan. */
+   public CollectionLoadResult loadAllData() {
       HashMap<UUID, Map<String, Long>> all = new HashMap<>();
+      LinkedHashMap<UUID, String> players = new LinkedHashMap<>();
       int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
@@ -71,6 +77,10 @@ public final class CollectionsRepository {
             while (result.next()) {
                try {
                   UUID uuid = UUID.fromString(result.getString("uuid"));
+                  String name = result.getString("player_name");
+                  if (!players.containsKey(uuid) && name != null && !name.isBlank()) {
+                     players.put(uuid, name);
+                  }
                   String id = result.getString("collection_id");
                   if (id == null) {
                      continue;
@@ -85,7 +95,7 @@ public final class CollectionsRepository {
             "[Collections] Failed to load all amounts: " + exception.getMessage()
          );
       }
-      return all;
+      return new CollectionLoadResult(players, all);
    }
 
    public Map<UUID, Set<String>> loadAllClaims() {
@@ -116,9 +126,9 @@ public final class CollectionsRepository {
       return all;
    }
 
-   public void saveAll(UUID uuid, String playerName, Map<String, Long> amounts) {
+   public boolean saveAll(UUID uuid, String playerName, Map<String, Long> amounts) {
       if (uuid == null || amounts == null || amounts.isEmpty()) {
-         return;
+         return true;
       }
       int seasonId = SeasonConfig.current();
       String sql = o0KoOo0o0K.isMySql()
@@ -143,10 +153,12 @@ public final class CollectionsRepository {
             statement.addBatch();
          }
          statement.executeBatch();
+         return true;
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning(
             "[Collections] Failed to save collection amounts: " + exception.getMessage()
          );
+         return false;
       }
    }
 
@@ -437,5 +449,8 @@ public final class CollectionsRepository {
 
    public static String claimKey(String collectionId, int tier) {
       return collectionId + ":" + tier;
+   }
+
+   public record CollectionLoadResult(Map<UUID, String> players, Map<UUID, Map<String, Long>> amounts) {
    }
 }

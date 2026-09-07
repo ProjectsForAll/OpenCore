@@ -4,6 +4,7 @@ import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.karma.KarmaService;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsGuiRefresh;
 import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.ArrayList;
@@ -53,10 +54,9 @@ public final class CollectionsService {
       if (registry == null) {
          return;
       }
-      StatsContainer container = registry.getOrCreate(uuid, "");
-      if (!container.isClaimsLoaded()) {
-         container.setClaims(this.repository.loadClaims(uuid));
-      }
+      // Claims and amounts are loaded off the server thread with the shared
+      // per-player hydration path. This also coalesces duplicate join/GUI loads.
+      registry.ensureLoadedAsync(uuid, "", null);
    }
 
    public void unloadPlayer(UUID uuid) {
@@ -325,6 +325,7 @@ public final class CollectionsService {
       }
       container.setName(playerName);
       container.setCollection(collectionId, amount);
+      StatsGuiRefresh.notifyTarget(uuid);
       return true;
    }
 
@@ -352,6 +353,7 @@ public final class CollectionsService {
             CollectionsNotifier.notifyTierCompleted(player, definition, level);
          }
       }
+      StatsGuiRefresh.notifyTarget(player.getUniqueId());
    }
 
    public long dbGetTotalCollected(UUID uuid) {

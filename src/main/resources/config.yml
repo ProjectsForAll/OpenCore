@@ -725,7 +725,7 @@ pacifism:
     radius: 15
   fire:
     # Block flint-and-steel / fire-charge ignition near pacifists.
-    radius: 2
+    radius: 3
   wind-charge:
     # Wind charges always burst (including self-boosts with PVP off).
     # Nearby players with PVP disabled are not knocked back.

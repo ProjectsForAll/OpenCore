@@ -27,7 +27,8 @@ public final class StatsContainer {
    private volatile boolean hydrated;
    private volatile boolean claimsLoaded;
    private volatile long lastVanillaRefreshMs;
-   private volatile long lastNotifiedStars = -1L;
+   /** Last derived star level persisted for notification de-duplication. */
+   private volatile long lastStarLevel = -1L;
 
    public StatsContainer(UUID uuid, String name) {
       this.uuid = uuid;
@@ -90,12 +91,28 @@ public final class StatsContainer {
       this.lastVanillaRefreshMs = System.currentTimeMillis();
    }
 
-   public long getLastNotifiedStars() {
-      return this.lastNotifiedStars;
+   public long getLastStarLevel() {
+      return this.lastStarLevel;
    }
 
+   public void setLastStarLevel(long lastStarLevel) {
+      long safe = Math.max(-1L, lastStarLevel);
+      if (this.lastStarLevel != safe) {
+         this.lastStarLevel = safe;
+         this.dirty = true;
+      }
+   }
+
+   /** @deprecated use {@link #getLastStarLevel()}. */
+   @Deprecated
+   public long getLastNotifiedStars() {
+      return this.getLastStarLevel();
+   }
+
+   /** @deprecated use {@link #setLastStarLevel(long)}. */
+   @Deprecated
    public void setLastNotifiedStars(long lastNotifiedStars) {
-      this.lastNotifiedStars = lastNotifiedStars;
+      this.setLastStarLevel(lastNotifiedStars);
    }
 
    public double getProgression(ProgressionStatType type) {
@@ -111,7 +128,7 @@ public final class StatsContainer {
       if (type == null) {
          return;
       }
-      double safe = Math.max(0.0D, value);
+      double safe = finiteNonNegative(value);
       synchronized (this.lock) {
          Double previous = this.progression.put(type, safe);
          if (previous == null || Double.compare(previous, safe) != 0) {
@@ -121,20 +138,34 @@ public final class StatsContainer {
    }
 
    public void addProgression(ProgressionStatType type, double amount) {
-      if (type == null || amount == 0.0D) {
+      if (type == null || amount == 0.0D || !Double.isFinite(amount)) {
          return;
       }
       synchronized (this.lock) {
-         this.progression.merge(type, amount, Double::sum);
          double current = this.progression.getOrDefault(type, 0.0D);
-         if (current < 0.0D) {
-            this.progression.put(type, 0.0D);
+         double updated = current + amount;
+         if (!Double.isFinite(updated)) {
+            updated = amount > 0.0D ? Double.MAX_VALUE : 0.0D;
+         } else {
+            updated = Math.max(0.0D, updated);
          }
+         this.progression.put(type, updated);
          this.dirty = true;
       }
    }
 
    public void applyProgression(Map<ProgressionStatType, Double> values, boolean skipAlwaysTracked) {
+      this.applyProgression(values, skipAlwaysTracked, true);
+   }
+
+   /** Apply read-through values without making them eligible for persistence. */
+   public void applyProgressionReadThrough(Map<ProgressionStatType, Double> values, boolean skipAlwaysTracked) {
+      this.applyProgression(values, skipAlwaysTracked, false);
+   }
+
+   private void applyProgression(
+      Map<ProgressionStatType, Double> values, boolean skipAlwaysTracked, boolean markDirty
+   ) {
       if (values == null || values.isEmpty()) {
          return;
       }
@@ -144,9 +175,9 @@ public final class StatsContainer {
             if (type == null || (skipAlwaysTracked && type.isAlwaysTracked())) {
                continue;
             }
-            double safe = Math.max(0.0D, entry.getValue() == null ? 0.0D : entry.getValue());
+            double safe = finiteNonNegative(entry.getValue() == null ? 0.0D : entry.getValue());
             Double previous = this.progression.put(type, safe);
-            if (previous == null || Double.compare(previous, safe) != 0) {
+            if (markDirty && (previous == null || Double.compare(previous, safe) != 0)) {
                this.dirty = true;
             }
          }
@@ -182,7 +213,7 @@ public final class StatsContainer {
       if (skill == null) {
          return;
       }
-      double safe = Math.max(0.0D, value);
+      double safe = finiteNonNegative(value);
       synchronized (this.lock) {
          Double previous = this.skills.put(skill, safe);
          if (previous == null || Double.compare(previous, safe) != 0) {
@@ -192,15 +223,18 @@ public final class StatsContainer {
    }
 
    public void addSkillXp(SkillType skill, double amount) {
-      if (skill == null || amount == 0.0D) {
+      if (skill == null || amount == 0.0D || !Double.isFinite(amount)) {
          return;
       }
       synchronized (this.lock) {
-         this.skills.merge(skill, amount, Double::sum);
          double current = this.skills.getOrDefault(skill, 0.0D);
-         if (current < 0.0D) {
-            this.skills.put(skill, 0.0D);
+         double updated = current + amount;
+         if (!Double.isFinite(updated)) {
+            updated = amount > 0.0D ? Double.MAX_VALUE : 0.0D;
+         } else {
+            updated = Math.max(0.0D, updated);
          }
+         this.skills.put(skill, updated);
          this.dirty = true;
       }
    }
@@ -214,7 +248,7 @@ public final class StatsContainer {
             if (entry.getKey() == null) {
                continue;
             }
-            this.skills.put(entry.getKey(), Math.max(0.0D, entry.getValue() == null ? 0.0D : entry.getValue()));
+            this.skills.put(entry.getKey(), finiteNonNegative(entry.getValue() == null ? 0.0D : entry.getValue()));
          }
       }
    }
@@ -257,6 +291,15 @@ public final class StatsContainer {
    }
 
    public void applyCollections(Map<String, Long> values) {
+      this.applyCollections(values, true);
+   }
+
+   /** Apply read-through values without making them eligible for persistence. */
+   public void applyCollectionsReadThrough(Map<String, Long> values) {
+      this.applyCollections(values, false);
+   }
+
+   private void applyCollections(Map<String, Long> values, boolean markDirty) {
       if (values == null || values.isEmpty()) {
          return;
       }
@@ -266,7 +309,7 @@ public final class StatsContainer {
          }
          long safe = Math.max(0L, entry.getValue() == null ? 0L : entry.getValue());
          Long previous = this.collections.put(entry.getKey(), safe);
-         if (previous == null || previous != safe) {
+         if (markDirty && (previous == null || previous != safe)) {
             this.dirty = true;
          }
       }
@@ -315,5 +358,9 @@ public final class StatsContainer {
 
    public Set<String> claimsSnapshot() {
       return Collections.unmodifiableSet(new HashSet<>(this.claims));
+   }
+
+   private static double finiteNonNegative(double value) {
+      return Double.isFinite(value) ? Math.max(0.0D, value) : 0.0D;
    }
 }

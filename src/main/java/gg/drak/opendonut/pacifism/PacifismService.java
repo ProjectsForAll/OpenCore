@@ -55,7 +55,7 @@ public final class PacifismService {
          .map(String::toLowerCase)
          .collect(Collectors.toUnmodifiableSet());
       this.explosionRadius = Math.max(0.0D, config.getDouble("pacifism.explosions.radius", 15.0D));
-      this.fireRadius = Math.max(0.0D, config.getDouble("pacifism.fire.radius", 2.0D));
+      this.fireRadius = Math.max(0.0D, config.getDouble("pacifism.fire.radius", 3.0D));
       this.windChargeRadius = Math.max(0.0D, config.getDouble("pacifism.wind-charge.radius", 4.5D));
    }
 
@@ -172,6 +172,10 @@ public final class PacifismService {
    }
 
    public boolean isPacifistInRadius(org.bukkit.Location location, double radius) {
+      return this.isPacifistInRadius(location, radius, null);
+   }
+
+   public boolean isPacifistInRadius(org.bukkit.Location location, double radius, UUID excludedPlayer) {
       if (location == null || location.getWorld() == null || radius <= 0.0D) {
          return false;
       }
@@ -179,7 +183,9 @@ public final class PacifismService {
          return false;
       }
       for (org.bukkit.entity.Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
-         if (entity instanceof Player player && this.isPacifist(player)) {
+         if (entity instanceof Player player
+            && (excludedPlayer == null || !excludedPlayer.equals(player.getUniqueId()))
+            && this.isPacifist(player)) {
             return true;
          }
       }

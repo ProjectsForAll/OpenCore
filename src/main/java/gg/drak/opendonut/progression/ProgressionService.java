@@ -5,6 +5,7 @@ import gg.drak.opendonut.leaderboards.gui.LeaderboardEntry;
 import gg.drak.opendonut.stats.PlayerStatsMiddleware;
 import gg.drak.opendonut.stats.StarsFormula;
 import gg.drak.opendonut.stats.StatsContainer;
+import gg.drak.opendonut.stats.StatsGuiRefresh;
 import gg.drak.opendonut.stats.StatsRegistry;
 import gg.drak.opendonut.util.LegacyColors;
 import java.util.List;
@@ -51,6 +52,38 @@ public final class ProgressionService {
          container.setName(name);
       }
       return new ProgressionPlayerData(container);
+   }
+
+   /** Hydrate a player first, then initialize and persist the star notification baseline. */
+   public void initializeStarLevel(Player player) {
+      this.initializeStarLevel(player, null);
+   }
+
+   /** Hydrate a player, initialize stars, and run an optional post-hydration action. */
+   public void initializeStarLevel(Player player, Runnable afterReady) {
+      if (player == null) {
+         return;
+      }
+      StatsRegistry registry = StatsRegistry.get();
+      if (registry == null) {
+         this.load(player.getUniqueId(), player.getName());
+         PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(player.getUniqueId());
+         if (afterReady != null) {
+            afterReady.run();
+         }
+         return;
+      }
+
+      registry.ensureLoadedAsync(player.getUniqueId(), player.getName(), () ->
+         StatsGuiRefresh.runOnPlayer(player, () -> {
+            if (player.isOnline()) {
+               PlayerStatsMiddleware.get().notifyStarUpsIfNeeded(player.getUniqueId());
+            }
+            if (afterReady != null) {
+               afterReady.run();
+            }
+         })
+      );
    }
 
    public void unload(UUID uuid) {
@@ -219,7 +252,7 @@ public final class ProgressionService {
          if (container != null) {
             container.markDirty();
          }
-         registry.saveOne(uuid);
+         registry.saveOne(uuid, true, false);
       }
    }
 

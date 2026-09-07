@@ -30,11 +30,20 @@ public final class ProgressionRepository {
    /** All known progression players for the active season (uuid → last known name). */
    public Map<UUID, String> listAllPlayers() {
       LinkedHashMap<UUID, String> players = new LinkedHashMap<>();
+      for (Map.Entry<UUID, PlayerIndexEntry> entry : this.loadPlayerIndex().entrySet()) {
+         players.put(entry.getKey(), entry.getValue().name());
+      }
+      return players;
+   }
+
+   /** Lightweight player index used to resolve names and notification baselines. */
+   public Map<UUID, PlayerIndexEntry> loadPlayerIndex() {
+      LinkedHashMap<UUID, PlayerIndexEntry> players = new LinkedHashMap<>();
       int seasonId = SeasonConfig.current();
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT uuid, name FROM donut_progression_players WHERE season_id = ?"
+            "SELECT uuid, name, last_star_level FROM donut_progression_players WHERE season_id = ?"
          )
       ) {
          statement.setInt(1, seasonId);
@@ -43,14 +52,20 @@ public final class ProgressionRepository {
                try {
                   UUID uuid = UUID.fromString(result.getString("uuid"));
                   String name = result.getString("name");
-                  players.put(uuid, name == null || name.isBlank() ? uuid.toString() : name);
+                  players.put(
+                     uuid,
+                     new PlayerIndexEntry(
+                        name == null || name.isBlank() ? uuid.toString() : name,
+                        Math.max(-1L, result.getLong("last_star_level"))
+                     )
+                  );
                } catch (IllegalArgumentException ignored) {
                }
             }
          }
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning(
-            "[Progression] Failed to list players: " + exception.getMessage()
+            "[Progression] Failed to load player index: " + exception.getMessage()
          );
       }
       return players;
@@ -74,7 +89,7 @@ public final class ProgressionRepository {
       try (
          Connection connection = o0KoOo0o0K.getConnection();
          PreparedStatement statement = connection.prepareStatement(
-            "SELECT name FROM donut_progression_players WHERE season_id = ? AND uuid = ?"
+            "SELECT name, last_star_level FROM donut_progression_players WHERE season_id = ? AND uuid = ?"
          )
       ) {
          statement.setInt(1, seasonId);
@@ -82,6 +97,7 @@ public final class ProgressionRepository {
          try (ResultSet result = statement.executeQuery()) {
             if (result.next()) {
                container.setName(result.getString("name"));
+               container.setLastStarLevel(result.getLong("last_star_level"));
                found = true;
             }
          }
@@ -286,25 +302,23 @@ public final class ProgressionRepository {
       return entries;
    }
 
-   /** Persists name + stats + skills. Stars/counted_exp columns are written as 0 (legacy unused). */
-   public void save(ProgressionPlayerData data) {
-      if (data != null) {
-         this.save(data.stats());
-      }
+   /** Persists name + stats + skills + the notification baseline. */
+   public boolean save(ProgressionPlayerData data) {
+      return data != null && this.save(data.stats());
    }
 
-   public void save(StatsContainer data) {
+   public boolean save(StatsContainer data) {
       if (data == null) {
-         return;
+         return false;
       }
 
       UUID uuid = data.getUuid();
       int seasonId = SeasonConfig.current();
       String playerSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
-            + " ON DUPLICATE KEY UPDATE name = VALUES(name), stars = 0, counted_exp = 0"
-         : "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
-            + " ON CONFLICT(season_id, uuid) DO UPDATE SET name = excluded.name, stars = 0, counted_exp = 0";
+         ? "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp, last_star_level) VALUES (?, ?, ?, 0, 0, ?)"
+            + " ON DUPLICATE KEY UPDATE name = VALUES(name), stars = 0, counted_exp = 0, last_star_level = VALUES(last_star_level)"
+         : "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp, last_star_level) VALUES (?, ?, ?, 0, 0, ?)"
+            + " ON CONFLICT(season_id, uuid) DO UPDATE SET name = excluded.name, stars = 0, counted_exp = 0, last_star_level = excluded.last_star_level";
 
       String statSql = o0KoOo0o0K.isMySql()
          ? "INSERT INTO donut_progression_stats (season_id, uuid, type, value) VALUES (?, ?, ?, ?)"
@@ -323,6 +337,7 @@ public final class ProgressionRepository {
             statement.setInt(1, seasonId);
             statement.setString(2, uuid.toString());
             statement.setString(3, data.getName());
+            statement.setLong(4, data.getLastStarLevel());
             statement.executeUpdate();
          }
 
@@ -348,9 +363,10 @@ public final class ProgressionRepository {
             statement.executeBatch();
          }
 
-         data.markClean();
+         return true;
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to save player: " + exception.getMessage());
+         return false;
       }
    }
 
@@ -358,18 +374,18 @@ public final class ProgressionRepository {
     * Vanilla mode: do not overwrite vanilla-backed counters; still persist name, skills,
     * and always-tracked stats (chat / joins / leaves) that have no vanilla total.
     */
-   public void saveSkillsAndName(ProgressionPlayerData data) {
+   public boolean saveSkillsAndName(ProgressionPlayerData data) {
       if (data == null) {
-         return;
+         return false;
       }
 
       UUID uuid = data.getUuid();
       int seasonId = SeasonConfig.current();
       String playerSql = o0KoOo0o0K.isMySql()
-         ? "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
-            + " ON DUPLICATE KEY UPDATE name = VALUES(name)"
-         : "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp) VALUES (?, ?, ?, 0, 0)"
-            + " ON CONFLICT(season_id, uuid) DO UPDATE SET name = excluded.name";
+         ? "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp, last_star_level) VALUES (?, ?, ?, 0, 0, ?)"
+            + " ON DUPLICATE KEY UPDATE name = VALUES(name), last_star_level = VALUES(last_star_level)"
+         : "INSERT INTO donut_progression_players (season_id, uuid, name, stars, counted_exp, last_star_level) VALUES (?, ?, ?, 0, 0, ?)"
+            + " ON CONFLICT(season_id, uuid) DO UPDATE SET name = excluded.name, last_star_level = excluded.last_star_level";
 
       String skillSql = o0KoOo0o0K.isMySql()
          ? "INSERT INTO donut_progression_skills (season_id, uuid, skill, xp) VALUES (?, ?, ?, ?)"
@@ -388,6 +404,7 @@ public final class ProgressionRepository {
             statement.setInt(1, seasonId);
             statement.setString(2, uuid.toString());
             statement.setString(3, data.getName());
+            statement.setLong(4, data.getLastStarLevel());
             statement.executeUpdate();
          }
 
@@ -416,9 +433,13 @@ public final class ProgressionRepository {
             statement.executeBatch();
          }
 
-         data.markClean();
+         return true;
       } catch (SQLException exception) {
          DonutSMPCore.getInstance().getLogger().warning("[Progression] Failed to save skills: " + exception.getMessage());
+         return false;
       }
+   }
+
+   public record PlayerIndexEntry(String name, long lastStarLevel) {
    }
 }

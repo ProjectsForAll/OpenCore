@@ -144,18 +144,19 @@ public final class TpPositionSupport {
          return isCoordToken(args[1]) && isCoordToken(args[2]) && isCoordToken(args[3]);
       }
       if (args.length == 5) {
-         return isCoordToken(args[1]) && isCoordToken(args[2]) && isCoordToken(args[3]);
+         return isCoordToken(args[1]) && isCoordToken(args[2]) && isCoordToken(args[3])
+            && isAngleToken(args[4]);
       }
-      return args.length >= 6 && isCoordToken(args[1]) && isCoordToken(args[2]) && isCoordToken(args[3]);
+      return args.length == 6
+         && isCoordToken(args[1]) && isCoordToken(args[2]) && isCoordToken(args[3]);
    }
 
-   private static ParsedPosition parsePosition(String[] args, Location base) {
+   static ParsedPosition parsePosition(String[] args, Location base) {
       return switch (args.length) {
          case 2 -> parseTwoArgs(args, base);
          case 3 -> parseThreeArgs(args, base);
          case 4 -> parseFourArgs(args, base);
          case 5 -> parseFiveArgs(args, base);
-         case 6 -> parseSixArgs(args, base);
          default -> null;
       };
    }
@@ -186,23 +187,17 @@ public final class TpPositionSupport {
    }
 
    private static ParsedPosition parseFourArgs(String[] args, Location base) {
-      return positionFromCoords(args[0], args[1], args[2], base, base.getYaw(), base.getPitch());
-   }
-
-   private static ParsedPosition parseFiveArgs(String[] args, Location base) {
       ParsedPosition position = positionFromCoords(args[0], args[1], args[2], base, base.getYaw(), base.getPitch());
       if (position == null) {
          return null;
       }
       Float yaw = parseAngle(args[3], base.getYaw());
-      Float pitch = parseAngle(args[4], base.getPitch());
-      if (yaw == null || pitch == null) {
-         return null;
-      }
-      return new ParsedPosition(position.x(), position.y(), position.z(), yaw, pitch);
+      return yaw == null
+         ? null
+         : new ParsedPosition(position.x(), position.y(), position.z(), yaw, base.getPitch());
    }
 
-   private static ParsedPosition parseSixArgs(String[] args, Location base) {
+   private static ParsedPosition parseFiveArgs(String[] args, Location base) {
       ParsedPosition position = positionFromCoords(args[0], args[1], args[2], base, base.getYaw(), base.getPitch());
       if (position == null) {
          return null;
@@ -249,13 +244,15 @@ public final class TpPositionSupport {
    }
 
    static boolean isCoordToken(String value) {
+      if (value == null) {
+         return false;
+      }
       if (value.startsWith("~")) {
          if (value.length() == 1) {
             return true;
          }
          try {
-            Double.parseDouble(value.substring(1));
-            return true;
+            return Double.isFinite(Double.parseDouble(value.substring(1)));
          } catch (NumberFormatException ex) {
             return false;
          }
@@ -272,24 +269,34 @@ public final class TpPositionSupport {
 
    private static Double parseCoord(String value, double relativeTo) {
       try {
+         if (value == null) {
+            return null;
+         }
+         double parsed;
          if (value.startsWith("~")) {
             if (value.length() == 1) {
                return relativeTo;
             }
-            return relativeTo + Double.parseDouble(value.substring(1));
+            parsed = relativeTo + Double.parseDouble(value.substring(1));
+         } else {
+            parsed = Double.parseDouble(value);
          }
-         return Double.parseDouble(value);
+         return Double.isFinite(parsed) ? parsed : null;
       } catch (NumberFormatException ex) {
          return null;
       }
    }
 
    private static Float parseAngle(String value, float relativeTo) {
+      if (value == null) {
+         return null;
+      }
       if ("~".equals(value)) {
          return relativeTo;
       }
       try {
-         return Float.parseFloat(value);
+         float parsed = Float.parseFloat(value);
+         return Float.isFinite(parsed) ? parsed : null;
       } catch (NumberFormatException ex) {
          return null;
       }
@@ -318,6 +325,6 @@ public final class TpPositionSupport {
    private record ResolvedTarget(StaffTarget target, String[] coordArgs, Location baseLocation) {
    }
 
-   private record ParsedPosition(double x, double y, double z, float yaw, float pitch) {
+   record ParsedPosition(double x, double y, double z, float yaw, float pitch) {
    }
 }
