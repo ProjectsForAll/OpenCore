@@ -72,12 +72,18 @@ public final class StaffOfflineService {
       Player online = target.player().orElse(null);
 
       boolean current = online != null
-         ? online.getAllowFlight()
+         ? StaffSupport.hasStaffFlight(online)
          : repository.loadFlyEnabled(uuid).orElse(false);
       boolean enabled = !current;
 
       if (online != null) {
-         StaffSupport.applyFlightState(online, enabled, enabled);
+         // Creative and spectator fly by game mode; record the intent for when
+         // they return to a mode where it matters, but leave the live flags alone.
+         if (StaffSupport.isSelfFlyingGameMode(online)) {
+            StaffSupport.trackStaffFlight(online, enabled);
+         } else {
+            StaffSupport.applyFlightState(online, enabled, enabled);
+         }
          runAsync(() -> repository.saveFlyEnabled(uuid, enabled));
       } else {
          repository.saveFlyEnabled(uuid, enabled);
@@ -94,10 +100,12 @@ public final class StaffOfflineService {
     */
    public void saveFlyOnQuit(Player player) {
       if (StaffSupport.isSelfFlyingGameMode(player)) {
+         StaffSupport.forgetStaffFlight(player);
          return;
       }
       UUID uuid = player.getUniqueId();
-      boolean enabled = player.getAllowFlight() && player.isFlying() && !player.isOnGround();
+      boolean enabled = StaffSupport.hasStaffFlight(player) && player.isFlying() && !player.isOnGround();
+      StaffSupport.forgetStaffFlight(player);
       runAsync(() -> repository.saveFlyEnabled(uuid, enabled));
    }
 

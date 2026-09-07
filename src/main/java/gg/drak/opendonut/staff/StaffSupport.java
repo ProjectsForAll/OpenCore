@@ -4,6 +4,9 @@ import gg.drak.opendonut.util.LegacyColors;
 import gg.drak.opendonut.util.PlayerTabCompletion;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -91,6 +94,34 @@ public final class StaffSupport {
    public static final String FLY_PERMISSION = "donutsmpcore.staff.fly";
 
    /**
+    * Players currently granted staff flight. Bukkit's {@code allowFlight} flag
+    * cannot be used as the source of truth because other features write it too
+    * (the lobby double jump grants it on the ground, and creative/spectator have
+    * it set unconditionally), so toggling off it would read another system's
+    * state. This set is owned solely by staff flight.
+    */
+   private static final Set<UUID> FLYING_PLAYERS = ConcurrentHashMap.newKeySet();
+
+   /** Whether staff flight is currently granted to this player. */
+   public static boolean hasStaffFlight(Player player) {
+      return FLYING_PLAYERS.contains(player.getUniqueId());
+   }
+
+   /** Drops tracking for a player that is leaving. */
+   public static void forgetStaffFlight(Player player) {
+      FLYING_PLAYERS.remove(player.getUniqueId());
+   }
+
+   /** Records staff-flight intent without touching the live flight flags. */
+   public static void trackStaffFlight(Player player, boolean enabled) {
+      if (enabled) {
+         FLYING_PLAYERS.add(player.getUniqueId());
+      } else {
+         FLYING_PLAYERS.remove(player.getUniqueId());
+      }
+   }
+
+   /**
     * Game modes that fly on their own. Their flight flags are managed by the
     * server, so staff flight state must never be forced onto them.
     */
@@ -106,10 +137,12 @@ public final class StaffSupport {
     */
    public static void applyFlightState(Player player, boolean enabled, boolean airborne) {
       if (enabled) {
+         FLYING_PLAYERS.add(player.getUniqueId());
          player.setAllowFlight(true);
          player.setFlying(airborne);
          return;
       }
+      FLYING_PLAYERS.remove(player.getUniqueId());
       player.setFlying(false);
       player.setAllowFlight(false);
    }
@@ -123,10 +156,12 @@ public final class StaffSupport {
     * {@code abilities.mayfly}/{@code flying} NBT value cannot stick.
     */
    public static void reconcileFlightState(Player player, boolean persistedEnabled) {
+      boolean allowed = persistedEnabled && player.hasPermission(FLY_PERMISSION);
       if (isSelfFlyingGameMode(player)) {
+         // Their flight is the game mode's, not ours; just mirror the stored intent.
+         trackStaffFlight(player, allowed);
          return;
       }
-      boolean allowed = persistedEnabled && player.hasPermission(FLY_PERMISSION);
       applyFlightState(player, allowed, allowed);
    }
 
