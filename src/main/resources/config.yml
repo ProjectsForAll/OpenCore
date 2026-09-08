@@ -358,8 +358,11 @@ back:
   # How many previous locations are kept per player. /back uses the most
   # recent unless a depth is given, e.g. /back 3.
   history-size: 5
+
+# Ender chest settings
+enderchest:
   # Save a player ender chest on death, if it changed since the last save.
-  save-enderchest-on-death: true
+  save-on-death: true
 
 features:
   shop-enabled: true

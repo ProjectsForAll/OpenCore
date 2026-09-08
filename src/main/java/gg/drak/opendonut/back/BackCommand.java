@@ -140,6 +140,11 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
          .orElse(null);
    }
 
+   /**
+    * Runs on the destination player's entity region when they are online, and on
+    * an async thread when they are not, because queuing an offline teleport
+    * writes to the database. Nothing here may be main-thread-only.
+    */
    private void apply(
       CommandSender sender,
       StaffTarget source,

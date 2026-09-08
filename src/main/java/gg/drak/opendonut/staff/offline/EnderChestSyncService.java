@@ -96,8 +96,10 @@ public final class EnderChestSyncService implements Listener {
 
    @EventHandler(priority = EventPriority.MONITOR)
    public void onQuit(PlayerQuitEvent event) {
-      capture(event.getPlayer());
-      lastSaved.remove(event.getPlayer().getUniqueId());
+      // The fingerprint is dropped at the end of the save, not here: removing it
+      // now would race the async write and leave a stale "clean" entry behind,
+      // which would make the next join skip its baseline save.
+      captureOnQuit(event.getPlayer());
    }
 
    /** A death does not drop ender chest contents, so this is a checkpoint. */
@@ -144,7 +146,7 @@ public final class EnderChestSyncService implements Listener {
             ensurePendingRow = false;
          } else {
             // Nothing pending; record what they joined with so the first change is detected.
-            captureAsync(player, uuid);
+            captureAsync(player, uuid, false);
             return;
          }
 
@@ -208,10 +210,22 @@ public final class EnderChestSyncService implements Listener {
       if (player == null || !player.isOnline()) {
          return;
       }
-      captureAsync(player, player.getUniqueId());
+      captureAsync(player, player.getUniqueId(), false);
    }
 
-   private void captureAsync(Player player, UUID uuid) {
+   /** Quit fires while the player is still connected, so read their chest now. */
+   private void captureOnQuit(Player player) {
+      if (player == null) {
+         return;
+      }
+      captureAsync(player, player.getUniqueId(), true);
+   }
+
+   /**
+    * @param forget drop the cached fingerprint once the save finishes, for a
+    *               player who is leaving
+    */
+   private void captureAsync(Player player, UUID uuid, boolean forget) {
       ItemStack[] vanilla = player.getEnderChest().getContents();
       String name = player.getName() == null ? uuid.toString() : player.getName();
       long capturedAt = System.currentTimeMillis();
@@ -238,11 +252,13 @@ public final class EnderChestSyncService implements Listener {
 
          String fingerprint = fingerprint(contents);
          // An absent entry counts as dirty, so a fresh start always saves once.
-         if (fingerprint.equals(lastSaved.get(uuid))) {
-            return;
+         if (!fingerprint.equals(lastSaved.get(uuid))) {
+            lastSaved.put(uuid, fingerprint);
+            repository.saveSnapshot(uuid, name, contents, capturedAt);
          }
-         lastSaved.put(uuid, fingerprint);
-         repository.saveSnapshot(uuid, name, contents, capturedAt);
+         if (forget) {
+            lastSaved.remove(uuid);
+         }
       });
    }
 
@@ -280,7 +296,7 @@ public final class EnderChestSyncService implements Listener {
 
    private static boolean saveOnDeathEnabled() {
       gg.drak.opendonut.DonutSMPCore plugin = gg.drak.opendonut.DonutSMPCore.getInstance();
-      return plugin == null || plugin.getConfig().getBoolean("back.save-enderchest-on-death", true);
+      return plugin == null || plugin.getConfig().getBoolean("enderchest.save-on-death", true);
    }
 
    private static ItemStack[] fit(ItemStack[] source) {
