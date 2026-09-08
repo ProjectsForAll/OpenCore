@@ -6,7 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import skido.KKo0o0K;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.oOo0o0o0KoOK;
 
 /**

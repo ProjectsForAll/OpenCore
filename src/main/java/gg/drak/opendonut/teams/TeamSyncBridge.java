@@ -10,7 +10,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import skido.KKKoOoOoOK;
 import skido.KKo0o0K;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.o0o0KoOKoOK;
 import skido.oOKoOoOK;
 import skido.oOoOo0KoOoOK;

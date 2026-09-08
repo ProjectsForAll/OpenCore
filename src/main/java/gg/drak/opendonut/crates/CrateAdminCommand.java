@@ -14,7 +14,7 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
    @Override
@@ -142,7 +142,7 @@ public final class CrateAdminCommand implements CommandExecutor, TabCompleter {
       if (meta != null) {
          meta.setDisplayName(LegacyColors.color(name));
          if (lore != null) {
-            meta.setLore(lore.stream().map(KoOKKo0K::color).toList());
+            meta.setLore(lore.stream().map(ChatText::color).toList());
          }
          item.setItemMeta(meta);
       }

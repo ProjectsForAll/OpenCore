@@ -2,7 +2,7 @@ package gg.drak.opendonut.duels;
 
 import skido.KKKKoOK;
 import skido.Ko0oOKoOK;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.oOKo0K;
 import skido.oOKo0KKoOK;
 import skido.oOKo0oOo0K;
@@ -127,7 +127,7 @@ public class DuelEventListener implements Listener {
       }
 
       event.setCancelled(true);
-      KoOKKo0K.sendActionBar(player, oOo0o0o0KoOK.get("duels.commands-blocked", "#FF5555You cannot use commands during a duel!"));
+      ChatText.sendActionBar(player, oOo0o0o0KoOK.get("duels.commands-blocked", "#FF5555You cannot use commands during a duel!"));
    }
 
    @EventHandler(priority = EventPriority.HIGH)

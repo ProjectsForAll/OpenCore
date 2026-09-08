@@ -8,7 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.oOKo0KKoOK;
 import skido.oOKo0oOo0K;
 import skido.oOo0o0o0KoOK;
@@ -114,7 +114,7 @@ public final class DuelSafety {
          return;
       }
       String message = oOo0o0o0KoOK.get("duels.returning", "#AAAAAAReturning in #38C1FC%seconds%s#AAAAAA...");
-      KoOKKo0K.sendActionBarAndChat(player, message.replace("%seconds%", String.valueOf(seconds)));
+      ChatText.sendActionBarAndChat(player, message.replace("%seconds%", String.valueOf(seconds)));
    }
 
    public static Location oldLocation(oOKo0KKoOK duel, UUID uuid) {

@@ -30,7 +30,7 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import gg.drak.opendonut.progression.ProgressionChatTracker;
 import gg.drak.opendonut.tags.TagManager;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.oOo0o0o0KoOK;
 
 public class ChatHoverListener implements Listener {
@@ -406,7 +406,7 @@ public class ChatHoverListener implements Listener {
    }
 
    private static String formatMoneyStatic(double var0) {
-      return KoOKKo0K.formatPrice(var0).replace("$", "").trim();
+      return ChatText.formatPrice(var0).replace("$", "").trim();
    }
 
    private static String formatPlaytimeStatic(int var0) {
@@ -428,7 +428,7 @@ public class ChatHoverListener implements Listener {
    }
 
    private String formatMoney(double var1) {
-      return KoOKKo0K.formatPrice(var1).replace("$", "").trim();
+      return ChatText.formatPrice(var1).replace("$", "").trim();
    }
 
    private String formatPlaytime(int var1) {

@@ -11,7 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class ConnectionMessageListener implements Listener {
    private final DonutSMPCore plugin;

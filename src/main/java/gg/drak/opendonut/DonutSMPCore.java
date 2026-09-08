@@ -155,7 +155,7 @@ import skido.Ko0oOoOK;
 import skido.Ko0oOoOo0K;
 import skido.KoOK;
 import skido.KoOKKKoOK;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.KoOKKoOK;
 import skido.KoOKKoOoOK;
 import skido.KoOKo0K;
@@ -590,7 +590,7 @@ public final class DonutSMPCore extends BetterPlugin {
                } else {
                   String var7x = "&7You canceled your tpa requests.";
                   var4x.sendMessage(LegacyColors.color("&7You canceled your tpa requests."));
-                  KoOKKo0K.sendActionBar(var4x, "&7You canceled your tpa requests.");
+                  ChatText.sendActionBar(var4x, "&7You canceled your tpa requests.");
                   return true;
                }
             }
@@ -800,7 +800,7 @@ public final class DonutSMPCore extends BetterPlugin {
                         this.borderBridgeManager.reload();
                      }
 
-                     KoOKKo0K.clearCache();
+                     ChatText.clearCache();
                      CrateRewardConfig.reloadAllConfigured();
                      if (o0KoOoOo0K.getInstance() != null) {
                         o0KoOoOo0K.getInstance().reload();
@@ -827,7 +827,7 @@ public final class DonutSMPCore extends BetterPlugin {
                      String var20 = oOo0o0o0KoOK.get("general.reload-success");
                      var1x.sendMessage(var20);
                      if (var5x) {
-                        KoOKKo0K.sendActionBar(var6x, var20);
+                        ChatText.sendActionBar(var6x, var20);
                      }
 
                      return true;
@@ -1321,7 +1321,7 @@ public final class DonutSMPCore extends BetterPlugin {
                } else {
                   double var6x;
                   try {
-                     var6x = KoOKKo0K.parseFormattedPrice(var3x[1]);
+                     var6x = ChatText.parseFormattedPrice(var3x[1]);
                      if (var6x <= 0.0) {
                         var4x.sendMessage(LegacyColors.color("&cPrice must be greater than 0!"));
                         return true;
@@ -1433,13 +1433,13 @@ public final class DonutSMPCore extends BetterPlugin {
                var1x.sendMessage("Only players!");
                return true;
             } else if (!this.getConfig().getBoolean("features.shards-enabled", true)) {
-               KoOKKo0K.sendActionBarAndChat(var5x, "&cShards feature is currently disabled.");
+               ChatText.sendActionBarAndChat(var5x, "&cShards feature is currently disabled.");
                return true;
             } else if (!this.getConfig().getBoolean("features.shop-enabled", true)) {
-               KoOKKo0K.sendActionBarAndChat(var5x, "&cShop is currently disabled.");
+               ChatText.sendActionBarAndChat(var5x, "&cShop is currently disabled.");
                return true;
             } else if (!this.getConfig().getBoolean("features.shardshop-direct", true)) {
-               KoOKKo0K.sendActionBarAndChat(var5x, "&cDirect shard shop access is disabled. Use /shop instead.");
+               ChatText.sendActionBarAndChat(var5x, "&cDirect shard shop access is disabled. Use /shop instead.");
                return true;
             } else {
                VirtualShop shop = VirtualShopRegistry.get().shop("shardshop");

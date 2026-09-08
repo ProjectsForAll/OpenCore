@@ -5,7 +5,7 @@ import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import skido.Ko0o0o0K;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class BountySyncBridge {
    private static volatile BountySyncDispatcher dispatcher;
@@ -81,9 +81,9 @@ public final class BountySyncBridge {
          }
 
          if (var11 != null && var11.isOnline()) {
-            String var8 = "#00A6FF" + var4 + " #AAAAAAadded #FF0000" + KoOKKo0K.formatPrice(var5) + " #AAAAAAto your bounty.";
+            String var8 = "#00A6FF" + var4 + " #AAAAAAadded #FF0000" + ChatText.formatPrice(var5) + " #AAAAAAto your bounty.";
             var11.sendMessage(LegacyColors.color(var8));
-            KoOKKo0K.sendActionBar(var11, var8);
+            ChatText.sendActionBar(var11, var8);
          }
       }
    }

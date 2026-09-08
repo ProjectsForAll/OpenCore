@@ -15,7 +15,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 /**
  * Adds the held item to a shop category, preserving name / enchant / effect metadata.
@@ -53,7 +53,7 @@ public final class ShopAddHandItemCommand implements CommandExecutor, TabComplet
 
       double price;
       try {
-         price = KoOKKo0K.parseFormattedPrice(args[1]);
+         price = ChatText.parseFormattedPrice(args[1]);
       } catch (Exception exception) {
          try {
             price = Double.parseDouble(args[1]);
@@ -110,7 +110,7 @@ public final class ShopAddHandItemCommand implements CommandExecutor, TabComplet
             "#bbff6aAdded #ffed6a" + hand.getType().name()
                + "#bbff6a to #ffed6a" + shopId
                + "#bbff6a slot #ffed6a" + slot
-               + "#bbff6a for #ffed6a" + KoOKKo0K.formatPrice(price)
+               + "#bbff6a for #ffed6a" + ChatText.formatPrice(price)
                + "#bbff6a."
          ));
       } catch (IOException exception) {

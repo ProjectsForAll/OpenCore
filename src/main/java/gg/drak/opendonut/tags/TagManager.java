@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 /**
  * In-memory cache and access checks for chat tags.

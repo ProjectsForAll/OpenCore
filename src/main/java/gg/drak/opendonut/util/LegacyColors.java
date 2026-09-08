@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class LegacyColors {
    private static final Pattern AMPERSAND_HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
@@ -61,7 +61,7 @@ public final class LegacyColors {
       if (input == null || input.isEmpty()) {
          return "";
       }
-      return KoOKKo0K.color(normalizeHexCodes(input));
+      return ChatText.color(normalizeHexCodes(input));
    }
 
    /**

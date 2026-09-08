@@ -6,7 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.InventoryHolder;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class TagsGuiListener implements Listener {
    @EventHandler

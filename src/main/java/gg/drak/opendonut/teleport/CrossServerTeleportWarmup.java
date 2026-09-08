@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.o0KoOoOKoOK;
 import skido.o0o0o0K;
 import skido.oOKo0oOK;
@@ -60,7 +60,7 @@ public final class CrossServerTeleportWarmup {
             || start.getWorld() == null
             || !current.getWorld().equals(start.getWorld())
             || current.distanceSquared(start) > 0.5D) {
-            KoOKKo0K.sendActionBarAndChat(player, oOo0o0o0KoOK.get("teleport.cancelled"));
+            ChatText.sendActionBarAndChat(player, oOo0o0o0KoOK.get("teleport.cancelled"));
             cancel(taskRef);
             return;
          }
@@ -104,7 +104,7 @@ public final class CrossServerTeleportWarmup {
             || current.getBlockX() != start.getBlockX()
             || current.getBlockY() != start.getBlockY()
             || current.getBlockZ() != start.getBlockZ()) {
-            KoOKKo0K.sendActionBarAndChat(player, oOo0o0o0KoOK.get("teleport.cancelled"));
+            ChatText.sendActionBarAndChat(player, oOo0o0o0KoOK.get("teleport.cancelled"));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0F, 1.0F);
             cancel(taskRef);
             return;
@@ -151,7 +151,7 @@ public final class CrossServerTeleportWarmup {
 
    private static void sendCountdown(Player player, int seconds) {
       String text = oOo0o0o0KoOK.get("teleport.countdown").replace("%seconds%", String.valueOf(seconds));
-      KoOKKo0K.sendActionBar(player, text);
+      ChatText.sendActionBar(player, text);
    }
 
    private static void cancel(AtomicReference<WrappedTask> taskRef) {

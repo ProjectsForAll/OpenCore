@@ -7,7 +7,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class NickManager {
    private static NickManager instance;

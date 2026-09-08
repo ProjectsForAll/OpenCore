@@ -12,7 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.KoOKKoOoOK;
 
 public final class ShopTransactionService {
@@ -185,7 +185,7 @@ public final class ShopTransactionService {
       if (currency == ShopCurrency.SHARDS) {
          return ((int) Math.ceil(amount)) + " shards";
       }
-      return KoOKKo0K.formatPrice(amount);
+      return ChatText.formatPrice(amount);
    }
 
    public static String balanceText(Player player, ShopCurrency currency) {
@@ -196,7 +196,7 @@ public final class ShopTransactionService {
       if (economy == null) {
          return "0";
       }
-      return KoOKKo0K.formatPrice(economy.getBalance(player));
+      return ChatText.formatPrice(economy.getBalance(player));
    }
 
    public static void refreshProductState(VirtualProduct product, ShopRuntimeState.ProductState state) {

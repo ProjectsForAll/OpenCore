@@ -17,7 +17,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.oOKoOoOK;
 
 public final class SpecializedCommandEngine {

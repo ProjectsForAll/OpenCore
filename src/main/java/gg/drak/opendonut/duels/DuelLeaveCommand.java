@@ -1,6 +1,6 @@
 package gg.drak.opendonut.duels;
 
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 import skido.oOKo0oOo0K;
 
 import org.bukkit.command.Command;
@@ -22,12 +22,12 @@ public class DuelLeaveCommand implements CommandExecutor {
       }
 
       if (!oOKo0oOo0K.getInstance().isInDuel(player.getUniqueId())) {
-         KoOKKo0K.sendActionBarAndChat(player, "#FF5555You are not in a duel!");
+         ChatText.sendActionBarAndChat(player, "#FF5555You are not in a duel!");
          return true;
       }
 
       oOKo0oOo0K.getInstance().forceLeave(player);
-      KoOKKo0K.sendActionBarAndChat(player, "#AAAAAAYou left the duel.");
+      ChatText.sendActionBarAndChat(player, "#AAAAAAYou left the duel.");
       return true;
    }
 }

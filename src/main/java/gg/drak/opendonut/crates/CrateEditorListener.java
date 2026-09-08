@@ -14,7 +14,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public final class CrateEditorListener implements Listener {
    @EventHandler

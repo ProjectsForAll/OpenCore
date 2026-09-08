@@ -24,7 +24,7 @@ import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
 import org.bukkit.potion.PotionType;
-import skido.KoOKKo0K;
+import gg.drak.opendonut.util.ChatText;
 
 public class CrateRewardConfig {
    private static final Map<String, CrateRewardConfig> CACHE = new ConcurrentHashMap<>();
@@ -300,7 +300,7 @@ public class CrateRewardConfig {
                               String plain = ChatColor.stripColor(line);
                               return plain == null || !plain.toLowerCase().contains("filler slot");
                            })
-                           .map(KoOKKo0K::color)
+                           .map(ChatText::color)
                            .toList()
                      );
                   }
