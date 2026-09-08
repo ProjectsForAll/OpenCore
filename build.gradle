@@ -258,14 +258,19 @@ tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.Shado
         include 'gg/drak/opendonut/libs/fastboard/**'
     }
 
-    if (shadedRuntimeJar.exists()) {
-        from(zipTree(shadedRuntimeJar)) {
-            include 'org/mz/donutsmpcore/libs/folialib/**'
-            include 'org/mz/donutsmpcore/libs/signgui/**'
-            include 'de/rapha149/signgui/**'
-            include 'com/tcoded/folialib/**'
-            include 'com/tchristofferson/configupdater/**'
+    // FoliaLib / SignGUI / ConfigUpdater come from OpenDonut-Libs.jar, not the runtime jar:
+    // the recovered runtime jar was rebuilt from a shaded OpenDonut jar and carries no lib
+    // packages at all. These entries are already in their final gg.drak.opendonut.libs.*
+    // form, so take them verbatim and skip the legacy-prefixed duplicates the same jar also
+    // holds — relocating those would collide on identical paths and DuplicatesStrategy.EXCLUDE
+    // would silently pick an arbitrary vintage.
+    if (vendoredLibsJar.exists()) {
+        from(zipTree(vendoredLibsJar)) {
+            include 'gg/drak/opendonut/libs/**'
+            exclude 'gg/drak/opendonut/libs/fastboard/**'
         }
+    } else {
+        logger.warn('Missing fromjar/OpenDonut-Libs.jar — libs plugin will ship without vendored helpers.')
     }
 
     configureVendoredLibRelocations(libsJarTask)
