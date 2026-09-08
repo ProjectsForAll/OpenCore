@@ -80,6 +80,8 @@ dependencies {
     // Runtime libs are loaded by Spigot's library downloader — compileOnly only.
     spigotLibraries.each { compileOnly it }
     // FastBoard is vendored from MrMicky-FR/FastBoard PR #85 for Paper/Minecraft 26.2 support.
+    // Source lives in gg.drak.opendonut.libs.fastboard; the jar's own copy is excluded so
+    // this one wins.
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testImplementation 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
@@ -108,7 +110,6 @@ def configureVendoredLibRelocations = { task ->
     task.relocate 'org.mz.donutsmpcore.libs.folialib', 'gg.drak.opendonut.libs.folialib'
     task.relocate 'org.mz.donutsmpcore.libs.signgui', 'gg.drak.opendonut.libs.signgui'
     task.relocate 'org.mz.donutsmpcore.libs.fastboard', 'gg.drak.opendonut.libs.fastboard'
-    task.relocate 'fr.mrmicky.fastboard', 'gg.drak.opendonut.libs.fastboard'
     task.relocate 'de.rapha149.signgui', 'gg.drak.opendonut.libs.signgui'
     task.relocate 'com.tcoded.folialib', 'gg.drak.opendonut.libs.folialib'
     task.relocate 'com.tchristofferson.configupdater', 'gg.drak.opendonut.libs.configupdater'
@@ -135,7 +136,6 @@ def configureRuntimeLibExcludes = { spec ->
     spec.exclude 'org/bson/**'
     spec.exclude 'org/mongodb/**'
     spec.exclude 'org/apache/commons/pool2/**'
-    spec.exclude 'fr/mrmicky/**'
     spec.exclude 'org/json/**'
     spec.exclude 'org/sqlite/**'
     spec.exclude 'org/slf4j/**'
@@ -221,7 +221,7 @@ tasks.register('libsJar', com.github.jengelman.gradle.plugins.shadow.tasks.Shado
     configurations = []
     from(sourceSets.libsPlugin.output)
     from(sourceSets.main.output) {
-        include 'fr/mrmicky/fastboard/**'
+        include 'gg/drak/opendonut/libs/fastboard/**'
     }
 
     if (shadedRuntimeJar.exists()) {
@@ -242,14 +242,15 @@ shadowJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     dependsOn tasks.named('patchTeleportWarmupJar')
 
-    exclude 'fr/mrmicky/**'
+    // FastBoard ships in the libs plugin jar, not here.
+    exclude 'gg/drak/opendonut/libs/fastboard/**'
     exclude 'org/intellij/**'
     exclude 'org/jetbrains/**'
     exclude 'com/github/retrooper/packetevents/**'
     exclude 'io/github/retrooper/packetevents/**'
 
     from(sourceSets.main.output) {
-        exclude 'fr/mrmicky/**'
+        exclude 'gg/drak/opendonut/libs/fastboard/**'
         skidoWarmupOverrides.each { exclude it }
     }
 
