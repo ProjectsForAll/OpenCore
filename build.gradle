@@ -198,6 +198,29 @@ tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.sh
 // it must be on the compile classpath alongside the runtime jar.
 def vendoredLibsJar = file('fromjar/OpenDonut-Libs.jar')
 
+/**
+ * Regenerates fromjar/OpenDonut-Libs.jar, the compile-time stub holding the vendored
+ * helpers (FoliaLib, SignGUI, ConfigUpdater) under their relocated package names.
+ *
+ * Only the ORIGINAL pre-relocation runtime jar still carries those helpers, so point
+ * -PorigRuntimeJar at it when the stub needs rebuilding:
+ *   ./gradlew makeVendoredLibsJar -PorigRuntimeJar=/path/to/DonutSMPCore.jar-out.jar
+ */
+tasks.register('makeVendoredLibsJar', com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) { stubTask ->
+    archiveFileName.set('OpenDonut-Libs.jar')
+    destinationDirectory.set(file('fromjar'))
+    configurations = []
+    onlyIf { project.hasProperty('origRuntimeJar') }
+    from(project.hasProperty('origRuntimeJar') ? zipTree(file(project.property('origRuntimeJar'))) : files()) {
+        include 'org/mz/donutsmpcore/libs/folialib/**'
+        include 'org/mz/donutsmpcore/libs/signgui/**'
+        include 'com/tcoded/folialib/**'
+        include 'de/rapha149/signgui/**'
+        include 'com/tchristofferson/configupdater/**'
+    }
+    configureVendoredLibRelocations(stubTask)
+}
+
 if (shadedRuntimeJar.exists()) {
     dependencies {
         compileOnly files(tasks.named('compileRelocatedRuntime').flatMap { it.archiveFile })
