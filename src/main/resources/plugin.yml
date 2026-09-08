@@ -516,12 +516,12 @@ commands:
     permission-message: "&cNo permission!"
   back:
     description: Teleport to a previous location
-    usage: /back [n] [player] [target]
+    usage: /back (<player> (target)|<n> <player> (target))
     permission: donutback.use.back
     permission-message: "&cYou don't have permission!"
   dback:
     description: Teleport to a last death location
-    usage: /dback [player] [target]
+    usage: /dback (<player> (target))
     permission: donutback.use.death
     permission-message: "&cYou don't have permission!"
   donutinvs:

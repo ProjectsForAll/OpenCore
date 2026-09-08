@@ -41,7 +41,8 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
       if (parsed == null) {
          sender.sendMessage(get(
             "back.usage",
-            "#FF5555Usage: /" + label + (deathBack ? " [player] [target]" : " [n] [player] [target]")
+            "#FF5555Usage: /" + label
+               + (deathBack ? " (<player> (target))" : " (<player> (target)|<n> <player> (target))")
          ));
          return true;
       }
@@ -64,7 +65,15 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
          Location location = deathBack
             ? resolveDeath(source)
             : resolveBack(source, parsed.depth());
-         oOKoOoOK.getInstance().runLater(() -> apply(sender, source, destination, location, parsed, deathBack), 1L);
+         Player online = destination.player().orElse(null);
+         Runnable finish = () -> apply(sender, source, destination, online, location, parsed, deathBack);
+         if (online == null) {
+            // Queuing an offline teleport writes to the database; stay off-thread.
+            finish.run();
+         } else {
+            // Touching a player must happen on that player's region.
+            oOKoOoOK.getInstance().runAtEntity(online, finish);
+         }
       });
       return true;
    }
@@ -107,12 +116,13 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
       return target;
    }
 
+   /**
+    * Always reads through {@link BackLocationManager#loadHistory}, which falls
+    * back to the database. Hydration is asynchronous, so an online player who
+    * just joined may not have their history cached yet.
+    */
    private Location resolveBack(StaffTarget source, int depth) {
-      BackLocationManager manager = BackLocationManager.getInstance();
-      if (source.isOnline()) {
-         return manager.getBackLocation(source.uuid(), depth).orElse(null);
-      }
-      List<StoredLocation> history = manager.loadHistory(source.uuid());
+      List<StoredLocation> history = BackLocationManager.getInstance().loadHistory(source.uuid());
       if (depth < 1 || depth > history.size()) {
          return null;
       }
@@ -134,6 +144,7 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
       CommandSender sender,
       StaffTarget source,
       StaffTarget destination,
+      Player online,
       Location location,
       Arguments parsed,
       boolean deathBack
@@ -155,8 +166,7 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
       BackLocationManager manager = BackLocationManager.getInstance();
       boolean selfBack = parsed.sourceName() == null && parsed.targetName() == null;
 
-      Player online = destination.player().orElse(null);
-      if (online == null) {
+      if (online == null || !online.isOnline()) {
          // Offline destination: queue it so the move lands when they next join.
          StaffOfflineService offlineService = StaffOfflineService.getInstance();
          if (offlineService == null || !offlineService.teleportOffline(destination, location)) {
@@ -205,19 +215,29 @@ public final class BackCommand implements CommandExecutor, TabCompleter {
    @Override
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       boolean deathBack = command.getName().equalsIgnoreCase("dback");
-      if (!sender.hasPermission(OTHERS_PERMISSION) && !sender.hasPermission(TELEPORT_OTHERS_PERMISSION)) {
+      boolean canTargetOthers = sender.hasPermission(OTHERS_PERMISSION)
+         || sender.hasPermission(TELEPORT_OTHERS_PERMISSION);
+
+      // Depth works without any others-permission, so suggest it regardless.
+      if (!deathBack && args.length == 1) {
+         List<String> suggestions = new ArrayList<>();
+         for (String depth : depths()) {
+            if (depth.startsWith(args[0])) {
+               suggestions.add(depth);
+            }
+         }
+         if (canTargetOthers) {
+            suggestions.addAll(StaffSupport.tabCompletePlayerNames(sender, args[0]));
+         }
+         return suggestions;
+      }
+      if (!canTargetOthers) {
          return Collections.emptyList();
       }
 
       // Depth only leads the arguments for /back, never /dback.
       boolean depthLed = !deathBack && args.length > 0 && isNumeric(args[0]);
       int nameIndex = depthLed ? args.length - 2 : args.length - 1;
-
-      if (!deathBack && args.length == 1) {
-         List<String> suggestions = new ArrayList<>(depths());
-         suggestions.addAll(StaffSupport.tabCompletePlayerNames(sender, args[0]));
-         return suggestions;
-      }
       if (nameIndex == 0 || nameIndex == 1) {
          return StaffSupport.tabCompletePlayerNames(sender, args[args.length - 1]);
       }

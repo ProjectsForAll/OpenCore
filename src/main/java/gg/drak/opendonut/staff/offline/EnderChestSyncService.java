@@ -26,6 +26,10 @@ import skido.oOKoOoOK;
  * the last save is not written again. There is deliberately no periodic full
  * sync here, unlike {@link StaffInventorySyncService} - ender chests only change
  * behind an inventory the player has to open and close.
+ *
+ * <p>Reading the expanded slots goes through {@code loadExtraItemsSync}, which
+ * opens a database connection, so every path that touches them runs off the
+ * server thread. Only the vanilla contents are read on-thread.
  */
 public final class EnderChestSyncService implements Listener {
    /**
@@ -140,20 +144,35 @@ public final class EnderChestSyncService implements Listener {
             ensurePendingRow = false;
          } else {
             // Nothing pending; record what they joined with so the first change is detected.
-            oOKoOoOK.getInstance().runAtEntity(player, () -> capture(player));
+            captureAsync(player, uuid);
             return;
          }
 
          String name = player.getName() == null ? uuid.toString() : player.getName();
+         boolean expanded = isExpandedEnabled();
          oOKoOoOK.getInstance().runAtEntity(player, () -> {
             if (!player.isOnline()) {
                return;
             }
-            applyToPlayer(player, apply);
-            ItemStack[] applied = snapshot(player);
-            lastSaved.put(uuid, fingerprint(applied));
+            int vanillaSize = applyVanilla(player, apply);
+            ItemStack[] vanilla = player.getEnderChest().getContents();
             long appliedAt = System.currentTimeMillis();
+
             oOKoOoOK.getInstance().runAsync(() -> {
+               ItemStack[] applied = fit(vanilla);
+               if (expanded) {
+                  // Write the tail through to the expanded store and keep it in the row.
+                  ItemStack[] extra = new ItemStack[MAX_SIZE - vanillaSize];
+                  System.arraycopy(apply, vanillaSize, extra, 0, Math.min(extra.length, apply.length - vanillaSize));
+                  EnderChestStaffAccess.saveExtraItems(uuid, extra);
+                  System.arraycopy(extra, 0, applied, vanillaSize, extra.length);
+               } else {
+                  // Expanded is off, so the tail has nowhere to live on the player.
+                  // Carry it through untouched instead of letting the re-save erase it.
+                  System.arraycopy(apply, vanillaSize, applied, vanillaSize, MAX_SIZE - vanillaSize);
+               }
+               lastSaved.put(uuid, fingerprint(applied));
+
                if (ensurePendingRow && pending != null) {
                   repository.saveOfflineEdit(uuid, name, pending.contents(), pending.savedAt());
                }
@@ -166,58 +185,65 @@ public final class EnderChestSyncService implements Listener {
       });
    }
 
-   /** Writes the player ender chest only when it differs from the last save. */
+   /**
+    * Writes the vanilla slots on the entity thread and returns how many there
+    * were, so the caller knows where the expanded tail begins.
+    */
+   private static int applyVanilla(Player player, ItemStack[] contents) {
+      ItemStack[] normalized = fit(contents);
+      Inventory enderChest = player.getEnderChest();
+      int vanillaSize = enderChest.getSize();
+      ItemStack[] vanilla = new ItemStack[vanillaSize];
+      System.arraycopy(normalized, 0, vanilla, 0, Math.min(vanillaSize, normalized.length));
+      enderChest.setContents(vanilla);
+      player.updateInventory();
+      return vanillaSize;
+   }
+
+   /**
+    * Reads the vanilla contents on the caller thread, then finishes the compare
+    * and write asynchronously because the expanded slots require a query.
+    */
    private void capture(Player player) {
       if (player == null || !player.isOnline()) {
          return;
       }
-      UUID uuid = player.getUniqueId();
-      ItemStack[] contents = snapshot(player);
-      String fingerprint = fingerprint(contents);
-      // An absent entry counts as dirty, so a fresh start always saves once.
-      if (fingerprint.equals(lastSaved.get(uuid))) {
-         return;
-      }
-      lastSaved.put(uuid, fingerprint);
+      captureAsync(player, player.getUniqueId());
+   }
 
+   private void captureAsync(Player player, UUID uuid) {
+      ItemStack[] vanilla = player.getEnderChest().getContents();
       String name = player.getName() == null ? uuid.toString() : player.getName();
       long capturedAt = System.currentTimeMillis();
-      oOKoOoOK.getInstance().runAsync(() -> repository.saveSnapshot(uuid, name, contents, capturedAt));
-   }
+      boolean expanded = isExpandedEnabled();
 
-   /** Ender chest contents padded to {@link #MAX_SIZE}, expanded slots included. */
-   private static ItemStack[] snapshot(Player player) {
-      ItemStack[] vanilla = player.getEnderChest().getContents();
-      ItemStack[] result = fit(vanilla);
-      if (isExpandedEnabled()) {
-         ItemStack[] extra = EnderChestStaffAccess.loadExtraItems(player.getUniqueId());
-         int base = vanilla.length;
-         for (int index = 0; index < extra.length && base + index < MAX_SIZE; index++) {
-            ItemStack item = extra[index];
-            if (item != null && !item.isEmpty()) {
-               result[base + index] = item.clone();
+      oOKoOoOK.getInstance().runAsync(() -> {
+         ItemStack[] contents = fit(vanilla);
+         if (expanded) {
+            ItemStack[] extra = EnderChestStaffAccess.loadExtraItems(uuid);
+            for (int index = 0; index < extra.length && vanilla.length + index < MAX_SIZE; index++) {
+               ItemStack item = extra[index];
+               if (item != null && !item.isEmpty()) {
+                  contents[vanilla.length + index] = item.clone();
+               }
+            }
+         } else {
+            // Preserve any stored tail rather than saving nulls over it.
+            EnderChestRepository.CachedEnderChest cached = repository.load(uuid).orElse(null);
+            if (cached != null) {
+               ItemStack[] stored = fit(cached.contents());
+               System.arraycopy(stored, vanilla.length, contents, vanilla.length, MAX_SIZE - vanilla.length);
             }
          }
-      }
-      return result;
-   }
 
-   private static void applyToPlayer(Player player, ItemStack[] contents) {
-      ItemStack[] normalized = fit(contents);
-      Inventory enderChest = player.getEnderChest();
-      int vanillaSize = enderChest.getSize();
-
-      ItemStack[] vanilla = new ItemStack[vanillaSize];
-      System.arraycopy(normalized, 0, vanilla, 0, Math.min(vanillaSize, normalized.length));
-      enderChest.setContents(vanilla);
-
-      // Slots past the vanilla chest live in the expanded store; never drop them.
-      if (isExpandedEnabled() && normalized.length > vanillaSize) {
-         ItemStack[] extra = new ItemStack[MAX_SIZE - vanillaSize];
-         System.arraycopy(normalized, vanillaSize, extra, 0, extra.length);
-         EnderChestStaffAccess.saveExtraItems(player.getUniqueId(), extra);
-      }
-      player.updateInventory();
+         String fingerprint = fingerprint(contents);
+         // An absent entry counts as dirty, so a fresh start always saves once.
+         if (fingerprint.equals(lastSaved.get(uuid))) {
+            return;
+         }
+         lastSaved.put(uuid, fingerprint);
+         repository.saveSnapshot(uuid, name, contents, capturedAt);
+      });
    }
 
    /** First-time migration for a player who has expanded storage but no cache row. */

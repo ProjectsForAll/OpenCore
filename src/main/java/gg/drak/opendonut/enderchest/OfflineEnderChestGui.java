@@ -7,7 +7,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
@@ -69,6 +71,34 @@ public final class OfflineEnderChestGui implements InventoryHolder {
    public static final class GuiListener implements Listener {
       public static void register(JavaPlugin plugin) {
          plugin.getServer().getPluginManager().registerEvents(new GuiListener(), plugin);
+      }
+
+      /**
+       * A viewer without edit permission must not be able to pull items out: the
+       * close handler would not save, so anything removed would exist both in
+       * their inventory and still in the stored row.
+       */
+      @EventHandler(ignoreCancelled = true)
+      public void onClick(InventoryClickEvent event) {
+         OfflineEnderChestGui gui = guiOf(event.getInventory());
+         if (gui == null || gui.canEdit) {
+            return;
+         }
+         // Shift-clicking from the player inventory also moves items into the view.
+         event.setCancelled(true);
+      }
+
+      @EventHandler(ignoreCancelled = true)
+      public void onDrag(InventoryDragEvent event) {
+         OfflineEnderChestGui gui = guiOf(event.getInventory());
+         if (gui == null || gui.canEdit) {
+            return;
+         }
+         event.setCancelled(true);
+      }
+
+      private static OfflineEnderChestGui guiOf(Inventory inventory) {
+         return inventory != null && inventory.getHolder() instanceof OfflineEnderChestGui gui ? gui : null;
       }
 
       @EventHandler
