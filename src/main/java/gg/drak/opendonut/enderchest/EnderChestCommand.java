@@ -21,6 +21,7 @@ import java.util.List;
 public final class EnderChestCommand implements CommandExecutor, TabCompleter {
    public static final String PERMISSION = "donutsmpcore.enderchest.use";
    public static final String OTHERS_PERMISSION = "donutsmpcore.staff.others";
+   public static final String EDIT_PERMISSION = "donutsmpcore.enderchest.edit";
 
    private static Method openCustomEnderChest;
 
@@ -107,7 +108,9 @@ public final class EnderChestCommand implements CommandExecutor, TabCompleter {
          return true;
       }
 
-      viewer.sendMessage(LegacyColors.color("#FF5555Unable to open that player's ender chest."));
+      // Falls back to the database copy, so offline view/edit works even when the
+      // expanded ender chest feature is off.
+      OfflineEnderChestGui.open(viewer, target.uuid(), target.name(), viewer.hasPermission(EDIT_PERMISSION));
       return true;
    }
 

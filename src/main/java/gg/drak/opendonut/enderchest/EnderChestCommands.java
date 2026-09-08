@@ -8,6 +8,8 @@ public final class EnderChestCommands {
    }
 
    public static void register(JavaPlugin plugin) {
+      OfflineEnderChestGui.GuiListener.register(plugin);
+
       EnderChestCommand handler = new EnderChestCommand();
       PluginCommand command = plugin.getCommand("enderchest");
       if (command == null) {

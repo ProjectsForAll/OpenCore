@@ -901,6 +901,9 @@ permissions:
   donutsmpcore.enderchest.use:
     description: Open your ender chest with /ec, /ender, or /enderchest
     default: true
+  donutsmpcore.enderchest.edit:
+    description: Edit another player's ender chest, including while they are offline
+    default: op
   donutsmpcore.repair.use:
     description: Repair the item in your hand with /repair
     default: true
@@ -1077,6 +1080,12 @@ permissions:
   donutback.use.death:
     description: Use /dback to return to your last death location
     default: true
+  donutback.others:
+    description: Use another player's back location with /back [n] <player>
+    default: op
+  donutback.teleportothers:
+    description: Teleport another player to a back location with /back [n] <player> <target>
+    default: op
   donutinvs.restore:
     description: Use /donutinvs restore to open the inventory snapshot GUI
     default: false
