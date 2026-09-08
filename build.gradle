@@ -45,10 +45,6 @@ def skidoWarmupOverrides = [
     // Safe duel overrides: item copies, no loot/graves, return after delay.
     'skido/oOKo0oOo0K.class',
     'skido/oOKo0KKoOK.class',
-    'skido/KKoOKoOoOK.class',
-    'skido/oOoOoOoOo0K.class',
-    // Cross-server inventory sync: release Hikari connections before nested deletes.
-    'skido/oOo0KKKoOK.class',
 ]
 
 // Maven GAVs downloaded at runtime by Spigot/Paper via plugin.yml `libraries:` (never shaded).
@@ -259,6 +255,11 @@ shadowJar {
 
     // FastBoard ships in the libs plugin jar, not here.
     exclude 'gg/drak/opendonut/libs/fastboard/**'
+    // Superseded by the renamed sources under gg.drak.opendonut; nothing references
+    // these jar copies any more, so drop them rather than ship dead duplicates.
+    exclude 'skido/KKoOKoOoOK.class'
+    exclude 'skido/oOoOoOoOo0K.class'
+    exclude 'skido/oOo0KKKoOK.class'
     exclude 'org/intellij/**'
     exclude 'org/jetbrains/**'
     exclude 'com/github/retrooper/packetevents/**'

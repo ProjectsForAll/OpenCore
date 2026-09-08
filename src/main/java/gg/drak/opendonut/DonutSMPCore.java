@@ -130,7 +130,7 @@ import skido.KKo0oOoOK;
 import skido.KKoOK;
 import skido.KKoOKKoOK;
 import skido.KKoOKoOK;
-import skido.KKoOKoOoOK;
+import gg.drak.opendonut.duels.DuelEventListener;
 import skido.KKoOo0K;
 import skido.KKoOo0KoOK;
 import skido.KKoOoOoOK;
@@ -252,7 +252,7 @@ import skido.oOKoOKKoOK;
 import skido.oOKoOKoOK;
 import skido.oOKoOKoOoOK;
 import skido.oOKoOoOK;
-import skido.oOo0KKKoOK;
+import gg.drak.opendonut.crossserver.CrossServerInventorySyncListener;
 import skido.oOo0KKoOK;
 import skido.oOo0KKoOoOK;
 import skido.oOo0Ko0K;
@@ -284,7 +284,7 @@ import skido.oOoOoOKoOoOK;
 import skido.oOoOoOo0KoOK;
 import skido.oOoOoOoOK;
 import skido.oOoOoOoOKoOK;
-import skido.oOoOoOoOo0K;
+import gg.drak.opendonut.duels.DuelLeaveCommand;
 import skido.oOKoOKKoOK.K;
 
 public final class DonutSMPCore extends BetterPlugin {
@@ -479,7 +479,7 @@ public final class DonutSMPCore extends BetterPlugin {
 
       oOoOoOo0KoOK.init(legacy());
       CrossServerShutdown.preloadClasses(this.getClass().getClassLoader());
-      this.getServer().getPluginManager().registerEvents(new oOo0KKKoOK(legacy()), this);
+      this.getServer().getPluginManager().registerEvents(new CrossServerInventorySyncListener(legacy()), this);
       oOoOo0o0oOK.getInstance();
       KKKo0oOK.load();
       oOoOoOKoOoOK.load();
@@ -1779,8 +1779,8 @@ public final class DonutSMPCore extends BetterPlugin {
          KKoOKoOK var10 = new KKoOKoOK();
          this.getCommand("duel").setExecutor(var10);
          this.getCommand("duel").setTabCompleter(var10);
-         this.getCommand("leave").setExecutor(new oOoOoOoOo0K());
-         this.getServer().getPluginManager().registerEvents(new KKoOKoOoOK(), this);
+         this.getCommand("leave").setExecutor(new DuelLeaveCommand());
+         this.getServer().getPluginManager().registerEvents(new DuelEventListener(), this);
          gg.drak.opendonut.duels.DuelBootstrap.register(this);
       } else {
          CommandSupport.bindDisabled(this, "duel", "duels", "leave", "queue");

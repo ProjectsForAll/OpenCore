@@ -1,4 +1,13 @@
-package skido;
+package gg.drak.opendonut.crossserver;
+
+import skido.KKKoOoOoOK;
+import skido.KKo0o0K;
+import skido.Ko0o0o0K;
+import skido.KoOKKoOoOK;
+import skido.KoOo0KKoOK;
+import skido.o0KoOo0o0K;
+import skido.o0o0KoOoOK;
+import skido.oOKoOoOK;
 
 import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.database.SchemaMigrations;
@@ -34,19 +43,19 @@ import org.bukkit.util.io.BukkitObjectOutputStream;
  * {@code SELECT} connection. With SQLite's single-connection pool that blocked until Hikari's
  * leak detector fired (~30s). This rewrite closes the load connection before any delete/apply work.
  */
-public class oOo0KKKoOK implements Listener {
+public class CrossServerInventorySyncListener implements Listener {
    private static final long STALE_SNAPSHOT_MS = 300_000L;
-   private static volatile oOo0KKKoOK instance;
+   private static volatile CrossServerInventorySyncListener instance;
 
    private final DonutSMPCore plugin;
    private final boolean inventorySyncEnabled;
    private final boolean statsSyncEnabled;
 
-   public oOo0KKKoOK(org.mz.donutsmpcore.DonutSMPCore legacyPlugin) {
+   public CrossServerInventorySyncListener(org.mz.donutsmpcore.DonutSMPCore legacyPlugin) {
       this((DonutSMPCore) (Object) legacyPlugin);
    }
 
-   public oOo0KKKoOK(DonutSMPCore plugin) {
+   public CrossServerInventorySyncListener(DonutSMPCore plugin) {
       this.plugin = plugin;
       instance = this;
       this.inventorySyncEnabled = plugin.getConfig().getBoolean("cross-server.inventory-sync", false);
@@ -63,7 +72,7 @@ public class oOo0KKKoOK implements Listener {
    }
 
    /** Returns the live saver registered by OpenDonut, for integrations that need a read-only view. */
-   public static oOo0KKKoOK getInstance() {
+   public static CrossServerInventorySyncListener getInstance() {
       return instance;
    }
 

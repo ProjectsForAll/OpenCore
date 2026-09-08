@@ -1,4 +1,7 @@
-package skido;
+package gg.drak.opendonut.duels;
+
+import skido.KoOKKo0K;
+import skido.oOKo0oOo0K;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -8,8 +11,8 @@ import org.bukkit.entity.Player;
 /**
  * /leave — forfeit and return both players to their pre-duel state.
  */
-public class oOoOoOoOo0K implements CommandExecutor {
-   public oOoOoOoOo0K() {
+public class DuelLeaveCommand implements CommandExecutor {
+   public DuelLeaveCommand() {
    }
 
    @Override

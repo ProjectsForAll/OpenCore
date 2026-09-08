@@ -1,4 +1,14 @@
-package skido;
+package gg.drak.opendonut.duels;
+
+import skido.KKKKoOK;
+import skido.Ko0oOKoOK;
+import skido.KoOKKo0K;
+import skido.oOKo0K;
+import skido.oOKo0KKoOK;
+import skido.oOKo0oOo0K;
+import skido.oOKoOo0KoOK;
+import skido.oOKoOoOK;
+import skido.oOo0o0o0KoOK;
 
 import gg.drak.opendonut.duels.DuelSafety;
 import java.util.UUID;
@@ -26,8 +36,8 @@ import org.bukkit.inventory.ItemStack;
 /**
  * Duel event listener override: keep inventory copies, no drops, clean quit handling.
  */
-public class KKoOKoOoOK implements Listener {
-   public KKoOKoOoOK() {
+public class DuelEventListener implements Listener {
+   public DuelEventListener() {
    }
 
    @EventHandler(priority = EventPriority.HIGH)
