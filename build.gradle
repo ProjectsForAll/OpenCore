@@ -189,12 +189,27 @@ tasks.register('compileRelocatedRuntime', com.github.jengelman.gradle.plugins.sh
         // Rewrite skido PE/lib refs to external / Spigot-downloaded packages; keep FoliaLib vendored.
         configureDownloadableLibRelocations(compileRelocatedRuntimeTask)
         configureVendoredLibRelocations(compileRelocatedRuntimeTask)
+        // The recovered runtime jar was rebuilt from a shaded OpenDonut jar, so its skido
+        // classes already carry the relocated gg.drak.opendonut plugin type. Map that back
+        // to the legacy package the compileStub declares, so the legacy() bridge in
+        // DonutSMPCore still type-checks against them.
+        compileRelocatedRuntimeTask.relocate 'gg.drak.opendonut.DonutSMPCore', 'org.mz.donutsmpcore.DonutSMPCore'
     }
 }
+
+// Vendored helpers (FoliaLib, SignGUI, FastBoard, ConfigUpdater) ship in the libs
+// plugin jar under gg.drak.opendonut.libs.*; skido references them by that name, so
+// it must be on the compile classpath alongside the runtime jar.
+def vendoredLibsJar = file('fromjar/OpenDonut-Libs.jar')
 
 if (shadedRuntimeJar.exists()) {
     dependencies {
         compileOnly files(tasks.named('compileRelocatedRuntime').flatMap { it.archiveFile })
+        if (vendoredLibsJar.exists()) {
+            compileOnly files(vendoredLibsJar)
+        } else {
+            logger.warn('Missing fromjar/OpenDonut-Libs.jar — vendored helper signatures unavailable.')
+        }
     }
 } else {
     logger.warn('Missing fromjar/DonutSMPCore.jar-out.jar — compile classpath unavailable.')
@@ -382,3 +397,4 @@ tasks.register('assembleDist') {
 tasks.named('build') {
     dependsOn tasks.named('assembleDist')
 }
+
