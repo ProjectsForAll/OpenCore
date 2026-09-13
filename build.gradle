@@ -71,7 +71,7 @@ dependencies {
     compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
 
     // BukkitOfUtils (BOU) is provided by a separate server plugin — never shade or ship it.
-    compileOnly 'gg.drak:BukkitOfUtils:1.19.0'
+    compileOnly 'gg.drak:BukkitOfUtils:1.19.2'
 
     // Runtime libs are loaded by Spigot's library downloader — compileOnly only.
     spigotLibraries.each { compileOnly it }

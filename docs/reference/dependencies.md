@@ -35,6 +35,6 @@ From `build.gradle` (not bundled unless noted):
 - WorldGuard Bukkit
 - LuckPerms API
 - packetevents-spigot
-- BukkitOfUtils (`gg.drak:BukkitOfUtils:1.19.0`)
+- BukkitOfUtils (`gg.drak:BukkitOfUtils:1.19.2`)
 
 Runtime libraries for SQL/Redis/Mongo are declared in `plugin.yml` `libraries:` (Spigot library downloader) on **OpenDonut-Libs** and **OpenDonut** — they are not shaded into either jar.

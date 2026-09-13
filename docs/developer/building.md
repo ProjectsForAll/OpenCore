@@ -48,7 +48,7 @@ Exact paths depend on the Gradle/copy tasks in `build.gradle` / `clean-build.ps1
 ## Notes
 
 - PacketEvents is **compileOnly** — never shaded; install it on the server.
-- BukkitOfUtils (BOU) is **compileOnly** (`gg.drak:BukkitOfUtils:1.19.0`) — never shaded; install it on the server.
+- BukkitOfUtils (BOU) is **compileOnly** (`gg.drak:BukkitOfUtils:1.19.2`) — never shaded; install it on the server.
 - HikariCP / Jedis / Mongo / SQLite JDBC / Gson / pool2 / json are **compileOnly** and loaded at runtime via Spigot `libraries:` (see OpenDonut-Libs `plugin.yml`) — never shaded.
 - Many legacy gameplay classes ship from the relocated `fromjar` runtime; readable packages add/override features.
 - Java toolchain is fixed to 21 in `build.gradle`.

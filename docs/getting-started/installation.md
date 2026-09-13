@@ -7,7 +7,7 @@
 | Server | Paper (or Folia) **1.21+** |
 | Java | **21** |
 | OpenDonut-Libs | Same version as OpenDonut |
-| BukkitOfUtils | **1.19.0+** (separate plugin) |
+| BukkitOfUtils | **1.19.2+** (separate plugin) |
 | packetevents | Installed as a separate plugin |
 
 ### Soft dependencies (optional)
@@ -31,7 +31,7 @@ Full list: [Dependencies](../reference/dependencies.md).
 
 1. Stop the server.
 2. Copy into `plugins/`:
-   - `BukkitOfUtils` **1.19.0+** jar
+   - `BukkitOfUtils` **1.19.2+** jar
    - `OpenDonut-2.2-libs.jar` (must load before OpenDonut)
    - `OpenDonut-2.2.jar`
    - A current **packetevents** jar

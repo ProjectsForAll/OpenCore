@@ -94,7 +94,7 @@
 |-----|------|
 | `OpenDonut-2.2-libs.jar` | Libraries plugin (loads at `STARTUP`) |
 | `OpenDonut-2.2.jar` | Main plugin |
-| **BukkitOfUtils** (external) | Hard dependency — BOU 1.19.0+ |
+| **BukkitOfUtils** (external) | Hard dependency — BOU 1.19.2+ |
 | **packetevents** (external) | Hard dependency — install separately |
 
 Built artifacts are typically produced under `deploy/`.
