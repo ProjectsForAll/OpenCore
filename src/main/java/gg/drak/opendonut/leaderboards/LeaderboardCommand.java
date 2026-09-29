@@ -1,6 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
@@ -17,13 +17,11 @@ import org.bukkit.entity.Player;
  */
 final class LeaderboardCommand extends OdCommand {
     private static final String ADMIN = "donutcore.admin";
-    private final LeaderboardsModule module;
-    private final Holograms holograms;
+    private final LeaderboardsModule module = OpenDonut.getInstance().getLeaderboards();
+    private final Holograms holograms = OpenDonut.getInstance().getLeaderboards().getHolograms();
 
-    LeaderboardCommand(DonutSMPCore plugin, LeaderboardsModule module, Holograms holograms) {
-        super(plugin, "leaderboard", "leaderboards");
-        this.module = module;
-        this.holograms = holograms;
+    LeaderboardCommand() {
+        super("leaderboard", "leaderboards");
     }
 
     @Override
@@ -32,7 +30,7 @@ final class LeaderboardCommand extends OdCommand {
         if (action.isEmpty() || !ctx.getCommandSender().hasPermission(ADMIN)) {
             Player player = player(ctx);
             if (player != null) {
-                LeaderboardMenus.openHub(plugin, module, player);
+                LeaderboardMenus.openHub(player);
             }
             return;
         }

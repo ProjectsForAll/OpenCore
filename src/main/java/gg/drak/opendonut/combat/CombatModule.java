@@ -1,6 +1,6 @@
 package gg.drak.opendonut.combat;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.scheduling.TaskManager;
@@ -30,17 +30,13 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public final class CombatModule implements Module, Listener {
     public static final String BYPASS = "donutsmpcore.combat.bypass";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Long> taggedUntil = new ConcurrentHashMap<>();
-
-    public CombatModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
         plugin.registerListener(this);
-        plugin.teleports().addGuard(player -> isTagged(player) && plugin.conf().bool("combat.block-teleports", true)
+        plugin.getTeleports().addGuard(player -> isTagged(player) && plugin.getConf().bool("combat.block-teleports", true)
                 && !player.hasPermission(BYPASS) ? "teleport.combat-blocked" : null);
         TaskManager.runTaskTimer(this::tick, 20L, 20L);
     }
@@ -59,7 +55,7 @@ public final class CombatModule implements Module, Listener {
     }
 
     public void tag(Player player) {
-        long duration = Math.max(1, plugin.conf().integer("combat.duration-seconds", 10)) * 1000L;
+        long duration = Math.max(1, plugin.getConf().integer("combat.duration-seconds", 10)) * 1000L;
         taggedUntil.put(player.getUniqueId(), System.currentTimeMillis() + duration);
     }
 
@@ -75,17 +71,17 @@ public final class CombatModule implements Module, Listener {
                 return true;
             }
             if (entry.getValue() <= now) {
-                plugin.messages().actionBar(player, "combat.ended");
+                plugin.getMessages().actionBar(player, "combat.ended");
                 return true;
             }
-            plugin.messages().actionBar(player, "combat.actionbar-timer", "seconds", secondsLeft(player));
+            plugin.getMessages().actionBar(player, "combat.actionbar-timer", "seconds", secondsLeft(player));
             return false;
         });
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player victim) || !plugin.conf().feature("combat")) {
+        if (!(event.getEntity() instanceof Player victim) || !plugin.getConf().feature("combat")) {
             return;
         }
         Player attacker = attacker(event.getDamager());
@@ -96,7 +92,7 @@ public final class CombatModule implements Module, Listener {
         tag(victim);
         tag(attacker);
         if (fresh) {
-            plugin.teleports().cancel(victim, true);
+            plugin.getTeleports().cancel(victim, true);
         }
     }
 
@@ -113,7 +109,7 @@ public final class CombatModule implements Module, Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        if (!isTagged(player) || !plugin.conf().bool("combat.block-commands", true) || player.hasPermission(BYPASS)) {
+        if (!isTagged(player) || !plugin.getConf().bool("combat.block-commands", true) || player.hasPermission(BYPASS)) {
             return;
         }
         String label = event.getMessage().split(" ", 2)[0].toLowerCase(Locale.ROOT);
@@ -121,14 +117,14 @@ public final class CombatModule implements Module, Listener {
         if (colon > 0) {
             label = "/" + label.substring(colon + 1);
         }
-        List<String> allowed = plugin.conf().yaml().getStringList("combat.allowed-commands");
+        List<String> allowed = plugin.getConf().yaml().getStringList("combat.allowed-commands");
         for (String entry : allowed) {
             if (entry.equalsIgnoreCase(label)) {
                 return;
             }
         }
         event.setCancelled(true);
-        plugin.messages().send(player, "combat.command-blocked");
+        plugin.getMessages().send(player, "combat.command-blocked");
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -143,9 +139,9 @@ public final class CombatModule implements Module, Listener {
             return;
         }
         clear(player);
-        if (plugin.conf().bool("combat.kill-on-combat-log", true) && !player.hasPermission(BYPASS)) {
+        if (plugin.getConf().bool("combat.kill-on-combat-log", true) && !player.hasPermission(BYPASS)) {
             player.setHealth(0);
-            String broadcast = plugin.messages().raw("combat.log-broadcast", "player", player.getName());
+            String broadcast = plugin.getMessages().raw("combat.log-broadcast", "player", player.getName());
             if (!broadcast.isEmpty()) {
                 Bukkit.broadcast(Text.component(broadcast));
             }

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.spawn;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.selection.Cuboid;
 import gg.drak.opendonut.selection.SelectionWand;
@@ -20,13 +20,11 @@ import org.bukkit.entity.Player;
  * </ul>
  */
 final class SetSpawnCommand extends OdCommand {
-    private final SpawnModule spawns;
-    private final SelectionWand wand;
+    private final SpawnModule spawns = OpenDonut.getInstance().getSpawns();
+    private final SelectionWand wand = OpenDonut.getInstance().getWand();
 
-    SetSpawnCommand(DonutSMPCore plugin, SpawnModule spawns, SelectionWand wand) {
-        super(plugin, "setspawn");
-        this.spawns = spawns;
-        this.wand = wand;
+    SetSpawnCommand() {
+        super("setspawn");
     }
 
     @Override
@@ -41,7 +39,7 @@ final class SetSpawnCommand extends OdCommand {
                 }
             }
             case "list" -> msg(ctx, "spawn.list", "spawns",
-                    String.join(", ", spawns.spawns().stream().map(Spawn::id).toList()));
+                    String.join(", ", spawns.spawns().stream().map(Spawn::getId).toList()));
             case "location", "" -> {
                 Player player = player(ctx);
                 if (player != null) {
@@ -62,7 +60,7 @@ final class SetSpawnCommand extends OdCommand {
                     return;
                 }
                 spawns.setRegion(spawn, selection);
-                msg(player, "spawn.region-set", "id", spawn.id(), "region", selection.describe());
+                msg(player, "spawn.region-set", "id", spawn.getId(), "region", selection.describe());
             }
             case "max" -> {
                 Spawn spawn = existing(ctx, arg(ctx, 1));
@@ -75,13 +73,13 @@ final class SetSpawnCommand extends OdCommand {
                     return;
                 }
                 spawns.setMaxPlayers(spawn, max);
-                msg(ctx, "spawn.max-set", "id", spawn.id(), "max", max);
+                msg(ctx, "spawn.max-set", "id", spawn.getId(), "max", max);
             }
             case "remove" -> {
                 Spawn spawn = existing(ctx, arg(ctx, 1));
                 if (spawn != null) {
                     spawns.remove(spawn);
-                    msg(ctx, "spawn.removed", "id", spawn.id());
+                    msg(ctx, "spawn.removed", "id", spawn.getId());
                 }
             }
             default -> msg(ctx, "spawn.usage");
@@ -102,7 +100,7 @@ final class SetSpawnCommand extends OdCommand {
             return filter(List.of("location", "wand", "region", "max", "remove", "list"), arg(ctx, 0));
         }
         if (argCount(ctx) == 2 && !arg(ctx, 0).equalsIgnoreCase("wand")) {
-            return filter(spawns.spawns().stream().map(Spawn::id).toList(), arg(ctx, 1));
+            return filter(spawns.spawns().stream().map(Spawn::getId).toList(), arg(ctx, 1));
         }
         return List.of();
     }

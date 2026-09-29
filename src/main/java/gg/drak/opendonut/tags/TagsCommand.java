@@ -1,6 +1,6 @@
 package gg.drak.opendonut.tags;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -14,11 +14,10 @@ import org.bukkit.inventory.ItemStack;
 
 /** {@code /tags} — pick the active chat tag. */
 final class TagsCommand extends OdCommand {
-    private final TagModule tags;
+    private final TagModule tags = OpenDonut.getInstance().getTags();
 
-    TagsCommand(DonutSMPCore plugin, TagModule tags) {
-        super(plugin, "tags", "tags");
-        this.tags = tags;
+    TagsCommand() {
+        super("tags", "tags");
     }
 
     @Override

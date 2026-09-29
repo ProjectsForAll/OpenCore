@@ -1,6 +1,6 @@
 package gg.drak.opendonut.tags;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.database.Database;
@@ -20,7 +20,7 @@ import org.bukkit.entity.Player;
  * active selection are cached per online player.
  */
 public final class TagModule implements Module, PlayerLifecycle.PlayerData {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<String, String> displays = new ConcurrentHashMap<>();
     private final Map<String, Set<String>> groups = new ConcurrentHashMap<>();
     private final Map<UUID, Set<String>> grants = new ConcurrentHashMap<>();
@@ -31,13 +31,9 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
     private String grantTable;
     private String activeTable;
 
-    public TagModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        Database db = plugin.database();
+        Database db = plugin.getDatabase();
         tags = db.table("tags");
         groupTable = db.table("tag_groups");
         members = db.table("tag_group_members");
@@ -50,13 +46,13 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
                 "CREATE TABLE IF NOT EXISTS " + grantTable + " (uuid VARCHAR(36) NOT NULL, tag_id VARCHAR(64) NOT NULL, PRIMARY KEY (uuid, tag_id))",
                 "CREATE TABLE IF NOT EXISTS " + activeTable + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, tag_id VARCHAR(64) NOT NULL)");
         loadDefinitions();
-        plugin.lifecycle().register(this);
-        new TagsCommand(plugin, this);
-        new TagCommand(plugin, this);
+        plugin.getLifecycle().register(this);
+        new TagsCommand();
+        new TagCommand();
     }
 
     private void loadDefinitions() {
-        Database db = plugin.database();
+        Database db = plugin.getDatabase();
         displays.clear();
         groups.clear();
         db.query("SELECT tag_id, display FROM " + tags, row -> displays.put(row.getString(1), row.getString(2)));
@@ -68,9 +64,9 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
     @Override
     public void load(UUID uuid, String name) {
         Set<String> granted = ConcurrentHashMap.newKeySet();
-        plugin.database().query("SELECT tag_id FROM " + grantTable + " WHERE uuid = ?", row -> granted.add(row.getString(1)), uuid);
+        plugin.getDatabase().query("SELECT tag_id FROM " + grantTable + " WHERE uuid = ?", row -> granted.add(row.getString(1)), uuid);
         grants.put(uuid, granted);
-        plugin.database().queryOne("SELECT tag_id FROM " + activeTable + " WHERE uuid = ?", row -> row.getString(1), uuid)
+        plugin.getDatabase().queryOne("SELECT tag_id FROM " + activeTable + " WHERE uuid = ?", row -> row.getString(1), uuid)
                 .ifPresentOrElse(tag -> active.put(uuid, tag), () -> active.remove(uuid));
     }
 
@@ -108,8 +104,8 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
 
     public void create(String tagId, String display) {
         displays.put(tagId, display);
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(tags, new String[]{"tag_id"}, new String[]{"display"}), tagId, display));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(tags, new String[]{"tag_id"}, new String[]{"display"}), tagId, display));
     }
 
     public void remove(String tagId) {
@@ -117,25 +113,25 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
         groups.values().forEach(set -> set.remove(tagId));
         grants.values().forEach(set -> set.remove(tagId));
         active.values().removeIf(tagId::equals);
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + members + " WHERE tag_id = ?", tagId);
-            plugin.database().update("DELETE FROM " + grantTable + " WHERE tag_id = ?", tagId);
-            plugin.database().update("DELETE FROM " + activeTable + " WHERE tag_id = ?", tagId);
-            plugin.database().update("DELETE FROM " + tags + " WHERE tag_id = ?", tagId);
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + members + " WHERE tag_id = ?", tagId);
+            plugin.getDatabase().update("DELETE FROM " + grantTable + " WHERE tag_id = ?", tagId);
+            plugin.getDatabase().update("DELETE FROM " + activeTable + " WHERE tag_id = ?", tagId);
+            plugin.getDatabase().update("DELETE FROM " + tags + " WHERE tag_id = ?", tagId);
         });
     }
 
     public void createGroup(String groupId) {
         groups.putIfAbsent(groupId, ConcurrentHashMap.newKeySet());
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(groupTable, new String[]{"group_id"}, new String[0]), groupId));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(groupTable, new String[]{"group_id"}, new String[0]), groupId));
     }
 
     public boolean addToGroup(String groupId, String tagId) {
         boolean added = groups.computeIfAbsent(groupId, ignored -> ConcurrentHashMap.newKeySet()).add(tagId);
         if (added) {
-            plugin.database().run(() -> plugin.database().update(
-                    plugin.database().upsert(members, new String[]{"group_id", "tag_id"}, new String[0]), groupId, tagId));
+            plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                    plugin.getDatabase().upsert(members, new String[]{"group_id", "tag_id"}, new String[0]), groupId, tagId));
         }
         return added;
     }
@@ -144,7 +140,7 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
         Set<String> set = groups.get(groupId);
         boolean removed = set != null && set.remove(tagId);
         if (removed) {
-            plugin.database().run(() -> plugin.database().update(
+            plugin.getDatabase().run(() -> plugin.getDatabase().update(
                     "DELETE FROM " + members + " WHERE group_id = ? AND tag_id = ?", groupId, tagId));
         }
         return removed;
@@ -165,14 +161,14 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
             return false;
         }
         if (cached == null) {
-            boolean exists = plugin.database().supply(() -> plugin.database().queryOne(
+            boolean exists = plugin.getDatabase().supply(() -> plugin.getDatabase().queryOne(
                     "SELECT 1 FROM " + grantTable + " WHERE uuid = ? AND tag_id = ?", row -> true, uuid, tagId).isPresent()).join();
             if (exists) {
                 return false;
             }
         }
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(grantTable, new String[]{"uuid", "tag_id"}, new String[0]), uuid, tagId));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(grantTable, new String[]{"uuid", "tag_id"}, new String[0]), uuid, tagId));
         return true;
     }
 
@@ -181,7 +177,7 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
         if (cached != null) {
             cached.remove(tagId);
         }
-        plugin.database().run(() -> plugin.database().update(
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "DELETE FROM " + grantTable + " WHERE uuid = ? AND tag_id = ?", uuid, tagId));
     }
 
@@ -234,14 +230,14 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
         }
         active.put(player.getUniqueId(), tagId);
         UUID uuid = player.getUniqueId();
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(activeTable, new String[]{"uuid"}, new String[]{"tag_id"}), uuid, tagId));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(activeTable, new String[]{"uuid"}, new String[]{"tag_id"}), uuid, tagId));
         return true;
     }
 
     public void clear(UUID uuid) {
         active.remove(uuid);
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + activeTable + " WHERE uuid = ?", uuid));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + activeTable + " WHERE uuid = ?", uuid));
     }
 
     /** Removes a player's grants and selection (used by {@code /wipe}). */
@@ -251,9 +247,9 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
             cached.clear();
         }
         active.remove(uuid);
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + grantTable + " WHERE uuid = ?", uuid);
-            plugin.database().update("DELETE FROM " + activeTable + " WHERE uuid = ?", uuid);
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + grantTable + " WHERE uuid = ?", uuid);
+            plugin.getDatabase().update("DELETE FROM " + activeTable + " WHERE uuid = ?", uuid);
         });
     }
 }

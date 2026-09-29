@@ -1,6 +1,6 @@
 package gg.drak.opendonut.rtp;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -12,11 +12,10 @@ import org.bukkit.entity.Player;
 
 /** {@code /rtp (world)} — opens the destination menu, or goes straight to a named destination. */
 final class RtpCommand extends OdCommand {
-    private final RtpModule rtp;
+    private final RtpModule rtp = OpenDonut.getInstance().getRtp();
 
-    RtpCommand(DonutSMPCore plugin, RtpModule rtp) {
-        super(plugin, "rtp", "rtp");
-        this.rtp = rtp;
+    RtpCommand() {
+        super("rtp", "rtp");
     }
 
     @Override
@@ -46,9 +45,9 @@ final class RtpCommand extends OdCommand {
         private final YamlConfiguration layout;
 
         RtpMenu(Player player) {
-            super(player, plugin.files().get("guis/donutrtpgui.yml").getString("gui.title", "ʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ"),
-                    plugin.files().get("guis/donutrtpgui.yml").getInt("gui.size", 27) / 9);
-            this.layout = plugin.files().get("guis/donutrtpgui.yml");
+            super(player, plugin.getFiles().get("guis/donutrtpgui.yml").getString("gui.title", "ʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ"),
+                    plugin.getFiles().get("guis/donutrtpgui.yml").getInt("gui.size", 27) / 9);
+            this.layout = plugin.getFiles().get("guis/donutrtpgui.yml");
         }
 
         @Override

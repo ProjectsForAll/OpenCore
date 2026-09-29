@@ -1,10 +1,9 @@
 package gg.drak.opendonut.spawn;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.selection.Cuboid;
-import gg.drak.opendonut.selection.SelectionWand;
 import gg.drak.opendonut.util.StoredLocation;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
@@ -23,23 +22,17 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 
 /** Spawn points ({@code data/spawns.yml}), {@code /spawn}, {@code /setspawn}, first-join and respawn spawning. */
 public final class SpawnModule implements Module, Listener {
-    private final DonutSMPCore plugin;
-    private final SelectionWand wand;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<String, Spawn> spawns = new ConcurrentHashMap<>();
     private YamlFile data;
 
-    public SpawnModule(DonutSMPCore plugin, SelectionWand wand) {
-        this.plugin = plugin;
-        this.wand = wand;
-    }
-
     @Override
     public void enable() {
-        data = new YamlFile(plugin, "data/spawns.yml", false);
+        data = new YamlFile("data/spawns.yml", false);
         load();
         plugin.registerListener(this);
-        new SpawnCommand(plugin, this);
-        new SetSpawnCommand(plugin, this, wand);
+        new SpawnCommand();
+        new SetSpawnCommand();
     }
 
     @Override
@@ -50,7 +43,7 @@ public final class SpawnModule implements Module, Listener {
 
     private void load() {
         spawns.clear();
-        ConfigurationSection section = data.yaml().getConfigurationSection("spawns");
+        ConfigurationSection section = data.getYaml().getConfigurationSection("spawns");
         if (section == null) {
             return;
         }
@@ -65,17 +58,17 @@ public final class SpawnModule implements Module, Listener {
     }
 
     private void save(Spawn spawn) {
-        String path = "spawns." + spawn.id();
-        data.yaml().set(path + ".location", spawn.location().serialize());
-        data.yaml().set(path + ".region", spawn.region() == null ? null : spawn.region().serialize());
-        data.yaml().set(path + ".max-players", spawn.maxPlayers());
+        String path = "spawns." + spawn.getId();
+        data.getYaml().set(path + ".location", spawn.getLocation().serialize());
+        data.getYaml().set(path + ".region", spawn.getRegion() == null ? null : spawn.getRegion().serialize());
+        data.getYaml().set(path + ".max-players", spawn.getMaxPlayers());
         data.save();
     }
 
     /** Spawns in id order (numeric ids sort numerically). */
     public List<Spawn> spawns() {
         List<Spawn> list = new ArrayList<>(spawns.values());
-        list.sort(Comparator.comparing(Spawn::id, SpawnModule::compareIds));
+        list.sort(Comparator.comparing(Spawn::getId, SpawnModule::compareIds));
         return list;
     }
 
@@ -87,55 +80,55 @@ public final class SpawnModule implements Module, Listener {
     public Spawn quietest() {
         return spawns.values().stream()
                 .filter(spawn -> spawn.toLocation() != null)
-                .min(Comparator.comparingDouble(spawn -> spawn.population() / (double) Math.max(1, spawn.maxPlayers())))
+                .min(Comparator.comparingDouble(spawn -> spawn.population() / (double) Math.max(1, spawn.getMaxPlayers())))
                 .orElse(null);
     }
 
     /** The configured default spawn, else the quietest one. */
     public Spawn defaultSpawn() {
-        Spawn configured = spawn(plugin.conf().string("spawns.first-join-spawn-id", "1"));
+        Spawn configured = spawn(plugin.getConf().string("spawns.first-join-spawn-id", "1"));
         return configured != null && configured.toLocation() != null ? configured : quietest();
     }
 
     Spawn setLocation(String id, Location location) {
         Spawn spawn = spawns.computeIfAbsent(id, key -> new Spawn(key, StoredLocation.of(location), null, 100));
-        spawn.location(StoredLocation.of(location));
+        spawn.setLocation(StoredLocation.of(location));
         save(spawn);
         return spawn;
     }
 
     void setRegion(Spawn spawn, Cuboid region) {
-        spawn.region(region);
+        spawn.setRegion(region);
         save(spawn);
     }
 
     void setMaxPlayers(Spawn spawn, int max) {
-        spawn.maxPlayers(max);
+        spawn.setMaxPlayers(max);
         save(spawn);
     }
 
     void remove(Spawn spawn) {
-        spawns.remove(spawn.id());
-        data.yaml().set("spawns." + spawn.id(), null);
+        spawns.remove(spawn.getId());
+        data.getYaml().set("spawns." + spawn.getId(), null);
         data.save();
     }
 
     public void teleport(Player player, Spawn spawn) {
-        plugin.teleports().teleport(player, spawn::toLocation, "teleport.teleported-spawn", "id", spawn.id());
+        plugin.getTeleports().teleport(player, spawn::toLocation, "teleport.teleported-spawn", "id", spawn.getId());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (player.hasPlayedBefore() || !plugin.conf().bool("spawns.first-join-spawn-enabled", false)
-                || !plugin.conf().feature("spawn")) {
+        if (player.hasPlayedBefore() || !plugin.getConf().bool("spawns.first-join-spawn-enabled", false)
+                || !plugin.getConf().feature("spawn")) {
             return;
         }
         Spawn spawn = defaultSpawn();
         if (spawn == null) {
             return;
         }
-        long delay = Math.max(1, plugin.conf().integer("spawns.first-join-teleport-delay", 20));
+        long delay = Math.max(1, plugin.getConf().integer("spawns.first-join-teleport-delay", 20));
         TaskManager.runTaskLater(player, () -> {
             Location location = spawn.toLocation();
             if (player.isOnline() && location != null) {
@@ -146,10 +139,10 @@ public final class SpawnModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onRespawn(PlayerRespawnEvent event) {
-        if (!plugin.conf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.conf().feature("spawn")) {
+        if (!plugin.getConf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.getConf().feature("spawn")) {
             return;
         }
-        if (plugin.conf().bool("spawns.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {
+        if (plugin.getConf().bool("spawns.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {
             return;
         }
         Spawn spawn = defaultSpawn();

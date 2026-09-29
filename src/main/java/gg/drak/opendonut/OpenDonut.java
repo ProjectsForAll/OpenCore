@@ -51,9 +51,11 @@ import gg.drak.opendonut.settings.PlayerSettings;
 import gg.drak.opendonut.teleport.TeleportService;
 import gg.drak.opendonut.util.ChatPrompt;
 import host.plas.bou.BetterPlugin;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
 
 /**
  * OpenDonut: the DonutSMP-style survival core.
@@ -61,42 +63,66 @@ import java.util.logging.Level;
  * <p>Core services (config, messages, database, player data lifecycle, teleports) are
  * created first; every feature is a {@link Module} enabled in order after them.
  */
-public final class DonutSMPCore extends BetterPlugin {
-    private static DonutSMPCore instance;
+public final class OpenDonut extends BetterPlugin {
+    @Getter @Setter
+    private static OpenDonut instance;
 
+    @Getter
     private CoreConfig conf;
+    @Getter
     private Messages messages;
+    @Getter
     private ConfigFiles files;
+    @Getter
     private Database database;
+    @Getter
     private PlayerLifecycle lifecycle;
+    @Getter
     private TeleportService teleports;
     private final List<Module> modules = new ArrayList<>();
 
+    @Getter
     private PlayerSettings playerSettings;
+    @Getter
     private EconomyModule economy;
+    @Getter
     private ShardsModule shards;
+    @Getter
     private TagModule tags;
+    @Getter
     private CreditsModule credits;
+    @Getter
     private LocationService locations;
+    @Getter
     private SelectionWand wand;
+    @Getter
     private SpawnModule spawns;
+    @Getter
     private TeamModule teams;
+    @Getter
     private HomesModule homes;
+    @Getter
     private RtpModule rtp;
+    @Getter
     private PlayerValues values;
+    @Getter
     private DisplayModule display;
+    @Getter
     private AfkModule afk;
+    @Getter
     private CombatModule combat;
+    @Getter
     private StatsModule stats;
+    @Getter
     private LeaderboardsModule leaderboards;
+    @Getter
     private InventoryStore inventories;
+    @Getter
     private StaffModule staff;
+    @Getter
     private EnderChestModule enderChests;
+    @Getter
     private InventoryBackupModule backups;
-
-    public static DonutSMPCore getInstance() {
-        return instance;
-    }
 
     @Override
     public void onBaseLoad() {
@@ -108,72 +134,72 @@ public final class DonutSMPCore extends BetterPlugin {
     @Override
     public void onBaseEnabled() {
         instance = this;
-        LegacyConfigs.moveAsideIfLegacy(getDataFolder(), getLogger());
-        conf = new CoreConfig(this);
-        messages = new Messages(this);
-        files = new ConfigFiles(this);
-        database = new Database(this, conf.section("database"));
+        LegacyConfigs.moveAsideIfLegacy();
+        conf = new CoreConfig();
+        messages = new Messages();
+        files = new ConfigFiles();
+        database = new Database(conf.section("database"));
         if (!database.isUsable()) {
-            getLogger().severe("The database is not reachable. Check the database section of config.yml; "
+            logSevere("The database is not reachable. Check the database section of config.yml; "
                     + "OpenDonut features will fail until it is fixed.");
         }
-        lifecycle = new PlayerLifecycle(getLogger(), database);
-        teleports = new TeleportService(this);
+        lifecycle = new PlayerLifecycle();
+        teleports = new TeleportService();
         registerListener(lifecycle);
         registerListener(teleports);
         registerListener(new ChatPrompt());
 
-        playerSettings = add(new PlayerSettings(this));
-        economy = add(new EconomyModule(this));
-        shards = add(new ShardsModule(this));
-        tags = add(new TagModule(this));
-        credits = add(new CreditsModule(this, tags));
-        locations = add(new LocationService(this));
-        add(new BackModule(this, locations));
-        wand = add(new SelectionWand(this));
-        spawns = add(new SpawnModule(this, wand));
-        add(new WarpModule(this));
-        add(new TpaModule(this));
-        rtp = add(new RtpModule(this, wand));
-        teams = add(new TeamModule(this));
-        homes = add(new HomesModule(this, teams));
-        values = new PlayerValues(this);
-        display = add(new DisplayModule(this));
-        afk = add(new AfkModule(this));
-        combat = add(new CombatModule(this));
-        add(new MsgModule(this));
-        add(new ChatModule(this, display, values));
-        stats = add(new StatsModule(this));
-        leaderboards = add(new LeaderboardsModule(this, stats));
-        add(new ProfileModule(this, leaderboards));
-        add(new PlaceholdersModule(this));
-        add(new ScoreboardModule(this));
-        add(new GameplayModule(this));
-        add(new DoubleJumpModule(this));
-        add(new AntiHealthIndicatorModule(this));
-        inventories = add(new InventoryStore(this));
-        staff = add(new StaffModule(this));
-        enderChests = add(new EnderChestModule(this));
-        backups = add(new InventoryBackupModule(this));
-        add(new PunishmentsModule(this));
-        add(new ReportsModule(this));
-        add(new ItemToolsModule(this));
-        add(new UtilityModule(this));
-        add(new InfoMenusModule(this));
-        add(new AdminModule(this));
-        add(new StreamingModule(this));
-        add(new AliasModule(this));
-        add(new RecipesModule(this));
+        playerSettings = add(new PlayerSettings());
+        economy = add(new EconomyModule());
+        shards = add(new ShardsModule());
+        tags = add(new TagModule());
+        credits = add(new CreditsModule());
+        locations = add(new LocationService());
+        add(new BackModule());
+        wand = add(new SelectionWand());
+        spawns = add(new SpawnModule());
+        add(new WarpModule());
+        add(new TpaModule());
+        rtp = add(new RtpModule());
+        teams = add(new TeamModule());
+        homes = add(new HomesModule());
+        values = new PlayerValues();
+        display = add(new DisplayModule());
+        afk = add(new AfkModule());
+        combat = add(new CombatModule());
+        add(new MsgModule());
+        add(new ChatModule());
+        stats = add(new StatsModule());
+        leaderboards = add(new LeaderboardsModule());
+        add(new ProfileModule());
+        add(new PlaceholdersModule());
+        add(new ScoreboardModule());
+        add(new GameplayModule());
+        add(new DoubleJumpModule());
+        add(new AntiHealthIndicatorModule());
+        inventories = add(new InventoryStore());
+        staff = add(new StaffModule());
+        enderChests = add(new EnderChestModule());
+        backups = add(new InventoryBackupModule());
+        add(new PunishmentsModule());
+        add(new ReportsModule());
+        add(new ItemToolsModule());
+        add(new UtilityModule());
+        add(new InfoMenusModule());
+        add(new AdminModule());
+        add(new StreamingModule());
+        add(new AliasModule());
+        add(new RecipesModule());
 
         for (Module module : modules) {
             try {
                 module.enable();
             } catch (Throwable throwable) {
-                getLogger().log(Level.SEVERE, "Failed to enable " + module.getClass().getSimpleName(), throwable);
+                logSevere("Failed to enable " + module.getClass().getSimpleName(), throwable);
             }
         }
         lifecycle.loadOnline();
-        getLogger().info("OpenDonut " + getPluginMeta().getVersion() + " enabled with " + modules.size() + " modules.");
+        logInfo("OpenDonut " + getPluginMeta().getVersion() + " enabled with " + modules.size() + " modules.");
     }
 
     @Override
@@ -185,7 +211,7 @@ public final class DonutSMPCore extends BetterPlugin {
             try {
                 modules.get(i).disable();
             } catch (Throwable throwable) {
-                getLogger().log(Level.SEVERE, "Failed to disable " + modules.get(i).getClass().getSimpleName(), throwable);
+                logSevere("Failed to disable " + modules.get(i).getClass().getSimpleName(), throwable);
             }
         }
         modules.clear();
@@ -204,7 +230,7 @@ public final class DonutSMPCore extends BetterPlugin {
             try {
                 module.reload();
             } catch (Throwable throwable) {
-                getLogger().log(Level.SEVERE, "Failed to reload " + module.getClass().getSimpleName(), throwable);
+                logSevere("Failed to reload " + module.getClass().getSimpleName(), throwable);
             }
         }
     }
@@ -212,109 +238,5 @@ public final class DonutSMPCore extends BetterPlugin {
     private <M extends Module> M add(M module) {
         modules.add(module);
         return module;
-    }
-
-    public CoreConfig conf() {
-        return conf;
-    }
-
-    public Messages messages() {
-        return messages;
-    }
-
-    public ConfigFiles files() {
-        return files;
-    }
-
-    public Database database() {
-        return database;
-    }
-
-    public PlayerLifecycle lifecycle() {
-        return lifecycle;
-    }
-
-    public TeleportService teleports() {
-        return teleports;
-    }
-
-    public PlayerSettings playerSettings() {
-        return playerSettings;
-    }
-
-    public EconomyModule economy() {
-        return economy;
-    }
-
-    public ShardsModule shards() {
-        return shards;
-    }
-
-    public TagModule tags() {
-        return tags;
-    }
-
-    public CreditsModule credits() {
-        return credits;
-    }
-
-    public LocationService locations() {
-        return locations;
-    }
-
-    public SpawnModule spawns() {
-        return spawns;
-    }
-
-    public TeamModule teams() {
-        return teams;
-    }
-
-    public HomesModule homes() {
-        return homes;
-    }
-
-    public RtpModule rtp() {
-        return rtp;
-    }
-
-    public PlayerValues values() {
-        return values;
-    }
-
-    public DisplayModule display() {
-        return display;
-    }
-
-    public AfkModule afk() {
-        return afk;
-    }
-
-    public CombatModule combat() {
-        return combat;
-    }
-
-    public StatsModule stats() {
-        return stats;
-    }
-
-    public LeaderboardsModule leaderboards() {
-        return leaderboards;
-    }
-
-    public InventoryStore inventories() {
-        return inventories;
-    }
-
-    public StaffModule staff() {
-        return staff;
-    }
-
-    public EnderChestModule enderChests() {
-        return enderChests;
-    }
-
-    public InventoryBackupModule backups() {
-        return backups;
     }
 }

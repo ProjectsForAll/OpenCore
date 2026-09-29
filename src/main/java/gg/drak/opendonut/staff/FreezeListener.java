@@ -1,6 +1,6 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import java.util.Locale;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -23,13 +23,8 @@ import org.bukkit.event.player.PlayerTeleportEvent;
  * and {@code /r} to talk to staff.
  */
 final class FreezeListener implements Listener {
-    private final DonutSMPCore plugin;
-    private final StaffModule staff;
-
-    FreezeListener(DonutSMPCore plugin, StaffModule staff) {
-        this.plugin = plugin;
-        this.staff = staff;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final StaffModule staff = OpenDonut.getInstance().getStaff();
 
     private boolean frozen(Player player) {
         return staff.isFrozen(player.getUniqueId());
@@ -58,7 +53,7 @@ final class FreezeListener implements Listener {
         String label = event.getMessage().split(" ", 2)[0].toLowerCase(Locale.ROOT);
         if (!label.equals("/msg") && !label.equals("/r") && !label.equals("/reply") && !label.equals("/tell")) {
             event.setCancelled(true);
-            plugin.messages().send(event.getPlayer(), "staff.freeze-blocked");
+            plugin.getMessages().send(event.getPlayer(), "staff.freeze-blocked");
         }
     }
 

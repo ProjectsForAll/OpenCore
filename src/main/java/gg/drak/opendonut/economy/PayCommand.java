@@ -1,6 +1,6 @@
 package gg.drak.opendonut.economy;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.Numbers;
@@ -11,11 +11,10 @@ import org.bukkit.entity.Player;
 
 /** {@code /pay <player> <amount>} */
 final class PayCommand extends OdCommand {
-    private final EconomyModule economy;
+    private final EconomyModule economy = OpenDonut.getInstance().getEconomy();
 
-    PayCommand(DonutSMPCore plugin, EconomyModule economy) {
-        super(plugin, "pay", "economy");
-        this.economy = economy;
+    PayCommand() {
+        super("pay", "economy");
     }
 
     @Override
@@ -46,7 +45,7 @@ final class PayCommand extends OdCommand {
             return;
         }
         Player online = target.getPlayer();
-        if (online != null && !plugin.playerSettings().is(online, Setting.PAYMENTS)) {
+        if (online != null && !plugin.getPlayerSettings().is(online, Setting.PAYMENTS)) {
             msg(ctx, "economy.payments-disabled", "player", target.getName());
             return;
         }
@@ -56,7 +55,7 @@ final class PayCommand extends OdCommand {
         }
         String formatted = economy.format(amount);
         msg(ctx, "economy.pay-success", "player", target.getName(), "amount", formatted);
-        if (online != null && plugin.playerSettings().is(online, Setting.PAY_ALERTS)) {
+        if (online != null && plugin.getPlayerSettings().is(online, Setting.PAY_ALERTS)) {
             msg(online, "economy.pay-received", "player", player.getName(), "amount", formatted);
         }
     }

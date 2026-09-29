@@ -1,6 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.stats.StatsModule;
@@ -23,19 +23,14 @@ import org.bukkit.entity.Player;
  * {@code data/leaderboard-ranks.yml} so the group moves when the position changes hands.
  */
 final class RankRewards {
-    private final DonutSMPCore plugin;
-    private final LeaderboardsModule module;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final LeaderboardsModule module = OpenDonut.getInstance().getLeaderboards();
     private YamlFile holders;
     private MyScheduledTask task;
 
-    RankRewards(DonutSMPCore plugin, LeaderboardsModule module) {
-        this.plugin = plugin;
-        this.module = module;
-    }
-
     void enable() {
-        holders = new YamlFile(plugin, "data/leaderboard-ranks.yml", false);
-        long seconds = Math.max(5, plugin.files().get("leaderboards.yml").getInt("poll-interval-seconds", 60));
+        holders = new YamlFile("data/leaderboard-ranks.yml", false);
+        long seconds = Math.max(5, plugin.getFiles().get("leaderboards.yml").getInt("poll-interval-seconds", 60));
         task = TaskManager.runTaskTimer(this::apply, seconds * 20L, seconds * 20L);
     }
 
@@ -47,10 +42,10 @@ final class RankRewards {
     }
 
     private void apply() {
-        if (!plugin.conf().feature("leaderboard-ranks") || !Integrations.luckPerms()) {
+        if (!plugin.getConf().feature("leaderboard-ranks") || !Integrations.luckPerms()) {
             return;
         }
-        YamlConfiguration config = plugin.files().get("leaderboards.yml");
+        YamlConfiguration config = plugin.getFiles().get("leaderboards.yml");
         ConfigurationSection rewards = config.getConfigurationSection("rewards");
         if (rewards == null) {
             return;
@@ -70,7 +65,7 @@ final class RankRewards {
                 }
                 UUID holder = index < order.size() ? order.get(index) : null;
                 String path = key + "." + position;
-                String previous = holders.yaml().getString(path);
+                String previous = holders.getYaml().getString(path);
                 String current = holder == null ? null : holder.toString();
                 if (java.util.Objects.equals(previous, current)) {
                     continue;
@@ -81,7 +76,7 @@ final class RankRewards {
                 if (holder != null) {
                     Integrations.setGroup(holder, group, true);
                 }
-                holders.yaml().set(path, current);
+                holders.getYaml().set(path, current);
                 holders.save();
             }
         }

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.placeholders;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import host.plas.bou.compat.papi.expansion.BetterExpansion;
 import host.plas.bou.compat.papi.expansion.PlaceholderContext;
 import org.jetbrains.annotations.Nullable;
@@ -10,12 +10,12 @@ import org.jetbrains.annotations.Nullable;
  * Only loaded when PlaceholderAPI is installed.
  */
 final class OpenDonutExpansion extends BetterExpansion {
-    private OpenDonutExpansion(DonutSMPCore plugin) {
-        super(plugin, "opendonut", "MS STUDIOS", plugin.getPluginMeta().getVersion(), true, true);
+    private OpenDonutExpansion() {
+        super(OpenDonut.getInstance(), "opendonut", "MS STUDIOS", OpenDonut.getInstance().getPluginMeta().getVersion(), true, true);
     }
 
-    static Object create(DonutSMPCore plugin) {
-        return new OpenDonutExpansion(plugin);
+    static Object create() {
+        return new OpenDonutExpansion();
     }
 
     static void remove(Object expansion) {
@@ -26,10 +26,10 @@ final class OpenDonutExpansion extends BetterExpansion {
 
     @Override
     public @Nullable String replace(PlaceholderContext context) {
-        DonutSMPCore plugin = DonutSMPCore.getInstance();
-        if (plugin == null || plugin.values() == null) {
+        OpenDonut plugin = OpenDonut.getInstance();
+        if (plugin == null || plugin.getValues() == null) {
             return null;
         }
-        return plugin.values().resolve(context.getPlayer(), context.getRawParams());
+        return plugin.getValues().resolve(context.getPlayer(), context.getRawParams());
     }
 }

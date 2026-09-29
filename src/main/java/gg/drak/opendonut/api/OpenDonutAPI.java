@@ -1,6 +1,7 @@
 package gg.drak.opendonut.api;
 
 import gg.drak.opendonut.api.team.ITeamManager;
+import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -10,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class OpenDonutAPI {
     private static OpenDonutAPI instance;
+    @Getter @NotNull
     private final ITeamManager teamManager;
 
     private OpenDonutAPI(@NotNull ITeamManager teamManager) {
@@ -19,11 +21,6 @@ public final class OpenDonutAPI {
     @Nullable
     public static OpenDonutAPI get() {
         return instance;
-    }
-
-    @NotNull
-    public ITeamManager getTeamManager() {
-        return teamManager;
     }
 
     @NotNull

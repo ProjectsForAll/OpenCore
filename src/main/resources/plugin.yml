@@ -1,11 +1,15 @@
 name: OpenDonut
 version: '${version}'
-main: gg.drak.opendonut.DonutSMPCore
+main: gg.drak.opendonut.OpenDonut
+
 api-version: '26.2'
-author: MS STUDIOS
+
+author: Drak
 description: DonutSMP-style survival core.
+
 depend: [BukkitOfUtils]
 softdepend: [OpenDonut-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI]
+
 # Commands must all be declared here: OpenDonut binds each one by name at startup.
 commands:
   # ---- player ------------------------------------------------------------------------

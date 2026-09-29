@@ -1,6 +1,6 @@
 package gg.drak.opendonut.teams;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.Durations;
@@ -25,11 +25,10 @@ final class TeamCommand extends OdCommand {
     private static final List<String> SUBCOMMANDS = List.of("create", "disband", "invite", "join", "deny", "leave",
             "kick", "promote", "demote", "transfer", "rename", "sethome", "delhome", "home", "pvp", "chat", "info", "list");
 
-    private final TeamModule teams;
+    private final TeamModule teams = OpenDonut.getInstance().getTeams();
 
-    TeamCommand(DonutSMPCore plugin, TeamModule teams) {
-        super(plugin, "team", "teams");
-        this.teams = teams;
+    TeamCommand() {
+        super("team", "teams");
     }
 
     @Override
@@ -53,7 +52,7 @@ final class TeamCommand extends OdCommand {
                 if (team == null) {
                     msg(player, "teams.help");
                 } else {
-                    new TeamMenu(plugin, teams, player, team).open();
+                    new TeamMenu(player, team).open();
                 }
             }
             case "create" -> create(player, argCount(ctx) >= 2 ? arg(ctx, 1) : "");
@@ -182,17 +181,17 @@ final class TeamCommand extends OdCommand {
     }
 
     static void home(Player player, Team team) {
-        DonutSMPCore plugin = DonutSMPCore.getInstance();
+        OpenDonut plugin = OpenDonut.getInstance();
         if (!team.hasTeamHome()) {
-            plugin.messages().send(player, "teams.no-home");
+            plugin.getMessages().send(player, "teams.no-home");
             return;
         }
         Location home = team.getTeamHome();
         if (home == null) {
-            plugin.messages().send(player, "homes.world-not-loaded");
+            plugin.getMessages().send(player, "homes.world-not-loaded");
             return;
         }
-        plugin.teleports().teleport(player, team::getTeamHome, "teleport.teleported-team-home");
+        plugin.getTeleports().teleport(player, team::getTeamHome, "teleport.teleported-team-home");
     }
 
     private void create(Player player, String name) {
@@ -205,8 +204,8 @@ final class TeamCommand extends OdCommand {
             case IN_TEAM -> msg(player, "teams.already-in-team");
             case NAME_TAKEN -> msg(player, "teams.name-taken");
             default -> msg(player, "teams.bad-name",
-                    "min", plugin.conf().integer("teams.name-min-length", 3),
-                    "max", plugin.conf().integer("teams.name-max-length", 16));
+                    "min", plugin.getConf().integer("teams.name-min-length", 3),
+                    "max", plugin.getConf().integer("teams.name-max-length", 16));
         }
     }
 
@@ -224,7 +223,7 @@ final class TeamCommand extends OdCommand {
             msg(player, "teams.target-in-team", "player", target.getName());
             return;
         }
-        if (!plugin.playerSettings().is(target, Setting.TEAM_INVITES)) {
+        if (!plugin.getPlayerSettings().is(target, Setting.TEAM_INVITES)) {
             msg(player, "teams.invites-disabled", "player", target.getName());
             return;
         }
@@ -235,8 +234,8 @@ final class TeamCommand extends OdCommand {
         teams.invite(team, target.getUniqueId());
         msg(player, "teams.invited", "player", target.getName());
         msg(target, "teams.invite-received", "player", player.getName(), "team", team.getRawDisplayName(),
-                "time", Durations.format(plugin.conf().integer("teams.invite-timeout-seconds", 120) * 1000L));
-        target.sendMessage(Text.component(plugin.messages().raw("teams.invite-click", "team", team.getName()))
+                "time", Durations.format(plugin.getConf().integer("teams.invite-timeout-seconds", 120) * 1000L));
+        target.sendMessage(Text.component(plugin.getMessages().raw("teams.invite-click", "team", team.getName()))
                 .clickEvent(ClickEvent.runCommand("/team join " + team.getName())));
     }
 
@@ -319,7 +318,7 @@ final class TeamCommand extends OdCommand {
     }
 
     private String roleName(Team.Role role) {
-        return plugin.messages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT));
+        return plugin.getMessages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT));
     }
 
     private void notifyTeam(Team team, String path, Object... placeholders) {

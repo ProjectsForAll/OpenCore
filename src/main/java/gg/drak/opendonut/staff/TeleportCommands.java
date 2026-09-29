@@ -1,12 +1,13 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.StoredLocation;
 import host.plas.bou.commands.CommandContext;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
+import lombok.experimental.UtilityClass;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
@@ -18,28 +19,28 @@ import org.bukkit.entity.Player;
  * last queued them); moving an offline player queues the teleport for their next join.
  * {@code /tpo}, {@code /tpohere} and {@code /tpopos} are aliases kept for muscle memory.
  */
-final class TeleportCommands {
-    private TeleportCommands() {
-    }
-
+@UtilityClass
+class TeleportCommands {
     /** Where a player is: their live location, or (read off-thread) their stored one. */
-    static void locate(DonutSMPCore plugin, OfflinePlayer player, Consumer<Location> callback) {
+    static void locate(OfflinePlayer player, Consumer<Location> callback) {
+        OpenDonut plugin = OpenDonut.getInstance();
         Player online = player.getPlayer();
         if (online != null) {
             callback.accept(online.getLocation());
             return;
         }
-        plugin.database().supply(() -> plugin.locations().offlineLocation(player.getUniqueId()))
+        plugin.getDatabase().supply(() -> plugin.getLocations().offlineLocation(player.getUniqueId()))
                 .thenAccept(stored -> TaskManager.runTask(() -> callback.accept(stored == null ? null : stored.toLocation())));
     }
 
     /** Moves {@code mover} to {@code destination}, now if online or at their next join. */
-    static void move(DonutSMPCore plugin, OfflinePlayer mover, Location destination) {
+    static void move(OfflinePlayer mover, Location destination) {
+        OpenDonut plugin = OpenDonut.getInstance();
         Player online = mover.getPlayer();
         if (online != null) {
             online.teleportAsync(destination);
         } else {
-            plugin.locations().queueTeleport(mover.getUniqueId(), destination);
+            plugin.getLocations().queueTeleport(mover.getUniqueId(), destination);
         }
     }
 
@@ -91,14 +92,14 @@ final class TeleportCommands {
 
     /** {@code /tp <target> (player)}, {@code /tp <x> <y> <z> (yaw) (pitch)}; also {@code /tpo}. */
     static final class Tp extends StaffCommand {
-        Tp(DonutSMPCore plugin, StaffModule staff, String name) {
-            super(plugin, staff, name);
+        Tp(String name) {
+            super(name);
         }
 
         @Override
         protected void execute(CommandContext ctx) {
             if (argCount(ctx) >= 3 && isCoord(arg(ctx, 0))) {
-                Positions.run(plugin, this, ctx);
+                Positions.run(this, ctx);
                 return;
             }
             if (argCount(ctx) < 1) {
@@ -123,12 +124,12 @@ final class TeleportCommands {
             }
             CommandSender sender = ctx.getCommandSender();
             OfflinePlayer finalMover = mover;
-            locate(plugin, destination, location -> {
+            locate(destination, location -> {
                 if (location == null) {
                     msg(sender, "staff.offline-location-unavailable");
                     return;
                 }
-                move(plugin, finalMover, location);
+                move(finalMover, location);
                 Target target = new Target(finalMover, finalMover.getPlayer());
                 if (target.isSelf(sender)) {
                     msg(sender, "staff.tp-self", "player", destination.getName());
@@ -155,8 +156,8 @@ final class TeleportCommands {
 
     /** {@code /tphere <player>}; also {@code /tpohere}. */
     static final class TpHere extends StaffCommand {
-        TpHere(DonutSMPCore plugin, StaffModule staff, String name) {
-            super(plugin, staff, name);
+        TpHere(String name) {
+            super(name);
         }
 
         @Override
@@ -173,7 +174,7 @@ final class TeleportCommands {
             if (target == null) {
                 return;
             }
-            move(plugin, target, self.getLocation());
+            move(target, self.getLocation());
             msg(self, "staff.tphere-staff", "player", target.getName());
             Player online = target.getPlayer();
             if (online != null) {
@@ -191,13 +192,13 @@ final class TeleportCommands {
 
     /** {@code /tppos (player) <x> <y> <z> (yaw) (pitch)}; also {@code /tpopos}. */
     static final class TpPos extends StaffCommand {
-        TpPos(DonutSMPCore plugin, StaffModule staff, String name) {
-            super(plugin, staff, name);
+        TpPos(String name) {
+            super(name);
         }
 
         @Override
         protected void execute(CommandContext ctx) {
-            Positions.run(plugin, this, ctx);
+            Positions.run(this, ctx);
         }
 
         @Override
@@ -210,23 +211,22 @@ final class TeleportCommands {
     }
 
     /** The shared {@code (player) <x> <y> <z> (yaw) (pitch)} flow. */
-    private static final class Positions {
-        private Positions() {
-        }
-
-        static void run(DonutSMPCore plugin, StaffCommand command, CommandContext ctx) {
+    @UtilityClass
+    private class Positions {
+        static void run(StaffCommand command, CommandContext ctx) {
+            OpenDonut plugin = OpenDonut.getInstance();
             String[] args = ctx.getArgsAsStringArray();
             CommandSender sender = ctx.getCommandSender();
             OfflinePlayer mover;
             String[] coords;
             if (args.length >= 1 && !isCoord(args[0])) {
                 if (!sender.hasPermission(StaffModule.OTHERS)) {
-                    plugin.messages().send(sender, "general.no-permission");
+                    plugin.getMessages().send(sender, "general.no-permission");
                     return;
                 }
                 mover = gg.drak.opendonut.util.Players.known(args[0]).orElse(null);
                 if (mover == null) {
-                    plugin.messages().send(sender, "general.invalid-player");
+                    plugin.getMessages().send(sender, "general.invalid-player");
                     return;
                 }
                 coords = Arrays.copyOfRange(args, 1, args.length);
@@ -234,14 +234,14 @@ final class TeleportCommands {
                 mover = player;
                 coords = args;
             } else {
-                plugin.messages().send(sender, "staff.tppos-usage");
+                plugin.getMessages().send(sender, "staff.tppos-usage");
                 return;
             }
             if (coords.length < 3) {
-                plugin.messages().send(sender, "staff.tppos-usage");
+                plugin.getMessages().send(sender, "staff.tppos-usage");
                 return;
             }
-            locate(plugin, mover, base -> {
+            locate(mover, base -> {
                 Location fallbackBase = base;
                 if (fallbackBase == null && sender instanceof Player player) {
                     fallbackBase = player.getLocation();
@@ -249,20 +249,20 @@ final class TeleportCommands {
                 Location destination = parse(coords, fallbackBase);
                 World world = destination == null ? null : destination.getWorld();
                 if (world == null) {
-                    plugin.messages().send(sender, "staff.tppos-invalid");
+                    plugin.getMessages().send(sender, "staff.tppos-invalid");
                     return;
                 }
-                move(plugin, mover, destination);
+                move(mover, destination);
                 String text = StoredLocation.describe(destination);
                 StaffCommand.Target target = new StaffCommand.Target(mover, mover.getPlayer());
                 if (target.isSelf(sender)) {
-                    plugin.messages().send(sender, "staff.tppos-self", "coords", text);
+                    plugin.getMessages().send(sender, "staff.tppos-self", "coords", text);
                 } else {
-                    plugin.messages().send(sender, "staff.tppos-other", "player", target.name(), "coords", text);
+                    plugin.getMessages().send(sender, "staff.tppos-other", "player", target.name(), "coords", text);
                     if (target.online() != null) {
-                        plugin.messages().send(target.online(), "staff.tppos-target", "coords", text);
+                        plugin.getMessages().send(target.online(), "staff.tppos-target", "coords", text);
                     } else {
-                        plugin.messages().send(sender, "staff.offline-applied", "player", target.name());
+                        plugin.getMessages().send(sender, "staff.offline-applied", "player", target.name());
                     }
                 }
             });

@@ -1,9 +1,10 @@
 package gg.drak.opendonut.economy;
 
+import gg.drak.opendonut.OpenDonut;
+import lombok.experimental.UtilityClass;
 import net.milkbowl.vault.economy.Economy;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.ServicePriority;
 
@@ -12,17 +13,15 @@ import org.bukkit.plugin.ServicePriority;
  * never has to load Vault types on a server without Vault; callers check
  * {@link #present()} first.
  */
-final class VaultHook {
-    private VaultHook() {
-    }
-
+@UtilityClass
+class VaultHook {
     static boolean present() {
         return Bukkit.getPluginManager().getPlugin("Vault") != null;
     }
 
-    static Object register(EconomyModule module, Plugin plugin) {
-        VaultEconomy provider = new VaultEconomy(module);
-        Bukkit.getServicesManager().register(Economy.class, provider, plugin, ServicePriority.Normal);
+    static Object register() {
+        VaultEconomy provider = new VaultEconomy();
+        Bukkit.getServicesManager().register(Economy.class, provider, OpenDonut.getInstance(), ServicePriority.Normal);
         return provider;
     }
 

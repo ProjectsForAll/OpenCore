@@ -1,16 +1,15 @@
 package gg.drak.opendonut.util;
 
 import java.util.Locale;
+import lombok.experimental.UtilityClass;
 
 /**
  * Parses compact durations like {@code 30s}, {@code 5m}, {@code 2h}, {@code 1d12h}, and
  * renders millisecond spans back into the same shape.
  * Units: t=ticks, s=seconds, m=minutes, h=hours, d=days, w=weeks.
  */
-public final class Durations {
-    private Durations() {
-    }
-
+@UtilityClass
+public class Durations {
     /**
      * @return the duration in milliseconds
      * @throws IllegalArgumentException if the text is not a valid duration

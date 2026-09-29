@@ -3,7 +3,6 @@ package gg.drak.opendonut.config;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Menu and feature YAML files other than {@code config.yml} and {@code messages.yml},
@@ -11,20 +10,15 @@ import org.bukkit.plugin.java.JavaPlugin;
  * but are not written back, so an admin can delete a menu item and have it stay gone.
  */
 public final class ConfigFiles {
-    private final JavaPlugin plugin;
     private final Map<String, YamlFile> files = new ConcurrentHashMap<>();
-
-    public ConfigFiles(JavaPlugin plugin) {
-        this.plugin = plugin;
-    }
 
     /** {@code path} relative to the data folder, such as {@code guis/settings.yml}. */
     public YamlConfiguration get(String path) {
-        return file(path).yaml();
+        return file(path).getYaml();
     }
 
     public YamlFile file(String path) {
-        return files.computeIfAbsent(path, key -> new YamlFile(plugin, key, false));
+        return files.computeIfAbsent(path, key -> new YamlFile(key, false));
     }
 
     public void reload() {

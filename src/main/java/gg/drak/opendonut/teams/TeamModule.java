@@ -1,6 +1,6 @@
 package gg.drak.opendonut.teams;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.api.OpenDonutAPI;
 import gg.drak.opendonut.api.team.ITeam;
 import gg.drak.opendonut.api.team.ITeamManager;
@@ -37,7 +37,7 @@ import org.jetbrains.annotations.NotNull;
  * written behind to the database.
  */
 public final class TeamModule implements Module, Listener, ITeamManager {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<String, Team> teams = new ConcurrentHashMap<>();
     private final Map<UUID, Team> byMember = new ConcurrentHashMap<>();
     /** Invited player -> keys of the teams that invited them, with the invite's expiry. */
@@ -47,13 +47,9 @@ public final class TeamModule implements Module, Listener, ITeamManager {
     private String teamTable;
     private String memberTable;
 
-    public TeamModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        Database db = plugin.database();
+        Database db = plugin.getDatabase();
         teamTable = db.table("teams");
         memberTable = db.table("team_members");
         db.schema(
@@ -65,7 +61,7 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         load();
         plugin.registerListener(this);
         OpenDonutAPI.register(this);
-        new TeamCommand(plugin, this);
+        new TeamCommand();
     }
 
     @Override
@@ -76,11 +72,10 @@ public final class TeamModule implements Module, Listener, ITeamManager {
     private void load() {
         teams.clear();
         byMember.clear();
-        Database db = plugin.database();
+        Database db = plugin.getDatabase();
         db.query("SELECT team_key, name, leader, created, pvp, home FROM " + teamTable, row -> {
             Team team = new Team(row.getString(2), UUID.fromString(row.getString(3)), row.getLong(4),
                     row.getInt(5) != 0, StoredLocation.parse(row.getString(6)));
-            team.attach(this);
             return teams.put(row.getString(1), team);
         });
         db.query("SELECT uuid, team_key, role, name FROM " + memberTable, row -> {
@@ -145,7 +140,7 @@ public final class TeamModule implements Module, Listener, ITeamManager {
     }
 
     public int maxMembers() {
-        return Math.max(1, plugin.conf().integer("teams.max-members", 50));
+        return Math.max(1, plugin.getConf().integer("teams.max-members", 50));
     }
 
     // ---- operations --------------------------------------------------------------------
@@ -157,8 +152,8 @@ public final class TeamModule implements Module, Listener, ITeamManager {
             return Result.IN_TEAM;
         }
         String plain = Text.strip(name);
-        int min = plugin.conf().integer("teams.name-min-length", 3);
-        int max = plugin.conf().integer("teams.name-max-length", 16);
+        int min = plugin.getConf().integer("teams.name-min-length", 3);
+        int max = plugin.getConf().integer("teams.name-max-length", 16);
         if (plain.length() < min || plain.length() > max || !plain.matches("[A-Za-z0-9_]+")) {
             return Result.BAD_NAME;
         }
@@ -167,32 +162,31 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         }
         long now = System.currentTimeMillis();
         Team team = new Team(name, leader.getUniqueId(), now, false, null);
-        team.attach(this);
-        teams.put(team.key(), team);
-        plugin.database().run(() -> plugin.database().update(
+        teams.put(team.getKey(), team);
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "INSERT INTO " + teamTable + " (team_key, name, leader, created, pvp, home) VALUES (?, ?, ?, ?, 0, NULL)",
-                team.key(), name, leader.getUniqueId(), now));
+                team.getKey(), name, leader.getUniqueId(), now));
         addMember(team, leader.getUniqueId(), leader.getName(), Team.Role.LEADER);
         return Result.OK;
     }
 
     void disband(Team team) {
-        teams.remove(team.key());
+        teams.remove(team.getKey());
         for (UUID member : List.copyOf(team.getMembers())) {
             byMember.remove(member);
             chatMode.remove(member);
             changed(member);
         }
-        invites.values().forEach(map -> map.remove(team.key()));
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + memberTable + " WHERE team_key = ?", team.key());
-            plugin.database().update("DELETE FROM " + teamTable + " WHERE team_key = ?", team.key());
+        invites.values().forEach(map -> map.remove(team.getKey()));
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + memberTable + " WHERE team_key = ?", team.getKey());
+            plugin.getDatabase().update("DELETE FROM " + teamTable + " WHERE team_key = ?", team.getKey());
         });
     }
 
     void invite(Team team, UUID target) {
-        long expiry = System.currentTimeMillis() + plugin.conf().integer("teams.invite-timeout-seconds", 120) * 1000L;
-        invites.computeIfAbsent(target, ignored -> new ConcurrentHashMap<>()).put(team.key(), expiry);
+        long expiry = System.currentTimeMillis() + plugin.getConf().integer("teams.invite-timeout-seconds", 120) * 1000L;
+        invites.computeIfAbsent(target, ignored -> new ConcurrentHashMap<>()).put(team.getKey(), expiry);
     }
 
     List<Team> invitesFor(UUID uuid) {
@@ -219,7 +213,7 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         if (team.getMemberCount() >= maxMembers()) {
             return Result.FULL;
         }
-        invites.get(player.getUniqueId()).remove(team.key());
+        invites.get(player.getUniqueId()).remove(team.getKey());
         addMember(team, player.getUniqueId(), player.getName(), Team.Role.MEMBER);
         return Result.OK;
     }
@@ -227,7 +221,7 @@ public final class TeamModule implements Module, Listener, ITeamManager {
     void deny(UUID player, Team team) {
         Map<String, Long> map = invites.get(player);
         if (map != null) {
-            map.remove(team.key());
+            map.remove(team.getKey());
         }
     }
 
@@ -235,9 +229,9 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         team.putMember(uuid, role, name);
         byMember.put(uuid, team);
         long now = System.currentTimeMillis();
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(memberTable, new String[]{"uuid"}, new String[]{"team_key", "role", "name", "joined"}),
-                uuid, team.key(), role.name(), name, now));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(memberTable, new String[]{"uuid"}, new String[]{"team_key", "role", "name", "joined"}),
+                uuid, team.getKey(), role.name(), name, now));
         changed(team);
     }
 
@@ -250,14 +244,14 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         team.removeMember(uuid);
         byMember.remove(uuid);
         chatMode.remove(uuid);
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + memberTable + " WHERE uuid = ?", uuid));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + memberTable + " WHERE uuid = ?", uuid));
         changed(uuid);
         changed(team);
     }
 
     void setRole(Team team, UUID uuid, Team.Role role) {
         team.putMember(uuid, role, null);
-        plugin.database().run(() -> plugin.database().update(
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "UPDATE " + memberTable + " SET role = ? WHERE uuid = ?", role.name(), uuid));
     }
 
@@ -265,22 +259,22 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         UUID old = team.getLeader();
         setRole(team, old, Team.Role.MANAGER);
         setRole(team, newLeader, Team.Role.LEADER);
-        team.leader(newLeader);
-        plugin.database().run(() -> plugin.database().update(
-                "UPDATE " + teamTable + " SET leader = ? WHERE team_key = ?", newLeader, team.key()));
+        team.setLeader(newLeader);
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                "UPDATE " + teamTable + " SET leader = ? WHERE team_key = ?", newLeader, team.getKey()));
     }
 
     void setPvp(Team team, boolean pvp) {
-        team.pvp(pvp);
-        plugin.database().run(() -> plugin.database().update(
-                "UPDATE " + teamTable + " SET pvp = ? WHERE team_key = ?", pvp, team.key()));
+        team.setPvp(pvp);
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                "UPDATE " + teamTable + " SET pvp = ? WHERE team_key = ?", pvp, team.getKey()));
     }
 
     void setHome(Team team, Location location) {
         StoredLocation home = location == null ? null : StoredLocation.of(location);
-        team.home(home);
-        plugin.database().run(() -> plugin.database().update(
-                "UPDATE " + teamTable + " SET home = ? WHERE team_key = ?", home == null ? null : home.serialize(), team.key()));
+        team.setHome(home);
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                "UPDATE " + teamTable + " SET home = ? WHERE team_key = ?", home == null ? null : home.serialize(), team.getKey()));
     }
 
     /**
@@ -289,12 +283,12 @@ public final class TeamModule implements Module, Listener, ITeamManager {
      * as a click action must not ride along with it.
      */
     boolean rename(Team team, String name) {
-        if (name.indexOf('<') >= 0 || name.indexOf('>') >= 0 || !key(name).equals(team.key())) {
+        if (name.indexOf('<') >= 0 || name.indexOf('>') >= 0 || !key(name).equals(team.getKey())) {
             return false;
         }
-        team.name(name);
-        plugin.database().run(() -> plugin.database().update(
-                "UPDATE " + teamTable + " SET name = ? WHERE team_key = ?", name, team.key()));
+        team.setName(name);
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                "UPDATE " + teamTable + " SET name = ? WHERE team_key = ?", name, team.getKey()));
         changed(team);
         return true;
     }
@@ -325,26 +319,26 @@ public final class TeamModule implements Module, Listener, ITeamManager {
     public void teamChat(Player sender, String message) {
         Team team = byMember.get(sender.getUniqueId());
         if (team == null) {
-            plugin.messages().send(sender, "teams.not-in-team");
+            plugin.getMessages().send(sender, "teams.not-in-team");
             return;
         }
-        net.kyori.adventure.text.Component line = Text.splice(plugin.messages().raw("teams.chat-format",
+        net.kyori.adventure.text.Component line = Text.splice(plugin.getMessages().raw("teams.chat-format",
                 "team", team.getRawDisplayName(), "player", sender.getName()), "%message%",
                 net.kyori.adventure.text.Component.text(message));
         for (UUID member : team.getMembers()) {
             Player online = Bukkit.getPlayer(member);
-            if (online != null && (online.equals(sender) || plugin.playerSettings().is(online, Setting.TEAM_CHAT))) {
+            if (online != null && (online.equals(sender) || plugin.getPlayerSettings().is(online, Setting.TEAM_CHAT))) {
                 online.sendMessage(line);
             }
         }
-        plugin.getLogger().info("[Team " + team.getName() + "] " + sender.getName() + ": " + message);
+        plugin.logInfo("[Team " + team.getName() + "] " + sender.getName() + ": " + message);
     }
 
     // ---- events ------------------------------------------------------------------------
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFriendlyFire(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player victim) || !plugin.conf().feature("teams")) {
+        if (!(event.getEntity() instanceof Player victim) || !plugin.getConf().feature("teams")) {
             return;
         }
         Player attacker = attacker(event.getDamager());

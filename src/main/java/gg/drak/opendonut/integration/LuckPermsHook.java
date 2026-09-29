@@ -2,6 +2,7 @@ package gg.drak.opendonut.integration;
 
 import java.util.UUID;
 import java.util.function.Consumer;
+import lombok.experimental.UtilityClass;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.event.user.UserDataRecalculateEvent;
@@ -9,10 +10,8 @@ import net.luckperms.api.model.user.User;
 import net.luckperms.api.node.types.InheritanceNode;
 
 /** The only class that references LuckPerms' API. */
-final class LuckPermsHook {
-    private LuckPermsHook() {
-    }
-
+@UtilityClass
+class LuckPermsHook {
     private static User user(UUID uuid) {
         try {
             return LuckPermsProvider.get().getUserManager().getUser(uuid);

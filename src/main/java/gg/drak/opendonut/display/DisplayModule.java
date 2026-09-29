@@ -1,6 +1,6 @@
 package gg.drak.opendonut.display;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -35,21 +35,17 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
     private static final String NICK_OTHERS = "donutsmpcore.nick.others";
     private static final String NICK_COLOR = "donutsmpcore.nick.color";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, String> nicknames = new ConcurrentHashMap<>();
     private final List<Function<Player, String>> tabSuffixes = new CopyOnWriteArrayList<>();
     private String table;
 
-    public DisplayModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        table = plugin.database().table("nicknames");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table
+        table = plugin.getDatabase().table("nicknames");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table
                 + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, nickname VARCHAR(128) NOT NULL)");
-        plugin.lifecycle().register(this);
+        plugin.getLifecycle().register(this);
         plugin.registerListener(this);
         Integrations.onLuckPermsChange(plugin, uuid -> {
             Player player = Bukkit.getPlayer(uuid);
@@ -62,7 +58,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
 
     @Override
     public void load(UUID uuid, String name) {
-        plugin.database().queryOne("SELECT nickname FROM " + table + " WHERE uuid = ?", row -> row.getString(1), uuid)
+        plugin.getDatabase().queryOne("SELECT nickname FROM " + table + " WHERE uuid = ?", row -> row.getString(1), uuid)
                 .ifPresentOrElse(nick -> nicknames.put(uuid, nick), () -> nicknames.remove(uuid));
     }
 
@@ -88,7 +84,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
 
     /** {@code display-name.format} with prefix, suffix and nickname filled in, as raw text. */
     public String displayNameRaw(Player player) {
-        return plugin.conf().string("display-name.format", "%prefix%%nickname%%suffix%")
+        return plugin.getConf().string("display-name.format", "%prefix%%nickname%%suffix%")
                 .replace("%prefix%", Integrations.prefix(player))
                 .replace("%suffix%", Integrations.suffix(player))
                 .replace("%nickname%", nickname(player))
@@ -117,22 +113,22 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onJoin(PlayerJoinEvent event) {
-        if (!plugin.conf().bool("connection-messages.enabled", true)) {
+        if (!plugin.getConf().bool("connection-messages.enabled", true)) {
             return;
         }
         event.joinMessage(null);
         Player player = event.getPlayer();
         refresh(player);
-        announce(plugin.conf().string("connection-messages.login", "&8[&a+&8] &r%displayname%"), player);
+        announce(plugin.getConf().string("connection-messages.login", "&8[&a+&8] &r%displayname%"), player);
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onQuit(PlayerQuitEvent event) {
-        if (!plugin.conf().bool("connection-messages.enabled", true)) {
+        if (!plugin.getConf().bool("connection-messages.enabled", true)) {
             return;
         }
         event.quitMessage(null);
-        announce(plugin.conf().string("connection-messages.logout", "&8[&c-&8] &r%displayname%"), event.getPlayer());
+        announce(plugin.getConf().string("connection-messages.logout", "&8[&c-&8] &r%displayname%"), event.getPlayer());
     }
 
     private void announce(String format, Player subject) {
@@ -144,7 +140,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
                 .replace("%player%", subject.getName()));
         Component message = Text.component(raw);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (plugin.playerSettings().is(viewer, Setting.SERVER_MESSAGES)) {
+            if (plugin.getPlayerSettings().is(viewer, Setting.SERVER_MESSAGES)) {
                 viewer.sendMessage(message);
             }
         }
@@ -156,11 +152,11 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
     void setNickname(UUID uuid, String nickname) {
         if (nickname == null) {
             nicknames.remove(uuid);
-            plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+            plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
         } else {
             nicknames.put(uuid, nickname);
-            plugin.database().run(() -> plugin.database().update(
-                    plugin.database().upsert(table, new String[]{"uuid"}, new String[]{"nickname"}), uuid, nickname));
+            plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                    plugin.getDatabase().upsert(table, new String[]{"uuid"}, new String[]{"nickname"}), uuid, nickname));
         }
         Player online = Bukkit.getPlayer(uuid);
         if (online != null) {
@@ -176,7 +172,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
     /** {@code /nick <display> (player)} or {@code /nick reset (player)} */
     private final class NickCommand extends OdCommand {
         NickCommand() {
-            super(DisplayModule.this.plugin, "nick");
+            super("nick");
         }
 
         @Override
@@ -208,7 +204,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
                     display = Text.strip(display);
                 }
                 String plain = Text.strip(display);
-                int max = plugin.conf().integer("nick.max-length", 16);
+                int max = plugin.getConf().integer("nick.max-length", 16);
                 if (plain.isBlank() || plain.length() > max || !plain.matches("[A-Za-z0-9_ .-]+")) {
                     msg(ctx, "nick.invalid", "max", max);
                     return;

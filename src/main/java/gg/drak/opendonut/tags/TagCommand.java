@@ -1,6 +1,6 @@
 package gg.drak.opendonut.tags;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.List;
@@ -17,11 +17,10 @@ import org.bukkit.entity.Player;
  */
 final class TagCommand extends OdCommand {
     private static final String ID_PATTERN = "[a-z0-9_-]+";
-    private final TagModule tags;
+    private final TagModule tags = OpenDonut.getInstance().getTags();
 
-    TagCommand(DonutSMPCore plugin, TagModule tags) {
-        super(plugin, "tag", "tags");
-        this.tags = tags;
+    TagCommand() {
+        super("tag", "tags");
     }
 
     @Override

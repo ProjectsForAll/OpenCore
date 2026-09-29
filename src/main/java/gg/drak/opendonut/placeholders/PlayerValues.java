@@ -1,6 +1,6 @@
 package gg.drak.opendonut.placeholders;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.teams.Team;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Numbers;
@@ -18,11 +18,7 @@ import org.bukkit.entity.Player;
 public final class PlayerValues {
     private static final Pattern TOKEN = Pattern.compile("%opendonut_([a-z0-9_]+)%");
 
-    private final DonutSMPCore plugin;
-
-    public PlayerValues(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
 
     /** Replaces every {@code %opendonut_<value>%} token OpenDonut knows in {@code text}. */
     public String apply(OfflinePlayer player, String text) {
@@ -44,47 +40,47 @@ public final class PlayerValues {
         Player online = player == null ? null : player.getPlayer();
         return switch (key) {
             case "money" -> money(player);
-            case "money_raw" -> player == null ? "0" : raw(plugin.economy().balance(player));
+            case "money_raw" -> player == null ? "0" : raw(plugin.getEconomy().balance(player));
             case "shards" -> shards(player);
-            case "shards_raw" -> player == null ? "0" : String.valueOf(plugin.shards().balance(player.getUniqueId()));
-            case "credits" -> player == null ? "0" : plugin.credits().format(plugin.credits().balance(player.getUniqueId()));
-            case "credits_raw" -> player == null ? "0" : String.valueOf(plugin.credits().balance(player.getUniqueId()));
+            case "shards_raw" -> player == null ? "0" : String.valueOf(plugin.getShards().balance(player.getUniqueId()));
+            case "credits" -> player == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));
+            case "credits_raw" -> player == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
             case "kills" -> kills(player);
             case "deaths" -> deaths(player);
             case "mob_kills" -> player == null ? "0" : Numbers.grouped(stat(player, Statistic.MOB_KILLS));
             case "playtime" -> playtime(player);
             case "team", "team_name" -> team(player);
             case "ping" -> online == null ? "0" : String.valueOf(online.getPing());
-            case "region" -> plugin.conf().string("region-name", "NA East");
-            case "user_displayname", "displayname" -> online == null ? name(player) : plugin.display().displayNameRaw(online);
-            case "user_nickname", "nickname" -> online == null ? name(player) : plugin.display().nickname(online);
-            case "tag" -> online == null ? "" : plugin.tags().activeDisplay(online);
+            case "region" -> plugin.getConf().string("region-name", "NA East");
+            case "user_displayname", "displayname" -> online == null ? name(player) : plugin.getDisplay().displayNameRaw(online);
+            case "user_nickname", "nickname" -> online == null ? name(player) : plugin.getDisplay().nickname(online);
+            case "tag" -> online == null ? "" : plugin.getTags().activeDisplay(online);
             case "tag_left" -> padded(online, true);
             case "tag_right" -> padded(online, false);
-            case "afk" -> online != null && plugin.afk() != null && plugin.afk().isAfk(online)
-                    ? plugin.messages().raw("afk.placeholder") : "";
-            case "combat" -> online != null && plugin.combat() != null && plugin.combat().isTagged(online) ? "true" : "false";
-            case "combat_seconds" -> online == null || plugin.combat() == null ? "0"
-                    : String.valueOf(plugin.combat().secondsLeft(online));
-            case "homes" -> player == null ? "0" : String.valueOf(plugin.homes().homes(player.getUniqueId()).size());
-            case "homes_max" -> online == null ? "0" : limit(plugin.homes().limit(online));
-            case "blocks_broken" -> player == null || plugin.stats() == null ? "0"
-                    : Numbers.grouped(plugin.stats().counter(player.getUniqueId(), "blocks_broken"));
-            case "blocks_placed" -> player == null || plugin.stats() == null ? "0"
-                    : Numbers.grouped(plugin.stats().counter(player.getUniqueId(), "blocks_placed"));
+            case "afk" -> online != null && plugin.getAfk() != null && plugin.getAfk().isAfk(online)
+                    ? plugin.getMessages().raw("afk.placeholder") : "";
+            case "combat" -> online != null && plugin.getCombat() != null && plugin.getCombat().isTagged(online) ? "true" : "false";
+            case "combat_seconds" -> online == null || plugin.getCombat() == null ? "0"
+                    : String.valueOf(plugin.getCombat().secondsLeft(online));
+            case "homes" -> player == null ? "0" : String.valueOf(plugin.getHomes().homes(player.getUniqueId()).size());
+            case "homes_max" -> online == null ? "0" : limit(plugin.getHomes().limit(online));
+            case "blocks_broken" -> player == null || plugin.getStats() == null ? "0"
+                    : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_broken"));
+            case "blocks_placed" -> player == null || plugin.getStats() == null ? "0"
+                    : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_placed"));
             default -> null;
         };
     }
 
     public String money(OfflinePlayer player) {
-        if (player == null || !plugin.economy().available()) {
+        if (player == null || !plugin.getEconomy().available()) {
             return "0";
         }
-        return Numbers.compact(plugin.economy().balance(player));
+        return Numbers.compact(plugin.getEconomy().balance(player));
     }
 
     public String shards(OfflinePlayer player) {
-        return player == null ? "0" : plugin.shards().format(plugin.shards().balance(player.getUniqueId()));
+        return player == null ? "0" : plugin.getShards().format(plugin.getShards().balance(player.getUniqueId()));
     }
 
     public String kills(OfflinePlayer player) {
@@ -100,8 +96,8 @@ public final class PlayerValues {
     }
 
     public String team(OfflinePlayer player) {
-        Team team = player == null || plugin.teams() == null ? null : plugin.teams().teamOf(player.getUniqueId());
-        return team == null ? plugin.messages().raw("teams.no-team") : team.getRawDisplayName();
+        Team team = player == null || plugin.getTeams() == null ? null : plugin.getTeams().teamOf(player.getUniqueId());
+        return team == null ? plugin.getMessages().raw("teams.no-team") : team.getRawDisplayName();
     }
 
     /** A vanilla statistic; offline players are read from their stats file. */
@@ -114,7 +110,7 @@ public final class PlayerValues {
     }
 
     private String padded(Player player, boolean left) {
-        String tag = player == null ? "" : plugin.tags().activeDisplay(player);
+        String tag = player == null ? "" : plugin.getTags().activeDisplay(player);
         if (tag.isEmpty()) {
             return "";
         }

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.rtp;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.selection.Cuboid;
@@ -15,6 +15,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -30,22 +33,16 @@ import org.bukkit.entity.TextDisplay;
  * {@code data/rtpzones.yml} and are made with the selection wand and {@code /rtpzone}.
  */
 final class RtpZones {
-    private final DonutSMPCore plugin;
-    private final RtpModule rtp;
-    private final SelectionWand wand;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final RtpModule rtp = OpenDonut.getInstance().getRtp();
+    private final SelectionWand wand = OpenDonut.getInstance().getWand();
     private final Map<String, Zone> zones = new ConcurrentHashMap<>();
     private final Map<UUID, Countdown> countdowns = new ConcurrentHashMap<>();
     private YamlFile data;
     private MyScheduledTask ticker;
 
-    RtpZones(DonutSMPCore plugin, RtpModule rtp, SelectionWand wand) {
-        this.plugin = plugin;
-        this.rtp = rtp;
-        this.wand = wand;
-    }
-
     void enable() {
-        data = new YamlFile(plugin, "data/rtpzones.yml", false);
+        data = new YamlFile("data/rtpzones.yml", false);
         load();
         new ZoneCommand();
         ticker = TaskManager.runTaskTimer(this::tick, 20L, 20L);
@@ -66,7 +63,7 @@ final class RtpZones {
 
     private void load() {
         zones.clear();
-        ConfigurationSection section = data.yaml().getConfigurationSection("zones");
+        ConfigurationSection section = data.getYaml().getConfigurationSection("zones");
         if (section == null) {
             return;
         }
@@ -74,19 +71,19 @@ final class RtpZones {
             Cuboid region = Cuboid.parse(section.getString(id + ".region"));
             if (region != null) {
                 zones.put(id, new Zone(id, region, section.getString(id + ".destination",
-                        plugin.conf().string("rtp-zone.destination", "overworld"))));
+                        plugin.getConf().string("rtp-zone.destination", "overworld"))));
             }
         }
     }
 
     private void tick() {
-        if (!plugin.conf().feature("rtp-zone")) {
+        if (!plugin.getConf().feature("rtp-zone")) {
             countdowns.clear();
             zones.values().forEach(Zone::removeHologram);
             return;
         }
         zones.values().forEach(Zone::ensureHologram);
-        int seconds = Math.max(1, plugin.conf().integer("rtp-zone.countdown-seconds", 30));
+        int seconds = Math.max(1, plugin.getConf().integer("rtp-zone.countdown-seconds", 30));
         for (Player player : Bukkit.getOnlinePlayers()) {
             Zone zone = zoneAt(player.getLocation());
             Countdown current = countdowns.get(player.getUniqueId());
@@ -117,7 +114,7 @@ final class RtpZones {
             if (success) {
                 title(player, "rtp-zone.titles.teleported", "rtp-zone.titles.teleported-subtitle", 0);
             } else {
-                plugin.messages().send(player, "rtp.failed");
+                plugin.getMessages().send(player, "rtp.failed");
             }
         });
     }
@@ -125,8 +122,8 @@ final class RtpZones {
     private void title(Player player, String titlePath, String subtitlePath, int countdown) {
         String countdownText = String.valueOf(countdown);
         player.showTitle(Title.title(
-                Text.component(plugin.conf().string(titlePath, "").replace("%countdown%", countdownText)),
-                Text.component(plugin.conf().string(subtitlePath, "").replace("%countdown%", countdownText)),
+                Text.component(plugin.getConf().string(titlePath, "").replace("%countdown%", countdownText)),
+                Text.component(plugin.getConf().string(subtitlePath, "").replace("%countdown%", countdownText)),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(1500), Duration.ofMillis(250))));
     }
 
@@ -139,30 +136,21 @@ final class RtpZones {
         return null;
     }
 
+    @AllArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class Countdown {
         private final String zone;
         private int remaining;
-
-        private Countdown(String zone, int remaining) {
-            this.zone = zone;
-            this.remaining = remaining;
-        }
     }
 
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private final class Zone {
         private final String id;
         private final Cuboid region;
         private final String destination;
         private TextDisplay hologram;
 
-        private Zone(String id, Cuboid region, String destination) {
-            this.id = id;
-            this.region = region;
-            this.destination = destination;
-        }
-
         private void ensureHologram() {
-            if (!plugin.conf().bool("rtp-zone.hologram.enabled", true)) {
+            if (!plugin.getConf().bool("rtp-zone.hologram.enabled", true)) {
                 removeHologram();
                 return;
             }
@@ -173,9 +161,9 @@ final class RtpZones {
             if (top == null || !top.isChunkLoaded()) {
                 return;
             }
-            Location at = top.add(0, plugin.conf().decimal("rtp-zone.hologram.offset-y", 3.0), 0);
+            Location at = top.add(0, plugin.getConf().decimal("rtp-zone.hologram.offset-y", 3.0), 0);
             Component text = Component.empty();
-            List<String> lines = plugin.conf().yaml().getStringList("rtp-zone.hologram.lines");
+            List<String> lines = plugin.getConf().yaml().getStringList("rtp-zone.hologram.lines");
             for (int i = 0; i < lines.size(); i++) {
                 if (i > 0) {
                     text = text.append(Component.newline());
@@ -201,7 +189,7 @@ final class RtpZones {
     /** {@code /rtpzone <create <id> (destination)|delete <id>|list|info|reload|wand>} */
     private final class ZoneCommand extends OdCommand {
         ZoneCommand() {
-            super(RtpZones.this.plugin, "rtpzone");
+            super("rtpzone");
         }
 
         @Override
@@ -224,7 +212,7 @@ final class RtpZones {
                         return;
                     }
                     String destination = argCount(ctx) >= 3 ? arg(ctx, 2).toLowerCase(Locale.ROOT)
-                            : plugin.conf().string("rtp-zone.destination", "overworld");
+                            : plugin.getConf().string("rtp-zone.destination", "overworld");
                     if (rtp.world(destination) == null) {
                         msg(player, "rtp.world-not-exist");
                         return;
@@ -233,8 +221,8 @@ final class RtpZones {
                     if (previous != null) {
                         previous.removeHologram();
                     }
-                    data.yaml().set("zones." + id + ".region", selection.serialize());
-                    data.yaml().set("zones." + id + ".destination", destination);
+                    data.getYaml().set("zones." + id + ".region", selection.serialize());
+                    data.getYaml().set("zones." + id + ".destination", destination);
                     data.save();
                     zones.put(id, new Zone(id, selection, destination));
                     msg(player, "rtp.zone-created", "id", id, "region", selection.describe());
@@ -247,7 +235,7 @@ final class RtpZones {
                         return;
                     }
                     zone.removeHologram();
-                    data.yaml().set("zones." + id, null);
+                    data.getYaml().set("zones." + id, null);
                     data.save();
                     msg(ctx, "rtp.zone-deleted", "id", id);
                 }

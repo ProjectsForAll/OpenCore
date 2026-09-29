@@ -1,6 +1,6 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.gameplay.StaffFlight;
@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.bukkit.GameMode;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
@@ -33,44 +35,44 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     /** Changes that wait for an offline player's next join. */
     enum Pending { HEAL, FEED, EXTINGUISH, AIR, FLY, FLYSPEED, GOD, GAMEMODE }
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Set<UUID> god = ConcurrentHashMap.newKeySet();
     private final Set<UUID> frozen = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Map<Pending, String>> pending = new ConcurrentHashMap<>();
     private String stateTable;
     private String pendingTable;
-
-    public StaffModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
+    @Getter(AccessLevel.PACKAGE)
+    private InvSee invSee;
 
     @Override
     public void enable() {
-        stateTable = plugin.database().table("staff_state");
-        pendingTable = plugin.database().table("staff_pending");
-        plugin.database().schema(
+        stateTable = plugin.getDatabase().table("staff_state");
+        pendingTable = plugin.getDatabase().table("staff_pending");
+        plugin.getDatabase().schema(
                 "CREATE TABLE IF NOT EXISTS " + stateTable + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                         + "god INT NOT NULL DEFAULT 0, fly INT NOT NULL DEFAULT 0, frozen INT NOT NULL DEFAULT 0)",
                 "CREATE TABLE IF NOT EXISTS " + pendingTable + " (uuid VARCHAR(36) NOT NULL, action VARCHAR(16) NOT NULL, "
                         + "value VARCHAR(64), PRIMARY KEY (uuid, action))");
-        plugin.lifecycle().register(this);
+        plugin.getLifecycle().register(this);
         plugin.registerListener(this);
-        plugin.registerListener(new FreezeListener(plugin, this));
-        StaffCommands.register(plugin, this);
+        plugin.registerListener(new FreezeListener());
+        invSee = new InvSee();
+        plugin.registerListener(invSee);
+        StaffCommands.register();
     }
 
     // ---- lifecycle ---------------------------------------------------------------------
 
     @Override
     public void load(UUID uuid, String name) {
-        plugin.database().queryOne("SELECT god, fly, frozen FROM " + stateTable + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().queryOne("SELECT god, fly, frozen FROM " + stateTable + " WHERE uuid = ?", row -> {
             setFlag(god, uuid, row.getInt(1) != 0);
             StaffFlight.set(uuid, row.getInt(2) != 0);
             setFlag(frozen, uuid, row.getInt(3) != 0);
             return null;
         }, uuid);
         Map<Pending, String> actions = new EnumMap<>(Pending.class);
-        plugin.database().query("SELECT action, value FROM " + pendingTable + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().query("SELECT action, value FROM " + pendingTable + " WHERE uuid = ?", row -> {
             try {
                 actions.put(Pending.valueOf(row.getString(1)), row.getString(2));
             } catch (IllegalArgumentException ignored) {
@@ -88,7 +90,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         Map<Pending, String> actions = pending.remove(player.getUniqueId());
         if (actions != null) {
             UUID uuid = player.getUniqueId();
-            plugin.database().run(() -> plugin.database().update("DELETE FROM " + pendingTable + " WHERE uuid = ?", uuid));
+            plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + pendingTable + " WHERE uuid = ?", uuid));
             actions.forEach((action, value) -> apply(player, action, value));
         }
         reconcileFlight(player);
@@ -114,16 +116,16 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         boolean g = god.contains(uuid);
         boolean f = StaffFlight.has(uuid);
         boolean z = frozen.contains(uuid);
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(stateTable, new String[]{"uuid"}, new String[]{"god", "fly", "frozen"}), uuid, g, f, z));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(stateTable, new String[]{"uuid"}, new String[]{"god", "fly", "frozen"}), uuid, g, f, z));
     }
 
     // ---- offline actions ---------------------------------------------------------------
 
     /** Queues {@code action} for an offline player's next join. */
     void queue(UUID uuid, Pending action, String value) {
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(pendingTable, new String[]{"uuid", "action"}, new String[]{"value"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(pendingTable, new String[]{"uuid", "action"}, new String[]{"value"}),
                 uuid, action.name(), value));
     }
 
@@ -259,9 +261,9 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         frozen.remove(uuid);
         StaffFlight.set(uuid, false);
         pending.remove(uuid);
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + stateTable + " WHERE uuid = ?", uuid);
-            plugin.database().update("DELETE FROM " + pendingTable + " WHERE uuid = ?", uuid);
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + stateTable + " WHERE uuid = ?", uuid);
+            plugin.getDatabase().update("DELETE FROM " + pendingTable + " WHERE uuid = ?", uuid);
         });
     }
 }

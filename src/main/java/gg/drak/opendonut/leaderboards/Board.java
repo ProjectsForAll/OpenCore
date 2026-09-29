@@ -3,9 +3,12 @@ package gg.drak.opendonut.leaderboards;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Numbers;
 import java.util.Locale;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 
 /** A ranked statistic: which stats column it sorts by and how its values read. */
+@RequiredArgsConstructor
 public enum Board {
     MONEY("money", Material.EMERALD, "#00FF00ᴍᴏɴᴇʏ"),
     SHARDS("shards", Material.AMETHYST_SHARD, "#A503FCѕʜᴀʀᴅѕ"),
@@ -16,27 +19,12 @@ public enum Board {
     BLOCKS_BROKEN("blocks_broken", Material.DIAMOND_PICKAXE, "#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ"),
     BLOCKS_PLACED("blocks_placed", Material.GRASS_BLOCK, "#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ");
 
+    @Getter
     private final String column;
+    @Getter
     private final Material icon;
+    @Getter
     private final String title;
-
-    Board(String column, Material icon, String title) {
-        this.column = column;
-        this.icon = icon;
-        this.title = title;
-    }
-
-    public String column() {
-        return column;
-    }
-
-    public Material icon() {
-        return icon;
-    }
-
-    public String title() {
-        return title;
-    }
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

@@ -1,11 +1,12 @@
 package gg.drak.opendonut.config;
 
+import gg.drak.opendonut.OpenDonut;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.logging.Logger;
+import lombok.experimental.UtilityClass;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
@@ -17,13 +18,13 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * file and the {@code guis/} and {@code rewards/} folders are moved into
  * {@code legacy-v2/}; the plugin then starts from fresh bundled files. Nothing is deleted.
  */
-public final class LegacyConfigs {
+@UtilityClass
+public class LegacyConfigs {
     public static final int VERSION = 3;
 
-    private LegacyConfigs() {
-    }
-
-    public static void moveAsideIfLegacy(File dataFolder, Logger logger) {
+    public static void moveAsideIfLegacy() {
+        OpenDonut plugin = OpenDonut.getInstance();
+        File dataFolder = plugin.getDataFolder();
         File config = new File(dataFolder, "config.yml");
         if (!config.isFile() || YamlConfiguration.loadConfiguration(config).contains("config-version")) {
             return;
@@ -34,7 +35,7 @@ public final class LegacyConfigs {
             target = new File(dataFolder, "legacy-v2-" + suffix++);
         }
         if (!target.mkdirs()) {
-            logger.severe("Found an OpenDonut 2.x config but could not create " + target + "; the old files will be read as-is.");
+            plugin.logSevere("Found an OpenDonut 2.x config but could not create " + target + "; the old files will be read as-is.");
             return;
         }
         File[] entries = dataFolder.listFiles();
@@ -52,14 +53,14 @@ public final class LegacyConfigs {
                 Files.move(entry.toPath(), target.toPath().resolve(entry.getName()), StandardCopyOption.ATOMIC_MOVE);
                 moved++;
             } catch (IOException exception) {
-                logger.severe("Could not move " + entry + " into " + target + ": " + exception.getMessage());
+                plugin.logSevere("Could not move " + entry + " into " + target + ": " + exception.getMessage());
             }
         }
         Path relative = dataFolder.toPath().relativize(target.toPath());
-        logger.warning("============================================================");
-        logger.warning("OpenDonut 3 found an OpenDonut 2.x configuration.");
-        logger.warning("Moved " + moved + " old config file(s)/folder(s) into plugins/OpenDonut/" + relative + ".");
-        logger.warning("Fresh v3 files are being created; copy any settings you want over by hand.");
-        logger.warning("============================================================");
+        plugin.logWarning("============================================================");
+        plugin.logWarning("OpenDonut 3 found an OpenDonut 2.x configuration.");
+        plugin.logWarning("Moved " + moved + " old config file(s)/folder(s) into plugins/OpenDonut/" + relative + ".");
+        plugin.logWarning("Fresh v3 files are being created; copy any settings you want over by hand.");
+        plugin.logWarning("============================================================");
     }
 }

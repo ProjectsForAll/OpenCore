@@ -1,9 +1,9 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
 import host.plas.bou.commands.CommandContext;
 import java.util.List;
 import java.util.Locale;
+import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
 
 /**
@@ -11,17 +11,15 @@ import org.bukkit.GameMode;
  * {@code /extinguish}, {@code /air}, {@code /fly}, {@code /flyspeed}, {@code /god} and
  * the game mode shortcuts. Each works on offline players by queueing the change.
  */
-final class PlayerStateCommands {
-    private PlayerStateCommands() {
-    }
-
+@UtilityClass
+class PlayerStateCommands {
     /** {@code /heal|/feed|/extinguish|/air (player)} */
     static final class Restore extends StaffCommand {
         private final StaffModule.Pending action;
         private final String key;
 
-        Restore(DonutSMPCore plugin, StaffModule staff, String name, StaffModule.Pending action) {
-            super(plugin, staff, name);
+        Restore(String name, StaffModule.Pending action) {
+            super(name);
             this.action = action;
             this.key = name;
         }
@@ -48,8 +46,8 @@ final class PlayerStateCommands {
 
     /** {@code /fly (player)} */
     static final class Fly extends StaffCommand {
-        Fly(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "fly");
+        Fly() {
+            super("fly");
         }
 
         @Override
@@ -77,8 +75,8 @@ final class PlayerStateCommands {
 
     /** {@code /flyspeed <1-10> (player)} */
     static final class FlySpeed extends StaffCommand {
-        FlySpeed(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "flyspeed");
+        FlySpeed() {
+            super("flyspeed");
         }
 
         @Override
@@ -116,8 +114,8 @@ final class PlayerStateCommands {
 
     /** {@code /god (player)} */
     static final class God extends StaffCommand {
-        God(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "god");
+        God() {
+            super("god");
         }
 
         @Override
@@ -145,8 +143,8 @@ final class PlayerStateCommands {
     static final class Gamemode extends StaffCommand {
         private final GameMode mode;
 
-        Gamemode(DonutSMPCore plugin, StaffModule staff, String name, GameMode mode) {
-            super(plugin, staff, name);
+        Gamemode(String name, GameMode mode) {
+            super(name);
             this.mode = mode;
         }
 

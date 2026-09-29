@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
+import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -13,10 +14,8 @@ import org.bukkit.entity.Player;
  * Player lookups by exact name. {@link Bukkit#getPlayer(String)} matches name prefixes,
  * which is wrong for anything that pays, bans or kills the result.
  */
-public final class Players {
-    private Players() {
-    }
-
+@UtilityClass
+public class Players {
     public static Player exact(String name) {
         if (name == null || name.isBlank()) {
             return null;

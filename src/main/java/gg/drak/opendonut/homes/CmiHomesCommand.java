@@ -1,6 +1,6 @@
 package gg.drak.opendonut.homes;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -30,11 +30,10 @@ import org.bukkit.inventory.ItemStack;
  * OpenDonut homes, skipping names a player already uses.
  */
 final class CmiHomesCommand extends OdCommand {
-    private final HomesModule homes;
+    private final HomesModule homes = OpenDonut.getInstance().getHomes();
 
-    CmiHomesCommand(DonutSMPCore plugin, HomesModule homes) {
-        super(plugin, "cmihomes", "homes");
-        this.homes = homes;
+    CmiHomesCommand() {
+        super("cmihomes", "homes");
     }
 
     record CmiHome(String name, StoredLocation location) {
@@ -46,7 +45,7 @@ final class CmiHomesCommand extends OdCommand {
     @Override
     protected void execute(CommandContext ctx) {
         File file = new File(plugin.getServer().getWorldContainer(),
-                plugin.conf().string("cmi-homes.database-path", "plugins/CMI/cmi.sqlite.db"));
+                plugin.getConf().string("cmi-homes.database-path", "plugins/CMI/cmi.sqlite.db"));
         if (!file.isFile()) {
             msg(ctx, "homes.cmi-unavailable", "path", file.getPath());
             return;
@@ -63,7 +62,7 @@ final class CmiHomesCommand extends OdCommand {
         UUID targetId = argCount(ctx) >= 1
                 ? gg.drak.opendonut.util.Players.known(targetName).map(OfflinePlayer::getUniqueId).orElse(null)
                 : player.getUniqueId();
-        plugin.database().supply(() -> read(file, targetId, targetName)).thenAccept(found -> {
+        plugin.getDatabase().supply(() -> read(file, targetId, targetName)).thenAccept(found -> {
             if (found.isEmpty()) {
                 msg(player, "homes.cmi-none", "player", targetName);
                 return;
@@ -80,7 +79,7 @@ final class CmiHomesCommand extends OdCommand {
         }
         boolean all = who.equalsIgnoreCase("all");
         UUID uuid = all ? null : gg.drak.opendonut.util.Players.known(who).map(OfflinePlayer::getUniqueId).orElse(null);
-        plugin.database().supply(() -> {
+        plugin.getDatabase().supply(() -> {
             List<CmiPlayer> players = read(file, all ? null : uuid, all ? null : who);
             int count = 0;
             for (CmiPlayer cmi : players) {
@@ -283,7 +282,7 @@ final class CmiHomesCommand extends OdCommand {
                 return;
             }
             getPlayer().closeInventory();
-            plugin.teleports().teleport(getPlayer(), home.location()::toLocation, "teleport.teleported-home",
+            plugin.getTeleports().teleport(getPlayer(), home.location()::toLocation, "teleport.teleported-home",
                     "home", home.name().toLowerCase(Locale.ROOT));
         }
     }

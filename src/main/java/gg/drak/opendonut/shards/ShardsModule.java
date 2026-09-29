@@ -1,30 +1,24 @@
 package gg.drak.opendonut.shards;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.util.Numbers;
 import java.util.UUID;
+import lombok.Getter;
 
 /** Shards: a whole-number secondary currency, separate from money and credits. */
 public final class ShardsModule implements Module {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    @Getter
     private BalanceStore store;
-
-    public ShardsModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
-        store = new BalanceStore(plugin.database(), "shards", plugin.conf().integer("shards.starting-balance", 0), true);
+        store = new BalanceStore("shards", plugin.getConf().integer("shards.starting-balance", 0), true);
         store.createTable();
-        plugin.lifecycle().register(store);
-        new ShardsCommand(plugin, this);
-    }
-
-    public BalanceStore store() {
-        return store;
+        plugin.getLifecycle().register(store);
+        new ShardsCommand();
     }
 
     public long balance(UUID uuid) {

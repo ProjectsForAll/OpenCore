@@ -1,6 +1,6 @@
 package gg.drak.opendonut.spawn;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -14,11 +14,10 @@ import org.bukkit.inventory.ItemStack;
 
 /** {@code /spawn (spawn-id)} — teleport to a spawn, or pick one from the menu. */
 final class SpawnCommand extends OdCommand {
-    private final SpawnModule spawns;
+    private final SpawnModule spawns = OpenDonut.getInstance().getSpawns();
 
-    SpawnCommand(DonutSMPCore plugin, SpawnModule spawns) {
-        super(plugin, "spawn", "spawn");
-        this.spawns = spawns;
+    SpawnCommand() {
+        super("spawn", "spawn");
     }
 
     @Override
@@ -45,15 +44,15 @@ final class SpawnCommand extends OdCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        return argCount(ctx) == 1 ? filter(spawns.spawns().stream().map(Spawn::id).toList(), arg(ctx, 0)) : List.of();
+        return argCount(ctx) == 1 ? filter(spawns.spawns().stream().map(Spawn::getId).toList(), arg(ctx, 0)) : List.of();
     }
 
     private final class SpawnMenu extends PagedMenu<Spawn> {
         private final YamlConfiguration layout;
 
         SpawnMenu(Player player) {
-            super(player, plugin.files().get("guis/spawngui.yml").getString("gui.title", "ѕᴘᴀᴡɴѕ"), 6);
-            this.layout = plugin.files().get("guis/spawngui.yml");
+            super(player, plugin.getFiles().get("guis/spawngui.yml").getString("gui.title", "ѕᴘᴀᴡɴѕ"), 6);
+            this.layout = plugin.getFiles().get("guis/spawngui.yml");
         }
 
         @Override
@@ -98,9 +97,9 @@ final class SpawnCommand extends OdCommand {
             boolean here = spawn.contains(getPlayer());
             ConfigurationSection item = layout.getConfigurationSection("spawn-item");
             if (item == null) {
-                return Items.of(org.bukkit.Material.ITEM_FRAME).name("ѕᴘᴀᴡɴ " + spawn.id()).build();
+                return Items.of(org.bukkit.Material.ITEM_FRAME).name("ѕᴘᴀᴡɴ " + spawn.getId()).build();
             }
-            Object[] placeholders = {"id", spawn.id(), "players", spawn.population(), "max", spawn.maxPlayers()};
+            Object[] placeholders = {"id", spawn.getId(), "players", spawn.population(), "max", spawn.getMaxPlayers()};
             return Items.of(Items.material(item.getString(here ? "material-current" : "material"), org.bukkit.Material.ITEM_FRAME))
                     .name(gg.drak.opendonut.config.Messages.apply(item.getString(here ? "name-current" : "name", "%id%"), placeholders))
                     .lore(Items.apply(item.getStringList(here ? "lore-current" : "lore"), placeholders))

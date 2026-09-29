@@ -1,6 +1,6 @@
 package gg.drak.opendonut.profile;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -27,13 +27,8 @@ import org.bukkit.entity.Player;
 public final class ProfileModule implements Module {
     private static final String HOMES_OTHERS = "donutsmpcore.profile.homes";
 
-    private final DonutSMPCore plugin;
-    private final LeaderboardsModule leaderboards;
-
-    public ProfileModule(DonutSMPCore plugin, LeaderboardsModule leaderboards) {
-        this.plugin = plugin;
-        this.leaderboards = leaderboards;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final LeaderboardsModule leaderboards = OpenDonut.getInstance().getLeaderboards();
 
     @Override
     public void enable() {
@@ -51,12 +46,12 @@ public final class ProfileModule implements Module {
             return viewer;
         }
         if (othersPermission != null && !viewer.hasPermission(othersPermission)) {
-            plugin.messages().send(viewer, "general.no-permission");
+            plugin.getMessages().send(viewer, "general.no-permission");
             return null;
         }
         OfflinePlayer target = gg.drak.opendonut.util.Players.known(ctx.getStringArg(0)).orElse(null);
         if (target == null) {
-            plugin.messages().send(viewer, "general.invalid-player");
+            plugin.getMessages().send(viewer, "general.invalid-player");
         }
         return target;
     }
@@ -65,7 +60,7 @@ public final class ProfileModule implements Module {
 
     private final class ProfileCommand extends OdCommand {
         ProfileCommand() {
-            super(ProfileModule.this.plugin, "profile", "profile");
+            super("profile", "profile");
         }
 
         @Override
@@ -78,7 +73,7 @@ public final class ProfileModule implements Module {
             if (target == null) {
                 return;
             }
-            plugin.database().supply(() -> plugin.homes().homes(target.getUniqueId()))
+            plugin.getDatabase().supply(() -> plugin.getHomes().homes(target.getUniqueId()))
                     .thenAccept(homes -> new ProfileMenu(viewer, target, homes).open());
         }
 
@@ -100,7 +95,7 @@ public final class ProfileModule implements Module {
 
         @Override
         protected void draw() {
-            PlayerValues values = plugin.values();
+            PlayerValues values = plugin.getValues();
             Player online = target.getPlayer();
             List<String> status = new ArrayList<>();
             status.add(online != null ? "#00FC88Online" : "#FF5555Offline #AAAAAA(last seen " + date(target.getLastSeen()) + ")");
@@ -113,7 +108,7 @@ public final class ProfileModule implements Module {
             set(22, Items.of(Material.SKELETON_SKULL).name("#FC7703ᴅᴇᴀᴛʜѕ").lore("#FFFFFF" + values.deaths(target)).build());
             set(23, Items.of(Material.CLOCK).name("#FFE600ᴘʟᴀʏᴛɪᴍᴇ").lore("#FFFFFF" + values.playtime(target)).build());
 
-            Team team = plugin.teams().teamOf(target.getUniqueId());
+            Team team = plugin.getTeams().teamOf(target.getUniqueId());
             set(24, Items.of(Material.WHITE_BANNER).name("#00A6FFᴛᴇᴀᴍ")
                     .lore(team == null ? "#AAAAAANo team" : "#FFFFFF" + team.getRawDisplayName(),
                             team == null ? "" : "#AAAAAA" + team.getMemberCount() + " members")
@@ -142,7 +137,7 @@ public final class ProfileModule implements Module {
 
     private final class PlaytimeCommand extends OdCommand {
         PlaytimeCommand() {
-            super(ProfileModule.this.plugin, "playtime", "playtime");
+            super("playtime", "playtime");
         }
 
         @Override
@@ -155,7 +150,7 @@ public final class ProfileModule implements Module {
             if (target == null) {
                 return;
             }
-            plugin.database().supply(() -> plugin.stats().afkMillis(target))
+            plugin.getDatabase().supply(() -> plugin.getStats().afkMillis(target))
                     .thenAccept(afk -> new PlaytimeMenu(viewer, target, afk).open());
         }
 
@@ -188,21 +183,21 @@ public final class ProfileModule implements Module {
                     .build());
             set(15, Items.of(Material.GOLD_INGOT).name("#FFD700ʀᴀɴᴋ")
                     .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Unranked"), "", "#AAAAAAClick for the top list").build(),
-                    Click.of(() -> LeaderboardMenus.openBoard(plugin, leaderboards, getPlayer(), Board.PLAYTIME)));
+                    Click.of(() -> LeaderboardMenus.openBoard(getPlayer(), Board.PLAYTIME)));
             fillEmpty(Items.blackPane());
         }
     }
 
     private final class PlaytimeTopCommand extends OdCommand {
         PlaytimeTopCommand() {
-            super(ProfileModule.this.plugin, "playtimetop", "playtime");
+            super("playtimetop", "playtime");
         }
 
         @Override
         protected void execute(CommandContext ctx) {
             Player viewer = player(ctx);
             if (viewer != null) {
-                LeaderboardMenus.openBoard(plugin, leaderboards, viewer, Board.PLAYTIME);
+                LeaderboardMenus.openBoard(viewer, Board.PLAYTIME);
             }
         }
     }

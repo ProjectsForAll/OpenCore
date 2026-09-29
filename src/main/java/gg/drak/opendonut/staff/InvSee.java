@@ -1,6 +1,6 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
@@ -9,6 +9,7 @@ import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.List;
 import java.util.UUID;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -39,13 +40,8 @@ final class InvSee implements Listener {
     private static final int INFO_SLOT = 49;
     private static final int LOCATION_SLOT = 53;
 
-    private final DonutSMPCore plugin;
-    private final InventoryStore store;
-
-    InvSee(DonutSMPCore plugin, InventoryStore store) {
-        this.plugin = plugin;
-        this.store = store;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final InventoryStore store = OpenDonut.getInstance().getInventories();
 
     /** Maps a view slot to the player-inventory layout used by {@link InventoryStore}. */
     private static int toStore(int view) {
@@ -63,6 +59,7 @@ final class InvSee implements Listener {
         private final UUID target;
         private final String name;
         private final boolean editable;
+        @Getter
         private final Inventory inventory;
         private MyScheduledTask refresher;
         private long lastEdit;
@@ -74,11 +71,6 @@ final class InvSee implements Listener {
             this.name = target.getName();
             this.editable = editable;
             this.inventory = Bukkit.createInventory(this, 54, Text.component("#38C1FCɪɴᴠѕᴇᴇ » " + name));
-        }
-
-        @Override
-        public Inventory getInventory() {
-            return inventory;
         }
 
         void fill(ItemStack[] items) {
@@ -152,7 +144,7 @@ final class InvSee implements Listener {
             stop();
             if (dirty && Bukkit.getPlayer(target) == null) {
                 store.writePending(target, contents());
-                plugin.messages().send(viewer, "staff.offline-applied", "player", name);
+                plugin.getMessages().send(viewer, "staff.offline-applied", "player", name);
             }
         }
     }
@@ -167,9 +159,9 @@ final class InvSee implements Listener {
             session.open();
             return;
         }
-        plugin.database().supply(() -> store.read(target.getUniqueId())).thenAccept(items -> TaskManager.runTask(viewer, () -> {
+        plugin.getDatabase().supply(() -> store.read(target.getUniqueId())).thenAccept(items -> TaskManager.runTask(viewer, () -> {
             if (items == null) {
-                plugin.messages().send(viewer, "staff.invsee-no-data", "player", target.getName());
+                plugin.getMessages().send(viewer, "staff.invsee-no-data", "player", target.getName());
                 return;
             }
             Session session = new Session(viewer, target, editable);
@@ -230,11 +222,10 @@ final class InvSee implements Listener {
 
     /** {@code /invsee <player>} */
     static final class Command extends StaffCommand {
-        private final InvSee invSee;
+        private final InvSee invSee = OpenDonut.getInstance().getStaff().getInvSee();
 
-        Command(DonutSMPCore plugin, StaffModule staff, InvSee invSee) {
-            super(plugin, staff, "invsee");
-            this.invSee = invSee;
+        Command() {
+            super("invsee");
         }
 
         @Override

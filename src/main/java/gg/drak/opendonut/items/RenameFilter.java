@@ -1,6 +1,7 @@
 package gg.drak.opendonut.items;
 
 import java.util.Map;
+import lombok.experimental.UtilityClass;
 import org.bukkit.permissions.Permissible;
 
 /**
@@ -11,7 +12,8 @@ import org.bukkit.permissions.Permissible;
  * and {@code donutitems.rename.style.<bold|italic|underline|strikethrough|magic>} unlocks a
  * style. MiniMessage tags are never kept.
  */
-final class RenameFilter {
+@UtilityClass
+class RenameFilter {
     private static final Map<Character, String> COLORS = Map.ofEntries(
             Map.entry('0', "black"), Map.entry('1', "dark_blue"), Map.entry('2', "dark_green"),
             Map.entry('3', "dark_aqua"), Map.entry('4', "dark_red"), Map.entry('5', "dark_purple"),
@@ -20,9 +22,6 @@ final class RenameFilter {
             Map.entry('e', "yellow"), Map.entry('f', "white"));
     private static final Map<Character, String> STYLES = Map.of(
             'k', "magic", 'l', "bold", 'm', "strikethrough", 'n', "underline", 'o', "italic");
-
-    private RenameFilter() {
-    }
 
     static String apply(Permissible who, String input) {
         StringBuilder out = new StringBuilder(input.length());

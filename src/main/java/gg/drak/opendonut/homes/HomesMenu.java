@@ -1,6 +1,6 @@
 package gg.drak.opendonut.homes;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -20,16 +20,14 @@ import org.bukkit.inventory.ItemStack;
  * "all homes" button when a player can have more homes than fit.
  */
 final class HomesMenu extends Menu {
-    private final DonutSMPCore plugin;
-    private final HomesModule homes;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final HomesModule homes = OpenDonut.getInstance().getHomes();
     private final YamlConfiguration layout;
 
-    HomesMenu(DonutSMPCore plugin, HomesModule homes, Player player) {
-        super(player, plugin.files().get("guis/donuthomesgui.yml").getString("gui.title", "ʜᴏᴍᴇѕ"),
-                plugin.files().get("guis/donuthomesgui.yml").getInt("gui.rows", 4));
-        this.plugin = plugin;
-        this.homes = homes;
-        this.layout = plugin.files().get("guis/donuthomesgui.yml");
+    HomesMenu(Player player) {
+        super(player, OpenDonut.getInstance().getFiles().get("guis/donuthomesgui.yml").getString("gui.title", "ʜᴏᴍᴇѕ"),
+                OpenDonut.getInstance().getFiles().get("guis/donuthomesgui.yml").getInt("gui.rows", 4));
+        this.layout = plugin.getFiles().get("guis/donuthomesgui.yml");
     }
 
     private ItemStack item(String key, Object... placeholders) {
@@ -64,7 +62,7 @@ final class HomesMenu extends Menu {
             } else if (number <= limit) {
                 Click create = Click.of(() -> {
                     homes.set(player, number, null, player.getLocation());
-                    plugin.messages().send(player, "homes.set", "number", number);
+                    plugin.getMessages().send(player, "homes.set", "number", number);
                     refresh();
                 });
                 set(bedSlot, item("empty-bed", placeholders), create);
@@ -88,11 +86,11 @@ final class HomesMenu extends Menu {
     }
 
     private void drawTeam() {
-        if (!plugin.conf().feature("teams")) {
+        if (!plugin.getConf().feature("teams")) {
             return;
         }
         Player player = getPlayer();
-        Team team = homes.teams().teamOf(player.getUniqueId());
+        Team team = homes.getTeams().teamOf(player.getUniqueId());
         int bannerSlot = layout.getInt("slots.team-banner", 10);
         int dyeSlot = layout.getInt("slots.team-dye", 19);
         if (team == null) {
@@ -122,15 +120,15 @@ final class HomesMenu extends Menu {
 
     private void rename(HomesModule.Home home) {
         Player player = getPlayer();
-        ChatPrompt.ask(player, plugin.messages().raw("homes.rename-prompt"), text -> {
+        ChatPrompt.ask(player, plugin.getMessages().raw("homes.rename-prompt"), text -> {
             String name = text.trim();
             if (name.length() > homes.maxNameLength() || !HomesModule.validName(name)) {
-                plugin.messages().send(player, "homes.invalid-name", "max", homes.maxNameLength());
+                plugin.getMessages().send(player, "homes.invalid-name", "max", homes.maxNameLength());
             } else {
                 homes.rename(player, home, name);
-                plugin.messages().send(player, "homes.renamed", "name", name);
+                plugin.getMessages().send(player, "homes.renamed", "name", name);
             }
-            new HomesMenu(plugin, homes, player).open();
+            new HomesMenu(player).open();
         });
     }
 
@@ -149,13 +147,13 @@ final class HomesMenu extends Menu {
             Object[] placeholders = {"number", home.slot(), "name", home.name() == null ? "" : " (" + home.name() + ")"};
             fillEmpty(Items.blackPane());
             set(section.getInt("cancel.slot", 11), Items.from(section.getConfigurationSection("cancel"), placeholders).build(),
-                    Click.of(() -> new HomesMenu(plugin, homes, getPlayer()).open()));
+                    Click.of(() -> new HomesMenu(getPlayer()).open()));
             set(section.getInt("home-display.slot", 13), Items.from(section.getConfigurationSection("home-display"), placeholders).build());
             set(section.getInt("confirm.slot", 15), Items.from(section.getConfigurationSection("confirm"), placeholders).build(),
                     Click.of(() -> {
                         homes.delete(getPlayer().getUniqueId(), home.slot());
-                        plugin.messages().send(getPlayer(), "homes.deleted", "home", home.label());
-                        new HomesMenu(plugin, homes, getPlayer()).open();
+                        plugin.getMessages().send(getPlayer(), "homes.deleted", "home", home.label());
+                        new HomesMenu(getPlayer()).open();
                     }));
         }
     }
@@ -171,12 +169,12 @@ final class HomesMenu extends Menu {
             ConfigurationSection section = layout.getConfigurationSection("team-delete-confirm");
             fillEmpty(Items.blackPane());
             set(section.getInt("cancel.slot", 11), Items.from(section.getConfigurationSection("cancel")).build(),
-                    Click.of(() -> new HomesMenu(plugin, homes, getPlayer()).open()));
+                    Click.of(() -> new HomesMenu(getPlayer()).open()));
             set(section.getInt("team-home-icon.slot", 13), Items.from(section.getConfigurationSection("team-home-icon")).build());
             set(section.getInt("confirm.slot", 15), Items.from(section.getConfigurationSection("confirm")).build(),
                     Click.of(() -> {
                         getPlayer().performCommand("team delhome");
-                        new HomesMenu(plugin, homes, getPlayer()).open();
+                        new HomesMenu(getPlayer()).open();
                     }));
         }
     }
@@ -200,7 +198,7 @@ final class HomesMenu extends Menu {
         @Override
         protected void drawChrome() {
             border(Items.blackPane());
-            set(49, Items.back(), Click.of(() -> new HomesMenu(plugin, homes, getPlayer()).open()));
+            set(49, Items.back(), Click.of(() -> new HomesMenu(getPlayer()).open()));
         }
 
         @Override

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.shards;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.Numbers;
@@ -17,11 +17,10 @@ import org.bukkit.entity.Player;
  */
 final class ShardsCommand extends OdCommand {
     static final String ADMIN = "donutsmpcore.shards.admin";
-    private final ShardsModule shards;
+    private final ShardsModule shards = OpenDonut.getInstance().getShards();
 
-    ShardsCommand(DonutSMPCore plugin, ShardsModule shards) {
-        super(plugin, "shards", "shards");
-        this.shards = shards;
+    ShardsCommand() {
+        super("shards", "shards");
     }
 
     @Override
@@ -63,17 +62,17 @@ final class ShardsCommand extends OdCommand {
             msg(ctx, "shards.invalid-amount");
             return;
         }
-        if (!plugin.playerSettings().is(target, Setting.PAYMENTS)) {
+        if (!plugin.getPlayerSettings().is(target, Setting.PAYMENTS)) {
             msg(ctx, "economy.payments-disabled", "player", target.getName());
             return;
         }
-        if (!shards.store().transfer(player.getUniqueId(), target.getUniqueId(), amount)) {
+        if (!shards.getStore().transfer(player.getUniqueId(), target.getUniqueId(), amount)) {
             msg(ctx, "shards.insufficient");
             return;
         }
         String formatted = shards.format(amount);
         msg(ctx, "shards.pay-success", "player", target.getName(), "amount", formatted);
-        if (plugin.playerSettings().is(target, Setting.PAY_ALERTS)) {
+        if (plugin.getPlayerSettings().is(target, Setting.PAY_ALERTS)) {
             msg(target, "shards.pay-received", "player", player.getName(), "amount", formatted);
         }
     }
@@ -98,11 +97,11 @@ final class ShardsCommand extends OdCommand {
             case "give" -> shards.give(target.getUniqueId(), (long) amount);
             case "take" -> shards.take(target.getUniqueId(), (long) amount);
             case "set" -> {
-                shards.store().set(target.getUniqueId(), amount);
+                shards.getStore().set(target.getUniqueId(), amount);
                 yield true;
             }
             default -> {
-                shards.store().reset(target.getUniqueId());
+                shards.getStore().reset(target.getUniqueId());
                 yield true;
             }
         };

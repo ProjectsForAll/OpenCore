@@ -1,6 +1,6 @@
 package gg.drak.opendonut.locations;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.util.StoredLocation;
@@ -30,7 +30,7 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     private static final String DEATH = "DEATH";
     private static final String PENDING = "PENDING";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, List<StoredLocation>> history = new ConcurrentHashMap<>();
     private final Map<UUID, StoredLocation> deaths = new ConcurrentHashMap<>();
     private final Map<UUID, StoredLocation> pending = new ConcurrentHashMap<>();
@@ -38,25 +38,21 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     private String locationTable;
     private String historyTable;
 
-    public LocationService(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        locationTable = plugin.database().table("player_locations");
-        historyTable = plugin.database().table("back_history");
-        plugin.database().schema(
+        locationTable = plugin.getDatabase().table("player_locations");
+        historyTable = plugin.getDatabase().table("back_history");
+        plugin.getDatabase().schema(
                 "CREATE TABLE IF NOT EXISTS " + locationTable + " (uuid VARCHAR(36) NOT NULL, kind VARCHAR(16) NOT NULL, "
                         + "location VARCHAR(255) NOT NULL, updated BIGINT NOT NULL, PRIMARY KEY (uuid, kind))",
                 "CREATE TABLE IF NOT EXISTS " + historyTable + " (uuid VARCHAR(36) NOT NULL, position INT NOT NULL, "
                         + "location VARCHAR(255) NOT NULL, PRIMARY KEY (uuid, position))");
-        plugin.lifecycle().register(this);
+        plugin.getLifecycle().register(this);
         plugin.registerListener(this);
     }
 
     public int historySize() {
-        return Math.max(1, plugin.conf().integer("back.history-size", 5));
+        return Math.max(1, plugin.getConf().integer("back.history-size", 5));
     }
 
     // ---- lifecycle ---------------------------------------------------------------------
@@ -75,7 +71,7 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
             return;
         }
         UUID uuid = player.getUniqueId();
-        plugin.database().run(() -> plugin.database().update(
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "DELETE FROM " + locationTable + " WHERE uuid = ? AND kind = ?", uuid, PENDING));
         Location target = queued.toLocation();
         if (target != null) {
@@ -157,7 +153,7 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
 
     public void clearDeath(UUID uuid) {
         deaths.remove(uuid);
-        plugin.database().run(() -> plugin.database().update(
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "DELETE FROM " + locationTable + " WHERE uuid = ? AND kind = ?", uuid, DEATH));
     }
 
@@ -178,7 +174,7 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     // ---- storage -----------------------------------------------------------------------
 
     private List<StoredLocation> readHistory(UUID uuid) {
-        List<StoredLocation> rows = plugin.database().query(
+        List<StoredLocation> rows = plugin.getDatabase().query(
                 "SELECT location FROM " + historyTable + " WHERE uuid = ? ORDER BY position",
                 row -> StoredLocation.parse(row.getString(1)), uuid);
         List<StoredLocation> out = new ArrayList<>();
@@ -191,24 +187,24 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     }
 
     private void writeHistory(UUID uuid, List<StoredLocation> entries) {
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + historyTable + " WHERE uuid = ?", uuid);
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + historyTable + " WHERE uuid = ?", uuid);
             for (int i = 0; i < entries.size(); i++) {
-                plugin.database().update("INSERT INTO " + historyTable + " (uuid, position, location) VALUES (?, ?, ?)",
+                plugin.getDatabase().update("INSERT INTO " + historyTable + " (uuid, position, location) VALUES (?, ?, ?)",
                         uuid, i, entries.get(i).serialize());
             }
         });
     }
 
     private java.util.Optional<StoredLocation> readKind(UUID uuid, String kind) {
-        return plugin.database().queryOne("SELECT location FROM " + locationTable + " WHERE uuid = ? AND kind = ?",
+        return plugin.getDatabase().queryOne("SELECT location FROM " + locationTable + " WHERE uuid = ? AND kind = ?",
                 row -> StoredLocation.parse(row.getString(1)), uuid, kind);
     }
 
     private void writeKind(UUID uuid, String kind, StoredLocation location) {
         long now = System.currentTimeMillis();
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(locationTable, new String[]{"uuid", "kind"}, new String[]{"location", "updated"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(locationTable, new String[]{"uuid", "kind"}, new String[]{"location", "updated"}),
                 uuid, kind, location.serialize(), now));
     }
 
@@ -223,9 +219,9 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     public void wipe(UUID uuid) {
         history.remove(uuid);
         deaths.remove(uuid);
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + historyTable + " WHERE uuid = ?", uuid);
-            plugin.database().update("DELETE FROM " + locationTable + " WHERE uuid = ? AND kind <> ?", uuid, LOGOUT);
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + historyTable + " WHERE uuid = ?", uuid);
+            plugin.getDatabase().update("DELETE FROM " + locationTable + " WHERE uuid = ? AND kind <> ?", uuid, LOGOUT);
         });
     }
 }

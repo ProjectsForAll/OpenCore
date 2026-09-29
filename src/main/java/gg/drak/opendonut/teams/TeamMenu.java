@@ -1,6 +1,6 @@
 package gg.drak.opendonut.teams;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.util.ChatPrompt;
@@ -24,21 +24,19 @@ final class TeamMenu extends Menu {
 
     private static final int PER_PAGE = 45;
 
-    private final DonutSMPCore plugin;
-    private final TeamModule teams;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final TeamModule teams = OpenDonut.getInstance().getTeams();
     private final Team team;
     private final YamlConfiguration layout;
     private int page;
     private Sort sort = Sort.ROLE;
     private String search = "";
 
-    TeamMenu(DonutSMPCore plugin, TeamModule teams, Player player, Team team) {
-        super(player, plugin.files().get("guis/teamgui.yml").getString("title", "ᴛᴇᴀᴍ")
+    TeamMenu(Player player, Team team) {
+        super(player, OpenDonut.getInstance().getFiles().get("guis/teamgui.yml").getString("title", "ᴛᴇᴀᴍ")
                 .replace("%page%", "1").replace("%team_name%", team.getRawDisplayName()), 6);
-        this.plugin = plugin;
-        this.teams = teams;
         this.team = team;
-        this.layout = plugin.files().get("guis/teamgui.yml");
+        this.layout = plugin.getFiles().get("guis/teamgui.yml");
     }
 
     private ConfigurationSection item(String key) {
@@ -139,7 +137,7 @@ final class TeamMenu extends Menu {
         Team.Role role = team.role(uuid);
         boolean online = Bukkit.getPlayer(uuid) != null;
         List<String> lore = new ArrayList<>();
-        lore.add("#AAAAAARole: &f" + plugin.messages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT)));
+        lore.add("#AAAAAARole: &f" + plugin.getMessages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT)));
         lore.add(online ? "#00FC88Online" : "#FF5555Offline");
         if (canManage(uuid)) {
             lore.add("");
@@ -155,7 +153,7 @@ final class TeamMenu extends Menu {
 
     private void invite() {
         if (!team.canInvite(getPlayer().getUniqueId())) {
-            plugin.messages().send(getPlayer(), "teams.no-rank");
+            plugin.getMessages().send(getPlayer(), "teams.no-rank");
             return;
         }
         ChatPrompt.ask(getPlayer(), "#00FC88Type the name of the player to invite", text ->
@@ -208,5 +206,4 @@ final class TeamMenu extends Menu {
             TeamMenu.this.open();
         }
     }
-
 }

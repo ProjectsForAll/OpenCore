@@ -1,6 +1,6 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.util.ItemCodec;
@@ -21,25 +21,21 @@ import org.bukkit.inventory.PlayerInventory;
 public final class InventoryStore implements Module, PlayerLifecycle.PlayerData {
     public static final int SIZE = 41;
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, ItemStack[]> pendingEdits = new ConcurrentHashMap<>();
     private String table;
 
-    public InventoryStore(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        table = plugin.database().table("inventories");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
+        table = plugin.getDatabase().table("inventories");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                 + "contents LONGTEXT NOT NULL, pending INT NOT NULL DEFAULT 0, updated BIGINT NOT NULL)");
-        plugin.lifecycle().register(this);
+        plugin.getLifecycle().register(this);
     }
 
     @Override
     public void load(UUID uuid, String name) {
-        plugin.database().queryOne("SELECT contents FROM " + table + " WHERE uuid = ? AND pending = 1",
+        plugin.getDatabase().queryOne("SELECT contents FROM " + table + " WHERE uuid = ? AND pending = 1",
                 row -> ItemCodec.decode(row.getString(1), SIZE), uuid).ifPresent(items -> pendingEdits.put(uuid, items));
     }
 
@@ -85,14 +81,14 @@ public final class InventoryStore implements Module, PlayerLifecycle.PlayerData 
         UUID uuid = player.getUniqueId();
         String encoded = ItemCodec.encode(capture(player.getInventory()));
         long now = System.currentTimeMillis();
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(table, new String[]{"uuid"}, new String[]{"contents", "pending", "updated"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(table, new String[]{"uuid"}, new String[]{"contents", "pending", "updated"}),
                 uuid, encoded, 0, now));
     }
 
     /** The stored inventory of an offline player, or null when none was ever saved. Database thread. */
     public ItemStack[] read(UUID uuid) {
-        return plugin.database().queryOne("SELECT contents FROM " + table + " WHERE uuid = ?",
+        return plugin.getDatabase().queryOne("SELECT contents FROM " + table + " WHERE uuid = ?",
                 row -> ItemCodec.decode(row.getString(1), SIZE), uuid).orElse(null);
     }
 
@@ -100,8 +96,8 @@ public final class InventoryStore implements Module, PlayerLifecycle.PlayerData 
     public void writePending(UUID uuid, ItemStack[] items) {
         String encoded = ItemCodec.encode(items);
         long now = System.currentTimeMillis();
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(table, new String[]{"uuid"}, new String[]{"contents", "pending", "updated"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(table, new String[]{"uuid"}, new String[]{"contents", "pending", "updated"}),
                 uuid, encoded, 1, now));
     }
 }

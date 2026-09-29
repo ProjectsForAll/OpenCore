@@ -1,13 +1,12 @@
 package gg.drak.opendonut.core;
 
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.OpenDonut;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -26,15 +25,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * rejoins at once always reads the data their quit just saved.
  */
 public final class PlayerLifecycle implements Listener {
-    private final Logger logger;
-    private final Database database;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final Database database = OpenDonut.getInstance().getDatabase();
     private final List<PlayerData> handlers = new CopyOnWriteArrayList<>();
     private final Set<UUID> loaded = ConcurrentHashMap.newKeySet();
-
-    public PlayerLifecycle(Logger logger, Database database) {
-        this.logger = logger;
-        this.database = database;
-    }
 
     public void register(PlayerData handler) {
         handlers.add(handler);
@@ -93,13 +87,13 @@ public final class PlayerLifecycle implements Listener {
                     try {
                         handler.load(uuid, name);
                     } catch (Throwable throwable) {
-                        logger.log(Level.SEVERE, "Failed to load " + handler.getClass().getSimpleName() + " data for " + name, throwable);
+                        plugin.logSevere("Failed to load " + handler.getClass().getSimpleName() + " data for " + name, throwable);
                     }
                 }
                 return null;
             }).join();
         } catch (RuntimeException exception) {
-            logger.log(Level.SEVERE, "Failed to load player data for " + name, exception);
+            plugin.logSevere("Failed to load player data for " + name, exception);
         }
         loaded.add(uuid);
     }
@@ -109,7 +103,7 @@ public final class PlayerLifecycle implements Listener {
             try {
                 handler.joined(player);
             } catch (Throwable throwable) {
-                logger.log(Level.SEVERE, "Join handling failed in " + handler.getClass().getSimpleName(), throwable);
+                plugin.logSevere("Join handling failed in " + handler.getClass().getSimpleName(), throwable);
             }
         }
     }
@@ -119,7 +113,7 @@ public final class PlayerLifecycle implements Listener {
             try {
                 handler.unload(player);
             } catch (Throwable throwable) {
-                logger.log(Level.SEVERE, "Failed to unload " + handler.getClass().getSimpleName() + " data for " + player.getName(), throwable);
+                plugin.logSevere("Failed to unload " + handler.getClass().getSimpleName() + " data for " + player.getName(), throwable);
             }
         }
         loaded.remove(player.getUniqueId());

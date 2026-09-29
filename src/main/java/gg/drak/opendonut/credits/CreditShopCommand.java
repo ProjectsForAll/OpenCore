@@ -1,6 +1,6 @@
 package gg.drak.opendonut.credits;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -14,11 +14,10 @@ import org.bukkit.inventory.ItemStack;
 
 /** {@code /creditshop} — spend credits on chat tags and command packages. */
 final class CreditShopCommand extends OdCommand {
-    private final CreditsModule credits;
+    private final CreditsModule credits = OpenDonut.getInstance().getCredits();
 
-    CreditShopCommand(DonutSMPCore plugin, CreditsModule credits) {
-        super(plugin, "creditshop", "credits");
-        this.credits = credits;
+    CreditShopCommand() {
+        super("creditshop", "credits");
     }
 
     @Override
@@ -68,7 +67,7 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected List<CreditShop.TagOffer> entries() {
-            return credits.shop().tagsForSale();
+            return credits.getShop().tagsForSale();
         }
 
         @Override
@@ -85,9 +84,9 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected ItemStack render(CreditShop.TagOffer offer) {
-            boolean owned = credits.tags().canUse(getPlayer(), offer.tagId());
+            boolean owned = credits.getTags().canUse(getPlayer(), offer.tagId());
             return Items.of(owned ? Material.LIME_DYE : Material.NAME_TAG)
-                    .name(credits.tags().display(offer.tagId()))
+                    .name(credits.getTags().display(offer.tagId()))
                     .lore("#AAAAAAPrice: #FFD700" + credits.format(offer.price()) + " credits", "",
                             owned ? "#00FC88Owned" : "#00FC88Click to buy")
                     .build();
@@ -95,8 +94,8 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected void onClick(CreditShop.TagOffer offer, InventoryClickEvent event) {
-            report(getPlayer(), credits.shop().buyTag(getPlayer(), offer.tagId()),
-                    credits.tags().display(offer.tagId()), offer.price());
+            report(getPlayer(), credits.getShop().buyTag(getPlayer(), offer.tagId()),
+                    credits.getTags().display(offer.tagId()), offer.price());
             refresh();
         }
     }
@@ -108,7 +107,7 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected List<CreditShop.Package> entries() {
-            return credits.shop().packages(true);
+            return credits.getShop().packages(true);
         }
 
         @Override
@@ -132,7 +131,7 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected void onClick(CreditShop.Package pack, InventoryClickEvent event) {
-            report(getPlayer(), credits.shop().buyPackage(getPlayer(), pack), pack.displayName, pack.price);
+            report(getPlayer(), credits.getShop().buyPackage(getPlayer(), pack), pack.displayName, pack.price);
             refresh();
         }
     }

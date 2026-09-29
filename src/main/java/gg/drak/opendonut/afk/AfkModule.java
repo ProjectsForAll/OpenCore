@@ -1,6 +1,6 @@
 package gg.drak.opendonut.afk;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import host.plas.bou.commands.CommandContext;
@@ -32,19 +32,15 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * around, walking, chatting, commands, clicks), so AFK fishing farms still read as AFK.
  */
 public final class AfkModule implements Module, Listener {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
     private final Map<UUID, Long> afkSince = new ConcurrentHashMap<>();
     private final List<BiConsumer<UUID, Long>> endListeners = new CopyOnWriteArrayList<>();
 
-    public AfkModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
         plugin.registerListener(this);
-        plugin.display().addTabSuffix(player -> isAfk(player) ? plugin.messages().raw("afk.tab-suffix") : null);
+        plugin.getDisplay().addTabSuffix(player -> isAfk(player) ? plugin.getMessages().raw("afk.tab-suffix") : null);
         TaskManager.runTaskTimer(this::checkIdle, 100L, 100L);
         new AfkCommand();
     }
@@ -64,23 +60,23 @@ public final class AfkModule implements Module, Listener {
         }
         if (afk) {
             afkSince.put(player.getUniqueId(), System.currentTimeMillis());
-            plugin.messages().send(player, automatic ? "afk.auto-enabled" : "afk.enabled");
+            plugin.getMessages().send(player, automatic ? "afk.auto-enabled" : "afk.enabled");
         } else {
             Long since = afkSince.remove(player.getUniqueId());
             if (since != null) {
                 long spent = System.currentTimeMillis() - since;
                 endListeners.forEach(listener -> listener.accept(player.getUniqueId(), spent));
             }
-            plugin.messages().send(player, "afk.disabled");
+            plugin.getMessages().send(player, "afk.disabled");
         }
-        plugin.display().refresh(player);
+        plugin.getDisplay().refresh(player);
     }
 
     private void checkIdle() {
-        if (!plugin.conf().feature("afk")) {
+        if (!plugin.getConf().feature("afk")) {
             return;
         }
-        long idle = Math.max(10, plugin.conf().integer("afk.idle-seconds", 300)) * 1000L;
+        long idle = Math.max(10, plugin.getConf().integer("afk.idle-seconds", 300)) * 1000L;
         long now = System.currentTimeMillis();
         for (Player player : Bukkit.getOnlinePlayers()) {
             long last = lastActive.getOrDefault(player.getUniqueId(), now);
@@ -152,7 +148,7 @@ public final class AfkModule implements Module, Listener {
     /** {@code /afk} */
     private final class AfkCommand extends OdCommand {
         AfkCommand() {
-            super(AfkModule.this.plugin, "afk", "afk");
+            super("afk", "afk");
         }
 
         @Override

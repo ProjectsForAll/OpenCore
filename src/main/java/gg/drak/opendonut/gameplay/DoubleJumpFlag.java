@@ -7,6 +7,7 @@ import com.sk89q.worldguard.protection.flags.Flag;
 import com.sk89q.worldguard.protection.flags.StateFlag;
 import com.sk89q.worldguard.protection.flags.registry.FlagConflictException;
 import com.sk89q.worldguard.protection.flags.registry.FlagRegistry;
+import lombok.experimental.UtilityClass;
 import org.bukkit.entity.Player;
 
 /**
@@ -14,12 +15,10 @@ import org.bukkit.entity.Player;
  * WorldGuard's API; it is only loaded when WorldGuard is installed. The flag must be
  * registered while plugins load, before WorldGuard enables.
  */
-final class DoubleJumpFlag {
+@UtilityClass
+class DoubleJumpFlag {
     static final String NAME = "double-jump-allowed";
     private static StateFlag flag;
-
-    private DoubleJumpFlag() {
-    }
 
     static void register() {
         FlagRegistry registry = WorldGuard.getInstance().getFlagRegistry();

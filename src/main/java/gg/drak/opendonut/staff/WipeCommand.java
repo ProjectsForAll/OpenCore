@@ -1,6 +1,5 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -9,6 +8,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -20,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
  * applied when they next join.
  */
 public final class WipeCommand extends OdCommand {
+    @RequiredArgsConstructor
     enum Part {
         MONEY(Material.EMERALD, "ᴍᴏɴᴇʏ"),
         SHARDS(Material.AMETHYST_SHARD, "ѕʜᴀʀᴅѕ"),
@@ -38,15 +39,10 @@ public final class WipeCommand extends OdCommand {
 
         private final Material icon;
         private final String label;
-
-        Part(Material icon, String label) {
-            this.icon = icon;
-            this.label = label;
-        }
     }
 
-    public WipeCommand(DonutSMPCore plugin) {
-        super(plugin, "wipe");
+    public WipeCommand() {
+        super("wipe");
     }
 
     @Override
@@ -72,33 +68,33 @@ public final class WipeCommand extends OdCommand {
         Player online = target.getPlayer();
         for (Part part : parts) {
             switch (part) {
-                case MONEY -> plugin.economy().reset(uuid);
-                case SHARDS -> plugin.shards().store().reset(uuid);
-                case CREDITS -> plugin.credits().store().set(uuid, 0);
-                case HOMES -> plugin.homes().wipe(uuid);
-                case TEAM -> plugin.teams().wipe(uuid);
+                case MONEY -> plugin.getEconomy().reset(uuid);
+                case SHARDS -> plugin.getShards().getStore().reset(uuid);
+                case CREDITS -> plugin.getCredits().getStore().set(uuid, 0);
+                case HOMES -> plugin.getHomes().wipe(uuid);
+                case TEAM -> plugin.getTeams().wipe(uuid);
                 case INVENTORY -> {
                     if (online != null) {
                         online.getInventory().clear();
                         online.setLevel(0);
                         online.setExp(0);
                     } else {
-                        plugin.inventories().writePending(uuid, new ItemStack[InventoryStore.SIZE]);
+                        plugin.getInventories().writePending(uuid, new ItemStack[InventoryStore.SIZE]);
                     }
                 }
                 case ENDERCHEST -> {
                     if (online != null) {
                         online.getEnderChest().clear();
                     }
-                    plugin.enderChests().wipe(uuid);
+                    plugin.getEnderChests().wipe(uuid);
                 }
-                case STATS -> plugin.stats().wipe(uuid);
-                case TAGS -> plugin.tags().wipe(uuid);
-                case NICKNAME -> plugin.display().wipe(uuid);
-                case SETTINGS -> plugin.playerSettings().wipe(uuid);
-                case LOCATIONS -> plugin.locations().wipe(uuid);
-                case STAFF_STATE -> plugin.staff().wipe(uuid);
-                case BACKUPS -> plugin.backups().wipe(uuid);
+                case STATS -> plugin.getStats().wipe(uuid);
+                case TAGS -> plugin.getTags().wipe(uuid);
+                case NICKNAME -> plugin.getDisplay().wipe(uuid);
+                case SETTINGS -> plugin.getPlayerSettings().wipe(uuid);
+                case LOCATIONS -> plugin.getLocations().wipe(uuid);
+                case STAFF_STATE -> plugin.getStaff().wipe(uuid);
+                case BACKUPS -> plugin.getBackups().wipe(uuid);
             }
         }
     }

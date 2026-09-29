@@ -8,7 +8,7 @@ import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
@@ -29,16 +29,16 @@ final class PacketHealthSpoof extends PacketListenerAbstract implements Listener
     /** A player's health is metadata index 9 (a float). */
     private static final int HEALTH_INDEX = 9;
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Set<Integer> playerIds = ConcurrentHashMap.newKeySet();
 
-    private PacketHealthSpoof(DonutSMPCore plugin) {
+    private PacketHealthSpoof() {
         super(PacketListenerPriority.NORMAL);
-        this.plugin = plugin;
     }
 
-    static Object register(DonutSMPCore plugin) {
-        PacketHealthSpoof listener = new PacketHealthSpoof(plugin);
+    static Object register() {
+        OpenDonut plugin = OpenDonut.getInstance();
+        PacketHealthSpoof listener = new PacketHealthSpoof();
         for (Player online : Bukkit.getOnlinePlayers()) {
             listener.playerIds.add(online.getEntityId());
         }
@@ -65,7 +65,7 @@ final class PacketHealthSpoof extends PacketListenerAbstract implements Listener
     @Override
     public void onPacketSend(PacketSendEvent event) {
         if (event.getPacketType() != PacketType.Play.Server.ENTITY_METADATA
-                || !plugin.conf().bool("anti-health-indicator.enabled", true)
+                || !plugin.getConf().bool("anti-health-indicator.enabled", true)
                 || !(event.getPlayer() instanceof Player viewer)) {
             return;
         }
@@ -74,7 +74,7 @@ final class PacketHealthSpoof extends PacketListenerAbstract implements Listener
         if (entityId == viewer.getEntityId() || !playerIds.contains(entityId)) {
             return;
         }
-        float fake = (float) plugin.conf().decimal("anti-health-indicator.fake-health", 20.0);
+        float fake = (float) plugin.getConf().decimal("anti-health-indicator.fake-health", 20.0);
         boolean changed = false;
         for (EntityData<?> data : packet.getEntityMetadata()) {
             if (data.getIndex() == HEALTH_INDEX && data.getValue() instanceof Float health && health > 0F) {

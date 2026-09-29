@@ -3,16 +3,15 @@ package gg.drak.opendonut.util;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Locale;
+import lombok.experimental.UtilityClass;
 
 /**
  * Compact number formatting ({@code 1.5K}, {@code 2M}) and the matching parser, so any
  * amount a player sees can be typed back into a command.
  */
-public final class Numbers {
+@UtilityClass
+public class Numbers {
     private static final String[] SUFFIXES = {"", "K", "M", "B", "T", "Q"};
-
-    private Numbers() {
-    }
 
     /** {@code 1500 -> "1.5K"}, {@code 999 -> "999"}, {@code 1234567 -> "1.23M"}. */
     public static String compact(double value) {

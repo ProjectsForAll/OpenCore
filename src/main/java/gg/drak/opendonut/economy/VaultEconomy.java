@@ -1,5 +1,6 @@
 package gg.drak.opendonut.economy;
 
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Numbers;
 import java.util.List;
 import net.milkbowl.vault.economy.AbstractEconomy;
@@ -13,11 +14,7 @@ import org.bukkit.OfflinePlayer;
  */
 @SuppressWarnings("deprecation") // Vault still requires the name-based overloads.
 final class VaultEconomy extends AbstractEconomy {
-    private final EconomyModule module;
-
-    VaultEconomy(EconomyModule module) {
-        this.module = module;
-    }
+    private final EconomyModule module = OpenDonut.getInstance().getEconomy();
 
     @Override
     public boolean isEnabled() {
@@ -76,7 +73,7 @@ final class VaultEconomy extends AbstractEconomy {
 
     @Override
     public double getBalance(OfflinePlayer player) {
-        return module.store().get(player.getUniqueId());
+        return module.getStore().get(player.getUniqueId());
     }
 
     @Override
@@ -96,7 +93,7 @@ final class VaultEconomy extends AbstractEconomy {
 
     @Override
     public boolean has(OfflinePlayer player, double amount) {
-        return module.store().has(player.getUniqueId(), amount);
+        return module.getStore().has(player.getUniqueId(), amount);
     }
 
     @Override
@@ -122,7 +119,7 @@ final class VaultEconomy extends AbstractEconomy {
         if (amount == 0) {
             return success(player, 0);
         }
-        return module.store().withdraw(player.getUniqueId(), amount)
+        return module.getStore().withdraw(player.getUniqueId(), amount)
                 ? success(player, amount)
                 : failure(player, "Insufficient funds");
     }
@@ -150,7 +147,7 @@ final class VaultEconomy extends AbstractEconomy {
         if (amount == 0) {
             return success(player, 0);
         }
-        return module.store().deposit(player.getUniqueId(), amount)
+        return module.getStore().deposit(player.getUniqueId(), amount)
                 ? success(player, amount)
                 : failure(player, "Deposit failed");
     }

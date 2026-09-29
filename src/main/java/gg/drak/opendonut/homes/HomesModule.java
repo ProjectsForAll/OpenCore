@@ -1,6 +1,6 @@
 package gg.drak.opendonut.homes;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.teams.TeamModule;
@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -23,30 +25,22 @@ import org.bukkit.entity.Player;
 public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
     public static final int PERMISSION_SCAN_LIMIT = 100;
 
-    private final DonutSMPCore plugin;
-    private final TeamModule teams;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    @Getter(AccessLevel.PACKAGE)
+    private final TeamModule teams = OpenDonut.getInstance().getTeams();
     private final Map<UUID, TreeMap<Integer, Home>> cache = new ConcurrentHashMap<>();
     private String table;
 
-    public HomesModule(DonutSMPCore plugin, TeamModule teams) {
-        this.plugin = plugin;
-        this.teams = teams;
-    }
-
     @Override
     public void enable() {
-        table = plugin.database().table("homes");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL, slot INT NOT NULL, "
+        table = plugin.getDatabase().table("homes");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL, slot INT NOT NULL, "
                 + "name VARCHAR(64), location VARCHAR(255) NOT NULL, PRIMARY KEY (uuid, slot))");
-        plugin.lifecycle().register(this);
-        new HomesCommand(plugin, this);
-        new SetHomeCommand(plugin, this);
-        new DelHomeCommand(plugin, this);
-        new CmiHomesCommand(plugin, this);
-    }
-
-    TeamModule teams() {
-        return teams;
+        plugin.getLifecycle().register(this);
+        new HomesCommand();
+        new SetHomeCommand();
+        new DelHomeCommand();
+        new CmiHomesCommand();
     }
 
     public record Home(int slot, String name, StoredLocation location) {
@@ -68,7 +62,7 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
 
     private TreeMap<Integer, Home> read(UUID uuid) {
         TreeMap<Integer, Home> homes = new TreeMap<>();
-        plugin.database().query("SELECT slot, name, location FROM " + table + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().query("SELECT slot, name, location FROM " + table + " WHERE uuid = ?", row -> {
             StoredLocation location = StoredLocation.parse(row.getString(3));
             if (location != null) {
                 homes.put(row.getInt(1), new Home(row.getInt(1), row.getString(2), location));
@@ -129,8 +123,8 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
         UUID uuid = player.getUniqueId();
         Home home = new Home(slot, blankToNull(name), StoredLocation.of(location));
         cache.computeIfAbsent(uuid, ignored -> new TreeMap<>()).put(slot, home);
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(table, new String[]{"uuid", "slot"}, new String[]{"name", "location"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(table, new String[]{"uuid", "slot"}, new String[]{"name", "location"}),
                 uuid, slot, home.name(), home.location().serialize()));
     }
 
@@ -138,7 +132,7 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
         UUID uuid = player.getUniqueId();
         Home renamed = new Home(home.slot(), blankToNull(name), home.location());
         cache.computeIfAbsent(uuid, ignored -> new TreeMap<>()).put(home.slot(), renamed);
-        plugin.database().run(() -> plugin.database().update(
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "UPDATE " + table + " SET name = ? WHERE uuid = ? AND slot = ?", renamed.name(), uuid, home.slot()));
     }
 
@@ -147,7 +141,7 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
         if (homes != null) {
             homes.remove(slot);
         }
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ? AND slot = ?", uuid, slot));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ? AND slot = ?", uuid, slot));
     }
 
     /** Adds a home for any player, online or not, in the next free slot (used by CMI import). */
@@ -167,27 +161,27 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
         if (cached != null) {
             cached.put(slot, home);
         }
-        plugin.database().update(
-                plugin.database().upsert(table, new String[]{"uuid", "slot"}, new String[]{"name", "location"}),
+        plugin.getDatabase().update(
+                plugin.getDatabase().upsert(table, new String[]{"uuid", "slot"}, new String[]{"name", "location"}),
                 uuid, slot, home.name(), location.serialize());
     }
 
     public void teleport(Player player, Home home) {
         if (!home.location().isWorldLoaded()) {
-            plugin.messages().send(player, "homes.world-not-loaded");
+            plugin.getMessages().send(player, "homes.world-not-loaded");
             return;
         }
-        plugin.teleports().teleport(player, home.location()::toLocation, "teleport.teleported-home", "home", home.label());
+        plugin.getTeleports().teleport(player, home.location()::toLocation, "teleport.teleported-home", "home", home.label());
     }
 
     public int maxNameLength() {
-        return Math.max(1, plugin.conf().integer("homes.max-name-length", 30));
+        return Math.max(1, plugin.getConf().integer("homes.max-name-length", 30));
     }
 
     /** Removes every home a player has (used by {@code /wipe}). */
     public void wipe(UUID uuid) {
         cache.computeIfPresent(uuid, (key, homes) -> new TreeMap<>());
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
     }
 
     List<Home> list(UUID uuid) {

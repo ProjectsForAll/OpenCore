@@ -1,25 +1,23 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.gui.Items;
 import host.plas.bou.commands.CommandContext;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /** {@code /i}, {@code /hat} and {@code /head}. */
-final class ItemCommands {
-    private ItemCommands() {
-    }
-
+@UtilityClass
+class ItemCommands {
     /** {@code /i <item> (amount) (player)} */
     static final class Give extends StaffCommand {
-        Give(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "i");
+        Give() {
+            super("i");
         }
 
         @Override
@@ -72,8 +70,8 @@ final class ItemCommands {
 
     /** {@code /hat (player)} — wear the held item, or that player's head. */
     static final class Hat extends StaffCommand {
-        Hat(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "hat");
+        Hat() {
+            super("hat");
         }
 
         @Override
@@ -114,8 +112,8 @@ final class ItemCommands {
 
     /** {@code /head (player)} */
     static final class Head extends StaffCommand {
-        Head(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "head");
+        Head() {
+            super("head");
         }
 
         @Override

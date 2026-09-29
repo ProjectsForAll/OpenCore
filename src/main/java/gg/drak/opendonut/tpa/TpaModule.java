@@ -1,6 +1,6 @@
 package gg.drak.opendonut.tpa;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Bukkit;
@@ -38,13 +40,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * sending and accepting go through a confirmation menu.
  */
 public final class TpaModule implements Module, Listener {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     /** Requests waiting on each receiver, oldest first. */
     private final Map<UUID, List<Request>> incoming = new ConcurrentHashMap<>();
-
-    public TpaModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
@@ -57,57 +55,49 @@ public final class TpaModule implements Module, Listener {
         new AutoCommand();
     }
 
+    @RequiredArgsConstructor
     private enum Type {
         TPA("tpa"),
         TPAHERE("tpahere");
 
         private final String label;
-
-        Type(String label) {
-            this.label = label;
-        }
     }
 
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private final class Request {
         private final UUID sender;
         private final UUID receiver;
         private final Type type;
         private MyScheduledTask expiry;
-
-        private Request(UUID sender, UUID receiver, Type type) {
-            this.sender = sender;
-            this.receiver = receiver;
-            this.type = type;
-        }
     }
 
     // ---- request flow ------------------------------------------------------------------
 
     private void send(Player sender, Player receiver, Type type) {
         Setting accepts = type == Type.TPA ? Setting.TPA_REQUESTS : Setting.TPA_HERE_REQUESTS;
-        if (!plugin.playerSettings().is(receiver, accepts)) {
-            plugin.messages().send(sender, "tpa.requests-disabled", "player", receiver.getName(), "type", type.label);
+        if (!plugin.getPlayerSettings().is(receiver, accepts)) {
+            plugin.getMessages().send(sender, "tpa.requests-disabled", "player", receiver.getName(), "type", type.label);
             return;
         }
         List<Request> list = incoming.computeIfAbsent(receiver.getUniqueId(), ignored -> new CopyOnWriteArrayList<>());
         list.removeIf(existing -> existing.sender.equals(sender.getUniqueId()));
         Request request = new Request(sender.getUniqueId(), receiver.getUniqueId(), type);
         list.add(request);
-        int timeout = Math.max(5, plugin.conf().integer("tpa.request-timeout", 60));
+        int timeout = Math.max(5, plugin.getConf().integer("tpa.request-timeout", 60));
         request.expiry = TaskManager.runTaskLater(() -> expire(request), timeout * 20L);
 
-        plugin.messages().send(sender, "tpa.sent-request", "player", receiver.getName(), "type", type.label);
-        plugin.messages().actionBar(sender, "tpa.sent-request-actionbar", "type", type.label);
+        plugin.getMessages().send(sender, "tpa.sent-request", "player", receiver.getName(), "type", type.label);
+        plugin.getMessages().actionBar(sender, "tpa.sent-request-actionbar", "type", type.label);
 
-        if (plugin.playerSettings().is(receiver, Setting.TPA_AUTO_ACCEPT)) {
+        if (plugin.getPlayerSettings().is(receiver, Setting.TPA_AUTO_ACCEPT)) {
             accept(receiver, request);
             return;
         }
-        plugin.messages().send(receiver, "tpa.request-received-line1", "player", sender.getName(), "type", type.label);
-        receiver.sendMessage(Text.component(plugin.messages().raw("tpa.request-received-click", "player", sender.getName()))
+        plugin.getMessages().send(receiver, "tpa.request-received-line1", "player", sender.getName(), "type", type.label);
+        receiver.sendMessage(Text.component(plugin.getMessages().raw("tpa.request-received-click", "player", sender.getName()))
                 .clickEvent(ClickEvent.runCommand("/tpaccept " + sender.getName()))
-                .hoverEvent(HoverEvent.showText(Text.component(plugin.messages().raw("tpa.request-received-hover")))));
-        if (plugin.playerSettings().is(receiver, Setting.SOUND_NOTIFICATIONS)) {
+                .hoverEvent(HoverEvent.showText(Text.component(plugin.getMessages().raw("tpa.request-received-hover")))));
+        if (plugin.getPlayerSettings().is(receiver, Setting.SOUND_NOTIFICATIONS)) {
             receiver.playSound(receiver.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1.2F);
         }
     }
@@ -116,28 +106,28 @@ public final class TpaModule implements Module, Listener {
         remove(request);
         Player sender = Bukkit.getPlayer(request.sender);
         if (sender == null) {
-            plugin.messages().send(receiver, "tpa.request-expired");
+            plugin.getMessages().send(receiver, "tpa.request-expired");
             return;
         }
         Player mover = request.type == Type.TPA ? sender : receiver;
         Player anchor = request.type == Type.TPA ? receiver : sender;
         if (request.type == Type.TPA) {
-            plugin.messages().send(receiver, "tpa.accepted");
-            plugin.messages().send(sender, "tpa.tpa-accepted-by", "player", receiver.getName());
+            plugin.getMessages().send(receiver, "tpa.accepted");
+            plugin.getMessages().send(sender, "tpa.tpa-accepted-by", "player", receiver.getName());
         } else {
-            plugin.messages().send(receiver, "tpa.accepted-tpahere", "player", sender.getName());
-            plugin.messages().send(sender, "tpa.tpahere-accepted-by", "player", receiver.getName());
+            plugin.getMessages().send(receiver, "tpa.accepted-tpahere", "player", sender.getName());
+            plugin.getMessages().send(sender, "tpa.tpahere-accepted-by", "player", receiver.getName());
         }
-        plugin.teleports().teleport(mover, () -> anchor.isOnline() ? anchor.getLocation() : null,
+        plugin.getTeleports().teleport(mover, () -> anchor.isOnline() ? anchor.getLocation() : null,
                 "tpa.teleported", "player", anchor.getName());
     }
 
     private void deny(Player receiver, Request request) {
         remove(request);
         Player sender = Bukkit.getPlayer(request.sender);
-        plugin.messages().send(receiver, "tpa.you-denied-from", "player", sender == null ? "?" : sender.getName());
+        plugin.getMessages().send(receiver, "tpa.you-denied-from", "player", sender == null ? "?" : sender.getName());
         if (sender != null) {
-            plugin.messages().send(sender, "tpa.denied-by", "player", receiver.getName());
+            plugin.getMessages().send(sender, "tpa.denied-by", "player", receiver.getName());
         }
     }
 
@@ -148,10 +138,10 @@ public final class TpaModule implements Module, Listener {
         Player sender = Bukkit.getPlayer(request.sender);
         Player receiver = Bukkit.getPlayer(request.receiver);
         if (sender != null) {
-            plugin.messages().send(sender, "tpa.expired");
+            plugin.getMessages().send(sender, "tpa.expired");
         }
         if (receiver != null) {
-            plugin.messages().send(receiver, "tpa.request-expired-from", "player", sender == null ? "?" : sender.getName());
+            plugin.getMessages().send(receiver, "tpa.request-expired-from", "player", sender == null ? "?" : sender.getName());
         }
     }
 
@@ -216,7 +206,7 @@ public final class TpaModule implements Module, Listener {
         private final Type type;
 
         RequestCommand(boolean here) {
-            super(TpaModule.this.plugin, here ? "tpahere" : "tpa", "tpa");
+            super(here ? "tpahere" : "tpa", "tpa");
             this.type = here ? Type.TPAHERE : Type.TPA;
         }
 
@@ -238,7 +228,7 @@ public final class TpaModule implements Module, Listener {
                 msg(player, "tpa.self");
                 return;
             }
-            if (plugin.playerSettings().is(player, Setting.TPA_CONFIRM_MENUS)) {
+            if (plugin.getPlayerSettings().is(player, Setting.TPA_CONFIRM_MENUS)) {
                 new ConfirmMenu(player, target, type, null).open();
             } else {
                 send(player, target, type);
@@ -258,7 +248,7 @@ public final class TpaModule implements Module, Listener {
     /** {@code /tpaccept (player)} */
     private final class AcceptCommand extends OdCommand {
         AcceptCommand() {
-            super(TpaModule.this.plugin, "tpaccept", "tpa");
+            super("tpaccept", "tpa");
         }
 
         @Override
@@ -278,7 +268,7 @@ public final class TpaModule implements Module, Listener {
                 msg(player, "tpa.request-expired");
                 return;
             }
-            if (plugin.playerSettings().is(player, Setting.TPA_CONFIRM_MENUS)) {
+            if (plugin.getPlayerSettings().is(player, Setting.TPA_CONFIRM_MENUS)) {
                 new ConfirmMenu(player, sender, request.type, request).open();
             } else {
                 accept(player, request);
@@ -294,7 +284,7 @@ public final class TpaModule implements Module, Listener {
     /** {@code /tpdeny (player)} */
     private final class DenyCommand extends OdCommand {
         DenyCommand() {
-            super(TpaModule.this.plugin, "tpdeny", "tpa");
+            super("tpdeny", "tpa");
         }
 
         @Override
@@ -320,7 +310,7 @@ public final class TpaModule implements Module, Listener {
     /** {@code /tpacancel (player)} — withdraws your outgoing requests. */
     private final class CancelCommand extends OdCommand {
         CancelCommand() {
-            super(TpaModule.this.plugin, "tpacancel", "tpa");
+            super("tpacancel", "tpa");
         }
 
         @Override
@@ -364,14 +354,14 @@ public final class TpaModule implements Module, Listener {
     /** {@code /tpauto} — toggles accepting every request automatically. */
     private final class AutoCommand extends OdCommand {
         AutoCommand() {
-            super(TpaModule.this.plugin, "tpauto", "tpa");
+            super("tpauto", "tpa");
         }
 
         @Override
         protected void execute(CommandContext ctx) {
             Player player = player(ctx);
             if (player != null) {
-                boolean on = plugin.playerSettings().toggle(player, Setting.TPA_AUTO_ACCEPT);
+                boolean on = plugin.getPlayerSettings().toggle(player, Setting.TPA_AUTO_ACCEPT);
                 msg(player, on ? "tpa.auto-enabled" : "tpa.auto-disabled");
             }
         }
@@ -400,7 +390,7 @@ public final class TpaModule implements Module, Listener {
             this.other = other;
             this.type = type;
             this.pending = pending;
-            this.layout = plugin.files().get("guis/tpa/tpagui.yml");
+            this.layout = plugin.getFiles().get("guis/tpa/tpagui.yml");
         }
 
         @Override
@@ -410,7 +400,7 @@ public final class TpaModule implements Module, Listener {
                     "player", other.getName(),
                     "location", describe(other),
                     "ping", other.getPing(),
-                    "region", plugin.conf().string("region-name", "NA East")
+                    "region", plugin.getConf().string("region-name", "NA East")
             };
             ConfigurationSection cancel = layout.getConfigurationSection("cancel-button");
             set(layout.getInt("slots.cancel", 10), Items.from(cancel, placeholders).build(), Click.of(() -> {
@@ -453,12 +443,12 @@ public final class TpaModule implements Module, Listener {
         }
 
         private void msg(Player player, String path, Object... placeholders) {
-            plugin.messages().send(player, path, placeholders);
+            plugin.getMessages().send(player, path, placeholders);
         }
     }
 
     private String menuTitle(Request pending, Type type) {
-        YamlConfiguration layout = plugin.files().get("guis/tpa/tpagui.yml");
+        YamlConfiguration layout = plugin.getFiles().get("guis/tpa/tpagui.yml");
         if (pending == null) {
             return layout.getString("titles.confirm-request", "ᴄᴏɴꜰɪʀᴍ ʀᴇǫᴜᴇѕᴛ");
         }
@@ -475,5 +465,4 @@ public final class TpaModule implements Module, Listener {
             default -> player.getWorld().getName();
         };
     }
-
 }

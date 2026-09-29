@@ -1,6 +1,6 @@
 package gg.drak.opendonut.homes;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.List;
@@ -8,11 +8,10 @@ import org.bukkit.entity.Player;
 
 /** {@code /homes} (alias {@code /home}): the homes menu, or {@code /home <number|name>} to teleport. */
 final class HomesCommand extends OdCommand {
-    private final HomesModule homes;
+    private final HomesModule homes = OpenDonut.getInstance().getHomes();
 
-    HomesCommand(DonutSMPCore plugin, HomesModule homes) {
-        super(plugin, "homes", "homes");
-        this.homes = homes;
+    HomesCommand() {
+        super("homes", "homes");
     }
 
     @Override
@@ -22,7 +21,7 @@ final class HomesCommand extends OdCommand {
             return;
         }
         if (argCount(ctx) == 0) {
-            new HomesMenu(plugin, homes, player).open();
+            new HomesMenu(player).open();
             return;
         }
         String query = joinFrom(ctx, 0);

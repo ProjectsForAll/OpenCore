@@ -1,6 +1,6 @@
 package gg.drak.opendonut.economy;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.util.Numbers;
 import host.plas.bou.commands.CommandContext;
@@ -10,11 +10,10 @@ import org.bukkit.OfflinePlayer;
 
 /** {@code /eco <give|take|set|reset> <player> (amount)} */
 final class EcoCommand extends OdCommand {
-    private final EconomyModule economy;
+    private final EconomyModule economy = OpenDonut.getInstance().getEconomy();
 
-    EcoCommand(DonutSMPCore plugin, EconomyModule economy) {
-        super(plugin, "eco", "economy");
-        this.economy = economy;
+    EcoCommand() {
+        super("eco", "economy");
     }
 
     @Override

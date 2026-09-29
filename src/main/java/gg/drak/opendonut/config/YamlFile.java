@@ -1,13 +1,13 @@
 package gg.drak.opendonut.config;
 
+import gg.drak.opendonut.OpenDonut;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.logging.Level;
+import lombok.Getter;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * A YAML file in the plugin data folder, seeded from the copy bundled in the jar.
@@ -18,14 +18,15 @@ import org.bukkit.plugin.java.JavaPlugin;
  * for settings files but wrong for menu layouts, where a removed item must stay removed.
  */
 public final class YamlFile {
-    private final JavaPlugin plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final String resource;
+    @Getter
     private final File file;
     private final boolean mergeDefaults;
+    @Getter
     private YamlConfiguration yaml = new YamlConfiguration();
 
-    public YamlFile(JavaPlugin plugin, String resource, boolean mergeDefaults) {
-        this.plugin = plugin;
+    public YamlFile(String resource, boolean mergeDefaults) {
         this.resource = resource;
         this.file = new File(plugin.getDataFolder(), resource);
         this.mergeDefaults = mergeDefaults;
@@ -56,7 +57,7 @@ public final class YamlFile {
                     loaded.options().copyDefaults(false);
                 }
             } catch (IOException exception) {
-                plugin.getLogger().log(Level.WARNING, "Could not read bundled defaults for " + resource, exception);
+                plugin.logWarning("Could not read bundled defaults for " + resource, exception);
             }
         }
         this.yaml = loaded;
@@ -66,15 +67,7 @@ public final class YamlFile {
         try {
             yaml.save(file);
         } catch (IOException exception) {
-            plugin.getLogger().log(Level.SEVERE, "Could not save " + resource, exception);
+            plugin.logSevere("Could not save " + resource, exception);
         }
-    }
-
-    public YamlConfiguration yaml() {
-        return yaml;
-    }
-
-    public File file() {
-        return file;
     }
 }

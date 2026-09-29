@@ -1,19 +1,17 @@
 package gg.drak.opendonut.economy;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.List;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /** {@code /balance (player)} */
 final class BalanceCommand extends OdCommand {
-    private final EconomyModule economy;
+    private final EconomyModule economy = OpenDonut.getInstance().getEconomy();
 
-    BalanceCommand(DonutSMPCore plugin, EconomyModule economy) {
-        super(plugin, "balance", "economy");
-        this.economy = economy;
+    BalanceCommand() {
+        super("balance", "economy");
     }
 
     @Override

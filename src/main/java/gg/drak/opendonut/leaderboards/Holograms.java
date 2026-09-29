@@ -1,6 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.util.StoredLocation;
@@ -23,24 +23,19 @@ import org.bukkit.entity.TextDisplay;
  * (re)spawned whenever their chunk is loaded and refreshed on a timer.
  */
 final class Holograms {
-    private final DonutSMPCore plugin;
-    private final LeaderboardsModule module;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final LeaderboardsModule module = OpenDonut.getInstance().getLeaderboards();
     private final Map<String, Hologram> holograms = new ConcurrentHashMap<>();
     private YamlFile data;
     private MyScheduledTask task;
-
-    Holograms(DonutSMPCore plugin, LeaderboardsModule module) {
-        this.plugin = plugin;
-        this.module = module;
-    }
 
     record Hologram(String id, Board board, StoredLocation location, TextDisplay[] entity) {
     }
 
     void enable() {
-        data = new YamlFile(plugin, "data/holograms.yml", false);
+        data = new YamlFile("data/holograms.yml", false);
         load();
-        long seconds = Math.max(5, plugin.conf().integer("leaderboard-hologram.refresh-seconds", 60));
+        long seconds = Math.max(5, plugin.getConf().integer("leaderboard-hologram.refresh-seconds", 60));
         task = TaskManager.runTaskTimer(this::refreshAll, 40L, seconds * 20L);
     }
 
@@ -59,7 +54,7 @@ final class Holograms {
 
     private void load() {
         holograms.clear();
-        ConfigurationSection section = data.yaml().getConfigurationSection("holograms");
+        ConfigurationSection section = data.getYaml().getConfigurationSection("holograms");
         if (section == null) {
             return;
         }
@@ -87,8 +82,8 @@ final class Holograms {
         }
         Hologram hologram = new Hologram(id, board, StoredLocation.of(location), new TextDisplay[1]);
         holograms.put(id, hologram);
-        data.yaml().set("holograms." + id + ".board", board.id());
-        data.yaml().set("holograms." + id + ".location", hologram.location().serialize());
+        data.getYaml().set("holograms." + id + ".board", board.id());
+        data.getYaml().set("holograms." + id + ".location", hologram.location().serialize());
         data.save();
         render(hologram);
     }
@@ -99,7 +94,7 @@ final class Holograms {
             return false;
         }
         despawn(hologram);
-        data.yaml().set("holograms." + id, null);
+        data.getYaml().set("holograms." + id, null);
         data.save();
         return true;
     }
@@ -126,8 +121,8 @@ final class Holograms {
     }
 
     private Component text(Board board) {
-        int size = Math.max(1, plugin.conf().integer("leaderboard-hologram.size", 10));
-        Component text = Text.component(board.title() + " &7ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ");
+        int size = Math.max(1, plugin.getConf().integer("leaderboard-hologram.size", 10));
+        Component text = Text.component(board.getTitle() + " &7ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ");
         List<StatsModule.Ranked> top = module.top(board);
         for (int i = 0; i < size; i++) {
             text = text.append(Component.newline());

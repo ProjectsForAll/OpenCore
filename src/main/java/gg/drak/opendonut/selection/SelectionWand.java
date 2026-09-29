@@ -1,6 +1,6 @@
 package gg.drak.opendonut.selection;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -27,19 +27,15 @@ import org.bukkit.persistence.PersistentDataType;
  * two. Spawn areas and RTP zones are defined from the resulting box.
  */
 public final class SelectionWand implements Module, Listener {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Location[]> corners = new ConcurrentHashMap<>();
     private NamespacedKey key;
-
-    public SelectionWand(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
         key = new NamespacedKey(plugin, "selection_wand");
         plugin.registerListener(this);
-        new WandCommand(plugin, this);
+        new WandCommand();
     }
 
     public ItemStack wand() {
@@ -83,7 +79,7 @@ public final class SelectionWand implements Module, Listener {
         event.setCancelled(true);
         Location location = event.getClickedBlock().getLocation();
         corners.computeIfAbsent(player.getUniqueId(), ignored -> new Location[2])[index] = location;
-        plugin.messages().send(player, index == 0 ? "selection.pos1" : "selection.pos2",
+        plugin.getMessages().send(player, index == 0 ? "selection.pos1" : "selection.pos2",
                 "coords", location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ());
     }
 
@@ -94,11 +90,10 @@ public final class SelectionWand implements Module, Listener {
 
     /** {@code /donutcorewand} */
     private static final class WandCommand extends OdCommand {
-        private final SelectionWand wand;
+        private final SelectionWand wand = OpenDonut.getInstance().getWand();
 
-        WandCommand(DonutSMPCore plugin, SelectionWand wand) {
-            super(plugin, "donutcorewand");
-            this.wand = wand;
+        WandCommand() {
+            super("donutcorewand");
         }
 
         @Override

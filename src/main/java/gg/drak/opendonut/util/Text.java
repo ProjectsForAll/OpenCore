@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -19,7 +20,8 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
  * {@code <bold>} ...) is parsed as MiniMessage, with any legacy codes in it translated
  * to the matching tags first; LuckPerms prefixes commonly look like that.
  */
-public final class Text {
+@UtilityClass
+public class Text {
     private static final Pattern BARE_HEX = Pattern.compile("(?<![&<:])#([0-9A-Fa-f]{6})");
     private static final Pattern SPACED_HEX = Pattern.compile("&[xX]((?:&[0-9A-Fa-f]){6})");
     private static final Pattern MINI_TAG = Pattern.compile(
@@ -43,9 +45,6 @@ public final class Text {
             .hexColors()
             .useUnusualXRepeatedCharacterHexFormat()
             .build();
-
-    private Text() {
-    }
 
     /** Rewrites every supported colour form into {@code &}-codes and {@code &#RRGGBB}. */
     public static String normalize(String input) {

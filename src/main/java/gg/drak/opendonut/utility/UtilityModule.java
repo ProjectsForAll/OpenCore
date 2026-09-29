@@ -1,6 +1,6 @@
 package gg.drak.opendonut.utility;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.util.Text;
@@ -20,11 +20,7 @@ import org.bukkit.potion.PotionEffectType;
  * {@code /ping} and {@code /discord}.
  */
 public final class UtilityModule implements Module {
-    private final DonutSMPCore plugin;
-
-    public UtilityModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
 
     @Override
     public void enable() {
@@ -81,7 +77,7 @@ public final class UtilityModule implements Module {
         private final Station fixed;
 
         Workbench(String name, Station fixed) {
-            super(UtilityModule.this.plugin, name, "workbenches");
+            super(name, "workbenches");
             this.fixed = fixed;
         }
 
@@ -111,14 +107,14 @@ public final class UtilityModule implements Module {
     /** {@code /trashcan} — a chest that deletes whatever is left in it on close. */
     private final class Trash extends OdCommand {
         Trash() {
-            super(UtilityModule.this.plugin, "trashcan");
+            super("trashcan");
         }
 
         @Override
         protected void execute(CommandContext ctx) {
             Player player = player(ctx);
             if (player != null) {
-                player.openInventory(Bukkit.createInventory(null, 36, Text.component(plugin.messages().raw("utility.trash-title"))));
+                player.openInventory(Bukkit.createInventory(null, 36, Text.component(plugin.getMessages().raw("utility.trash-title"))));
             }
         }
     }
@@ -126,7 +122,7 @@ public final class UtilityModule implements Module {
     /** {@code /nv} */
     private final class NightVision extends OdCommand {
         NightVision() {
-            super(UtilityModule.this.plugin, "nv", "cmd:nightvision");
+            super("nv", "cmd:nightvision");
         }
 
         @Override
@@ -148,7 +144,7 @@ public final class UtilityModule implements Module {
     /** {@code /ping (player)} */
     private final class Ping extends OdCommand {
         Ping() {
-            super(UtilityModule.this.plugin, "ping", "cmd:ping");
+            super("ping", "cmd:ping");
         }
 
         @Override
@@ -173,13 +169,13 @@ public final class UtilityModule implements Module {
     /** {@code /discord} */
     private final class Discord extends OdCommand {
         Discord() {
-            super(UtilityModule.this.plugin, "discord", "cmd:discord");
+            super("discord", "cmd:discord");
         }
 
         @Override
         protected void execute(CommandContext ctx) {
-            String link = plugin.conf().string("discord-link", "");
-            for (String line : plugin.messages().lines("utility.discord", "link", link)) {
+            String link = plugin.getConf().string("discord-link", "");
+            for (String line : plugin.getMessages().lines("utility.discord", "link", link)) {
                 ctx.getCommandSender().sendMessage(Text.component(line).clickEvent(ClickEvent.openUrl(link)));
             }
         }

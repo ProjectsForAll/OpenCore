@@ -1,6 +1,6 @@
 package gg.drak.opendonut.chat;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.display.DisplayModule;
 import gg.drak.opendonut.integration.Integrations;
@@ -26,15 +26,9 @@ import org.bukkit.event.Listener;
 public final class ChatModule implements Module, Listener {
     private static final String COLOR_PERMISSION = "donutsmpcore.chat.color";
 
-    private final DonutSMPCore plugin;
-    private final DisplayModule display;
-    private final PlayerValues values;
-
-    public ChatModule(DonutSMPCore plugin, DisplayModule display, PlayerValues values) {
-        this.plugin = plugin;
-        this.display = display;
-        this.values = values;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final DisplayModule display = OpenDonut.getInstance().getDisplay();
+    private final PlayerValues values = OpenDonut.getInstance().getValues();
 
     @Override
     public void enable() {
@@ -44,10 +38,10 @@ public final class ChatModule implements Module, Listener {
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onTeamChat(AsyncChatEvent event) {
         Player sender = event.getPlayer();
-        if (plugin.teams() != null && plugin.teams().isChatMode(sender.getUniqueId())) {
+        if (plugin.getTeams() != null && plugin.getTeams().isChatMode(sender.getUniqueId())) {
             event.setCancelled(true);
             String text = Text.plain(event.message());
-            plugin.teams().teamChat(sender, text);
+            plugin.getTeams().teamChat(sender, text);
         }
     }
 
@@ -55,8 +49,8 @@ public final class ChatModule implements Module, Listener {
     public void onChat(AsyncChatEvent event) {
         Player sender = event.getPlayer();
         event.viewers().removeIf(viewer -> viewer instanceof Player player && !player.equals(sender)
-                && !plugin.playerSettings().is(player, Setting.PUBLIC_CHAT));
-        if (!plugin.conf().feature("chat")) {
+                && !plugin.getPlayerSettings().is(player, Setting.PUBLIC_CHAT));
+        if (!plugin.getConf().feature("chat")) {
             return;
         }
         // Player text is only ever parsed for colours with permission, and is spliced in
@@ -70,8 +64,8 @@ public final class ChatModule implements Module, Listener {
 
     /** {@code chat.format} for {@code sender}, with {@code message} spliced in at {@code %message%}. */
     public Component format(Player sender, Component message) {
-        String tag = plugin.tags() == null ? "" : plugin.tags().activeDisplay(sender);
-        String format = plugin.conf().string("chat.format", "%displayname%%tag-left% &8» &r%message%")
+        String tag = plugin.getTags() == null ? "" : plugin.getTags().activeDisplay(sender);
+        String format = plugin.getConf().string("chat.format", "%displayname%%tag-left% &8» &r%message%")
                 .replace("%prefix%", Integrations.prefix(sender))
                 .replace("%suffix%", Integrations.suffix(sender))
                 .replace("%player%", sender.getName())
@@ -83,7 +77,7 @@ public final class ChatModule implements Module, Listener {
         String before = split < 0 ? format : format.substring(0, split);
         String after = split < 0 ? "" : format.substring(split + "%message%".length());
         Component head = Text.component(Integrations.placeholders(sender, before));
-        if (plugin.conf().bool("chat.hover-enabled", true)) {
+        if (plugin.getConf().bool("chat.hover-enabled", true)) {
             head = head.hoverEvent(HoverEvent.showText(hover(sender)))
                     .clickEvent(ClickEvent.suggestCommand("/msg " + sender.getName() + " "));
         }
@@ -95,7 +89,7 @@ public final class ChatModule implements Module, Listener {
     }
 
     private Component hover(Player player) {
-        List<String> lines = plugin.messages().lines("chat.hover",
+        List<String> lines = plugin.getMessages().lines("chat.hover",
                 "prefix", Integrations.prefix(player),
                 "player", player.getName(),
                 "money", values.money(player),

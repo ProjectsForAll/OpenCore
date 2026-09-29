@@ -1,5 +1,6 @@
 package gg.drak.opendonut.teams;
 
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.api.team.ITeam;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
@@ -9,6 +10,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,15 +29,21 @@ public final class Team implements ITeam {
         }
     }
 
+    @Getter
     private final String key;
+    @Setter(AccessLevel.PACKAGE)
     private String name;
+    @Setter(AccessLevel.PACKAGE) @Getter @NotNull
     private UUID leader;
+    @Getter
     private final long createdAt;
+    @Setter(AccessLevel.PACKAGE)
     private boolean pvp;
+    @Getter(AccessLevel.PACKAGE) @Setter(AccessLevel.PACKAGE)
     private StoredLocation home;
     private final Map<UUID, Role> members = new ConcurrentHashMap<>();
     private final Map<UUID, String> memberNames = new ConcurrentHashMap<>();
-    private TeamModule module;
+    private final TeamModule module = OpenDonut.getInstance().getTeams();
 
     Team(String name, UUID leader, long createdAt, boolean pvp, StoredLocation home) {
         this.key = TeamModule.key(name);
@@ -41,34 +51,6 @@ public final class Team implements ITeam {
         this.leader = leader;
         this.createdAt = createdAt;
         this.pvp = pvp;
-        this.home = home;
-    }
-
-    void attach(TeamModule module) {
-        this.module = module;
-    }
-
-    public String key() {
-        return key;
-    }
-
-    void name(String name) {
-        this.name = name;
-    }
-
-    void leader(UUID leader) {
-        this.leader = leader;
-    }
-
-    void pvp(boolean pvp) {
-        this.pvp = pvp;
-    }
-
-    StoredLocation home() {
-        return home;
-    }
-
-    void home(StoredLocation home) {
         this.home = home;
     }
 
@@ -123,18 +105,8 @@ public final class Team implements ITeam {
     }
 
     @Override
-    public @NotNull UUID getLeader() {
-        return leader;
-    }
-
-    @Override
     public @NotNull Set<UUID> getMembers() {
         return Collections.unmodifiableSet(members.keySet());
-    }
-
-    @Override
-    public long getCreatedAt() {
-        return createdAt;
     }
 
     @Override
@@ -169,16 +141,12 @@ public final class Team implements ITeam {
 
     @Override
     public void setTeamHome(@NotNull Location location) {
-        if (module != null) {
-            module.setHome(this, location);
-        }
+        module.setHome(this, location);
     }
 
     @Override
     public void removeTeamHome() {
-        if (module != null) {
-            module.setHome(this, null);
-        }
+        module.setHome(this, null);
     }
 
     private boolean manager(UUID uuid) {
@@ -213,6 +181,6 @@ public final class Team implements ITeam {
 
     @Override
     public boolean isTeamChatEnabled(@NotNull UUID playerUuid) {
-        return module != null && module.isChatMode(playerUuid);
+        return module.isChatMode(playerUuid);
     }
 }

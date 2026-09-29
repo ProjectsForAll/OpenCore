@@ -1,10 +1,12 @@
 package gg.drak.opendonut.economy;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.util.Numbers;
 import java.util.List;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 
@@ -14,34 +16,32 @@ import org.bukkit.OfflinePlayer;
  * provider another plugin registered.
  */
 public final class EconomyModule implements Module {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    @Getter(AccessLevel.PACKAGE)
     private BalanceStore store;
     private Object provider;
+    @Getter(AccessLevel.PACKAGE)
     private boolean providing;
     private boolean vault;
 
-    public EconomyModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        providing = plugin.conf().bool("economy.enabled", true);
-        store = new BalanceStore(plugin.database(), "balances", plugin.conf().decimal("economy.starting-balance", 0), false);
+        providing = plugin.getConf().bool("economy.enabled", true);
+        store = new BalanceStore("balances", plugin.getConf().decimal("economy.starting-balance", 0), false);
         store.createTable();
         vault = VaultHook.present();
         if (providing) {
-            plugin.lifecycle().register(store);
+            plugin.getLifecycle().register(store);
             if (vault) {
-                provider = VaultHook.register(this, plugin);
+                provider = VaultHook.register();
             } else {
-                plugin.getLogger().info("Vault is not installed; OpenDonut money works but other plugins cannot see it.");
+                plugin.logInfo("Vault is not installed; OpenDonut money works but other plugins cannot see it.");
             }
         }
-        new BalanceCommand(plugin, this);
-        new PayCommand(plugin, this);
-        new EcoCommand(plugin, this);
-        new BaltopCommand(plugin, this);
+        new BalanceCommand();
+        new PayCommand();
+        new EcoCommand();
+        new BaltopCommand();
     }
 
     @Override
@@ -51,20 +51,12 @@ public final class EconomyModule implements Module {
         }
     }
 
-    boolean isProviding() {
-        return providing;
-    }
-
-    BalanceStore store() {
-        return store;
-    }
-
     String currencySingular() {
-        return plugin.conf().string("economy.currency-name", "Dollar");
+        return plugin.getConf().string("economy.currency-name", "Dollar");
     }
 
     String currencyPlural() {
-        return plugin.conf().string("economy.currency-name-plural", "Dollars");
+        return plugin.getConf().string("economy.currency-name-plural", "Dollars");
     }
 
     /** Whether money works at all: OpenDonut's own store, or another Vault provider. */
@@ -137,12 +129,11 @@ public final class EconomyModule implements Module {
         if (providing) {
             store.reset(uuid);
         } else {
-            set(Bukkit.getOfflinePlayer(uuid), plugin.conf().decimal("economy.starting-balance", 0));
+            set(Bukkit.getOfflinePlayer(uuid), plugin.getConf().decimal("economy.starting-balance", 0));
         }
     }
 
     public String format(double amount) {
         return Numbers.money(amount);
     }
-
 }

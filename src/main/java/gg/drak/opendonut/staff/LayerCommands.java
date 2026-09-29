@@ -1,6 +1,5 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +19,8 @@ final class LayerCommands extends StaffCommand {
 
     private final Kind kind;
 
-    LayerCommands(DonutSMPCore plugin, StaffModule staff, String name, Kind kind) {
-        super(plugin, staff, name);
+    LayerCommands(String name, Kind kind) {
+        super(name);
         this.kind = kind;
     }
 

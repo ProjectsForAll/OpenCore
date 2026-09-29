@@ -1,6 +1,6 @@
 package gg.drak.opendonut.command;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Completions;
 import gg.drak.opendonut.util.Players;
 import host.plas.bou.commands.CommandContext;
@@ -8,7 +8,6 @@ import host.plas.bou.commands.SimplifiedCommand;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListSet;
-import java.util.logging.Level;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -23,19 +22,18 @@ import org.bukkit.entity.Player;
  * without re-registering anything.
  */
 public abstract class OdCommand extends SimplifiedCommand {
-    protected final DonutSMPCore plugin;
+    protected final OpenDonut plugin = OpenDonut.getInstance();
     private final String feature;
 
-    protected OdCommand(DonutSMPCore plugin, String name) {
-        this(plugin, name, null);
+    protected OdCommand(String name) {
+        this(name, null);
     }
 
     /**
      * @param feature a {@code features.<feature>-enabled} key gating the command, or null
      */
-    protected OdCommand(DonutSMPCore plugin, String name, String feature) {
-        super(name, plugin);
-        this.plugin = plugin;
+    protected OdCommand(String name, String feature) {
+        super(name, OpenDonut.getInstance());
         this.feature = feature;
     }
 
@@ -47,22 +45,22 @@ public abstract class OdCommand extends SimplifiedCommand {
 
     @Override
     public final boolean command(CommandContext ctx) {
-        if (feature != null && !plugin.conf().feature(feature)) {
-            plugin.messages().send(ctx.getCommandSender(), "general.command-disabled");
+        if (feature != null && !plugin.getConf().feature(feature)) {
+            plugin.getMessages().send(ctx.getCommandSender(), "general.command-disabled");
             return true;
         }
         try {
             execute(ctx);
         } catch (Throwable throwable) {
-            plugin.getLogger().log(Level.SEVERE, "Command /" + getCommandName() + " failed", throwable);
-            plugin.messages().send(ctx.getCommandSender(), "general.error");
+            plugin.logSevere("Command /" + getCommandName() + " failed", throwable);
+            plugin.getMessages().send(ctx.getCommandSender(), "general.error");
         }
         return true;
     }
 
     @Override
     public final ConcurrentSkipListSet<String> tabComplete(CommandContext ctx) {
-        if (feature != null && !plugin.conf().feature(feature)) {
+        if (feature != null && !plugin.getConf().feature(feature)) {
             return new ConcurrentSkipListSet<>();
         }
         try {
@@ -75,11 +73,11 @@ public abstract class OdCommand extends SimplifiedCommand {
     // ---- helpers shared by subclasses -------------------------------------------------
 
     protected void msg(CommandSender to, String path, Object... placeholders) {
-        plugin.messages().send(to, path, placeholders);
+        plugin.getMessages().send(to, path, placeholders);
     }
 
     protected void msg(CommandContext ctx, String path, Object... placeholders) {
-        plugin.messages().send(ctx.getCommandSender(), path, placeholders);
+        plugin.getMessages().send(ctx.getCommandSender(), path, placeholders);
     }
 
     /** The sending player, or null after telling a console sender it must be a player. */

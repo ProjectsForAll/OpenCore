@@ -1,6 +1,6 @@
 package gg.drak.opendonut.aliases;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
@@ -38,17 +38,13 @@ public final class AliasModule implements Module {
     private static final String FALLBACK = "opendonutalias";
     private static final Pattern ARG = Pattern.compile("\\$(\\d+)(-?)");
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final List<Command> registered = new ArrayList<>();
     private YamlFile file;
 
-    public AliasModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        file = new YamlFile(plugin, "aliases.yml", false);
+        file = new YamlFile("aliases.yml", false);
         registerAll();
         new EditorCommand();
     }
@@ -65,13 +61,13 @@ public final class AliasModule implements Module {
     }
 
     private ConfigurationSection aliases() {
-        ConfigurationSection section = file.yaml().getConfigurationSection("aliases");
-        return section == null ? file.yaml().createSection("aliases") : section;
+        ConfigurationSection section = file.getYaml().getConfigurationSection("aliases");
+        return section == null ? file.getYaml().createSection("aliases") : section;
     }
 
     private void registerAll() {
         unregisterAll();
-        if (!plugin.conf().feature("aliases")) {
+        if (!plugin.getConf().feature("aliases")) {
             return;
         }
         CommandMap map = Bukkit.getCommandMap();
@@ -151,7 +147,7 @@ public final class AliasModule implements Module {
         public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
             String permission = permissionOf(getName());
             if (!permission.isBlank() && !sender.hasPermission(permission)) {
-                plugin.messages().send(sender, "general.no-permission");
+                plugin.getMessages().send(sender, "general.no-permission");
                 return true;
             }
             for (String line : aliases().getStringList(getName() + ".commands")) {
@@ -189,7 +185,7 @@ public final class AliasModule implements Module {
      */
     private final class EditorCommand extends OdCommand {
         EditorCommand() {
-            super(AliasModule.this.plugin, "aliaseditor");
+            super("aliaseditor");
         }
 
         @Override

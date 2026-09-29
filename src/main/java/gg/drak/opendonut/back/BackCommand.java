@@ -1,6 +1,6 @@
 package gg.drak.opendonut.back;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.util.StoredLocation;
@@ -27,12 +27,11 @@ public final class BackCommand extends OdCommand {
     private static final String OTHERS = "donutback.others";
     private static final String TELEPORT_OTHERS = "donutback.teleportothers";
 
-    private final LocationService locations;
+    private final LocationService locations = OpenDonut.getInstance().getLocations();
     private final boolean death;
 
-    public BackCommand(DonutSMPCore plugin, LocationService locations, boolean death) {
-        super(plugin, death ? "dback" : "back", "back");
-        this.locations = locations;
+    public BackCommand(boolean death) {
+        super(death ? "dback" : "back", "back");
         this.death = death;
     }
 
@@ -76,7 +75,7 @@ public final class BackCommand extends OdCommand {
         boolean plain = sourceName == null && targetName == null;
         int chosenDepth = depth;
         UUID sourceId = source.getUniqueId();
-        plugin.database().supply(() -> {
+        plugin.getDatabase().supply(() -> {
             if (death) {
                 return locations.death(sourceId);
             }
@@ -103,7 +102,7 @@ public final class BackCommand extends OdCommand {
         }
         // The teleport listener records where the player left from, so /back twice returns them.
         if (plain) {
-            plugin.teleports().teleport(online, () -> location, success -> {
+            plugin.getTeleports().teleport(online, () -> location, success -> {
                 if (success) {
                     if (death) {
                         locations.clearDeath(source.getUniqueId());
@@ -113,7 +112,7 @@ public final class BackCommand extends OdCommand {
             });
             return;
         }
-        plugin.teleports().teleportNow(online, location, success -> {
+        plugin.getTeleports().teleportNow(online, location, success -> {
             if (!success) {
                 return;
             }

@@ -1,56 +1,41 @@
 package gg.drak.opendonut.credits;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.tags.TagModule;
 import gg.drak.opendonut.util.Numbers;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.Getter;
 
 /**
  * Credits: an admin-granted currency (usually bought on the web store) spent in
  * {@code /creditshop} on chat tags and command packages.
  */
 public final class CreditsModule implements Module {
-    private final DonutSMPCore plugin;
-    private final TagModule tags;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    @Getter(AccessLevel.PACKAGE)
+    private final TagModule tags = OpenDonut.getInstance().getTags();
+    @Getter
     private BalanceStore store;
+    @Getter(AccessLevel.PACKAGE)
     private CreditShop shop;
+    @Getter(AccessLevel.PACKAGE)
     private PaymentRequests requests;
-
-    public CreditsModule(DonutSMPCore plugin, TagModule tags) {
-        this.plugin = plugin;
-        this.tags = tags;
-    }
 
     @Override
     public void enable() {
-        store = new BalanceStore(plugin.database(), "credits", 0, true);
+        store = new BalanceStore("credits", 0, true);
         store.createTable();
-        plugin.lifecycle().register(store);
-        shop = new CreditShop(plugin, this, tags);
+        plugin.getLifecycle().register(store);
+        shop = new CreditShop();
         shop.enable();
-        requests = new PaymentRequests(plugin, this);
+        requests = new PaymentRequests();
         plugin.registerListener(requests);
-        new CreditsCommand(plugin, this);
-        new CreditShopCommand(plugin, this);
-        new CreditsEditorCommand(plugin, this);
-    }
-
-    public BalanceStore store() {
-        return store;
-    }
-
-    CreditShop shop() {
-        return shop;
-    }
-
-    PaymentRequests requests() {
-        return requests;
-    }
-
-    TagModule tags() {
-        return tags;
+        new CreditsCommand();
+        new CreditShopCommand();
+        new CreditsEditorCommand();
     }
 
     public long balance(UUID uuid) {

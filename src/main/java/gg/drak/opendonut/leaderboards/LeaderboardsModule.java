@@ -1,6 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.stats.StatsModule;
@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -23,27 +25,23 @@ public final class LeaderboardsModule implements Module {
     public static final int SIZE = 100;
     private static final long REFRESH_TICKS = 20L * 180;
 
-    private final DonutSMPCore plugin;
-    private final StatsModule stats;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final StatsModule stats = OpenDonut.getInstance().getStats();
     private final Map<Board, List<StatsModule.Ranked>> cache = new EnumMap<>(Board.class);
+    @Getter(AccessLevel.PACKAGE)
     private Holograms holograms;
     private RankRewards ranks;
-
-    public LeaderboardsModule(DonutSMPCore plugin, StatsModule stats) {
-        this.plugin = plugin;
-        this.stats = stats;
-    }
 
     @Override
     public void enable() {
         refresh();
         TaskManager.runTaskTimer(this::refresh, REFRESH_TICKS, REFRESH_TICKS);
-        holograms = new Holograms(plugin, this);
+        holograms = new Holograms();
         holograms.enable();
-        ranks = new RankRewards(plugin, this);
+        ranks = new RankRewards();
         ranks.enable();
-        new LeaderboardsCommand(plugin, this);
-        new LeaderboardCommand(plugin, this, holograms);
+        new LeaderboardsCommand();
+        new LeaderboardCommand();
     }
 
     @Override
@@ -64,7 +62,7 @@ public final class LeaderboardsModule implements Module {
         for (Player player : Bukkit.getOnlinePlayers()) {
             stats.snapshot(player);
         }
-        return plugin.database().supply(() -> {
+        return plugin.getDatabase().supply(() -> {
             Map<Board, List<StatsModule.Ranked>> fresh = new EnumMap<>(Board.class);
             for (Board board : Board.values()) {
                 fresh.put(board, load(board));
@@ -83,21 +81,21 @@ public final class LeaderboardsModule implements Module {
     }
 
     private List<StatsModule.Ranked> load(Board board) {
-        if (board == Board.MONEY && plugin.economy().rankable()) {
+        if (board == Board.MONEY && plugin.getEconomy().rankable()) {
             List<StatsModule.Ranked> out = new ArrayList<>();
-            for (BalanceStore.Entry entry : plugin.economy().top(SIZE, 0)) {
+            for (BalanceStore.Entry entry : plugin.getEconomy().top(SIZE, 0)) {
                 out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));
             }
             return out;
         }
         if (board == Board.SHARDS) {
             List<StatsModule.Ranked> out = new ArrayList<>();
-            for (BalanceStore.Entry entry : plugin.shards().store().top(SIZE, 0)) {
+            for (BalanceStore.Entry entry : plugin.getShards().getStore().top(SIZE, 0)) {
                 out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));
             }
             return out;
         }
-        return stats.top(board.column(), SIZE);
+        return stats.top(board.getColumn(), SIZE);
     }
 
     public List<StatsModule.Ranked> top(Board board) {

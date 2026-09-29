@@ -1,6 +1,6 @@
 package gg.drak.opendonut.homes;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import org.bukkit.entity.Player;
@@ -10,11 +10,10 @@ import org.bukkit.entity.Player;
  * already has that name.
  */
 final class SetHomeCommand extends OdCommand {
-    private final HomesModule homes;
+    private final HomesModule homes = OpenDonut.getInstance().getHomes();
 
-    SetHomeCommand(DonutSMPCore plugin, HomesModule homes) {
-        super(plugin, "sethome", "homes");
-        this.homes = homes;
+    SetHomeCommand() {
+        super("sethome", "homes");
     }
 
     @Override

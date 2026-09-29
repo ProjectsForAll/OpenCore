@@ -2,6 +2,7 @@ package gg.drak.opendonut.integration;
 
 import java.util.UUID;
 import java.util.function.Consumer;
+import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -10,10 +11,8 @@ import org.bukkit.entity.Player;
  * Optional plugins. Each check happens at call time, and the classes that touch a soft
  * dependency's API are only loaded when that plugin is present.
  */
-public final class Integrations {
-    private Integrations() {
-    }
-
+@UtilityClass
+public class Integrations {
     public static boolean placeholderApi() {
         return Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
     }

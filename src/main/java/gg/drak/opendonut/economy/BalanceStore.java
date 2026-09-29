@@ -2,6 +2,7 @@ package gg.drak.opendonut.economy;
 
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.OpenDonut;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -17,7 +18,7 @@ import org.bukkit.entity.Player;
  * players who just left and with the next login's load.
  */
 public final class BalanceStore implements PlayerLifecycle.PlayerData {
-    private final Database database;
+    private final Database database = OpenDonut.getInstance().getDatabase();
     private final String table;
     private final double startingBalance;
     private final boolean whole;
@@ -26,8 +27,7 @@ public final class BalanceStore implements PlayerLifecycle.PlayerData {
     /**
      * @param whole round every amount to a whole number (shards and credits)
      */
-    public BalanceStore(Database database, String tableName, double startingBalance, boolean whole) {
-        this.database = database;
+    public BalanceStore(String tableName, double startingBalance, boolean whole) {
         this.table = database.table(tableName);
         this.startingBalance = startingBalance;
         this.whole = whole;

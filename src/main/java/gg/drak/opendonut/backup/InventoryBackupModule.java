@@ -1,6 +1,6 @@
 package gg.drak.opendonut.backup;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -34,31 +34,27 @@ import org.bukkit.inventory.ItemStack;
  * {@code /donutinvs restore <player>} browses them.
  */
 public final class InventoryBackupModule implements Module, Listener {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private String table;
-
-    public InventoryBackupModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     record Snapshot(long id, UUID uuid, String world, String trigger, int level, long created) {
     }
 
     @Override
     public void enable() {
-        table = plugin.database().table("inventory_backups");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (" + plugin.database().autoIncrementKey("id") + ", "
+        table = plugin.getDatabase().table("inventory_backups");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (" + plugin.getDatabase().autoIncrementKey("id") + ", "
                 + "uuid VARCHAR(36) NOT NULL, world VARCHAR(64) NOT NULL, trigger_name VARCHAR(16) NOT NULL, "
                 + "contents LONGTEXT NOT NULL, level INT NOT NULL, created BIGINT NOT NULL)");
-        plugin.database().tryStatement("CREATE INDEX " + table + "_uuid ON " + table + " (uuid)");
+        plugin.getDatabase().tryStatement("CREATE INDEX " + table + "_uuid ON " + table + " (uuid)");
         plugin.registerListener(this);
         new RestoreCommand();
     }
 
     private boolean active(Player player, String trigger) {
-        return plugin.conf().feature("inventory-backup")
-                && plugin.conf().bool("inventory-backup.save-on-" + trigger, true)
-                && !plugin.conf().yaml().getStringList("inventory-backup.world-blacklist").contains(player.getWorld().getName());
+        return plugin.getConf().feature("inventory-backup")
+                && plugin.getConf().bool("inventory-backup.save-on-" + trigger, true)
+                && !plugin.getConf().yaml().getStringList("inventory-backup.world-blacklist").contains(player.getWorld().getName());
     }
 
     /** Takes a snapshot now. Main thread. */
@@ -72,14 +68,14 @@ public final class InventoryBackupModule implements Module, Listener {
         String world = player.getWorld().getName();
         int level = player.getLevel();
         long now = System.currentTimeMillis();
-        int keep = Math.max(1, plugin.conf().integer("inventory-backup.max-snapshots-per-player", 100));
-        plugin.database().run(() -> {
-            plugin.database().update("INSERT INTO " + table + " (uuid, world, trigger_name, contents, level, created) "
+        int keep = Math.max(1, plugin.getConf().integer("inventory-backup.max-snapshots-per-player", 100));
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("INSERT INTO " + table + " (uuid, world, trigger_name, contents, level, created) "
                     + "VALUES (?, ?, ?, ?, ?, ?)", uuid, world, trigger, encoded, level, now);
-            List<Long> ids = plugin.database().query("SELECT id FROM " + table + " WHERE uuid = ? ORDER BY created DESC",
+            List<Long> ids = plugin.getDatabase().query("SELECT id FROM " + table + " WHERE uuid = ? ORDER BY created DESC",
                     row -> row.getLong(1), uuid);
             for (int i = keep; i < ids.size(); i++) {
-                plugin.database().update("DELETE FROM " + table + " WHERE id = ?", ids.get(i));
+                plugin.getDatabase().update("DELETE FROM " + table + " WHERE id = ?", ids.get(i));
             }
         });
     }
@@ -117,14 +113,14 @@ public final class InventoryBackupModule implements Module, Listener {
     // ---- restore ------------------------------------------------------------------------
 
     private List<Snapshot> list(UUID uuid) {
-        return plugin.database().query("SELECT id, uuid, world, trigger_name, level, created FROM " + table
+        return plugin.getDatabase().query("SELECT id, uuid, world, trigger_name, level, created FROM " + table
                         + " WHERE uuid = ? ORDER BY created DESC",
                 row -> new Snapshot(row.getLong(1), UUID.fromString(row.getString(2)), row.getString(3),
                         row.getString(4), row.getInt(5), row.getLong(6)), uuid);
     }
 
     private ItemStack[] contents(long id) {
-        return plugin.database().queryOne("SELECT contents FROM " + table + " WHERE id = ?",
+        return plugin.getDatabase().queryOne("SELECT contents FROM " + table + " WHERE id = ?",
                 row -> ItemCodec.decode(row.getString(1), InventoryStore.SIZE), id).orElse(new ItemStack[InventoryStore.SIZE]);
     }
 
@@ -135,7 +131,7 @@ public final class InventoryBackupModule implements Module, Listener {
     /** {@code /donutinvs restore <player>} */
     private final class RestoreCommand extends OdCommand {
         RestoreCommand() {
-            super(InventoryBackupModule.this.plugin, "donutinvs", "inventory-backup");
+            super("donutinvs", "inventory-backup");
         }
 
         @Override
@@ -152,7 +148,7 @@ public final class InventoryBackupModule implements Module, Listener {
             if (target == null) {
                 return;
             }
-            plugin.database().supply(() -> list(target.getUniqueId()))
+            plugin.getDatabase().supply(() -> list(target.getUniqueId()))
                     .thenAccept(snapshots -> new SnapshotList(staff, target, snapshots).open());
         }
 
@@ -211,7 +207,7 @@ public final class InventoryBackupModule implements Module, Listener {
 
         @Override
         protected void onClick(Snapshot snapshot, InventoryClickEvent event) {
-            plugin.database().supply(() -> contents(snapshot.id()))
+            plugin.getDatabase().supply(() -> contents(snapshot.id()))
                     .thenAccept(items -> new Preview(getPlayer(), target, snapshot, items, this).open());
         }
     }
@@ -260,7 +256,7 @@ public final class InventoryBackupModule implements Module, Listener {
                             online.setLevel(snapshot.level());
                             msg("backup.restored", "player", target.getName());
                         } else {
-                            plugin.inventories().writePending(target.getUniqueId(), items);
+                            plugin.getInventories().writePending(target.getUniqueId(), items);
                             msg("staff.offline-applied", "player", target.getName());
                         }
                         getPlayer().closeInventory();
@@ -276,13 +272,12 @@ public final class InventoryBackupModule implements Module, Listener {
         }
 
         private void msg(String path, Object... placeholders) {
-            plugin.messages().send(getPlayer(), path, placeholders);
+            plugin.getMessages().send(getPlayer(), path, placeholders);
         }
     }
 
     /** Removes every snapshot of a player (used by {@code /wipe}). */
     public void wipe(UUID uuid) {
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
     }
-
 }

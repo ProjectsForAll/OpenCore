@@ -1,6 +1,6 @@
 package gg.drak.opendonut.punishments;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
@@ -35,13 +35,9 @@ public final class PunishmentsModule implements Module, Listener {
     private static final String ID_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private String table;
-
-    public PunishmentsModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     record Ban(String id, UUID uuid, String name, String reason, String staff, long created, long expires) {
         boolean permanent() {
@@ -51,12 +47,12 @@ public final class PunishmentsModule implements Module, Listener {
 
     @Override
     public void enable() {
-        table = plugin.database().table("bans");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (ban_id VARCHAR(32) NOT NULL PRIMARY KEY, "
+        table = plugin.getDatabase().table("bans");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (ban_id VARCHAR(32) NOT NULL PRIMARY KEY, "
                 + "uuid VARCHAR(36) NOT NULL, name VARCHAR(16), reason TEXT NOT NULL, staff VARCHAR(16) NOT NULL, "
                 + "created BIGINT NOT NULL, expires BIGINT NOT NULL, active INT NOT NULL DEFAULT 1, "
                 + "unbanned_by VARCHAR(16), unbanned_at BIGINT)");
-        plugin.database().tryStatement("CREATE INDEX " + table + "_uuid ON " + table + " (uuid)");
+        plugin.getDatabase().tryStatement("CREATE INDEX " + table + "_uuid ON " + table + " (uuid)");
         plugin.registerListener(this);
         new OffendCommand();
         new UnbanCommand();
@@ -65,14 +61,14 @@ public final class PunishmentsModule implements Module, Listener {
     /** The active ban for a player, if any. Database thread. */
     Optional<Ban> activeBan(UUID uuid) {
         long now = System.currentTimeMillis();
-        return plugin.database().queryOne("SELECT ban_id, uuid, name, reason, staff, created, expires FROM " + table
+        return plugin.getDatabase().queryOne("SELECT ban_id, uuid, name, reason, staff, created, expires FROM " + table
                         + " WHERE uuid = ? AND active = 1 AND (expires <= 0 OR expires > ?) ORDER BY created DESC",
                 row -> new Ban(row.getString(1), UUID.fromString(row.getString(2)), row.getString(3), row.getString(4),
                         row.getString(5), row.getLong(6), row.getLong(7)), uuid, now);
     }
 
     private Component screen(Ban ban) {
-        List<String> lines = plugin.conf().yaml().getStringList(ban.permanent()
+        List<String> lines = plugin.getConf().yaml().getStringList(ban.permanent()
                 ? "punishments.banned-message-permanent" : "punishments.banned-message");
         String timeLeft = ban.permanent() ? "∞" : Durations.format(ban.expires() - System.currentTimeMillis());
         Component out = Component.empty();
@@ -81,21 +77,21 @@ public final class PunishmentsModule implements Module, Listener {
                 out = out.append(Component.newline());
             }
             out = out.append(Text.splice(Messages.apply(lines.get(i), "banid", ban.id(), "timeleft", timeLeft,
-                    "appeal", plugin.conf().string("punishments.appeal-url", "")), "%reason%", Component.text(ban.reason())));
+                    "appeal", plugin.getConf().string("punishments.appeal-url", "")), "%reason%", Component.text(ban.reason())));
         }
         return out;
     }
 
     @EventHandler(priority = EventPriority.LOW)
     public void onLogin(AsyncPlayerPreLoginEvent event) {
-        if (!plugin.conf().feature("punishments") || event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
+        if (!plugin.getConf().feature("punishments") || event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
             return;
         }
         try {
-            plugin.database().supply(() -> activeBan(event.getUniqueId())).join()
+            plugin.getDatabase().supply(() -> activeBan(event.getUniqueId())).join()
                     .ifPresent(ban -> event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, screen(ban)));
         } catch (RuntimeException exception) {
-            plugin.getLogger().warning("Could not check bans for " + event.getName() + ": " + exception.getMessage());
+            plugin.logWarning("Could not check bans for " + event.getName() + ": " + exception.getMessage());
         }
     }
 
@@ -104,29 +100,29 @@ public final class PunishmentsModule implements Module, Listener {
         for (int i = 0; i < 8; i++) {
             id.append(ID_CHARS.charAt(RANDOM.nextInt(ID_CHARS.length())));
         }
-        return plugin.conf().string("punishments.ban-id-format", "DS-{id}").replace("{id}", id);
+        return plugin.getConf().string("punishments.ban-id-format", "DS-{id}").replace("{id}", id);
     }
 
     private void webhook(String title, String description) {
-        if (!plugin.conf().bool("punishments.webhook.enabled", false)) {
+        if (!plugin.getConf().bool("punishments.webhook.enabled", false)) {
             return;
         }
-        String url = plugin.conf().string("punishments.webhook.url", "");
+        String url = plugin.getConf().string("punishments.webhook.url", "");
         if (url.isBlank()) {
             return;
         }
         int color;
         try {
-            color = Integer.parseInt(plugin.conf().string("punishments.webhook.color", "#2399FF").replace("#", ""), 16);
+            color = Integer.parseInt(plugin.getConf().string("punishments.webhook.color", "#2399FF").replace("#", ""), 16);
         } catch (NumberFormatException exception) {
             color = 0x2399FF;
         }
         String json = "{\"embeds\":[{\"title\":" + quote(title) + ",\"description\":" + quote(description)
-                + ",\"color\":" + color + ",\"footer\":{\"text\":" + quote(plugin.conf().string("punishments.webhook.footer", "")) + "}}]}";
+                + ",\"color\":" + color + ",\"footer\":{\"text\":" + quote(plugin.getConf().string("punishments.webhook.footer", "")) + "}}]}";
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(json)).build();
         http.sendAsync(request, HttpResponse.BodyHandlers.discarding()).exceptionally(error -> {
-            plugin.getLogger().warning("Punishment webhook failed: " + error.getMessage());
+            plugin.logWarning("Punishment webhook failed: " + error.getMessage());
             return null;
         });
     }
@@ -155,7 +151,7 @@ public final class PunishmentsModule implements Module, Listener {
     /** {@code /offend <player> <reason...> (time)} — time like {@code 7d} or {@code perm}. */
     private final class OffendCommand extends OdCommand {
         OffendCommand() {
-            super(PunishmentsModule.this.plugin, "offend", "punishments");
+            super("offend", "punishments");
         }
 
         @Override
@@ -180,7 +176,7 @@ public final class PunishmentsModule implements Module, Listener {
                 duration = Durations.tryParseMillis(last);
                 reason = ctx.concat(1, argCount(ctx) - 2);
             } else {
-                duration = Math.max(0, plugin.conf().integer("punishments.default-ban-days", 14)) * 86_400_000L;
+                duration = Math.max(0, plugin.getConf().integer("punishments.default-ban-days", 14)) * 86_400_000L;
                 reason = joinFrom(ctx, 1);
             }
             if (reason.isBlank()) {
@@ -191,7 +187,7 @@ public final class PunishmentsModule implements Module, Listener {
             long now = System.currentTimeMillis();
             Ban ban = new Ban(newId(), target.getUniqueId(), target.getName(), reason, sender.getName(), now,
                     duration <= 0 ? 0 : now + duration);
-            plugin.database().run(() -> plugin.database().update("INSERT INTO " + table
+            plugin.getDatabase().run(() -> plugin.getDatabase().update("INSERT INTO " + table
                             + " (ban_id, uuid, name, reason, staff, created, expires, active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
                     ban.id(), ban.uuid(), ban.name(), ban.reason(), ban.staff(), ban.created(), ban.expires()));
             Player online = target.getPlayer();
@@ -216,7 +212,7 @@ public final class PunishmentsModule implements Module, Listener {
     /** {@code /unban <player|ban-id>} */
     private final class UnbanCommand extends OdCommand {
         UnbanCommand() {
-            super(PunishmentsModule.this.plugin, "unban", "punishments");
+            super("unban", "punishments");
         }
 
         @Override
@@ -229,10 +225,10 @@ public final class PunishmentsModule implements Module, Listener {
             CommandSender sender = ctx.getCommandSender();
             UUID uuid = gg.drak.opendonut.util.Players.known(query).map(OfflinePlayer::getUniqueId).orElse(null);
             long now = System.currentTimeMillis();
-            plugin.database().supply(() -> uuid != null
-                    ? plugin.database().update("UPDATE " + table + " SET active = 0, unbanned_by = ?, unbanned_at = ? "
+            plugin.getDatabase().supply(() -> uuid != null
+                    ? plugin.getDatabase().update("UPDATE " + table + " SET active = 0, unbanned_by = ?, unbanned_at = ? "
                     + "WHERE uuid = ? AND active = 1", sender.getName(), now, uuid)
-                    : plugin.database().update("UPDATE " + table + " SET active = 0, unbanned_by = ?, unbanned_at = ? "
+                    : plugin.getDatabase().update("UPDATE " + table + " SET active = 0, unbanned_by = ?, unbanned_at = ? "
                     + "WHERE ban_id = ? AND active = 1", sender.getName(), now, query)).thenAccept(count -> TaskManager.runTask(() -> {
                 if (count == 0) {
                     msg(sender, "punishments.not-banned", "target", query);

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.reports;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -30,14 +30,10 @@ import org.bukkit.inventory.ItemStack;
 public final class ReportsModule implements Module {
     private static final String STAFF = "donutsmpcore.seereports";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
     private final List<Report> open = new java.util.concurrent.CopyOnWriteArrayList<>();
     private String table;
-
-    public ReportsModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     record Report(long id, UUID reporter, String reporterName, UUID target, String targetName, String reason,
                   StoredLocation location, long created) {
@@ -45,12 +41,12 @@ public final class ReportsModule implements Module {
 
     @Override
     public void enable() {
-        table = plugin.database().table("reports");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (" + plugin.database().autoIncrementKey("id") + ", "
+        table = plugin.getDatabase().table("reports");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (" + plugin.getDatabase().autoIncrementKey("id") + ", "
                 + "reporter VARCHAR(36) NOT NULL, reporter_name VARCHAR(16), target VARCHAR(36) NOT NULL, "
                 + "target_name VARCHAR(16), reason TEXT NOT NULL, location VARCHAR(255), created BIGINT NOT NULL, "
                 + "closed_by VARCHAR(16), closed_at BIGINT)");
-        plugin.database().query("SELECT id, reporter, reporter_name, target, target_name, reason, location, created FROM "
+        plugin.getDatabase().query("SELECT id, reporter, reporter_name, target, target_name, reason, location, created FROM "
                 + table + " WHERE closed_at IS NULL ORDER BY created", row -> open.add(new Report(row.getLong(1),
                 UUID.fromString(row.getString(2)), row.getString(3), UUID.fromString(row.getString(4)), row.getString(5),
                 row.getString(6), StoredLocation.parse(row.getString(7)), row.getLong(8))));
@@ -61,14 +57,14 @@ public final class ReportsModule implements Module {
     private void closeReport(Report report, String staff) {
         open.remove(report);
         long now = System.currentTimeMillis();
-        plugin.database().run(() -> plugin.database().update(
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 "UPDATE " + table + " SET closed_by = ?, closed_at = ? WHERE id = ?", staff, now, report.id()));
     }
 
     /** {@code /reports <player> <reason>} */
     private final class ReportCommand extends OdCommand {
         ReportCommand() {
-            super(ReportsModule.this.plugin, "reports", "reports");
+            super("reports", "reports");
         }
 
         @Override
@@ -98,14 +94,14 @@ public final class ReportsModule implements Module {
             Player onlineTarget = target.getPlayer();
             StoredLocation location = onlineTarget == null ? null : StoredLocation.of(onlineTarget.getLocation());
             long now = System.currentTimeMillis();
-            cooldowns.put(reporter.getUniqueId(), now + plugin.conf().integer("reports.cooldown-seconds", 60) * 1000L);
-            plugin.database().supply(() -> plugin.database().insert("INSERT INTO " + table
+            cooldowns.put(reporter.getUniqueId(), now + plugin.getConf().integer("reports.cooldown-seconds", 60) * 1000L);
+            plugin.getDatabase().supply(() -> plugin.getDatabase().insert("INSERT INTO " + table
                             + " (reporter, reporter_name, target, target_name, reason, location, created) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     reporter.getUniqueId(), reporter.getName(), target.getUniqueId(), target.getName(), reason,
                     location == null ? null : location.serialize(), now)).thenAccept(id -> {
                 open.add(new Report(id, reporter.getUniqueId(), reporter.getName(), target.getUniqueId(), target.getName(),
                         reason, location, now));
-                Component alert = Text.splice(plugin.messages().raw("reports.alert", "reporter", reporter.getName(),
+                Component alert = Text.splice(plugin.getMessages().raw("reports.alert", "reporter", reporter.getName(),
                         "player", target.getName()), "%reason%", Component.text(reason))
                         .clickEvent(ClickEvent.runCommand("/seereports"));
                 for (Player staff : Bukkit.getOnlinePlayers()) {
@@ -126,7 +122,7 @@ public final class ReportsModule implements Module {
     /** {@code /seereports} */
     private final class SeeReportsCommand extends OdCommand {
         SeeReportsCommand() {
-            super(ReportsModule.this.plugin, "seereports", "reports");
+            super("seereports", "reports");
         }
 
         @Override
@@ -182,14 +178,14 @@ public final class ReportsModule implements Module {
                 staff.performCommand("invsee " + report.targetName());
             } else if (event.isRightClick()) {
                 closeReport(report, staff.getName());
-                plugin.messages().send(staff, "reports.closed", "player", report.targetName());
+                plugin.getMessages().send(staff, "reports.closed", "player", report.targetName());
                 refresh();
             } else {
                 Player target = Bukkit.getPlayer(report.target());
                 Location destination = target != null ? target.getLocation()
                         : report.location() == null ? null : report.location().toLocation();
                 if (destination == null) {
-                    plugin.messages().send(staff, "staff.offline-location-unavailable");
+                    plugin.getMessages().send(staff, "staff.offline-location-unavailable");
                     return;
                 }
                 staff.closeInventory();

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.stats;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.placeholders.PlayerValues;
@@ -32,34 +32,30 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
             "blocks_placed", "afk_ms", "money", "shards");
     private static final Set<String> COUNTERS = Set.of("blocks_broken", "blocks_placed", "afk_ms");
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Map<String, Long>> counters = new ConcurrentHashMap<>();
     private String table;
 
-    public StatsModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        table = plugin.database().table("player_stats");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
+        table = plugin.getDatabase().table("player_stats");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                 + "name VARCHAR(16), kills BIGINT NOT NULL DEFAULT 0, deaths BIGINT NOT NULL DEFAULT 0, "
                 + "mob_kills BIGINT NOT NULL DEFAULT 0, playtime BIGINT NOT NULL DEFAULT 0, "
                 + "blocks_broken BIGINT NOT NULL DEFAULT 0, blocks_placed BIGINT NOT NULL DEFAULT 0, "
                 + "afk_ms BIGINT NOT NULL DEFAULT 0, money DOUBLE NOT NULL DEFAULT 0, shards DOUBLE NOT NULL DEFAULT 0, "
                 + "last_seen BIGINT NOT NULL DEFAULT 0)");
         for (String column : COLUMNS) {
-            plugin.database().tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
+            plugin.getDatabase().tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
         }
-        plugin.lifecycle().register(this);
+        plugin.getLifecycle().register(this);
         plugin.registerListener(this);
-        if (plugin.afk() != null) {
-            plugin.afk().onAfkEnded((uuid, millis) -> add(uuid, "afk_ms", millis));
+        if (plugin.getAfk() != null) {
+            plugin.getAfk().onAfkEnded((uuid, millis) -> add(uuid, "afk_ms", millis));
         }
-        long interval = Math.max(30, plugin.conf().integer("stats.save-interval-seconds", 300)) * 20L;
+        long interval = Math.max(30, plugin.getConf().integer("stats.save-interval-seconds", 300)) * 20L;
         TaskManager.runTaskTimer(this::snapshotOnline, interval, interval);
-        new StatsCommand(plugin, this);
+        new StatsCommand();
     }
 
     @Override
@@ -70,7 +66,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     @Override
     public void load(UUID uuid, String name) {
         Map<String, Long> values = new ConcurrentHashMap<>();
-        plugin.database().queryOne("SELECT blocks_broken, blocks_placed, afk_ms FROM " + table + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().queryOne("SELECT blocks_broken, blocks_placed, afk_ms FROM " + table + " WHERE uuid = ?", row -> {
             values.put("blocks_broken", row.getLong(1));
             values.put("blocks_placed", row.getLong(2));
             values.put("afk_ms", row.getLong(3));
@@ -104,7 +100,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         if (!COUNTERS.contains(counter)) {
             return 0L;
         }
-        return plugin.database().supply(() -> plugin.database().queryOne(
+        return plugin.getDatabase().supply(() -> plugin.getDatabase().queryOne(
                 "SELECT " + counter + " FROM " + table + " WHERE uuid = ?", row -> row.getLong(1), uuid).orElse(0L)).join();
     }
 
@@ -142,11 +138,11 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
                 values.getOrDefault("blocks_broken", 0L),
                 values.getOrDefault("blocks_placed", 0L),
                 values.getOrDefault("afk_ms", 0L),
-                plugin.economy().available() ? plugin.economy().balance(player) : 0D,
-                (double) plugin.shards().balance(uuid),
+                plugin.getEconomy().available() ? plugin.getEconomy().balance(player) : 0D,
+                (double) plugin.getShards().balance(uuid),
                 System.currentTimeMillis()
         };
-        plugin.database().run(() -> plugin.database().update(plugin.database().upsert(table, new String[]{"uuid"},
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(plugin.getDatabase().upsert(table, new String[]{"uuid"},
                 new String[]{"name", "kills", "deaths", "mob_kills", "playtime", "blocks_broken", "blocks_placed",
                         "afk_ms", "money", "shards", "last_seen"}), params));
     }
@@ -159,7 +155,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         if (!COLUMNS.contains(column)) {
             return List.of();
         }
-        return plugin.database().query("SELECT uuid, name, " + column + " FROM " + table
+        return plugin.getDatabase().query("SELECT uuid, name, " + column + " FROM " + table
                         + " WHERE " + column + " > 0 ORDER BY " + column + " DESC LIMIT ?",
                 row -> new Ranked(UUID.fromString(row.getString(1)), row.getString(2), row.getDouble(3)), limit);
     }
@@ -170,6 +166,6 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         if (values != null) {
             values.clear();
         }
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
     }
 }

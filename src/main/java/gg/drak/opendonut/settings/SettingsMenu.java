@@ -1,6 +1,6 @@
 package gg.drak.opendonut.settings;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import org.bukkit.Bukkit;
@@ -14,14 +14,13 @@ import org.bukkit.entity.Player;
  * ({@code usage: command} with {@code execute-command}).
  */
 final class SettingsMenu extends Menu {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final YamlConfiguration layout;
 
-    SettingsMenu(DonutSMPCore plugin, Player player) {
-        super(player, plugin.files().get("guis/settings.yml").getString("title", "ѕᴇᴛᴛɪɴɢѕ"),
-                plugin.files().get("guis/settings.yml").getInt("rows", 4));
-        this.plugin = plugin;
-        this.layout = plugin.files().get("guis/settings.yml");
+    SettingsMenu(Player player) {
+        super(player, OpenDonut.getInstance().getFiles().get("guis/settings.yml").getString("title", "ѕᴇᴛᴛɪɴɢѕ"),
+                OpenDonut.getInstance().getFiles().get("guis/settings.yml").getInt("rows", 4));
+        this.layout = plugin.getFiles().get("guis/settings.yml");
     }
 
     @Override
@@ -53,9 +52,9 @@ final class SettingsMenu extends Menu {
             if (setting == null) {
                 continue;
             }
-            boolean on = plugin.playerSettings().is(getPlayer(), setting);
+            boolean on = plugin.getPlayerSettings().is(getPlayer(), setting);
             set(slot, Items.from(entry, "status", on ? enabled : disabled).build(), Click.of(() -> {
-                plugin.playerSettings().toggle(getPlayer(), setting);
+                plugin.getPlayerSettings().toggle(getPlayer(), setting);
                 refresh();
             }));
         }

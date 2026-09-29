@@ -1,6 +1,6 @@
 package gg.drak.opendonut.gameplay;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.settings.Setting;
 import java.util.concurrent.ThreadLocalRandom;
@@ -27,16 +27,12 @@ import org.bukkit.plugin.java.JavaPlugin;
  * bats dropping phantom membranes.
  */
 public final class GameplayModule implements Module, Listener {
-    private final DonutSMPCore plugin;
-
-    public GameplayModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
 
     @Override
     public void enable() {
         plugin.registerListener(this);
-        plugin.playerSettings().onChange((player, setting) -> {
+        plugin.getPlayerSettings().onChange((player, setting) -> {
             if (setting == Setting.PLAYER_VISIBILITY) {
                 applyVisibility(player);
             }
@@ -46,7 +42,7 @@ public final class GameplayModule implements Module, Listener {
     // ---- player visibility -------------------------------------------------------------
 
     private void applyVisibility(Player viewer) {
-        boolean show = plugin.playerSettings().is(viewer, Setting.PLAYER_VISIBILITY);
+        boolean show = plugin.getPlayerSettings().is(viewer, Setting.PLAYER_VISIBILITY);
         for (Player other : Bukkit.getOnlinePlayers()) {
             if (other.equals(viewer)) {
                 continue;
@@ -64,7 +60,7 @@ public final class GameplayModule implements Module, Listener {
         Player joined = event.getPlayer();
         applyVisibility(joined);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (!viewer.equals(joined) && !plugin.playerSettings().is(viewer, Setting.PLAYER_VISIBILITY)) {
+            if (!viewer.equals(joined) && !plugin.getPlayerSettings().is(viewer, Setting.PLAYER_VISIBILITY)) {
                 viewer.hidePlayer((JavaPlugin) plugin, joined);
             }
         }
@@ -79,11 +75,11 @@ public final class GameplayModule implements Module, Listener {
             return;
         }
         Location location = event.getLocation();
-        double radius = plugin.conf().decimal("mob-spawn-filter.radius", 64);
+        double radius = plugin.getConf().decimal("mob-spawn-filter.radius", 64);
         double radiusSquared = radius * radius;
         for (Player player : location.getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(location) <= radiusSquared
-                    && plugin.playerSettings().is(player, Setting.DISABLE_MOB_SPAWNS)) {
+                    && plugin.getPlayerSettings().is(player, Setting.DISABLE_MOB_SPAWNS)) {
                 event.setCancelled(true);
                 return;
             }
@@ -95,7 +91,7 @@ public final class GameplayModule implements Module, Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if (!plugin.conf().feature("respawn-kit") || !plugin.playerSettings().is(player, Setting.CHAINMAIL_ON_RESPAWN)) {
+        if (!plugin.getConf().feature("respawn-kit") || !plugin.getPlayerSettings().is(player, Setting.CHAINMAIL_ON_RESPAWN)) {
             return;
         }
         PlayerInventory inventory = player.getInventory();
@@ -122,7 +118,7 @@ public final class GameplayModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onBatDeath(EntityDeathEvent event) {
         if (event.getEntityType() != EntityType.BAT
-                || !plugin.conf().bool("features.bat-phantom-membrane-drops", false)
+                || !plugin.getConf().bool("features.bat-phantom-membrane-drops", false)
                 || event.getEntity().getKiller() == null) {
             return;
         }

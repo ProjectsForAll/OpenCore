@@ -1,11 +1,14 @@
 package gg.drak.opendonut.settings;
 
 import java.util.Locale;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /**
  * A per-player on/off preference from {@code /settings}. The id is the key used in
  * {@code guis/settings.yml} and in the database.
  */
+@RequiredArgsConstructor
 public enum Setting {
     PUBLIC_CHAT(true),
     PRIVATE_MESSAGES(true),
@@ -24,15 +27,8 @@ public enum Setting {
     TEAM_CHAT(true),
     SOUND_NOTIFICATIONS(true);
 
+    @Getter
     private final boolean defaultValue;
-
-    Setting(boolean defaultValue) {
-        this.defaultValue = defaultValue;
-    }
-
-    public boolean defaultValue() {
-        return defaultValue;
-    }
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);

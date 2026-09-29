@@ -1,6 +1,6 @@
 package gg.drak.opendonut.stats;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -19,11 +19,10 @@ import org.bukkit.entity.Player;
 /** {@code /stats (player)} — a player's statistics, laid out by {@code guis/statsgui.yml}. */
 final class StatsCommand extends OdCommand {
     private static final String OTHERS = "donutsmpcore.stats.others";
-    private final StatsModule stats;
+    private final StatsModule stats = OpenDonut.getInstance().getStats();
 
-    StatsCommand(DonutSMPCore plugin, StatsModule stats) {
-        super(plugin, "stats", "stats");
-        this.stats = stats;
+    StatsCommand() {
+        super("stats", "stats");
     }
 
     @Override
@@ -43,12 +42,12 @@ final class StatsCommand extends OdCommand {
             }
         }
         OfflinePlayer subject = target;
-        plugin.database().supply(() -> values(subject)).thenAccept(values -> new StatsMenu(viewer, subject, values).open());
+        plugin.getDatabase().supply(() -> values(subject)).thenAccept(values -> new StatsMenu(viewer, subject, values).open());
     }
 
     /** Every value the menu can show, keyed by the item keys used in {@code statsgui.yml}. Off-thread. */
     private Map<String, String> values(OfflinePlayer player) {
-        PlayerValues values = plugin.values();
+        PlayerValues values = plugin.getValues();
         long playtime = PlayerValues.stat(player, Statistic.PLAY_ONE_MINUTE) * 50L;
         long afk = stats.afkMillis(player);
         return Map.of(
@@ -75,12 +74,12 @@ final class StatsCommand extends OdCommand {
         private final YamlConfiguration layout;
 
         StatsMenu(Player viewer, OfflinePlayer subject, Map<String, String> values) {
-            super(viewer, plugin.files().get("guis/statsgui.yml").getString("title", "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ")
+            super(viewer, plugin.getFiles().get("guis/statsgui.yml").getString("title", "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ")
                     .replace("%player%", subject.getName() == null ? "?" : subject.getName()),
-                    plugin.files().get("guis/statsgui.yml").getInt("size", 36) / 9);
+                    plugin.getFiles().get("guis/statsgui.yml").getInt("size", 36) / 9);
             this.subject = subject;
             this.values = values;
-            this.layout = plugin.files().get("guis/statsgui.yml");
+            this.layout = plugin.getFiles().get("guis/statsgui.yml");
         }
 
         @Override

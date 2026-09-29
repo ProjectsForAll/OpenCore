@@ -1,6 +1,6 @@
 package gg.drak.opendonut.gameplay;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.integration.Integrations;
 import java.util.List;
@@ -30,13 +30,9 @@ import org.bukkit.util.Vector;
 public final class DoubleJumpModule implements Module, Listener {
     private static final int MAX_LOOKUP = 10;
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Integer> used = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastJump = new ConcurrentHashMap<>();
-
-    public DoubleJumpModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     /** Registers the WorldGuard flag; call from the plugin's load phase. */
     public static void registerFlag() {
@@ -55,14 +51,14 @@ public final class DoubleJumpModule implements Module, Listener {
     }
 
     private boolean eligible(Player player) {
-        if (!plugin.conf().feature("double-jump") || StaffFlight.has(player.getUniqueId())) {
+        if (!plugin.getConf().feature("double-jump") || StaffFlight.has(player.getUniqueId())) {
             return false;
         }
         GameMode mode = player.getGameMode();
         if (mode != GameMode.SURVIVAL && mode != GameMode.ADVENTURE || maxJumps(player) <= 0) {
             return false;
         }
-        if (plugin.conf().bool("double-jump.require-worldguard-region", true)) {
+        if (plugin.getConf().bool("double-jump.require-worldguard-region", true)) {
             if (!Integrations.worldGuard()) {
                 return false;
             }
@@ -72,7 +68,7 @@ public final class DoubleJumpModule implements Module, Listener {
                 return false;
             }
         }
-        List<String> worlds = plugin.conf().yaml().getStringList("double-jump.worlds");
+        List<String> worlds = plugin.getConf().yaml().getStringList("double-jump.worlds");
         return worlds.isEmpty() || worlds.contains(player.getWorld().getName());
     }
 
@@ -114,7 +110,7 @@ public final class DoubleJumpModule implements Module, Listener {
         event.setCancelled(true);
         player.setFlying(false);
         long now = System.currentTimeMillis();
-        long cooldown = plugin.conf().integer("double-jump.cooldown-ms", 1500);
+        long cooldown = plugin.getConf().integer("double-jump.cooldown-ms", 1500);
         if (now - lastJump.getOrDefault(player.getUniqueId(), 0L) < Math.min(cooldown, 250)) {
             return;
         }
@@ -126,11 +122,11 @@ public final class DoubleJumpModule implements Module, Listener {
         if (forward.lengthSquared() > 0) {
             forward.normalize();
         }
-        Vector velocity = forward.multiply(plugin.conf().decimal("double-jump.forward", 1.9))
-                .setY(plugin.conf().decimal("double-jump.up", 0.7));
+        Vector velocity = forward.multiply(plugin.getConf().decimal("double-jump.forward", 1.9))
+                .setY(plugin.getConf().decimal("double-jump.up", 0.7));
         player.setVelocity(velocity);
         player.setFallDistance(0F);
-        Sound sound = sound(plugin.conf().string("double-jump.sound", "ENTITY_FIREWORK_ROCKET_LAUNCH"));
+        Sound sound = sound(plugin.getConf().string("double-jump.sound", "ENTITY_FIREWORK_ROCKET_LAUNCH"));
         if (sound != null) {
             player.playSound(player.getLocation(), sound, 0.7F, 1.35F);
         }

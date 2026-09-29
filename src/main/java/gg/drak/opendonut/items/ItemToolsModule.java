@@ -1,6 +1,5 @@
 package gg.drak.opendonut.items;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.util.Text;
@@ -21,11 +20,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 /** {@code /repair}, {@code /rename} and {@code /enchant}. */
 public final class ItemToolsModule implements Module {
-    private final DonutSMPCore plugin;
-
-    public ItemToolsModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
@@ -50,7 +44,7 @@ public final class ItemToolsModule implements Module {
     /** {@code /repair (hand|all) (player)} */
     private final class RepairCommand extends OdCommand {
         RepairCommand() {
-            super(ItemToolsModule.this.plugin, "repair");
+            super("repair");
         }
 
         @Override
@@ -103,7 +97,7 @@ public final class ItemToolsModule implements Module {
     /** {@code /rename <name>} or {@code /rename clear}. */
     private final class RenameCommand extends OdCommand {
         RenameCommand() {
-            super(ItemToolsModule.this.plugin, "rename");
+            super("rename");
         }
 
         @Override
@@ -148,7 +142,7 @@ public final class ItemToolsModule implements Module {
      */
     private final class EnchantCommand extends OdCommand {
         EnchantCommand() {
-            super(ItemToolsModule.this.plugin, "enchant");
+            super("enchant");
         }
 
         @Override

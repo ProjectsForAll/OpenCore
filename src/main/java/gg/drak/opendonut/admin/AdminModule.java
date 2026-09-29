@@ -1,6 +1,6 @@
 package gg.drak.opendonut.admin;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -20,11 +20,7 @@ import org.bukkit.inventory.ItemStack;
  * saves it. Features read their switch each time they run, so changes apply at once.
  */
 public final class AdminModule implements Module {
-    private final DonutSMPCore plugin;
-
-    public AdminModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
 
     @Override
     public void enable() {
@@ -35,7 +31,7 @@ public final class AdminModule implements Module {
     /** {@code /opendonut} (aliases {@code /donutsmpcore}, {@code /dsc}) */
     private final class CoreCommand extends OdCommand {
         CoreCommand() {
-            super(AdminModule.this.plugin, "donutsmpcore");
+            super("donutsmpcore");
         }
 
         @Override
@@ -46,7 +42,7 @@ public final class AdminModule implements Module {
                     msg(ctx, "general.reload-success");
                 }
                 case "version" -> msg(ctx, "admin.version", "version", plugin.getPluginMeta().getVersion(),
-                        "database", plugin.database().isMySql() ? "MySQL" : "SQLite");
+                        "database", plugin.getDatabase().isMysql() ? "MySQL" : "SQLite");
                 default -> msg(ctx, "admin.usage");
             }
         }
@@ -63,7 +59,7 @@ public final class AdminModule implements Module {
     private List<Toggle> toggles() {
         List<Toggle> out = new ArrayList<>();
         for (String root : List.of("features", "commands")) {
-            ConfigurationSection section = plugin.conf().yaml().getConfigurationSection(root);
+            ConfigurationSection section = plugin.getConf().yaml().getConfigurationSection(root);
             if (section == null) {
                 continue;
             }
@@ -79,7 +75,7 @@ public final class AdminModule implements Module {
     /** {@code /serversettings} */
     private final class ServerSettingsCommand extends OdCommand {
         ServerSettingsCommand() {
-            super(AdminModule.this.plugin, "serversettings");
+            super("serversettings");
         }
 
         @Override
@@ -115,7 +111,7 @@ public final class AdminModule implements Module {
 
         @Override
         protected ItemStack render(Toggle toggle) {
-            boolean on = plugin.conf().yaml().getBoolean(toggle.path());
+            boolean on = plugin.getConf().yaml().getBoolean(toggle.path());
             return Items.of(on ? Material.LIME_DYE : Material.GRAY_DYE)
                     .name((on ? "#00FC88" : "#FF5555") + toggle.label())
                     .lore("#AAAAAA" + toggle.path(), on ? "#00FC88Enabled" : "#FF5555Disabled", "", "#FFFFFFClick to toggle")
@@ -124,10 +120,10 @@ public final class AdminModule implements Module {
 
         @Override
         protected void onClick(Toggle toggle, InventoryClickEvent event) {
-            boolean next = !plugin.conf().yaml().getBoolean(toggle.path());
-            plugin.conf().yaml().set(toggle.path(), next);
-            plugin.conf().save();
-            plugin.messages().send(getPlayer(), "admin.toggled", "setting", toggle.path(), "state", next ? "on" : "off");
+            boolean next = !plugin.getConf().yaml().getBoolean(toggle.path());
+            plugin.getConf().yaml().set(toggle.path(), next);
+            plugin.getConf().save();
+            plugin.getMessages().send(getPlayer(), "admin.toggled", "setting", toggle.path(), "state", next ? "on" : "off");
             refresh();
         }
     }

@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
-import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * Player-facing text from {@code messages.yml}.
@@ -18,8 +17,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class Messages {
     private final YamlFile file;
 
-    public Messages(JavaPlugin plugin) {
-        this.file = new YamlFile(plugin, "messages.yml", true);
+    public Messages() {
+        this.file = new YamlFile("messages.yml", true);
     }
 
     public void reload() {
@@ -28,18 +27,18 @@ public final class Messages {
 
     /** The raw text at {@code path} with placeholders applied, or an empty string. */
     public String raw(String path, Object... placeholders) {
-        return apply(file.yaml().getString(path, ""), placeholders);
+        return apply(file.getYaml().getString(path, ""), placeholders);
     }
 
     /** The lines at {@code path} (a single string counts as one line). */
     public List<String> lines(String path, Object... placeholders) {
         List<String> out = new ArrayList<>();
-        if (file.yaml().isList(path)) {
-            for (String line : file.yaml().getStringList(path)) {
+        if (file.getYaml().isList(path)) {
+            for (String line : file.getYaml().getStringList(path)) {
                 out.add(apply(line, placeholders));
             }
         } else {
-            String single = file.yaml().getString(path);
+            String single = file.getYaml().getString(path);
             if (single != null) {
                 out.add(apply(single, placeholders));
             }
@@ -70,7 +69,7 @@ public final class Messages {
     }
 
     public boolean has(String path) {
-        return file.yaml().contains(path);
+        return file.getYaml().contains(path);
     }
 
     public static String apply(String text, Object... placeholders) {

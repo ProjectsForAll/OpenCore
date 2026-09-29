@@ -4,7 +4,7 @@
 
 ```text
 gg.drak.opendonut
-├─ DonutSMPCore          BOU BetterPlugin; creates the core services, then enables every Module in order
+├─ OpenDonut             BOU BetterPlugin; creates the core services, then enables every Module in order
 ├─ config/               YamlFile (bundled defaults), CoreConfig (config.yml), Messages, ConfigFiles
 ├─ core/                 Module, PlayerLifecycle (per-player load/unload)
 ├─ database/             Database: BOU DBOperator pool, single ordered write thread, SQL dialect helpers
@@ -21,6 +21,19 @@ feature's switch is read when its commands and listeners run, which is what lets
 
 Commands extend `OdCommand` and must be declared in `plugin.yml`; BOU binds each by name
 in the constructor, so each is constructed once per enable.
+
+Nothing receives the plugin or another service through its constructor. Every class
+resolves what it needs from `OpenDonut.getInstance()` and its Lombok getters
+(`getConf()`, `getMessages()`, `getDatabase()`, `getEconomy()`, ...), usually in a field
+initializer. Constructors take only real data (the player a menu is for, a command's
+name). Because modules are built in order in `onBaseEnabled`, a module's field
+initializer may only use services created before it; anything a module builds itself
+(commands, menus, listeners) is created in `enable()`, after every module exists.
+
+Accessors, setters and plain field-assigning constructors are Lombok (`@Getter`,
+`@Setter`, `@RequiredArgsConstructor`/`@AllArgsConstructor`); static-only holders are
+`@UtilityClass`. Console output goes through BOU's `logInfo`/`logWarning`/`logSevere`
+on the plugin, never `getLogger()`.
 
 Per-player data implements `PlayerLifecycle.PlayerData`: `load` runs on the database thread
 during async pre-login (blocking database calls are fine there), `joined` runs on the main

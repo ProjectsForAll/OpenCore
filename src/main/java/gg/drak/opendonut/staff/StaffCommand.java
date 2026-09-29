@@ -1,6 +1,6 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.util.Players;
 import host.plas.bou.commands.CommandContext;
@@ -14,11 +14,10 @@ import org.bukkit.entity.Player;
  * on another player who may be offline.
  */
 abstract class StaffCommand extends OdCommand {
-    protected final StaffModule staff;
+    protected final StaffModule staff = OpenDonut.getInstance().getStaff();
 
-    protected StaffCommand(DonutSMPCore plugin, StaffModule staff, String name) {
-        super(plugin, name);
-        this.staff = staff;
+    protected StaffCommand(String name) {
+        super(name);
     }
 
     /** Who the command targets. {@code online} is null when the player is offline. */

@@ -1,6 +1,7 @@
 package gg.drak.opendonut.gui;
 
 import java.util.List;
+import lombok.Getter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -10,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
  * page to move to.
  */
 public abstract class PagedMenu<T> extends Menu {
+    @Getter
     private int page;
 
     protected PagedMenu(Player player, String title, int rows) {
@@ -36,10 +38,6 @@ public abstract class PagedMenu<T> extends Menu {
 
     protected int nextSlot() {
         return size() - 1;
-    }
-
-    public int page() {
-        return page;
     }
 
     @Override

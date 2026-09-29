@@ -1,8 +1,7 @@
 package gg.drak.opendonut.rtp;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
-import gg.drak.opendonut.selection.SelectionWand;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Deque;
 import java.util.LinkedHashMap;
@@ -31,25 +30,19 @@ public final class RtpModule implements Module, Listener {
     public static final String BYPASS_COOLDOWN = "donutsmpcore.rtp.bypass-cooldown";
     public static final String BYPASS_RESPAWN = "donutsmpcore.respawnrtp.bypass";
 
-    private final DonutSMPCore plugin;
-    private final SelectionWand wand;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<String, RtpWorld> worlds = new LinkedHashMap<>();
     private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
     /** Pre-found safe spots for respawn RTP, so a respawn can land instantly. */
     private final Map<String, Deque<Location>> respawnPool = new ConcurrentHashMap<>();
     private RtpZones zones;
 
-    public RtpModule(DonutSMPCore plugin, SelectionWand wand) {
-        this.plugin = plugin;
-        this.wand = wand;
-    }
-
     @Override
     public void enable() {
         loadWorlds();
         plugin.registerListener(this);
-        new RtpCommand(plugin, this);
-        zones = new RtpZones(plugin, this, wand);
+        new RtpCommand();
+        zones = new RtpZones();
         zones.enable();
         TaskManager.runTaskTimer(this::topUpRespawnPool, 200L, 200L);
     }
@@ -70,7 +63,7 @@ public final class RtpModule implements Module, Listener {
 
     private void loadWorlds() {
         worlds.clear();
-        var config = plugin.files().get("donutrtpconfig.yml");
+        var config = plugin.getFiles().get("donutrtpconfig.yml");
         for (String key : config.getKeys(false)) {
             ConfigurationSection section = config.getConfigurationSection(key);
             if (section != null && section.contains("world-name")) {
@@ -93,11 +86,11 @@ public final class RtpModule implements Module, Listener {
             return false;
         }
         String feature = world.featureKey();
-        return feature == null || plugin.conf().feature(feature);
+        return feature == null || plugin.getConf().feature(feature);
     }
 
     CompletableFuture<Location> find(RtpWorld world) {
-        return SafeLocationFinder.find(world, Math.max(1, plugin.conf().integer("rtp.max-attempts", 25)));
+        return SafeLocationFinder.find(world, Math.max(1, plugin.getConf().integer("rtp.max-attempts", 25)));
     }
 
     /** Remaining cooldown in milliseconds, or 0. */
@@ -112,28 +105,28 @@ public final class RtpModule implements Module, Listener {
     /** The {@code /rtp} flow: cooldown, search, then a warmup teleport. */
     void randomTeleport(Player player, RtpWorld world) {
         if (!available(world)) {
-            plugin.messages().send(player, "rtp.world-disabled");
+            plugin.getMessages().send(player, "rtp.world-disabled");
             return;
         }
         long left = cooldownLeft(player);
         if (left > 0) {
-            plugin.messages().send(player, "rtp.cooldown", "time", gg.drak.opendonut.util.Durations.format(left));
+            plugin.getMessages().send(player, "rtp.cooldown", "time", gg.drak.opendonut.util.Durations.format(left));
             return;
         }
-        plugin.messages().send(player, "rtp.searching");
+        plugin.getMessages().send(player, "rtp.searching");
         find(world).thenAccept(location -> TaskManager.runTask(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
             if (location == null) {
-                plugin.messages().send(player, "rtp.failed");
+                plugin.getMessages().send(player, "rtp.failed");
                 return;
             }
-            plugin.teleports().teleport(player, () -> location, success -> {
+            plugin.getTeleports().teleport(player, () -> location, success -> {
                 if (success) {
                     cooldowns.put(player.getUniqueId(), System.currentTimeMillis()
-                            + plugin.conf().integer("rtp.cooldown-seconds", 30) * 1000L);
-                    plugin.messages().send(player, "teleport.teleported-rtp");
+                            + plugin.getConf().integer("rtp.cooldown-seconds", 30) * 1000L);
+                    plugin.getMessages().send(player, "teleport.teleported-rtp");
                 }
             });
         }));
@@ -159,14 +152,14 @@ public final class RtpModule implements Module, Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (player.hasPlayedBefore() || !plugin.conf().bool("first-join-rtp.enabled", false) || !plugin.conf().feature("rtp")) {
+        if (player.hasPlayedBefore() || !plugin.getConf().bool("first-join-rtp.enabled", false) || !plugin.getConf().feature("rtp")) {
             return;
         }
-        RtpWorld world = world(plugin.conf().string("first-join-rtp.world", "overworld"));
-        long delay = Math.max(1, plugin.conf().integer("first-join-rtp.delay-ticks", 40));
+        RtpWorld world = world(plugin.getConf().string("first-join-rtp.world", "overworld"));
+        long delay = Math.max(1, plugin.getConf().integer("first-join-rtp.delay-ticks", 40));
         TaskManager.runTaskLater(player, () -> randomTeleportNow(player, world, success -> {
             if (!success && player.isOnline()) {
-                plugin.messages().send(player, "rtp.first-join-failed");
+                plugin.getMessages().send(player, "rtp.first-join-failed");
             }
         }), delay);
     }
@@ -174,18 +167,18 @@ public final class RtpModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if (!plugin.conf().bool("respawn-rtp.enabled", false) || !plugin.conf().feature("rtp")
+        if (!plugin.getConf().bool("respawn-rtp.enabled", false) || !plugin.getConf().feature("rtp")
                 || player.hasPermission(BYPASS_RESPAWN)) {
             return;
         }
-        if (plugin.conf().bool("respawn-rtp.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {
+        if (plugin.getConf().bool("respawn-rtp.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {
             return;
         }
-        List<String> blacklist = plugin.conf().yaml().getStringList("respawn-rtp.world-blacklist");
+        List<String> blacklist = plugin.getConf().yaml().getStringList("respawn-rtp.world-blacklist");
         if (blacklist.contains(player.getWorld().getName())) {
             return;
         }
-        RtpWorld world = world(plugin.conf().string("respawn-rtp.world", "overworld"));
+        RtpWorld world = world(plugin.getConf().string("respawn-rtp.world", "overworld"));
         if (!available(world)) {
             return;
         }
@@ -197,21 +190,21 @@ public final class RtpModule implements Module, Listener {
         }
         TaskManager.runTaskLater(player, () -> randomTeleportNow(player, world, success -> {
             if (!success && player.isOnline()) {
-                plugin.messages().send(player, "rtp.respawn-failed");
+                plugin.getMessages().send(player, "rtp.respawn-failed");
             }
         }), 5L);
     }
 
     private void topUpRespawnPool() {
-        if (!plugin.conf().bool("respawn-rtp.enabled", false)) {
+        if (!plugin.getConf().bool("respawn-rtp.enabled", false)) {
             return;
         }
-        RtpWorld world = world(plugin.conf().string("respawn-rtp.world", "overworld"));
+        RtpWorld world = world(plugin.getConf().string("respawn-rtp.world", "overworld"));
         if (!available(world)) {
             return;
         }
         Deque<Location> pool = respawnPool.computeIfAbsent(world.key(), ignored -> new ConcurrentLinkedDeque<>());
-        int target = Math.max(1, plugin.conf().integer("respawn-rtp.pool-size", 8));
+        int target = Math.max(1, plugin.getConf().integer("respawn-rtp.pool-size", 8));
         if (pool.size() < target) {
             find(world).thenAccept(location -> {
                 if (location != null) {

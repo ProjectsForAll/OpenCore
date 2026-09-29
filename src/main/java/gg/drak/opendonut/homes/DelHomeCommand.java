@@ -1,6 +1,6 @@
 package gg.drak.opendonut.homes;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.List;
@@ -8,11 +8,10 @@ import org.bukkit.entity.Player;
 
 /** {@code /delhome <number|name>} */
 final class DelHomeCommand extends OdCommand {
-    private final HomesModule homes;
+    private final HomesModule homes = OpenDonut.getInstance().getHomes();
 
-    DelHomeCommand(DonutSMPCore plugin, HomesModule homes) {
-        super(plugin, "delhome", "homes");
-        this.homes = homes;
+    DelHomeCommand() {
+        super("delhome", "homes");
     }
 
     @Override

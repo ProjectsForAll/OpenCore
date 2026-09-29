@@ -1,6 +1,5 @@
 package gg.drak.opendonut.staff;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -12,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
@@ -21,14 +21,12 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /** {@code /freeze}, {@code /sudo}, {@code /broadcast}, {@code /near}, {@code /findplayer}, {@code /kill}. */
-final class ModerationCommands {
-    private ModerationCommands() {
-    }
-
+@UtilityClass
+class ModerationCommands {
     /** {@code /freeze <player>} */
     static final class Freeze extends StaffCommand {
-        Freeze(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "freeze");
+        Freeze() {
+            super("freeze");
         }
 
         @Override
@@ -58,8 +56,8 @@ final class ModerationCommands {
 
     /** {@code /sudo <player> <command...>} or {@code /sudo <player> c:<message>} */
     static final class Sudo extends StaffCommand {
-        Sudo(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "sudo");
+        Sudo() {
+            super("sudo");
         }
 
         @Override
@@ -92,8 +90,8 @@ final class ModerationCommands {
 
     /** {@code /broadcast <message>} */
     static final class Broadcast extends OdCommand {
-        Broadcast(DonutSMPCore plugin) {
-            super(plugin, "broadcast");
+        Broadcast() {
+            super("broadcast");
         }
 
         @Override
@@ -102,9 +100,9 @@ final class ModerationCommands {
                 msg(ctx, "staff.broadcast-usage");
                 return;
             }
-            Component line = Text.component(plugin.messages().raw("staff.broadcast-format", "message", joinFrom(ctx, 0)));
+            Component line = Text.component(plugin.getMessages().raw("staff.broadcast-format", "message", joinFrom(ctx, 0)));
             for (Player player : Bukkit.getOnlinePlayers()) {
-                if (plugin.playerSettings().is(player, Setting.SERVER_MESSAGES)) {
+                if (plugin.getPlayerSettings().is(player, Setting.SERVER_MESSAGES)) {
                     player.sendMessage(line);
                 }
             }
@@ -114,8 +112,8 @@ final class ModerationCommands {
 
     /** {@code /near (distance)} */
     static final class Near extends StaffCommand {
-        Near(DonutSMPCore plugin, StaffModule staff) {
-            super(plugin, staff, "near");
+        Near() {
+            super("near");
         }
 
         @Override
@@ -152,8 +150,8 @@ final class ModerationCommands {
 
     /** {@code /findplayer <player>} — where a player is (or logged out), clickable for staff. */
     static final class FindPlayer extends OdCommand {
-        FindPlayer(DonutSMPCore plugin) {
-            super(plugin, "findplayer", "cmd:findplayer");
+        FindPlayer() {
+            super("findplayer", "cmd:findplayer");
         }
 
         @Override
@@ -166,12 +164,12 @@ final class ModerationCommands {
             if (target == null) {
                 return;
             }
-            TeleportCommands.locate(plugin, target, location -> {
+            TeleportCommands.locate(target, location -> {
                 if (location == null) {
                     msg(ctx, "staff.offline-location-unavailable");
                     return;
                 }
-                String text = plugin.messages().raw(target.isOnline() ? "staff.findplayer-online" : "staff.findplayer-offline",
+                String text = plugin.getMessages().raw(target.isOnline() ? "staff.findplayer-online" : "staff.findplayer-offline",
                         "player", target.getName(), "location", StoredLocation.describe(location));
                 Component line = Text.component(text);
                 if (ctx.getCommandSender().hasPermission("donutsmpcore.staff.tp")) {
@@ -189,8 +187,8 @@ final class ModerationCommands {
 
     /** {@code /kill <player>} — asks for confirmation in a menu first. */
     static final class Kill extends OdCommand {
-        Kill(DonutSMPCore plugin) {
-            super(plugin, "kill", "cmd:kill");
+        Kill() {
+            super("kill", "cmd:kill");
         }
 
         @Override
@@ -218,7 +216,7 @@ final class ModerationCommands {
                         getPlayer().closeInventory();
                         if (target.isOnline()) {
                             target.setHealth(0);
-                            plugin.messages().send(getPlayer(), "staff.killed", "player", target.getName());
+                            plugin.getMessages().send(getPlayer(), "staff.killed", "player", target.getName());
                         }
                     }));
                 }

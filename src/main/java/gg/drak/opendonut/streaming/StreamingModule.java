@@ -1,6 +1,6 @@
 package gg.drak.opendonut.streaming;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.util.Durations;
@@ -25,21 +25,17 @@ import org.bukkit.entity.Player;
  * broadcast a clickable link, at most once per {@code streaming.announce-cooldown-seconds}.
  */
 public final class StreamingModule implements Module {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, String> streamers = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastAnnounce = new ConcurrentHashMap<>();
     private String table;
 
-    public StreamingModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        table = plugin.database().table("streamers");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table
+        table = plugin.getDatabase().table("streamers");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table
                 + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, name VARCHAR(16) NOT NULL, added BIGINT NOT NULL)");
-        plugin.database().query("SELECT uuid, name FROM " + table,
+        plugin.getDatabase().query("SELECT uuid, name FROM " + table,
                 row -> streamers.put(UUID.fromString(row.getString(1)), row.getString(2)));
         new ImLiveCommand();
         new StreamerCommand();
@@ -58,7 +54,7 @@ public final class StreamingModule implements Module {
     /** {@code /imlive <link> (streamer)} */
     private final class ImLiveCommand extends OdCommand {
         ImLiveCommand() {
-            super(StreamingModule.this.plugin, "imlive", "streaming");
+            super("imlive", "streaming");
         }
 
         @Override
@@ -92,7 +88,7 @@ public final class StreamingModule implements Module {
                 streamer = player.getUniqueId();
                 name = player.getName();
                 long wait = lastAnnounce.getOrDefault(streamer, 0L)
-                        + plugin.conf().integer("streaming.announce-cooldown-seconds", 600) * 1000L - System.currentTimeMillis();
+                        + plugin.getConf().integer("streaming.announce-cooldown-seconds", 600) * 1000L - System.currentTimeMillis();
                 if (wait > 0) {
                     msg(player, "streaming.cooldown", "time", Durations.format(wait));
                     return;
@@ -103,7 +99,7 @@ public final class StreamingModule implements Module {
                 return;
             }
             lastAnnounce.put(streamer, System.currentTimeMillis());
-            for (String line : plugin.messages().lines("streaming.announcement", "player", name, "link", link)) {
+            for (String line : plugin.getMessages().lines("streaming.announcement", "player", name, "link", link)) {
                 Component component = Text.component(line).clickEvent(ClickEvent.openUrl(link));
                 Bukkit.getOnlinePlayers().forEach(online -> online.sendMessage(component));
                 Bukkit.getConsoleSender().sendMessage(component);
@@ -114,7 +110,7 @@ public final class StreamingModule implements Module {
     /** {@code /streamer <add|remove|list> (player)} */
     private final class StreamerCommand extends OdCommand {
         StreamerCommand() {
-            super(StreamingModule.this.plugin, "streamer", "streaming");
+            super("streamer", "streaming");
         }
 
         @Override
@@ -130,13 +126,13 @@ public final class StreamingModule implements Module {
                     if (action.equals("add")) {
                         streamers.put(uuid, target.getName());
                         long now = System.currentTimeMillis();
-                        plugin.database().run(() -> plugin.database().update(
-                                plugin.database().upsert(table, new String[]{"uuid"}, new String[]{"name", "added"}),
+                        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                                plugin.getDatabase().upsert(table, new String[]{"uuid"}, new String[]{"name", "added"}),
                                 uuid, target.getName(), now));
                         msg(ctx, "streaming.added", "player", target.getName());
                     } else {
                         streamers.remove(uuid);
-                        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+                        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
                         msg(ctx, "streaming.removed", "player", target.getName());
                     }
                 }

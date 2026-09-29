@@ -1,6 +1,6 @@
 package gg.drak.opendonut.credits;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.settings.Setting;
 import host.plas.bou.commands.CommandContext;
@@ -19,11 +19,10 @@ final class CreditsCommand extends OdCommand {
     private static final String USE = "donutcredits.use";
     private static final String PAY = "donutcredits.pay";
     private static final String ADMIN = "donutcredits.admin";
-    private final CreditsModule credits;
+    private final CreditsModule credits = OpenDonut.getInstance().getCredits();
 
-    CreditsCommand(DonutSMPCore plugin, CreditsModule credits) {
-        super(plugin, "credits", "credits");
-        this.credits = credits;
+    CreditsCommand() {
+        super("credits", "credits");
     }
 
     @Override
@@ -45,9 +44,9 @@ final class CreditsCommand extends OdCommand {
                 Player player = player(ctx);
                 if (player != null && permitted(ctx, PAY)) {
                     if (sub.equals("accept")) {
-                        credits.requests().accept(player);
+                        credits.getRequests().accept(player);
                     } else {
-                        credits.requests().deny(player);
+                        credits.getRequests().deny(player);
                     }
                 }
             }
@@ -84,20 +83,20 @@ final class CreditsCommand extends OdCommand {
             return;
         }
         if (!pay) {
-            credits.requests().send(player, target, amount);
+            credits.getRequests().send(player, target, amount);
             return;
         }
-        if (!plugin.playerSettings().is(target, Setting.PAYMENTS)) {
+        if (!plugin.getPlayerSettings().is(target, Setting.PAYMENTS)) {
             msg(ctx, "economy.payments-disabled", "player", target.getName());
             return;
         }
-        if (!credits.store().transfer(player.getUniqueId(), target.getUniqueId(), amount)) {
+        if (!credits.getStore().transfer(player.getUniqueId(), target.getUniqueId(), amount)) {
             msg(ctx, "credits.insufficient");
             return;
         }
         String formatted = credits.format(amount);
         msg(ctx, "credits.pay-success", "player", target.getName(), "amount", formatted);
-        if (plugin.playerSettings().is(target, Setting.PAY_ALERTS)) {
+        if (plugin.getPlayerSettings().is(target, Setting.PAY_ALERTS)) {
             msg(target, "credits.pay-received", "player", player.getName(), "amount", formatted);
         }
     }
@@ -120,10 +119,10 @@ final class CreditsCommand extends OdCommand {
             return;
         }
         boolean ok = switch (action) {
-            case "add" -> credits.store().deposit(target.getUniqueId(), amount);
-            case "remove" -> credits.store().withdraw(target.getUniqueId(), amount);
+            case "add" -> credits.getStore().deposit(target.getUniqueId(), amount);
+            case "remove" -> credits.getStore().withdraw(target.getUniqueId(), amount);
             default -> {
-                credits.store().set(target.getUniqueId(), amount);
+                credits.getStore().set(target.getUniqueId(), amount);
                 yield true;
             }
         };

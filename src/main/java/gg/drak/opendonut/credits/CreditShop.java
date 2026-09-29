@@ -1,6 +1,6 @@
 package gg.drak.opendonut.credits;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.tags.TagModule;
 import java.util.ArrayList;
@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,23 +20,17 @@ import org.bukkit.entity.Player;
  * command packages (a price plus console commands run for the buyer).
  */
 final class CreditShop {
-    private final DonutSMPCore plugin;
-    private final CreditsModule credits;
-    private final TagModule tags;
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final CreditsModule credits = OpenDonut.getInstance().getCredits();
+    private final TagModule tags = OpenDonut.getInstance().getTags();
     private final Map<String, TagOffer> tagOffers = new ConcurrentHashMap<>();
     private final Map<String, Package> packages = new ConcurrentHashMap<>();
     private String tagTable;
     private String packageTable;
     private String commandTable;
 
-    CreditShop(DonutSMPCore plugin, CreditsModule credits, TagModule tags) {
-        this.plugin = plugin;
-        this.credits = credits;
-        this.tags = tags;
-    }
-
     void enable() {
-        Database db = plugin.database();
+        Database db = plugin.getDatabase();
         tagTable = db.table("credit_shop_tags");
         packageTable = db.table("credit_shop_packages");
         commandTable = db.table("credit_shop_commands");
@@ -83,8 +79,8 @@ final class CreditShop {
 
     void saveTagOffer(TagOffer offer) {
         tagOffers.put(offer.tagId(), offer);
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(tagTable, new String[]{"tag_id"}, new String[]{"enabled", "price"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(tagTable, new String[]{"tag_id"}, new String[]{"enabled", "price"}),
                 offer.tagId(), offer.enabled(), offer.price()));
     }
 
@@ -112,31 +108,31 @@ final class CreditShop {
     }
 
     void savePackage(Package pack) {
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(packageTable, new String[]{"package_id"},
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(packageTable, new String[]{"package_id"},
                         new String[]{"display_name", "icon", "price", "enabled", "sort_order"}),
                 pack.id, pack.displayName, pack.icon.name(), pack.price, pack.enabled, pack.sortOrder));
     }
 
     void deletePackage(Package pack) {
         packages.remove(pack.id);
-        plugin.database().run(() -> {
-            plugin.database().update("DELETE FROM " + commandTable + " WHERE package_id = ?", pack.id);
-            plugin.database().update("DELETE FROM " + packageTable + " WHERE package_id = ?", pack.id);
+        plugin.getDatabase().run(() -> {
+            plugin.getDatabase().update("DELETE FROM " + commandTable + " WHERE package_id = ?", pack.id);
+            plugin.getDatabase().update("DELETE FROM " + packageTable + " WHERE package_id = ?", pack.id);
         });
     }
 
     CompletableFuture<Void> addCommand(Package pack, String command) {
         String stored = command.startsWith("/") ? command.substring(1) : command;
         int priority = pack.commands.size();
-        return plugin.database().supply(() -> plugin.database().insert(
+        return plugin.getDatabase().supply(() -> plugin.getDatabase().insert(
                 "INSERT INTO " + commandTable + " (package_id, priority, command) VALUES (?, ?, ?)",
                 pack.id, priority, stored)).thenAccept(id -> pack.commands.add(new PackageCommand(id, stored)));
     }
 
     void removeCommand(Package pack, PackageCommand command) {
         pack.commands.remove(command);
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + commandTable + " WHERE id = ?", command.id()));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + commandTable + " WHERE id = ?", command.id()));
     }
 
     /** Swaps a command with its neighbour and rewrites the stored order. */
@@ -149,9 +145,9 @@ final class CreditShop {
         pack.commands.set(index, pack.commands.get(other));
         pack.commands.set(other, command);
         List<PackageCommand> order = List.copyOf(pack.commands);
-        plugin.database().run(() -> {
+        plugin.getDatabase().run(() -> {
             for (int i = 0; i < order.size(); i++) {
-                plugin.database().update("UPDATE " + commandTable + " SET priority = ? WHERE id = ?", i, order.get(i).id());
+                plugin.getDatabase().update("UPDATE " + commandTable + " SET priority = ? WHERE id = ?", i, order.get(i).id());
             }
         });
     }
@@ -168,7 +164,7 @@ final class CreditShop {
         if (tags.canUse(player, tagId)) {
             return Result.OWNED;
         }
-        if (!credits.store().withdraw(player.getUniqueId(), offer.price())) {
+        if (!credits.getStore().withdraw(player.getUniqueId(), offer.price())) {
             return Result.INSUFFICIENT;
         }
         tags.grant(player.getUniqueId(), tagId);
@@ -179,7 +175,7 @@ final class CreditShop {
         if (pack == null || !pack.enabled) {
             return Result.UNAVAILABLE;
         }
-        if (!credits.store().withdraw(player.getUniqueId(), pack.price)) {
+        if (!credits.getStore().withdraw(player.getUniqueId(), pack.price)) {
             return Result.INSUFFICIENT;
         }
         for (PackageCommand command : List.copyOf(pack.commands)) {
@@ -202,6 +198,7 @@ final class CreditShop {
     record PackageCommand(long id, String command) {
     }
 
+    @AllArgsConstructor(access = AccessLevel.PACKAGE)
     static final class Package {
         final String id;
         String displayName;
@@ -210,14 +207,5 @@ final class CreditShop {
         boolean enabled;
         int sortOrder;
         final List<PackageCommand> commands = new java.util.concurrent.CopyOnWriteArrayList<>();
-
-        Package(String id, String displayName, Material icon, long price, boolean enabled, int sortOrder) {
-            this.id = id;
-            this.displayName = displayName;
-            this.icon = icon;
-            this.price = price;
-            this.enabled = enabled;
-            this.sortOrder = sortOrder;
-        }
     }
 }

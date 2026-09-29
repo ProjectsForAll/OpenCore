@@ -1,6 +1,6 @@
 package gg.drak.opendonut.enderchest;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
@@ -44,21 +45,17 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
     private static final int VANILLA = 27;
     private static final int SIZE = 54;
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, ItemStack[]> extra = new ConcurrentHashMap<>();
     private final Map<UUID, ItemStack[]> pendingFull = new ConcurrentHashMap<>();
     private String table;
 
-    public EnderChestModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
-
     @Override
     public void enable() {
-        table = plugin.database().table("enderchests");
-        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
+        table = plugin.getDatabase().table("enderchests");
+        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                 + "contents LONGTEXT NOT NULL, pending INT NOT NULL DEFAULT 0, updated BIGINT NOT NULL)");
-        plugin.lifecycle().register(this);
+        plugin.getLifecycle().register(this);
         plugin.registerListener(this);
         new EnderChestCommand();
     }
@@ -67,7 +64,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
 
     @Override
     public void load(UUID uuid, String name) {
-        plugin.database().queryOne("SELECT contents, pending FROM " + table + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().queryOne("SELECT contents, pending FROM " + table + " WHERE uuid = ?", row -> {
             ItemStack[] full = ItemCodec.decode(row.getString(1), SIZE);
             ItemStack[] rows = new ItemStack[VANILLA];
             System.arraycopy(full, VANILLA, rows, 0, VANILLA);
@@ -113,8 +110,8 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
     private void write(UUID uuid, ItemStack[] contents, boolean pending) {
         String encoded = ItemCodec.encode(contents);
         long now = System.currentTimeMillis();
-        plugin.database().run(() -> plugin.database().update(
-                plugin.database().upsert(table, new String[]{"uuid"}, new String[]{"contents", "pending", "updated"}),
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(
+                plugin.getDatabase().upsert(table, new String[]{"uuid"}, new String[]{"contents", "pending", "updated"}),
                 uuid, encoded, pending, now));
     }
 
@@ -124,21 +121,17 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
         private final UUID owner;
         private final String ownerName;
         private final boolean editable;
+        @Getter
         private final Inventory inventory;
 
         View(UUID owner, String ownerName, boolean editable, ItemStack[] contents, boolean self) {
             this.owner = owner;
             this.ownerName = ownerName;
             this.editable = editable;
-            String title = self ? plugin.conf().string("enderchest.title", "Ender Chest")
-                    : plugin.conf().string("enderchest.title", "Ender Chest") + " - " + ownerName;
+            String title = self ? plugin.getConf().string("enderchest.title", "Ender Chest")
+                    : plugin.getConf().string("enderchest.title", "Ender Chest") + " - " + ownerName;
             this.inventory = Bukkit.createInventory(this, SIZE, Text.component(title));
             inventory.setContents(contents);
-        }
-
-        @Override
-        public Inventory getInventory() {
-            return inventory;
         }
     }
 
@@ -176,7 +169,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
      */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onOpenVanilla(InventoryOpenEvent event) {
-        if (!plugin.conf().feature("enderchest") || event.getInventory().getType() != InventoryType.ENDER_CHEST
+        if (!plugin.getConf().feature("enderchest") || event.getInventory().getType() != InventoryType.ENDER_CHEST
                 || !(event.getPlayer() instanceof Player player)
                 || !event.getInventory().equals(player.getEnderChest())) {
             return;
@@ -209,13 +202,13 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
     /** Empties a player's stored extra rows (used by {@code /wipe}). */
     public void wipe(UUID uuid) {
         extra.put(uuid, new ItemStack[VANILLA]);
-        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
     }
 
     /** {@code /enderchest (player)} */
     private final class EnderChestCommand extends OdCommand {
         EnderChestCommand() {
-            super(EnderChestModule.this.plugin, "enderchest");
+            super("enderchest");
         }
 
         @Override
@@ -224,7 +217,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
             if (viewer == null) {
                 return;
             }
-            boolean doubled = plugin.conf().feature("enderchest");
+            boolean doubled = plugin.getConf().feature("enderchest");
             if (argCount(ctx) == 0 || arg(ctx, 0).equalsIgnoreCase(viewer.getName())) {
                 if (doubled) {
                     open(viewer, viewer, true);
@@ -253,7 +246,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
                 }
                 return;
             }
-            plugin.database().supply(() -> plugin.database().queryOne("SELECT contents FROM " + table + " WHERE uuid = ?",
+            plugin.getDatabase().supply(() -> plugin.getDatabase().queryOne("SELECT contents FROM " + table + " WHERE uuid = ?",
                     row -> ItemCodec.decode(row.getString(1), SIZE), target.getUniqueId())).thenAccept(found ->
                     TaskManager.runTask(viewer, () -> {
                         if (found.isEmpty()) {

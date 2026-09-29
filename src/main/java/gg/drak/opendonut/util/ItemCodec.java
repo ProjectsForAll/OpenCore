@@ -3,16 +3,15 @@ package gg.drak.opendonut.util;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.List;
+import lombok.experimental.UtilityClass;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * Stores item stacks as Base64 text through Paper's versioned item serializer, which
  * upgrades old data when the server moves to a newer Minecraft version.
  */
-public final class ItemCodec {
-    private ItemCodec() {
-    }
-
+@UtilityClass
+public class ItemCodec {
     /** Encodes {@code items}; null and air entries keep their position. */
     public static String encode(ItemStack[] items) {
         ItemStack[] copy = new ItemStack[items.length];

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.msg;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.settings.Setting;
@@ -29,12 +29,8 @@ public final class MsgModule implements Module, Listener {
     public static final String BYPASS = "donutsmpcore.msg.bypass";
     public static final String SPY = "donutsmpcore.msg.spy";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, UUID> lastPartner = new ConcurrentHashMap<>();
-
-    public MsgModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
@@ -45,24 +41,24 @@ public final class MsgModule implements Module, Listener {
 
     void send(Player sender, Player target, String message) {
         if (target.equals(sender)) {
-            plugin.messages().send(sender, "msg.self-message");
+            plugin.getMessages().send(sender, "msg.self-message");
             return;
         }
-        if (!plugin.playerSettings().is(target, Setting.PRIVATE_MESSAGES) && !sender.hasPermission(BYPASS)) {
-            plugin.messages().send(sender, "msg.disabled", "player", target.getName());
+        if (!plugin.getPlayerSettings().is(target, Setting.PRIVATE_MESSAGES) && !sender.hasPermission(BYPASS)) {
+            plugin.getMessages().send(sender, "msg.disabled", "player", target.getName());
             return;
         }
         Component body = sender.hasPermission("donutsmpcore.chat.color") ? Text.component(message) : Component.text(message);
-        sender.sendMessage(Text.splice(plugin.messages().raw("msg.format-to-sender", "target", target.getName()), "%message%", body)
+        sender.sendMessage(Text.splice(plugin.getMessages().raw("msg.format-to-sender", "target", target.getName()), "%message%", body)
                 .clickEvent(ClickEvent.suggestCommand("/msg " + target.getName() + " ")));
-        target.sendMessage(Text.splice(plugin.messages().raw("msg.format-to-target", "sender", sender.getName()), "%message%", body)
+        target.sendMessage(Text.splice(plugin.getMessages().raw("msg.format-to-target", "sender", sender.getName()), "%message%", body)
                 .clickEvent(ClickEvent.suggestCommand("/r ")));
-        if (plugin.playerSettings().is(target, Setting.SOUND_NOTIFICATIONS)) {
+        if (plugin.getPlayerSettings().is(target, Setting.SOUND_NOTIFICATIONS)) {
             target.playSound(target.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7F, 1.5F);
         }
         lastPartner.put(sender.getUniqueId(), target.getUniqueId());
         lastPartner.put(target.getUniqueId(), sender.getUniqueId());
-        String spy = plugin.messages().raw("msg.spy-format", "sender", sender.getName(), "target", target.getName());
+        String spy = plugin.getMessages().raw("msg.spy-format", "sender", sender.getName(), "target", target.getName());
         if (!spy.isEmpty()) {
             Component spyLine = Text.splice(spy, "%message%", body);
             for (Player staff : Bukkit.getOnlinePlayers()) {
@@ -80,7 +76,7 @@ public final class MsgModule implements Module, Listener {
 
     private final class MsgCommand extends OdCommand {
         MsgCommand() {
-            super(MsgModule.this.plugin, "msg", "msg");
+            super("msg", "msg");
         }
 
         @Override
@@ -109,7 +105,7 @@ public final class MsgModule implements Module, Listener {
 
     private final class ReplyCommand extends OdCommand {
         ReplyCommand() {
-            super(MsgModule.this.plugin, "reply", "msg");
+            super("reply", "msg");
         }
 
         @Override

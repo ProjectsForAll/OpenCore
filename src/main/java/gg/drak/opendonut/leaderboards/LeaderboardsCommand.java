@@ -1,6 +1,5 @@
 package gg.drak.opendonut.leaderboards;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.Arrays;
@@ -9,11 +8,9 @@ import org.bukkit.entity.Player;
 
 /** {@code /leaderboards (board)} — the leaderboard menus. */
 final class LeaderboardsCommand extends OdCommand {
-    private final LeaderboardsModule module;
 
-    LeaderboardsCommand(DonutSMPCore plugin, LeaderboardsModule module) {
-        super(plugin, "leaderboards", "leaderboards");
-        this.module = module;
+    LeaderboardsCommand() {
+        super("leaderboards", "leaderboards");
     }
 
     @Override
@@ -24,9 +21,9 @@ final class LeaderboardsCommand extends OdCommand {
         }
         Board board = Board.byId(arg(ctx, 0));
         if (board != null) {
-            LeaderboardMenus.openBoard(plugin, module, player, board);
+            LeaderboardMenus.openBoard(player, board);
         } else {
-            LeaderboardMenus.openHub(plugin, module, player);
+            LeaderboardMenus.openHub(player);
         }
     }
 

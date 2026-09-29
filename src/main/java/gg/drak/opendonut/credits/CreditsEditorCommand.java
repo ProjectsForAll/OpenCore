@@ -1,6 +1,6 @@
 package gg.drak.opendonut.credits;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -20,11 +20,10 @@ import org.bukkit.inventory.ItemStack;
  * Prices, names and commands are typed in chat.
  */
 final class CreditsEditorCommand extends OdCommand {
-    private final CreditsModule credits;
+    private final CreditsModule credits = OpenDonut.getInstance().getCredits();
 
-    CreditsEditorCommand(DonutSMPCore plugin, CreditsModule credits) {
-        super(plugin, "creditseditor", "credits");
-        this.credits = credits;
+    CreditsEditorCommand() {
+        super("creditseditor", "credits");
     }
 
     @Override
@@ -67,7 +66,7 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected List<String> entries() {
-            return credits.tags().ids();
+            return credits.getTags().ids();
         }
 
         @Override
@@ -83,9 +82,9 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected ItemStack render(String tagId) {
-            CreditShop.TagOffer offer = credits.shop().tagOffer(tagId);
+            CreditShop.TagOffer offer = credits.getShop().tagOffer(tagId);
             return Items.of(offer.enabled() ? Material.LIME_DYE : Material.NAME_TAG)
-                    .name(credits.tags().display(tagId))
+                    .name(credits.getTags().display(tagId))
                     .lore("#AAAAAAId: &f" + tagId,
                             offer.enabled() ? "#00FC88For sale" : "#FF5555Not for sale",
                             "#AAAAAAPrice: #FFD700" + credits.format(offer.price()),
@@ -95,9 +94,9 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected void onClick(String tagId, InventoryClickEvent event) {
-            CreditShop.TagOffer offer = credits.shop().tagOffer(tagId);
+            CreditShop.TagOffer offer = credits.getShop().tagOffer(tagId);
             if (event.isRightClick()) {
-                credits.shop().saveTagOffer(new CreditShop.TagOffer(tagId, !offer.enabled(), offer.price()));
+                credits.getShop().saveTagOffer(new CreditShop.TagOffer(tagId, !offer.enabled(), offer.price()));
                 msg(getPlayer(), offer.enabled() ? "credits.editor-tag-disabled" : "credits.editor-tag-enabled");
                 refresh();
                 return;
@@ -107,7 +106,7 @@ final class CreditsEditorCommand extends OdCommand {
                 if (price < 0) {
                     msg(getPlayer(), "credits.invalid-amount");
                 } else {
-                    credits.shop().saveTagOffer(new CreditShop.TagOffer(tagId, offer.enabled(), price));
+                    credits.getShop().saveTagOffer(new CreditShop.TagOffer(tagId, offer.enabled(), price));
                 }
                 new TagEditor(getPlayer()).open();
             });
@@ -121,7 +120,7 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected List<CreditShop.Package> entries() {
-            return credits.shop().packages(false);
+            return credits.getShop().packages(false);
         }
 
         @Override
@@ -140,12 +139,12 @@ final class CreditsEditorCommand extends OdCommand {
         private void create() {
             ChatPrompt.ask(getPlayer(), "#FFED6AType the new package id (letters, numbers, - and _)", text -> {
                 String id = text.toLowerCase(Locale.ROOT).replace(' ', '-');
-                if (!id.matches("[a-z0-9_-]+") || !credits.shop().createPackage(id, "&f" + id)) {
+                if (!id.matches("[a-z0-9_-]+") || !credits.getShop().createPackage(id, "&f" + id)) {
                     msg(getPlayer(), "credits.editor-invalid-package");
                     new PackageList(getPlayer()).open();
                     return;
                 }
-                new PackageEditor(getPlayer(), credits.shop().pack(id)).open();
+                new PackageEditor(getPlayer(), credits.getShop().pack(id)).open();
             });
         }
 
@@ -191,14 +190,14 @@ final class CreditsEditorCommand extends OdCommand {
                         ItemStack hand = getPlayer().getInventory().getItemInMainHand();
                         if (!hand.getType().isAir()) {
                             pack.icon = hand.getType();
-                            credits.shop().savePackage(pack);
+                            credits.getShop().savePackage(pack);
                             refresh();
                         }
                     }));
             set(12, Items.of(Material.OAK_SIGN).name("#FFED6Aʀᴇɴᴀᴍᴇ").lore("#AAAAAACurrent: " + pack.displayName).build(),
                     Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the package display name (colours allowed)", text -> {
                         pack.displayName = text;
-                        credits.shop().savePackage(pack);
+                        credits.getShop().savePackage(pack);
                         new PackageEditor(getPlayer(), pack).open();
                     })));
             set(13, Items.of(Material.GOLD_INGOT).name("#FFD700ᴘʀɪᴄᴇ: " + credits.format(pack.price))
@@ -209,7 +208,7 @@ final class CreditsEditorCommand extends OdCommand {
                             msg(getPlayer(), "credits.invalid-amount");
                         } else {
                             pack.price = price;
-                            credits.shop().savePackage(pack);
+                            credits.getShop().savePackage(pack);
                         }
                         new PackageEditor(getPlayer(), pack).open();
                     })));
@@ -217,18 +216,18 @@ final class CreditsEditorCommand extends OdCommand {
                     .name(pack.enabled ? "#00FC88ꜰᴏʀ ѕᴀʟᴇ" : "#FF5555ɴᴏᴛ ꜰᴏʀ ѕᴀʟᴇ").lore("#AAAAAAClick to toggle").build(),
                     Click.of(() -> {
                         pack.enabled = !pack.enabled;
-                        credits.shop().savePackage(pack);
+                        credits.getShop().savePackage(pack);
                         refresh();
                     }));
             set(16, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ᴀᴅᴅ ᴄᴏᴍᴍᴀɴᴅ")
                     .lore("#AAAAAAClick, then type a console command", "#AAAAAAUse %player% for the buyer").build(),
                     Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the command to run (without a leading /)", text -> {
-                        credits.shop().addCommand(pack, text).thenRun(() -> new PackageEditor(getPlayer(), pack).open());
+                        credits.getShop().addCommand(pack, text).thenRun(() -> new PackageEditor(getPlayer(), pack).open());
                     })));
             set(45, Items.of(Material.BARRIER).name("#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ").lore("#AAAAAAShift-right-click to delete").build(),
                     event -> {
                         if (event.getClick() == ClickType.SHIFT_RIGHT) {
-                            credits.shop().deletePackage(pack);
+                            credits.getShop().deletePackage(pack);
                             new PackageList(getPlayer()).open();
                         }
                     });
@@ -255,10 +254,10 @@ final class CreditsEditorCommand extends OdCommand {
         @Override
         protected void onClick(CreditShop.PackageCommand command, InventoryClickEvent event) {
             switch (event.getClick()) {
-                case SHIFT_LEFT -> credits.shop().moveCommand(pack, command, true);
-                case SHIFT_RIGHT -> credits.shop().moveCommand(pack, command, false);
+                case SHIFT_LEFT -> credits.getShop().moveCommand(pack, command, true);
+                case SHIFT_RIGHT -> credits.getShop().moveCommand(pack, command, false);
                 case RIGHT -> {
-                    credits.shop().removeCommand(pack, command);
+                    credits.getShop().removeCommand(pack, command);
                     msg(getPlayer(), "credits.editor-command-deleted");
                 }
                 default -> {

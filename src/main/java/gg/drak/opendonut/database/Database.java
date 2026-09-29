@@ -1,5 +1,6 @@
 package gg.drak.opendonut.database;
 
+import gg.drak.opendonut.OpenDonut;
 import host.plas.bou.BetterPlugin;
 import host.plas.bou.sql.ConnectorSet;
 import host.plas.bou.sql.DBOperator;
@@ -19,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
+import lombok.Getter;
 import org.bukkit.configuration.ConfigurationSection;
 
 /**
@@ -35,8 +36,9 @@ import org.bukkit.configuration.ConfigurationSection;
  * blocking methods directly from whatever async thread already owns that work.
  */
 public final class Database {
-    private final BetterPlugin plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Operator operator;
+    @Getter
     private final boolean mysql;
     private final String prefix;
     private volatile Thread databaseThread;
@@ -47,8 +49,7 @@ public final class Database {
         return thread;
     });
 
-    public Database(BetterPlugin plugin, ConfigurationSection config) {
-        this.plugin = plugin;
+    public Database(ConfigurationSection config) {
         String type = config.getString("type", "sqlite").toLowerCase(Locale.ROOT);
         this.mysql = type.equals("mysql") || type.equals("mariadb");
         this.prefix = config.getString("table-prefix", "od_");
@@ -63,10 +64,6 @@ public final class Database {
                 prefix,
                 config.getString("sqlite-file", "opendonut.db"));
         this.operator = new Operator(connectors, plugin);
-    }
-
-    public boolean isMySql() {
-        return mysql;
     }
 
     public boolean isUsable() {
@@ -115,7 +112,7 @@ public final class Database {
             try (Connection connection = connection(); Statement stmt = connection.createStatement()) {
                 stmt.execute(statement);
             } catch (SQLException exception) {
-                plugin.getLogger().log(Level.SEVERE, "Schema statement failed: " + statement, exception);
+                plugin.logSevere("Schema statement failed: " + statement, exception);
             }
         }
     }
@@ -178,7 +175,7 @@ public final class Database {
             try {
                 task.run();
             } catch (Throwable throwable) {
-                plugin.getLogger().log(Level.SEVERE, "Database task failed", throwable);
+                plugin.logSevere("Database task failed", throwable);
             }
         });
     }
@@ -194,7 +191,7 @@ public final class Database {
             try {
                 future.complete(task.call());
             } catch (Throwable throwable) {
-                plugin.getLogger().log(Level.SEVERE, "Database task failed", throwable);
+                plugin.logSevere("Database task failed", throwable);
                 future.completeExceptionally(throwable);
             }
             return future;
@@ -203,7 +200,7 @@ public final class Database {
             try {
                 future.complete(task.call());
             } catch (Throwable throwable) {
-                plugin.getLogger().log(Level.SEVERE, "Database task failed", throwable);
+                plugin.logSevere("Database task failed", throwable);
                 future.completeExceptionally(throwable);
             }
         });
@@ -215,7 +212,7 @@ public final class Database {
         executor.shutdown();
         try {
             if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
-                plugin.getLogger().warning("Timed out waiting for queued database writes; some may be lost.");
+                plugin.logWarning("Timed out waiting for queued database writes; some may be lost.");
                 executor.shutdownNow();
             }
         } catch (InterruptedException exception) {

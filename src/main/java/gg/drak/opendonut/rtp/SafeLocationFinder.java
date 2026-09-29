@@ -3,6 +3,7 @@ package gg.drak.opendonut.rtp;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
+import lombok.experimental.UtilityClass;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -16,15 +17,13 @@ import org.bukkit.block.Biome;
  * the column once the chunk is ready, so the search never blocks the server on
  * generation. Up to {@code attempts} candidates are tried.
  */
-final class SafeLocationFinder {
+@UtilityClass
+class SafeLocationFinder {
     private static final Set<Material> UNSAFE_FLOOR = Set.of(
             Material.LAVA, Material.WATER, Material.FIRE, Material.SOUL_FIRE, Material.CACTUS, Material.MAGMA_BLOCK,
             Material.POWDER_SNOW, Material.SWEET_BERRY_BUSH, Material.CAMPFIRE, Material.SOUL_CAMPFIRE,
             Material.POINTED_DRIPSTONE, Material.BEDROCK, Material.WITHER_ROSE, Material.KELP, Material.SEAGRASS,
             Material.TALL_SEAGRASS, Material.BUBBLE_COLUMN);
-
-    private SafeLocationFinder() {
-    }
 
     static CompletableFuture<Location> find(RtpWorld config, int attempts) {
         World world = config.world();

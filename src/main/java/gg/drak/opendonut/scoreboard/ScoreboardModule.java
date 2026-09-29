@@ -1,6 +1,6 @@
 package gg.drak.opendonut.scoreboard;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.settings.Setting;
@@ -41,24 +41,20 @@ public final class ScoreboardModule implements Module, Listener {
     private static final String ENEMY = "od_enemy";
     private static final String NONE = "od_none";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Scoreboard> boards = new ConcurrentHashMap<>();
     private MyScheduledTask updater;
-
-    public ScoreboardModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
         plugin.registerListener(this);
-        plugin.playerSettings().onChange((player, setting) -> {
+        plugin.getPlayerSettings().onChange((player, setting) -> {
             if (setting == Setting.SCOREBOARD) {
                 updateSidebar(player);
             }
         });
-        if (plugin.teams() != null) {
-            plugin.teams().onChange(uuid -> TaskManager.runTask(this::recolorAll));
+        if (plugin.getTeams() != null) {
+            plugin.getTeams().onChange(uuid -> TaskManager.runTask(this::recolorAll));
         }
         schedule();
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -93,9 +89,9 @@ public final class ScoreboardModule implements Module, Listener {
     }
 
     private void schedule() {
-        long interval = Math.max(5, plugin.conf().integer("scoreboard.update-interval-ticks", 20));
+        long interval = Math.max(5, plugin.getConf().integer("scoreboard.update-interval-ticks", 20));
         updater = TaskManager.runTaskTimer(() -> {
-            if (!plugin.conf().feature("scoreboard")) {
+            if (!plugin.getConf().feature("scoreboard")) {
                 return;
             }
             for (Player player : Bukkit.getOnlinePlayers()) {
@@ -125,7 +121,7 @@ public final class ScoreboardModule implements Module, Listener {
     }
 
     private void attach(Player player) {
-        if (!plugin.conf().feature("scoreboard")) {
+        if (!plugin.getConf().feature("scoreboard")) {
             return;
         }
         Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
@@ -143,14 +139,14 @@ public final class ScoreboardModule implements Module, Listener {
             return;
         }
         Objective objective = board.getObjective("od_sidebar");
-        boolean show = plugin.conf().feature("scoreboard") && plugin.playerSettings().is(player, Setting.SCOREBOARD);
+        boolean show = plugin.getConf().feature("scoreboard") && plugin.getPlayerSettings().is(player, Setting.SCOREBOARD);
         if (!show) {
             if (objective != null) {
                 objective.unregister();
             }
             return;
         }
-        List<String> lines = plugin.conf().yaml().getStringList("scoreboard.lines");
+        List<String> lines = plugin.getConf().yaml().getStringList("scoreboard.lines");
         if (objective == null) {
             objective = board.registerNewObjective("od_sidebar", Criteria.DUMMY, Text.component(title(player)));
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -174,11 +170,11 @@ public final class ScoreboardModule implements Module, Listener {
     }
 
     private String title(Player player) {
-        return fill(player, plugin.conf().string("scoreboard.title", "&lOpenDonut"));
+        return fill(player, plugin.getConf().string("scoreboard.title", "&lOpenDonut"));
     }
 
     private String fill(Player player, String text) {
-        return Integrations.placeholders(player, plugin.values().apply(player, text));
+        return Integrations.placeholders(player, plugin.getValues().apply(player, text));
     }
 
     private static String entry(int index) {
@@ -200,15 +196,15 @@ public final class ScoreboardModule implements Module, Listener {
 
     /** Re-files every online player into each viewer's member/enemy/teamless team. */
     public void recolorAll() {
-        if (!plugin.conf().feature("scoreboard")) {
+        if (!plugin.getConf().feature("scoreboard")) {
             return;
         }
-        NamedTextColor member = color(plugin.conf().string("team-colors.member", "&a"));
-        NamedTextColor enemy = color(plugin.conf().string("team-colors.enemy", "&c"));
-        NamedTextColor none = color(plugin.conf().string("team-colors.no-team", "&7"));
+        NamedTextColor member = color(plugin.getConf().string("team-colors.member", "&a"));
+        NamedTextColor enemy = color(plugin.getConf().string("team-colors.enemy", "&c"));
+        NamedTextColor none = color(plugin.getConf().string("team-colors.no-team", "&7"));
         for (Map.Entry<UUID, Scoreboard> viewerEntry : boards.entrySet()) {
             Scoreboard board = viewerEntry.getValue();
-            Team viewerTeam = plugin.teams() == null ? null : plugin.teams().teamOf(viewerEntry.getKey());
+            Team viewerTeam = plugin.getTeams() == null ? null : plugin.getTeams().teamOf(viewerEntry.getKey());
             org.bukkit.scoreboard.Team memberTeam = board.getTeam(MEMBER);
             org.bukkit.scoreboard.Team enemyTeam = board.getTeam(ENEMY);
             org.bukkit.scoreboard.Team noneTeam = board.getTeam(NONE);
@@ -219,7 +215,7 @@ public final class ScoreboardModule implements Module, Listener {
             enemyTeam.color(enemy);
             noneTeam.color(none);
             for (Player other : Bukkit.getOnlinePlayers()) {
-                Team otherTeam = plugin.teams() == null ? null : plugin.teams().teamOf(other.getUniqueId());
+                Team otherTeam = plugin.getTeams() == null ? null : plugin.getTeams().teamOf(other.getUniqueId());
                 org.bukkit.scoreboard.Team target;
                 if (otherTeam == null) {
                     target = noneTeam;

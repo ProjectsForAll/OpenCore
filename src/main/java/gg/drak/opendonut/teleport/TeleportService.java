@@ -1,6 +1,6 @@
 package gg.drak.opendonut.teleport;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.List;
@@ -32,13 +32,9 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 public final class TeleportService implements Listener {
     public static final String BYPASS_WARMUP = "donutsmpcore.teleport.bypass-warmup";
 
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Warmup> pending = new ConcurrentHashMap<>();
     private final List<Function<Player, String>> guards = new CopyOnWriteArrayList<>();
-
-    public TeleportService(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     /**
      * Adds a guard that returns a {@code messages.yml} path explaining why the player may
@@ -52,7 +48,7 @@ public final class TeleportService implements Listener {
     public void teleport(Player player, Supplier<Location> destination, String doneMessage, Object... placeholders) {
         teleport(player, destination, success -> {
             if (success && doneMessage != null) {
-                plugin.messages().send(player, doneMessage, placeholders);
+                plugin.getMessages().send(player, doneMessage, placeholders);
             }
         });
     }
@@ -66,13 +62,13 @@ public final class TeleportService implements Listener {
         for (Function<Player, String> guard : guards) {
             String refusal = guard.apply(player);
             if (refusal != null) {
-                plugin.messages().send(player, refusal);
+                plugin.getMessages().send(player, refusal);
                 after.accept(false);
                 return;
             }
         }
         cancel(player, false);
-        int seconds = player.hasPermission(BYPASS_WARMUP) ? 0 : plugin.conf().integer("tpa.teleport-countdown", 5);
+        int seconds = player.hasPermission(BYPASS_WARMUP) ? 0 : plugin.getConf().integer("tpa.teleport-countdown", 5);
         if (seconds <= 0) {
             go(player, destination, after);
             return;
@@ -92,7 +88,7 @@ public final class TeleportService implements Listener {
                 go(player, destination, after);
                 return;
             }
-            plugin.messages().actionBar(player, "teleport.countdown", "seconds", warmup.remaining);
+            plugin.getMessages().actionBar(player, "teleport.countdown", "seconds", warmup.remaining);
             warmup.remaining--;
         }, 1L, 20L);
         warmup.task = holder[0];
@@ -117,8 +113,8 @@ public final class TeleportService implements Listener {
             warmup.task.cancel();
         }
         if (notify) {
-            plugin.messages().send(player, "teleport.cancelled");
-            plugin.messages().actionBar(player, "teleport.cancelled-actionbar");
+            plugin.getMessages().send(player, "teleport.cancelled");
+            plugin.getMessages().actionBar(player, "teleport.cancelled-actionbar");
         }
         warmup.after.accept(false);
     }
@@ -131,7 +127,7 @@ public final class TeleportService implements Listener {
             target = null;
         }
         if (target == null || target.getWorld() == null) {
-            plugin.messages().send(player, "teleport.destination-unavailable");
+            plugin.getMessages().send(player, "teleport.destination-unavailable");
             after.accept(false);
             return;
         }

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.info;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -28,11 +28,7 @@ import org.bukkit.entity.Player;
  * {@code message} (with {@code messages}).
  */
 public final class InfoMenusModule implements Module {
-    private final DonutSMPCore plugin;
-
-    public InfoMenusModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
+    private final OpenDonut plugin = OpenDonut.getInstance();
 
     @Override
     public void enable() {
@@ -47,7 +43,7 @@ public final class InfoMenusModule implements Module {
         private final String file;
 
         InfoCommand(String name, String file, String toggle) {
-            super(InfoMenusModule.this.plugin, name, toggle);
+            super(name, toggle);
             this.file = file;
         }
 
@@ -55,7 +51,7 @@ public final class InfoMenusModule implements Module {
         protected void execute(CommandContext ctx) {
             Player player = player(ctx);
             if (player != null) {
-                YamlConfiguration yaml = plugin.files().get(file);
+                YamlConfiguration yaml = plugin.getFiles().get(file);
                 new InfoMenu(player, yaml, yaml).open();
             }
         }

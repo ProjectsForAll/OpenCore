@@ -1,6 +1,5 @@
 package gg.drak.opendonut.recipes;
 
-import gg.drak.opendonut.DonutSMPCore;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -15,6 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -38,6 +38,7 @@ import org.bukkit.inventory.StonecuttingRecipe;
  * ({@code donutsmpcore.recipes.refresh}) re-reads them.
  */
 public final class RecipesModule implements Module {
+    @RequiredArgsConstructor
     enum Station {
         CRAFTING(Material.CRAFTING_TABLE, "#FFED6Aᴄʀᴀꜰᴛɪɴɢ"),
         FURNACE(Material.FURNACE, "#FF7F27ꜰᴜʀɴᴀᴄᴇ"),
@@ -49,11 +50,6 @@ public final class RecipesModule implements Module {
 
         private final Material icon;
         private final String title;
-
-        Station(Material icon, String title) {
-            this.icon = icon;
-            this.title = title;
-        }
 
         static Station of(Recipe recipe) {
             if (recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe) {
@@ -81,12 +77,7 @@ public final class RecipesModule implements Module {
         }
     }
 
-    private final DonutSMPCore plugin;
     private Map<Station, List<Recipe>> cache;
-
-    public RecipesModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
@@ -125,7 +116,7 @@ public final class RecipesModule implements Module {
 
     private final class RecipesCommand extends OdCommand {
         RecipesCommand() {
-            super(RecipesModule.this.plugin, "recipes", "recipes");
+            super("recipes", "recipes");
         }
 
         @Override

@@ -1,6 +1,6 @@
 package gg.drak.opendonut.warps;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
@@ -23,16 +23,12 @@ import org.bukkit.inventory.ItemStack;
  * permission a player needs to use it.
  */
 public final class WarpModule implements Module {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private YamlFile data;
-
-    public WarpModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
-        data = new YamlFile(plugin, "data/warps.yml", false);
+        data = new YamlFile("data/warps.yml", false);
         new WarpCommand();
         new SetWarpCommand();
         new DelWarpCommand();
@@ -51,7 +47,7 @@ public final class WarpModule implements Module {
 
     List<Warp> warps() {
         List<Warp> out = new ArrayList<>();
-        ConfigurationSection section = data.yaml().getConfigurationSection("warps");
+        ConfigurationSection section = data.getYaml().getConfigurationSection("warps");
         if (section == null) {
             return out;
         }
@@ -66,7 +62,7 @@ public final class WarpModule implements Module {
     }
 
     Warp warp(String name) {
-        ConfigurationSection section = data.yaml().getConfigurationSection("warps." + name.toLowerCase(Locale.ROOT));
+        ConfigurationSection section = data.getYaml().getConfigurationSection("warps." + name.toLowerCase(Locale.ROOT));
         if (section == null) {
             return null;
         }
@@ -80,15 +76,15 @@ public final class WarpModule implements Module {
 
     void teleport(Player player, Warp warp) {
         if (!warp.allowed(player)) {
-            plugin.messages().send(player, "general.no-permission");
+            plugin.getMessages().send(player, "general.no-permission");
             return;
         }
-        plugin.teleports().teleport(player, warp.location()::toLocation, "teleport.teleported-warp", "name", warp.name());
+        plugin.getTeleports().teleport(player, warp.location()::toLocation, "teleport.teleported-warp", "name", warp.name());
     }
 
     private final class WarpCommand extends OdCommand {
         WarpCommand() {
-            super(WarpModule.this.plugin, "warp", "warps");
+            super("warp", "warps");
         }
 
         @Override
@@ -124,7 +120,7 @@ public final class WarpModule implements Module {
 
     private final class SetWarpCommand extends OdCommand {
         SetWarpCommand() {
-            super(WarpModule.this.plugin, "setwarp");
+            super("setwarp");
         }
 
         @Override
@@ -139,13 +135,13 @@ public final class WarpModule implements Module {
                 return;
             }
             String path = "warps." + name;
-            data.yaml().set(path + ".location", StoredLocation.of(player.getLocation()).serialize());
+            data.getYaml().set(path + ".location", StoredLocation.of(player.getLocation()).serialize());
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (!hand.getType().isAir()) {
-                data.yaml().set(path + ".icon", hand.getType().name());
+                data.getYaml().set(path + ".icon", hand.getType().name());
             }
             if (argCount(ctx) >= 2) {
-                data.yaml().set(path + ".permission", arg(ctx, 1));
+                data.getYaml().set(path + ".permission", arg(ctx, 1));
             }
             data.save();
             msg(player, "warps.set", "name", name);
@@ -154,7 +150,7 @@ public final class WarpModule implements Module {
 
     private final class DelWarpCommand extends OdCommand {
         DelWarpCommand() {
-            super(WarpModule.this.plugin, "delwarp");
+            super("delwarp");
         }
 
         @Override
@@ -164,7 +160,7 @@ public final class WarpModule implements Module {
                 msg(ctx, "warps.unknown", "name", arg(ctx, 0));
                 return;
             }
-            data.yaml().set("warps." + warp.name(), null);
+            data.getYaml().set("warps." + warp.name(), null);
             data.save();
             msg(ctx, "warps.deleted", "name", warp.name());
         }

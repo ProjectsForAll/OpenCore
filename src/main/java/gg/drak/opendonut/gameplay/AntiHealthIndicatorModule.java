@@ -1,6 +1,6 @@
 package gg.drak.opendonut.gameplay;
 
-import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import org.bukkit.Bukkit;
 
@@ -10,24 +10,20 @@ import org.bukkit.Bukkit;
  * Needs the packetevents plugin; without it this does nothing.
  */
 public final class AntiHealthIndicatorModule implements Module {
-    private final DonutSMPCore plugin;
+    private final OpenDonut plugin = OpenDonut.getInstance();
     private Object listener;
-
-    public AntiHealthIndicatorModule(DonutSMPCore plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void enable() {
         if (Bukkit.getPluginManager().isPluginEnabled("packetevents")) {
             try {
-                listener = PacketHealthSpoof.register(plugin);
+                listener = PacketHealthSpoof.register();
             } catch (Throwable throwable) {
-                plugin.getLogger().warning("Anti health indicator is off: packetevents could not be hooked ("
+                plugin.logWarning("Anti health indicator is off: packetevents could not be hooked ("
                         + throwable.getMessage() + ").");
             }
         } else {
-            plugin.getLogger().info("packetevents is not installed; the anti health indicator is off.");
+            plugin.logInfo("packetevents is not installed; the anti health indicator is off.");
         }
     }
 

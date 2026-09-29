@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -18,12 +20,9 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 /** Fluent construction of menu items with non-italic, colour-coded names and lore. */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Items {
     private final ItemStack item;
-
-    private Items(ItemStack item) {
-        this.item = item;
-    }
 
     public static Items of(Material material) {
         return new Items(new ItemStack(material == null || material.isAir() ? Material.STONE : material));
