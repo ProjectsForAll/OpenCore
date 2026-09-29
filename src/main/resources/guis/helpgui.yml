@@ -1,0 +1,80 @@
+# /help menu. Item actions: none | close | back | open-menu | open-url | open-rules | command | message
+title: "&fServer Info"
+size: 27
+
+items:
+  donutsmp:
+    material: LANTERN
+    slot: 10
+    name: '#38C1FCDonutSMP'
+    lore:
+      - '#FFFFFFBuild a base, fight players,'
+      - '#FFFFFFand become the richest.'
+      - ''
+      - '#38C1FCPVP: #FF5555Enabled'
+      - '#38C1FCDifficulty: #FF5555Hard'
+      - '#38C1FCkeepInventory: #FF5555False'
+  teams:
+    material: WHITE_BANNER
+    slot: 11
+    name: '#38C1FCTeams'
+    lore:
+      - '#FFFFFFTeam up with friends, share a'
+      - '#FFFFFFteam home and chat privately.'
+      - ''
+      - '#38C1FCCommand: #FFFFFF/team'
+    action: command
+    command: team
+  rules:
+    material: KNOWLEDGE_BOOK
+    slot: 12
+    name: '#38C1FCRules'
+    lore:
+      - '#FFFFFFTo keep the community safe, everyone must'
+      - '#FFFFFFfollow the rules or be subject to punishment.'
+      - ''
+      - '#38C1FCCommand: #FFFFFF/rules'
+    action: open-rules
+  leaderboards:
+    material: CLOCK
+    slot: 13
+    name: '#38C1FCLeaderboards'
+    lore:
+      - '#FFFFFFLook at the top players and'
+      - '#FFFFFFcompete for the top spots.'
+      - ''
+      - '#38C1FCCommand: #FFFFFF/leaderboards'
+    action: command
+    command: leaderboards
+  homes:
+    material: RED_BED
+    slot: 14
+    name: '#38C1FCHomes'
+    lore:
+      - '#FFFFFFSave places to come back to.'
+      - ''
+      - '#38C1FCCommands: #FFFFFF/sethome, /homes'
+    action: command
+    command: homes
+  settings:
+    material: GRAY_DYE
+    slot: 15
+    name: '#38C1FCSettings'
+    lore:
+      - '#FFFFFFYou can change certain settings'
+      - '#FFFFFFbased on your preferences.'
+      - ''
+      - '#38C1FCCommand: #FFFFFF/settings'
+    action: command
+    command: settings
+  rtp:
+    material: OAK_SAPLING
+    slot: 16
+    name: '#38C1FCRandom Teleport'
+    lore:
+      - '#FFFFFFUse the random teleport to'
+      - '#FFFFFFget far away from spawn.'
+      - ''
+      - '#38C1FCCommand: #FFFFFF/rtp'
+    action: command
+    command: rtp

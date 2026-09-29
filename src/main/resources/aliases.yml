@@ -1,0 +1,11 @@
+# Custom command aliases (edit in-game with /aliaseditor, then /aliaseditor reload
+# after hand edits). Lines starting with console: run as the console, msg: sends text.
+# Variables: [playerName] [currentX] [currentY] [currentZ] [currentWorld] [randomPlayer]
+#            $1 (first argument), $2- (second argument onward), PlaceholderAPI placeholders.
+# permission: "" = everyone, "default" = donutalias.use.<alias>, or any node.
+aliases:
+  vote:
+    enabled: true
+    permission: ""
+    commands:
+      - "msg:#00FC88Vote for us at #FFFFFFexample.com/vote"

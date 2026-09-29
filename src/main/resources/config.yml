@@ -231,6 +231,9 @@ scoreboard:
 # Shown by %opendonut_region% (for example on the scoreboard and TPA menus).
 region-name: "NA East"
 
+enderchest:
+  title: "Ender Chest"
+
 # Radius around a player with "disable mob spawns" on in /settings.
 mob-spawn-filter:
   radius: 64

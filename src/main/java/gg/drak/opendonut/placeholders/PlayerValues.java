@@ -101,7 +101,7 @@ public final class PlayerValues {
 
     public String team(OfflinePlayer player) {
         Team team = player == null || plugin.teams() == null ? null : plugin.teams().teamOf(player.getUniqueId());
-        return team == null ? plugin.messages().raw("teams.no-team-placeholder") : team.getRawDisplayName();
+        return team == null ? plugin.messages().raw("teams.no-team") : team.getRawDisplayName();
     }
 
     /** A vanilla statistic; offline players are read from their stats file. */
