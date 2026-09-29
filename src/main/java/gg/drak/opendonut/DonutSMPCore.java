@@ -27,6 +27,8 @@ import gg.drak.opendonut.rtp.RtpModule;
 import gg.drak.opendonut.scoreboard.ScoreboardModule;
 import gg.drak.opendonut.selection.SelectionWand;
 import gg.drak.opendonut.spawn.SpawnModule;
+import gg.drak.opendonut.staff.InventoryStore;
+import gg.drak.opendonut.staff.StaffModule;
 import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.teams.TeamModule;
 import gg.drak.opendonut.tpa.TpaModule;
@@ -75,6 +77,8 @@ public final class DonutSMPCore extends BetterPlugin {
     private CombatModule combat;
     private StatsModule stats;
     private LeaderboardsModule leaderboards;
+    private InventoryStore inventories;
+    private StaffModule staff;
 
     public static DonutSMPCore getInstance() {
         return instance;
@@ -132,6 +136,8 @@ public final class DonutSMPCore extends BetterPlugin {
         add(new GameplayModule(this));
         add(new DoubleJumpModule(this));
         add(new AntiHealthIndicatorModule(this));
+        inventories = add(new InventoryStore(this));
+        staff = add(new StaffModule(this));
 
         for (Module module : modules) {
             try {
@@ -268,5 +274,13 @@ public final class DonutSMPCore extends BetterPlugin {
 
     public LeaderboardsModule leaderboards() {
         return leaderboards;
+    }
+
+    public InventoryStore inventories() {
+        return inventories;
+    }
+
+    public StaffModule staff() {
+        return staff;
     }
 }
