@@ -39,7 +39,7 @@ fromjar/
 decompile-tmp/
 
 # Local compile jars (e.g. optional PacketEvents override) — not shipped
-libs/
+/libs/
 
 # Plugin runtime data
 run/

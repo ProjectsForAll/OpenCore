@@ -3,9 +3,8 @@ package gg.drak.opendonut.core;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Core library plugin for OpenDonut. Declares Maven dependencies via Spigot's
- * {@code libraries:} loader and ships a few vendored helpers (FoliaLib, SignGUI,
- * FastBoard, ConfigUpdater) that are not downloaded that way.
+ * Companion plugin that ships vendored helpers which are not published to Maven
+ * Central (FastBoard, FoliaLib, SignGUI, ConfigUpdater) for other plugins to use.
  */
 public final class OpenDonutLibsPlugin extends JavaPlugin {
    private static OpenDonutLibsPlugin instance;
