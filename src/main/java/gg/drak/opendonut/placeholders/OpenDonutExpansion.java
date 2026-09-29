@@ -11,7 +11,14 @@ import org.jetbrains.annotations.Nullable;
  */
 final class OpenDonutExpansion extends BetterExpansion {
     private OpenDonutExpansion() {
-        super(OpenDonut.getInstance(), "opendonut", "Drak", OpenDonut.getInstance().getPluginMeta().getVersion(), true, true);
+        super(
+                OpenDonut.getInstance(),
+                OpenDonut.getInstance().getPluginMeta().getName(),
+                OpenDonut.getInstance().getPluginMeta().getAuthors().getFirst(),
+                OpenDonut.getInstance().getPluginMeta().getVersion(),
+                true,
+                true
+        );
     }
 
     static Object create() {
