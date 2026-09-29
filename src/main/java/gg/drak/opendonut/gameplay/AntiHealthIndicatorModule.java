@@ -5,7 +5,7 @@ import gg.drak.opendonut.core.Module;
 import org.bukkit.Bukkit;
 
 /**
- * Hides other entities' real health from clients (so health-indicator mods show
+ * Hides other players' real health from clients (so health-indicator mods show
  * nothing useful) by rewriting the health value in outgoing entity metadata.
  * Needs the packetevents plugin; without it this does nothing.
  */

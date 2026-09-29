@@ -59,7 +59,11 @@ public final class PlayerLifecycle implements Listener {
         return loaded.contains(uuid);
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    /**
+     * Runs last, so a login another plugin refuses (whitelist, maintenance, bans) never
+     * loads data that no quit event would ever release.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
             return;

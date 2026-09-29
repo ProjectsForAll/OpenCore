@@ -9,6 +9,7 @@ import gg.drak.opendonut.chat.ChatModule;
 import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
+import gg.drak.opendonut.config.LegacyConfigs;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -107,6 +108,7 @@ public final class DonutSMPCore extends BetterPlugin {
     @Override
     public void onBaseEnabled() {
         instance = this;
+        LegacyConfigs.moveAsideIfLegacy(getDataFolder(), getLogger());
         conf = new CoreConfig(this);
         messages = new Messages(this);
         files = new ConfigFiles(this);

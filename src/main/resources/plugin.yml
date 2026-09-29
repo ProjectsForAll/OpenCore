@@ -444,7 +444,7 @@ commands:
 permissions:
   donutcore.admin:
     description: OpenDonut admin commands
-    default: op
+    default: false
   donutrtp.use:
     description: Use /rtp
     default: true
@@ -598,7 +598,7 @@ permissions:
     default: false
   donutitems.enchant:
     description: Enchant the held item
-    default: op
+    default: true
   donutitems.enchant.unsafe:
     description: Enchant above vanilla levels or onto items that do not fit
     default: false
