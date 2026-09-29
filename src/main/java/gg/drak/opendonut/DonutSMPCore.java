@@ -13,11 +13,16 @@ import gg.drak.opendonut.credits.CreditsModule;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.display.DisplayModule;
 import gg.drak.opendonut.economy.EconomyModule;
+import gg.drak.opendonut.gameplay.AntiHealthIndicatorModule;
+import gg.drak.opendonut.gameplay.DoubleJumpModule;
+import gg.drak.opendonut.gameplay.GameplayModule;
 import gg.drak.opendonut.homes.HomesModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
+import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.rtp.RtpModule;
+import gg.drak.opendonut.scoreboard.ScoreboardModule;
 import gg.drak.opendonut.selection.SelectionWand;
 import gg.drak.opendonut.spawn.SpawnModule;
 import gg.drak.opendonut.stats.StatsModule;
@@ -75,6 +80,8 @@ public final class DonutSMPCore extends BetterPlugin {
     @Override
     public void onBaseLoad() {
         instance = this;
+        // WorldGuard only accepts new flags before it enables.
+        DoubleJumpModule.registerFlag();
     }
 
     @Override
@@ -115,6 +122,11 @@ public final class DonutSMPCore extends BetterPlugin {
         add(new MsgModule(this));
         add(new ChatModule(this, display, values));
         stats = add(new StatsModule(this));
+        add(new PlaceholdersModule(this));
+        add(new ScoreboardModule(this));
+        add(new GameplayModule(this));
+        add(new DoubleJumpModule(this));
+        add(new AntiHealthIndicatorModule(this));
 
         for (Module module : modules) {
             try {

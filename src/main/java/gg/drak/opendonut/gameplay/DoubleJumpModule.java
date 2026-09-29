@@ -1,0 +1,166 @@
+package gg.drak.opendonut.gameplay;
+
+import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.integration.Integrations;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.GameMode;
+import org.bukkit.Registry;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerToggleFlightEvent;
+import org.bukkit.util.Vector;
+
+/**
+ * Lobby double jump: pressing jump again in mid-air launches the player forward.
+ * Works where the {@code double-jump-allowed} WorldGuard flag allows it, or in the listed
+ * worlds when {@code double-jump.require-worldguard-region} is off. How many air jumps a
+ * player gets comes from {@code donutlobby.doublejump.max.<N>}.
+ */
+public final class DoubleJumpModule implements Module, Listener {
+    private static final int MAX_LOOKUP = 10;
+
+    private final DonutSMPCore plugin;
+    private final Map<UUID, Integer> used = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastJump = new ConcurrentHashMap<>();
+
+    public DoubleJumpModule(DonutSMPCore plugin) {
+        this.plugin = plugin;
+    }
+
+    /** Registers the WorldGuard flag; call from the plugin's load phase. */
+    public static void registerFlag() {
+        if (org.bukkit.Bukkit.getPluginManager().getPlugin("WorldGuard") != null) {
+            try {
+                DoubleJumpFlag.register();
+            } catch (Throwable ignored) {
+                // An unexpected WorldGuard version; double jump then only works outside region mode.
+            }
+        }
+    }
+
+    @Override
+    public void enable() {
+        plugin.registerListener(this);
+    }
+
+    private boolean eligible(Player player) {
+        if (!plugin.conf().feature("double-jump") || StaffFlight.has(player.getUniqueId())) {
+            return false;
+        }
+        GameMode mode = player.getGameMode();
+        if (mode != GameMode.SURVIVAL && mode != GameMode.ADVENTURE || maxJumps(player) <= 0) {
+            return false;
+        }
+        if (plugin.conf().bool("double-jump.require-worldguard-region", true)) {
+            if (!Integrations.worldGuard()) {
+                return false;
+            }
+            try {
+                return DoubleJumpFlag.allows(player);
+            } catch (Throwable throwable) {
+                return false;
+            }
+        }
+        List<String> worlds = plugin.conf().yaml().getStringList("double-jump.worlds");
+        return worlds.isEmpty() || worlds.contains(player.getWorld().getName());
+    }
+
+    private static int maxJumps(Player player) {
+        for (int n = MAX_LOOKUP; n >= 1; n--) {
+            if (player.hasPermission("donutlobby.doublejump.max." + n)) {
+                return n;
+            }
+        }
+        return 0;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (StaffFlight.has(player.getUniqueId()) || player.getGameMode() == GameMode.CREATIVE
+                || player.getGameMode() == GameMode.SPECTATOR) {
+            return;
+        }
+        boolean eligible = eligible(player);
+        if (standing(player)) {
+            used.remove(player.getUniqueId());
+        }
+        if (eligible) {
+            if (!player.getAllowFlight() && used.getOrDefault(player.getUniqueId(), 0) < maxJumps(player)) {
+                player.setAllowFlight(true);
+            }
+        } else if (player.getAllowFlight() && !player.isFlying()) {
+            player.setAllowFlight(false);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onToggleFlight(PlayerToggleFlightEvent event) {
+        Player player = event.getPlayer();
+        if (!event.isFlying() || !eligible(player)) {
+            return;
+        }
+        event.setCancelled(true);
+        player.setFlying(false);
+        long now = System.currentTimeMillis();
+        long cooldown = plugin.conf().integer("double-jump.cooldown-ms", 1500);
+        if (now - lastJump.getOrDefault(player.getUniqueId(), 0L) < Math.min(cooldown, 250)) {
+            return;
+        }
+        int jumps = used.merge(player.getUniqueId(), 1, Integer::sum);
+        lastJump.put(player.getUniqueId(), now);
+        player.setAllowFlight(jumps < maxJumps(player));
+
+        Vector forward = player.getLocation().getDirection().setY(0);
+        if (forward.lengthSquared() > 0) {
+            forward.normalize();
+        }
+        Vector velocity = forward.multiply(plugin.conf().decimal("double-jump.forward", 1.9))
+                .setY(plugin.conf().decimal("double-jump.up", 0.7));
+        player.setVelocity(velocity);
+        player.setFallDistance(0F);
+        Sound sound = sound(plugin.conf().string("double-jump.sound", "ENTITY_FIREWORK_ROCKET_LAUNCH"));
+        if (sound != null) {
+            player.playSound(player.getLocation(), sound, 0.7F, 1.35F);
+        }
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        used.remove(event.getPlayer().getUniqueId());
+        lastJump.remove(event.getPlayer().getUniqueId());
+    }
+
+    /** Whether the block under the player's feet is solid; the client's own on-ground flag can be spoofed. */
+    private static boolean standing(Player player) {
+        return player.getLocation().subtract(0, 0.05, 0).getBlock().isSolid();
+    }
+
+    /** A sound by constant name ({@code ENTITY_FIREWORK_ROCKET_LAUNCH}) or key ({@code entity.firework_rocket.launch}). */
+    private static Sound sound(String name) {
+        if (name == null || name.isBlank()) {
+            return null;
+        }
+        try {
+            Object constant = Sound.class.getField(name.toUpperCase(Locale.ROOT)).get(null);
+            if (constant instanceof Sound sound) {
+                return sound;
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // Not a constant name; try it as a registry key below.
+        }
+        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
+        return key == null ? null : Registry.SOUNDS.get(key);
+    }
+}
