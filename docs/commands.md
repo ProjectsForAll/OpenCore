@@ -20,6 +20,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/sethome (name)` | - | - | Save a home in the next free slot, optionally with a name |
 | `/delhome <number\|name>` | - | - | Delete a home by number or name |
 | `/spawn (spawn-id)` | - | - | Teleport to a spawn or open the spawn menu |
+| `/mainspawn` | - | - | Teleport to the main spawn |
 | `/warp (name)` | warps | - | Warp to a preset location |
 | `/back (<player> (target)\|<n> <player> (target))` | - | `donutback.use.back` | Return to a previous location |
 | `/dback (<player> (target))` | - | `donutback.use.death` | Return to your last death location |
@@ -75,6 +76,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/creditseditor` | - | `donutcredits.admin` | Edit the credits shop |
 | `/tag <create\|set\|remove\|grant\|revoke\|list\|group> ...` | - | `donuttags.admin` | Manage chat tags |
 | `/setspawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
+| `/setmainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
+| `/mainspawnjoin` | - | `donutcore.admin` | Toggle sending players to the main spawn on every join |
 | `/donutcorewand` | - | `donutcore.admin` | Get the selection wand |
 | `/setwarp <name> (permission)` | - | `donutcore.admin` | Create or move a warp at your location |
 | `/delwarp <name>` | - | `donutcore.admin` | Delete a warp |

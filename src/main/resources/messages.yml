@@ -20,6 +20,7 @@ teleport:
   destination-unavailable: "#FF5555That location is not available right now."
   combat-blocked: "#FF5555You cannot teleport while in combat!"
   teleported-spawn: "&7You teleported to spawn."              # %id%
+  teleported-main-spawn: "&7You teleported to spawn."
   teleported-home: "&7You teleported to your home"            # %home%
   teleported-warp: "&7You were warped to #54C0F4%name%&7."
   teleported-rtp: "&7You teleported to a random location."
@@ -69,6 +70,10 @@ spawn:
   max-set: "#00FC88Spawn #FFFFFF%id% #00FC88capacity set to #FFFFFF%max%#00FC88."
   removed: "#00FC88Spawn #FFFFFF%id% #00FC88removed."
   list: "#AAAAAASpawns: #FFFFFF%spawns%"
+  main-not-set: "&cThe main spawn has not been set yet!"
+  main-set: "#00FC88Main spawn set to #FFFFFF%location%#00FC88."
+  main-join-enabled: "#00FC88Players will now be sent to the main spawn on every join."
+  main-join-disabled: "#FF5555Players will no longer be sent to the main spawn on join."
 
 warps:
   none: "#FF5555There are no warps yet."

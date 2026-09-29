@@ -45,7 +45,9 @@ damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the comba
 - **Spawn** (`spawn-enabled`): `/spawn` menu or `/spawn <id>`. Admins set points with
   `/setspawn location <id>`, give them an area with the wand (`/donutcorewand`, then
   `/setspawn region <id>`) and a capacity (`/setspawn max`). First-join and respawn
-  spawning are under `spawns:`.
+  spawning are under `spawns:`. A separate main spawn is set with `/setmainspawn` and
+  reached with `/mainspawn`; `/mainspawnjoin` opens a menu toggling whether every join
+  (first joins included) lands there, which takes precedence over first-join spawning.
 - **Warps** (`warps-enabled`): `/warp`, `/setwarp <name> (permission)`, `/delwarp`.
 - **Back** (`back-enabled`): `/back` keeps the last `back.history-size` teleport origins;
   `/dback` returns to the last death. Both take other players with permissions.

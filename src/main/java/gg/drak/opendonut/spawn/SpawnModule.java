@@ -11,6 +11,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -20,11 +22,19 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
-/** Spawn points ({@code data/spawns.yml}), {@code /spawn}, {@code /setspawn}, first-join and respawn spawning. */
+/**
+ * Spawn points ({@code data/spawns.yml}), {@code /spawn}, {@code /setspawn}, first-join and respawn spawning,
+ * plus the single main spawn ({@code /mainspawn}, {@code /setmainspawn}) that can receive every player on join.
+ */
 public final class SpawnModule implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<String, Spawn> spawns = new ConcurrentHashMap<>();
     private YamlFile data;
+    @Getter
+    private StoredLocation mainSpawn;
+    /** Whether every join, not only the first, lands at the main spawn. */
+    @Getter
+    private boolean mainSpawnOnJoin;
 
     @Override
     public void enable() {
@@ -33,6 +43,9 @@ public final class SpawnModule implements Module, Listener {
         plugin.registerListener(this);
         new SpawnCommand();
         new SetSpawnCommand();
+        new MainSpawnCommand();
+        new SetMainSpawnCommand();
+        new MainSpawnJoinCommand();
     }
 
     @Override
@@ -42,6 +55,8 @@ public final class SpawnModule implements Module, Listener {
     }
 
     private void load() {
+        mainSpawn = StoredLocation.parse(data.getYaml().getString("main-spawn.location"));
+        mainSpawnOnJoin = data.getYaml().getBoolean("main-spawn.every-join", false);
         spawns.clear();
         ConfigurationSection section = data.getYaml().getConfigurationSection("spawns");
         if (section == null) {
@@ -113,24 +128,57 @@ public final class SpawnModule implements Module, Listener {
         data.save();
     }
 
+    void setMainSpawn(Location location) {
+        mainSpawn = StoredLocation.of(location);
+        data.getYaml().set("main-spawn.location", mainSpawn.serialize());
+        data.save();
+    }
+
+    boolean toggleMainSpawnOnJoin() {
+        mainSpawnOnJoin = !mainSpawnOnJoin;
+        data.getYaml().set("main-spawn.every-join", mainSpawnOnJoin);
+        data.save();
+        return mainSpawnOnJoin;
+    }
+
+    /** The main spawn's live location, or null when it is unset or its world is not loaded. */
+    public Location mainSpawnLocation() {
+        return mainSpawn == null ? null : mainSpawn.toLocation();
+    }
+
+    public void teleportToMainSpawn(Player player) {
+        plugin.getTeleports().teleport(player, this::mainSpawnLocation, "teleport.teleported-main-spawn");
+    }
+
     public void teleport(Player player, Spawn spawn) {
         plugin.getTeleports().teleport(player, spawn::toLocation, "teleport.teleported-spawn", "id", spawn.getId());
     }
 
+    /**
+     * With the main spawn's every-join toggle on, every join lands there, first joins included;
+     * otherwise only first joins are sent, to the default spawn, when that is enabled.
+     */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (player.hasPlayedBefore() || !plugin.getConf().bool("spawns.first-join-spawn-enabled", false)
-                || !plugin.getConf().feature("spawn")) {
+        if (!plugin.getConf().feature("spawn")) {
             return;
         }
-        Spawn spawn = defaultSpawn();
-        if (spawn == null) {
+        Supplier<Location> destination;
+        if (mainSpawnOnJoin && mainSpawn != null) {
+            destination = this::mainSpawnLocation;
+        } else if (!player.hasPlayedBefore() && plugin.getConf().bool("spawns.first-join-spawn-enabled", false)) {
+            Spawn spawn = defaultSpawn();
+            if (spawn == null) {
+                return;
+            }
+            destination = spawn::toLocation;
+        } else {
             return;
         }
         long delay = Math.max(1, plugin.getConf().integer("spawns.first-join-teleport-delay", 20));
         TaskManager.runTaskLater(player, () -> {
-            Location location = spawn.toLocation();
+            Location location = destination.get();
             if (player.isOnline() && location != null) {
                 player.teleportAsync(location);
             }

@@ -52,6 +52,9 @@ commands:
   spawn:
     description: Teleport to a spawn or open the spawn menu
     usage: /spawn (spawn-id)
+  mainspawn:
+    description: Teleport to the main spawn
+    usage: /mainspawn
   warp:
     description: Warp to a preset location
     usage: /warp (name)
@@ -251,6 +254,14 @@ commands:
   setspawn:
     description: Manage spawn points
     usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)
+    permission: donutcore.admin
+  setmainspawn:
+    description: Set the main spawn to your location
+    usage: /setmainspawn
+    permission: donutcore.admin
+  mainspawnjoin:
+    description: Toggle sending players to the main spawn on every join
+    usage: /mainspawnjoin
     permission: donutcore.admin
   donutcorewand:
     description: Get the selection wand
