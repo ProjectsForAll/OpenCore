@@ -517,3 +517,7 @@ admin:
   usage: "#FF5555Usage: /opendonut <reload|version>"
   version: "#38C1FCOpenDonut #FFFFFF%version% #AAAAAA(database: %database%)"
   toggled: "#00FC88%setting% is now #FFFFFF%state%#00FC88."
+
+strict-op:
+  warn-staff: "#FF5555[Strict OP] #FFFFFF%player% #FF5555was an operator without being allowed. Action: #FFFFFF%action%"   # %player% %action%
+  ban-reason: "Unauthorized operator status"

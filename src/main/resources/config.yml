@@ -299,6 +299,23 @@ inventory-backup:
   save-on-death: true
   save-on-world-change: true
 
+# Only these players (names or UUIDs, any case) may be server operators. Any other
+# operator, online or offline, is caught within a second of being opped or on join.
+strict-op:
+  enabled: true
+  only-allow:
+  - Drakified
+  - Ellafied
+  - swiftality
+  on-non:
+    # Actions
+    # DROP = remove them from operator
+    # BAN = ban them from the server
+    action: DROP
+    warn-staff:
+      enabled: true
+      permission: "opendonut.roles.staff.admin"
+
 # Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
 cmi-homes:
   database-path: "plugins/CMI/cmi.sqlite.db"

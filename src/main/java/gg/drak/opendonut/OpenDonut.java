@@ -1,6 +1,7 @@
 package gg.drak.opendonut;
 
 import gg.drak.opendonut.admin.AdminModule;
+import gg.drak.opendonut.admin.StrictOpModule;
 import gg.drak.opendonut.afk.AfkModule;
 import gg.drak.opendonut.aliases.AliasModule;
 import gg.drak.opendonut.back.BackModule;
@@ -187,6 +188,7 @@ public final class OpenDonut extends BetterPlugin {
         add(new UtilityModule());
         add(new InfoMenusModule());
         add(new AdminModule());
+        add(new StrictOpModule());
         add(new StreamingModule());
         add(new AliasModule());
         add(new RecipesModule());
