@@ -104,12 +104,13 @@ tpa:
   auto-disabled: "#FF5555TPA auto-accept disabled."
 
 rtp:
-  searching: "&7Searching for a safe location..."
+  searching: "&7Searching for a safe location in the &f%quadrant% &7quadrant..."
   failed: "&cCould not find a safe location. Please try again."
   cooldown: "&cPlease wait &f%time% &cbefore using RTP again."
   first-join-failed: "#FF5555Could not find a safe location. Use /rtp to try again."
   respawn-failed: "#FF5555Teleport failed. Please try /rtp."
   world-not-exist: "&cThat RTP destination does not exist!"
+  quadrant-not-exist: "&cUnknown quadrant! Use &f+x+z&c, &f+x-z&c, &f-x-z &cor &f-x+z&c."
   world-disabled: "&cYou cannot RTP to that world right now!"
   zone-usage: "#FF5555Usage: /rtpzone <create <id> (destination)|delete <id>|list|info|reload|wand>"
   zone-created: "#00FC88RTP zone #FFFFFF%id% #00FC88created: #FFFFFF%region%"

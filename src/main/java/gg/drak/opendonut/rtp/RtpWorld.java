@@ -3,6 +3,7 @@ package gg.drak.opendonut.rtp;
 import java.util.List;
 import java.util.Locale;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -28,6 +29,26 @@ record RtpWorld(String key, boolean enabled, String worldName, boolean useWorldB
 
     World world() {
         return Bukkit.getWorld(worldName);
+    }
+
+    /** The point the quadrants are split at: the world border's center when it is used. */
+    int originX(World world) {
+        return useWorldBorder ? world.getWorldBorder().getCenter().getBlockX() : centerX;
+    }
+
+    int originZ(World world) {
+        return useWorldBorder ? world.getWorldBorder().getCenter().getBlockZ() : centerZ;
+    }
+
+    /** The search radius, kept 16 blocks inside the world border when it is used. */
+    int outerRadius(World world) {
+        return useWorldBorder ? (int) Math.max(1, world.getWorldBorder().getSize() / 2 - 16) : maxRadius;
+    }
+
+    /** Whether {@code location} lies in {@code quadrant} of this destination. */
+    boolean inQuadrant(Location location, Quadrant quadrant) {
+        World world = location.getWorld();
+        return world != null && quadrant.contains(location.getX() - originX(world), location.getZ() - originZ(world));
     }
 
     /** The feature toggle that also governs this destination, for the three standard keys. */

@@ -29,7 +29,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/tpdeny (player)` | - | - | Deny a teleport request |
 | `/tpacancel (player)` | - | - | Cancel your outgoing teleport requests |
 | `/tpauto` | - | - | Toggle accepting teleport requests automatically |
-| `/rtp (world)` | - | `donutrtp.use` | Random teleport |
+| `/rtp (<world> (quadrant))` | - | `donutrtp.use` | Random teleport to a quadrant of a world |
 | `/team (subcommand)` | t, teams | - | Team menu and management |
 | `/msg <player> <message>` | tell, w, whisper, pm, dm | - | Send a private message |
 | `/reply <message>` | r | - | Reply to your last private message |

@@ -83,8 +83,8 @@ commands:
     description: Toggle accepting teleport requests automatically
     usage: /tpauto
   rtp:
-    description: Random teleport
-    usage: /rtp (world)
+    description: Random teleport to a quadrant of a world
+    usage: /rtp (<world> (quadrant))
     permission: donutrtp.use
   team:
     description: Team menu and management

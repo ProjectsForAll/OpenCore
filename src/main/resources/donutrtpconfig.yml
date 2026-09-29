@@ -2,6 +2,8 @@
 # /rtp <id>, the RTP menu, first-join-rtp.world, respawn-rtp.world and RTP zones.
 # overworld / nether / end can also be switched off live with the
 # features.rtp-<id>-enabled toggles (see /serversettings).
+# Each destination is split into four quadrants (+x+z, +x-z, -x-z, -x+z) at center-x /
+# center-z (or the world border's center with use-world-border); /rtp lands inside the chosen one.
 overworld:
   enabled: true
   world-name: "world"

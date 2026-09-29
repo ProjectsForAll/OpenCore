@@ -50,9 +50,11 @@ damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the comba
 - **Back** (`back-enabled`): `/back` keeps the last `back.history-size` teleport origins;
   `/dback` returns to the last death. Both take other players with permissions.
 - **RTP** (`rtp-enabled`, plus `rtp-overworld/nether/end-enabled`): destinations in
-  `donutrtpconfig.yml`; safe spots are found with async chunk loading. First-join and
+  `donutrtpconfig.yml`, each split at its center into four quadrants (`+x+z`, `+x-z`,
+  `-x-z`, `-x+z`). `/rtp` picks a destination, then a quadrant; `/rtp <world> <quadrant>`
+  goes straight there. Safe spots are found with async chunk loading. First-join and
   respawn RTP are under `first-join-rtp` / `respawn-rtp` (respawns land instantly from a
-  pool of pre-found spots).
+  pool of pre-found spots); these, like RTP zones, use a random quadrant.
 - **RTP zones** (`rtp-zone-enabled`): select a box with the wand, `/rtpzone create <id>`;
   standing inside for `rtp-zone.countdown-seconds` sends the player to a random spot.
 

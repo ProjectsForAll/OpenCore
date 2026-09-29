@@ -8,7 +8,6 @@ import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.WorldBorder;
 import org.bukkit.block.Block;
 import org.bukkit.block.Biome;
 
@@ -25,60 +24,37 @@ class SafeLocationFinder {
             Material.POINTED_DRIPSTONE, Material.BEDROCK, Material.WITHER_ROSE, Material.KELP, Material.SEAGRASS,
             Material.TALL_SEAGRASS, Material.BUBBLE_COLUMN);
 
-    static CompletableFuture<Location> find(RtpWorld config, int attempts) {
+    /** A safe spot in {@code quadrant} of the destination, or null after {@code attempts} misses. */
+    static CompletableFuture<Location> find(RtpWorld config, Quadrant quadrant, int attempts) {
         World world = config.world();
         if (world == null) {
             return CompletableFuture.completedFuture(null);
         }
         CompletableFuture<Location> result = new CompletableFuture<>();
-        attempt(world, config, attempts, result);
+        attempt(world, config, quadrant, attempts, result);
         return result;
     }
 
-    private static void attempt(World world, RtpWorld config, int remaining, CompletableFuture<Location> result) {
+    private static void attempt(World world, RtpWorld config, Quadrant quadrant, int remaining,
+                                CompletableFuture<Location> result) {
         if (remaining <= 0) {
             result.complete(null);
             return;
         }
-        int[] xz = pick(world, config);
+        int[] xz = quadrant.pick(config.originX(world), config.originZ(world), config.minRadius(),
+                config.outerRadius(world), config.circle(), ThreadLocalRandom.current());
         world.getChunkAtAsync(xz[0] >> 4, xz[1] >> 4, true).whenComplete((chunk, error) -> {
             if (error != null || chunk == null) {
-                attempt(world, config, remaining - 1, result);
+                attempt(world, config, quadrant, remaining - 1, result);
                 return;
             }
             Location found = check(world, config, xz[0], xz[1]);
             if (found != null) {
                 result.complete(found);
             } else {
-                attempt(world, config, remaining - 1, result);
+                attempt(world, config, quadrant, remaining - 1, result);
             }
         });
-    }
-
-    private static int[] pick(World world, RtpWorld config) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        int centerX = config.centerX();
-        int centerZ = config.centerZ();
-        int max = config.maxRadius();
-        if (config.useWorldBorder()) {
-            WorldBorder border = world.getWorldBorder();
-            centerX = border.getCenter().getBlockX();
-            centerZ = border.getCenter().getBlockZ();
-            max = (int) Math.max(1, border.getSize() / 2 - 16);
-        }
-        int min = Math.min(config.minRadius(), max - 1);
-        if (config.circle()) {
-            double angle = random.nextDouble() * Math.PI * 2;
-            double distance = Math.sqrt(random.nextDouble() * (max * (double) max - min * (double) min) + min * (double) min);
-            return new int[]{centerX + (int) (Math.cos(angle) * distance), centerZ + (int) (Math.sin(angle) * distance)};
-        }
-        int x;
-        int z;
-        do {
-            x = random.nextInt(-max, max + 1);
-            z = random.nextInt(-max, max + 1);
-        } while (Math.abs(x) < min && Math.abs(z) < min);
-        return new int[]{centerX + x, centerZ + z};
     }
 
     private static Location check(World world, RtpWorld config, int x, int z) {

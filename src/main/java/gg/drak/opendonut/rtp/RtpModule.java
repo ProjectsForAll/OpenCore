@@ -25,6 +25,9 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  * Random teleport: {@code /rtp}, first-join RTP, respawn RTP and RTP zones. Destinations
  * come from {@code donutrtpconfig.yml}; each can be switched off there, and the three
  * standard ones also by their {@code features.rtp-<world>-enabled} toggle.
+ *
+ * <p>Every destination is split into four {@link Quadrant}s at its center. {@code /rtp}
+ * lands in the quadrant the player picks; RTPs with no menu pick one at random.
  */
 public final class RtpModule implements Module, Listener {
     public static final String BYPASS_COOLDOWN = "donutsmpcore.rtp.bypass-cooldown";
@@ -89,8 +92,20 @@ public final class RtpModule implements Module, Listener {
         return feature == null || plugin.getConf().feature(feature);
     }
 
+    CompletableFuture<Location> find(RtpWorld world, Quadrant quadrant) {
+        return SafeLocationFinder.find(world, quadrant, Math.max(1, plugin.getConf().integer("rtp.max-attempts", 25)));
+    }
+
+    /** A spot in one of the four quadrants, chosen at random, for RTPs that offer no choice. */
     CompletableFuture<Location> find(RtpWorld world) {
-        return SafeLocationFinder.find(world, Math.max(1, plugin.getConf().integer("rtp.max-attempts", 25)));
+        return find(world, Quadrant.random());
+    }
+
+    /** Players currently standing in {@code quadrant} of {@code world}. */
+    int players(RtpWorld world, Quadrant quadrant) {
+        return world.world() == null ? 0 : (int) world.world().getPlayers().stream()
+                .filter(player -> world.inQuadrant(player.getLocation(), quadrant))
+                .count();
     }
 
     /** Remaining cooldown in milliseconds, or 0. */
@@ -102,8 +117,8 @@ public final class RtpModule implements Module, Listener {
         return until == null ? 0 : Math.max(0, until - System.currentTimeMillis());
     }
 
-    /** The {@code /rtp} flow: cooldown, search, then a warmup teleport. */
-    void randomTeleport(Player player, RtpWorld world) {
+    /** The {@code /rtp} flow: cooldown, search in the chosen quadrant, then a warmup teleport. */
+    void randomTeleport(Player player, RtpWorld world, Quadrant quadrant) {
         if (!available(world)) {
             plugin.getMessages().send(player, "rtp.world-disabled");
             return;
@@ -113,8 +128,8 @@ public final class RtpModule implements Module, Listener {
             plugin.getMessages().send(player, "rtp.cooldown", "time", gg.drak.opendonut.util.Durations.format(left));
             return;
         }
-        plugin.getMessages().send(player, "rtp.searching");
-        find(world).thenAccept(location -> TaskManager.runTask(player, () -> {
+        plugin.getMessages().send(player, "rtp.searching", "quadrant", quadrant.getId());
+        find(world, quadrant).thenAccept(location -> TaskManager.runTask(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
