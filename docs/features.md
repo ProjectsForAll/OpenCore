@@ -42,7 +42,8 @@ damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the comba
   homes; `/cmihomes import <player|all>` copies them into OpenDonut.
 - **TPA** (`tpa-enabled`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
   Players can turn off request types and the confirm menus in `/settings`.
-- **Spawn** (`spawn-enabled`): `/spawn` menu or `/spawn <id>`. Admins set points with
+- **Spawn** (`spawn-enabled`): `/spawn` goes to the main spawn (or opens the menu when
+  none is set), `/spawn <id>` to a numbered spawn, and `/spawns` opens the menu. Admins set points with
   `/setspawn location <id>`, give them an area with the wand (`/donutcorewand`, then
   `/setspawn region <id>`) and a capacity (`/setspawn max`). First-join and respawn
   spawning are under `spawns:`. A separate main spawn is set with `/setmainspawn` and

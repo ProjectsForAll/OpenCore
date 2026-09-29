@@ -42,6 +42,7 @@ public final class SpawnModule implements Module, Listener {
         load();
         plugin.registerListener(this);
         new SpawnCommand();
+        new SpawnsCommand();
         new SetSpawnCommand();
         new MainSpawnCommand();
         new SetMainSpawnCommand();

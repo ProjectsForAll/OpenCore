@@ -50,8 +50,11 @@ commands:
     description: Delete a home by number or name
     usage: /delhome <number|name>
   spawn:
-    description: Teleport to a spawn or open the spawn menu
+    description: Teleport to the main spawn, or to a spawn by id
     usage: /spawn (spawn-id)
+  spawns:
+    description: Open the spawn menu
+    usage: /spawns
   mainspawn:
     description: Teleport to the main spawn
     usage: /mainspawn

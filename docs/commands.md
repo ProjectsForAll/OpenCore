@@ -19,7 +19,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/homes (name\|number)` | home | - | Open your homes, or teleport with /home <name|number> |
 | `/sethome (name)` | - | - | Save a home in the next free slot, optionally with a name |
 | `/delhome <number\|name>` | - | - | Delete a home by number or name |
-| `/spawn (spawn-id)` | - | - | Teleport to a spawn or open the spawn menu |
+| `/spawn (spawn-id)` | - | - | Teleport to the main spawn, or to a spawn by id |
+| `/spawns` | - | - | Open the spawn menu |
 | `/mainspawn` | - | - | Teleport to the main spawn |
 | `/warp (name)` | warps | - | Warp to a preset location |
 | `/back (<player> (target)\|<n> <player> (target))` | - | `donutback.use.back` | Return to a previous location |
