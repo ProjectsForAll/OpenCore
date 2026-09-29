@@ -170,11 +170,15 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
         save(owner);
     }
 
+    /**
+     * Swaps the vanilla ender chest screen for the double one. Inventory wrappers are
+     * recreated on every lookup, so the player's chest is matched with equals, not ==.
+     */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onOpenVanilla(InventoryOpenEvent event) {
         if (!plugin.conf().feature("enderchest") || event.getInventory().getType() != InventoryType.ENDER_CHEST
                 || !(event.getPlayer() instanceof Player player)
-                || event.getInventory() != player.getEnderChest()) {
+                || !event.getInventory().equals(player.getEnderChest())) {
             return;
         }
         event.setCancelled(true);
