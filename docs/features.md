@@ -97,8 +97,8 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
 ## Staff
 
 - Strict OP (`strict-op:`): only players listed under `only-allow` (names or UUIDs) may be
-  operators. Any other operator, online or offline, is de-opped within a second of being
-  opped or when they join, and with `action: BAN` also banned through the server ban list.
+  operators. Any other operator, online or offline, is de-opped on the tick after an `/op`
+  command, when they join, and every `check-interval-seconds` (5 by default), and with `action: BAN` also banned through the server ban list.
   Online holders of `warn-staff.permission` are told who was caught.
 - Self/other tools (`donutsmpcore.staff.others` for others): `/heal`, `/feed`, `/extinguish`,
   `/air`, `/fly`, `/flyspeed`, `/god`, `/gmc` `/gms` `/gma` `/gmsp`. On an offline player the

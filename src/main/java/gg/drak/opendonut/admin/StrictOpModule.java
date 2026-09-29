@@ -2,6 +2,7 @@ package gg.drak.opendonut.admin;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -14,17 +15,22 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.server.ServerCommandEvent;
 
 /**
  * {@code strict-op}: only the names (or UUIDs) under {@code only-allow} may hold operator
  * status. Every other operator, online or offline, is de-opped and optionally banned.
  *
- * <p>Bukkit fires no event when op is granted, so the operator list is checked every
- * second and on each join; a {@code /op} lasts at most a second.
+ * <p>Paper fires no event when op is granted, so the operator list is checked on a timer
+ * ({@code check-interval-seconds}), on each join, and on the tick after any {@code /op}
+ * command from a player, the console or RCON. Op granted another way, such as by a plugin
+ * calling {@code setOp}, lasts until the next timed check.
  */
 public final class StrictOpModule implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
+    private MyScheduledTask task;
 
     enum Action {
         /** Removes operator status only. */
@@ -36,12 +42,55 @@ public final class StrictOpModule implements Module, Listener {
     @Override
     public void enable() {
         plugin.registerListener(this);
-        TaskManager.runTaskTimer(this::enforce, 20L, 20L);
+        schedule();
+    }
+
+    @Override
+    public void reload() {
+        schedule();
+    }
+
+    @Override
+    public void disable() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
+    }
+
+    private void schedule() {
+        disable();
+        long ticks = Math.max(1, plugin.getConf().integer("strict-op.check-interval-seconds", 5)) * 20L;
+        task = TaskManager.runTaskTimer(this::enforce, ticks, ticks);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         enforce();
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
+        afterOpCommand(event.getMessage());
+    }
+
+    /** Also covers RCON, whose event extends this one. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onServerCommand(ServerCommandEvent event) {
+        afterOpCommand(event.getCommand());
+    }
+
+    /** Checks on the next tick, once the command has granted op. */
+    private void afterOpCommand(String line) {
+        String label = line.trim();
+        if (label.startsWith("/")) {
+            label = label.substring(1);
+        }
+        int space = label.indexOf(' ');
+        label = (space < 0 ? label : label.substring(0, space)).toLowerCase(Locale.ROOT);
+        if (label.equals("op") || label.endsWith(":op")) {
+            TaskManager.runTaskLater(this::enforce, 1L);
+        }
     }
 
     private void enforce() {

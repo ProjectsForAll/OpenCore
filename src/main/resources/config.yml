@@ -300,9 +300,11 @@ inventory-backup:
   save-on-world-change: true
 
 # Only these players (names or UUIDs, any case) may be server operators. Any other
-# operator, online or offline, is caught within a second of being opped or on join.
+# operator, online or offline, is caught right after an /op command, on join, and
+# every check-interval-seconds.
 strict-op:
   enabled: true
+  check-interval-seconds: 5
   only-allow:
   - Drakified
   - Ellafied
