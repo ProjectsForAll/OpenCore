@@ -1,8 +1,11 @@
 name: OpenDonut-Libs
 version: '${version}'
 main: gg.drak.opendonut.core.OpenDonutLibsPlugin
+
 api-version: '26.2'
-author: MS STUDIOS
+
+author: Drak
+description: Vendored helper libraries for OpenDonut (FastBoard, FoliaLib, SignGUI, ConfigUpdater).
+
 load: STARTUP
 loadbefore: [OpenDonut]
-description: Vendored helper libraries for OpenDonut (FastBoard, FoliaLib, SignGUI, ConfigUpdater).

@@ -138,10 +138,18 @@ processLibsPluginResources {
     }
 }
 
-// The main plugin shades nothing:
-// BOU, Paper and optional integrations are all provided by the server.
+// The deployable plugin is the shadow jar. It currently shades nothing:
+// BOU, Paper and optional integrations are all provided by the server,
+// so only `implementation` dependencies would ever end up inside it.
+tasks.named('shadowJar') {
+    archiveBaseName.set('OpenDonut')
+    archiveClassifier.set('')
+}
+
+// Plain jar keeps a classifier so it never overwrites the shadow jar.
 tasks.named('jar', Jar) {
     archiveBaseName.set('OpenDonut')
+    archiveClassifier.set('plain')
 }
 
 // Vendored helpers that are not on Maven Central ship in the separate
@@ -180,12 +188,12 @@ tasks.register('assembleDist') {
     group = 'build'
     description = 'Copy deployable plugin jars into deploy/ only when contents changed.'
 
-    dependsOn tasks.named('jar'), tasks.named('libsJar')
+    dependsOn tasks.named('shadowJar'), tasks.named('libsJar')
 
     def deployDir = layout.projectDirectory.dir('deploy')
 
     def pluginJarFile = tasks
-            .named('jar', Jar)
+            .named('shadowJar', Jar)
             .flatMap { it.archiveFile }
 
     def libsJarFile = tasks
