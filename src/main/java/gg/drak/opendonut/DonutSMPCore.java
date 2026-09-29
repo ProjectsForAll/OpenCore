@@ -17,10 +17,12 @@ import gg.drak.opendonut.gameplay.AntiHealthIndicatorModule;
 import gg.drak.opendonut.gameplay.DoubleJumpModule;
 import gg.drak.opendonut.gameplay.GameplayModule;
 import gg.drak.opendonut.homes.HomesModule;
+import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
+import gg.drak.opendonut.profile.ProfileModule;
 import gg.drak.opendonut.rtp.RtpModule;
 import gg.drak.opendonut.scoreboard.ScoreboardModule;
 import gg.drak.opendonut.selection.SelectionWand;
@@ -72,6 +74,7 @@ public final class DonutSMPCore extends BetterPlugin {
     private AfkModule afk;
     private CombatModule combat;
     private StatsModule stats;
+    private LeaderboardsModule leaderboards;
 
     public static DonutSMPCore getInstance() {
         return instance;
@@ -122,6 +125,8 @@ public final class DonutSMPCore extends BetterPlugin {
         add(new MsgModule(this));
         add(new ChatModule(this, display, values));
         stats = add(new StatsModule(this));
+        leaderboards = add(new LeaderboardsModule(this, stats));
+        add(new ProfileModule(this, leaderboards));
         add(new PlaceholdersModule(this));
         add(new ScoreboardModule(this));
         add(new GameplayModule(this));
@@ -259,5 +264,9 @@ public final class DonutSMPCore extends BetterPlugin {
 
     public StatsModule stats() {
         return stats;
+    }
+
+    public LeaderboardsModule leaderboards() {
+        return leaderboards;
     }
 }

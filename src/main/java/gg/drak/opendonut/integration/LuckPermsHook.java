@@ -6,6 +6,7 @@ import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.event.user.UserDataRecalculateEvent;
 import net.luckperms.api.model.user.User;
+import net.luckperms.api.node.types.InheritanceNode;
 
 /** The only class that references LuckPerms' API. */
 final class LuckPermsHook {
@@ -35,6 +36,17 @@ final class LuckPermsHook {
     static String primaryGroup(UUID uuid) {
         User user = user(uuid);
         return user == null ? "" : user.getPrimaryGroup();
+    }
+
+    static void setGroup(UUID uuid, String group, boolean member) {
+        LuckPermsProvider.get().getUserManager().modifyUser(uuid, user -> {
+            InheritanceNode node = InheritanceNode.builder(group).build();
+            if (member) {
+                user.data().add(node);
+            } else {
+                user.data().remove(node);
+            }
+        });
     }
 
     static void subscribe(Object plugin, Consumer<UUID> listener) {

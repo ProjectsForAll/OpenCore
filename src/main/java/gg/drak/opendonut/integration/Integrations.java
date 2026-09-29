@@ -50,6 +50,13 @@ public final class Integrations {
         return luckPerms() ? LuckPermsHook.primaryGroup(player.getUniqueId()) : "";
     }
 
+    /** Adds or removes a LuckPerms group for any player (offline players are loaded by LuckPerms). */
+    public static void setGroup(UUID uuid, String group, boolean member) {
+        if (luckPerms()) {
+            LuckPermsHook.setGroup(uuid, group, member);
+        }
+    }
+
     /** Runs {@code listener} with a player's UUID whenever LuckPerms recalculates their data. */
     public static void onLuckPermsChange(Object plugin, Consumer<UUID> listener) {
         if (luckPerms()) {
