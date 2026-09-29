@@ -43,6 +43,7 @@ final class StaffCommands {
         new ModerationCommands.Near(plugin, staff);
         new ModerationCommands.FindPlayer(plugin);
         new ModerationCommands.Kill(plugin);
+        new WipeCommand(plugin);
 
         InvSee invSee = new InvSee(plugin, plugin.inventories());
         plugin.registerListener(invSee);

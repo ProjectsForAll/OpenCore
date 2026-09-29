@@ -2,6 +2,7 @@ package gg.drak.opendonut;
 
 import gg.drak.opendonut.afk.AfkModule;
 import gg.drak.opendonut.back.BackModule;
+import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
 import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
@@ -13,16 +14,20 @@ import gg.drak.opendonut.credits.CreditsModule;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.display.DisplayModule;
 import gg.drak.opendonut.economy.EconomyModule;
+import gg.drak.opendonut.enderchest.EnderChestModule;
 import gg.drak.opendonut.gameplay.AntiHealthIndicatorModule;
 import gg.drak.opendonut.gameplay.DoubleJumpModule;
 import gg.drak.opendonut.gameplay.GameplayModule;
 import gg.drak.opendonut.homes.HomesModule;
+import gg.drak.opendonut.items.ItemToolsModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.profile.ProfileModule;
+import gg.drak.opendonut.punishments.PunishmentsModule;
+import gg.drak.opendonut.reports.ReportsModule;
 import gg.drak.opendonut.rtp.RtpModule;
 import gg.drak.opendonut.scoreboard.ScoreboardModule;
 import gg.drak.opendonut.selection.SelectionWand;
@@ -32,6 +37,7 @@ import gg.drak.opendonut.staff.StaffModule;
 import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.teams.TeamModule;
 import gg.drak.opendonut.tpa.TpaModule;
+import gg.drak.opendonut.utility.UtilityModule;
 import gg.drak.opendonut.warps.WarpModule;
 import gg.drak.opendonut.shards.ShardsModule;
 import gg.drak.opendonut.tags.TagModule;
@@ -79,6 +85,8 @@ public final class DonutSMPCore extends BetterPlugin {
     private LeaderboardsModule leaderboards;
     private InventoryStore inventories;
     private StaffModule staff;
+    private EnderChestModule enderChests;
+    private InventoryBackupModule backups;
 
     public static DonutSMPCore getInstance() {
         return instance;
@@ -138,6 +146,12 @@ public final class DonutSMPCore extends BetterPlugin {
         add(new AntiHealthIndicatorModule(this));
         inventories = add(new InventoryStore(this));
         staff = add(new StaffModule(this));
+        enderChests = add(new EnderChestModule(this));
+        backups = add(new InventoryBackupModule(this));
+        add(new PunishmentsModule(this));
+        add(new ReportsModule(this));
+        add(new ItemToolsModule(this));
+        add(new UtilityModule(this));
 
         for (Module module : modules) {
             try {
@@ -282,5 +296,13 @@ public final class DonutSMPCore extends BetterPlugin {
 
     public StaffModule staff() {
         return staff;
+    }
+
+    public EnderChestModule enderChests() {
+        return enderChests;
+    }
+
+    public InventoryBackupModule backups() {
+        return backups;
     }
 }
