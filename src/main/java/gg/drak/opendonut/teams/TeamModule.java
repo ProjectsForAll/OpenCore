@@ -331,7 +331,9 @@ public final class TeamModule implements Module, Listener, ITeamManager {
                 online.sendMessage(line);
             }
         }
-        plugin.logInfo("[Team " + team.getName() + "] " + sender.getName() + ": " + message);
+        // BOU's console logger expands colour codes and %newline%, so player text goes in as plain text.
+        String plain = Text.strip(message).replace("%newline%", "");
+        plugin.logInfo("[Team " + team.getName() + "] " + sender.getName() + ": " + plain);
     }
 
     // ---- events ------------------------------------------------------------------------

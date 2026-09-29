@@ -1,13 +1,12 @@
 package gg.drak.opendonut.gui;
 
+import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.gui.GuiType;
 import host.plas.bou.gui.InventorySheet;
 import host.plas.bou.gui.screens.ScreenInstance;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.function.Consumer;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import mc.obliviate.inventory.Icon;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -29,8 +28,6 @@ import org.bukkit.inventory.ItemStack;
  * <p>BOU cancels clicks inside the menu and blocks placing items into it.
  */
 public abstract class Menu extends ScreenInstance {
-    private static final Logger LOG = Logger.getLogger("OpenDonut");
-
     private Component title;
 
     protected Menu(Player player, String title, int rows) {
@@ -59,7 +56,7 @@ public abstract class Menu extends ScreenInstance {
                 try {
                     click.accept(event);
                 } catch (Throwable throwable) {
-                    LOG.log(Level.SEVERE, "Menu click failed in " + getClass().getSimpleName(), throwable);
+                    OpenDonut.getInstance().logSevere("Menu click failed in " + getClass().getSimpleName(), throwable);
                 }
             });
         }
