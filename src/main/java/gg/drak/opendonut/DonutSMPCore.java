@@ -1,5 +1,6 @@
 package gg.drak.opendonut;
 
+import gg.drak.opendonut.back.BackModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.Messages;
@@ -8,6 +9,14 @@ import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.credits.CreditsModule;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.economy.EconomyModule;
+import gg.drak.opendonut.homes.HomesModule;
+import gg.drak.opendonut.locations.LocationService;
+import gg.drak.opendonut.rtp.RtpModule;
+import gg.drak.opendonut.selection.SelectionWand;
+import gg.drak.opendonut.spawn.SpawnModule;
+import gg.drak.opendonut.teams.TeamModule;
+import gg.drak.opendonut.tpa.TpaModule;
+import gg.drak.opendonut.warps.WarpModule;
 import gg.drak.opendonut.shards.ShardsModule;
 import gg.drak.opendonut.tags.TagModule;
 import gg.drak.opendonut.settings.PlayerSettings;
@@ -40,6 +49,12 @@ public final class DonutSMPCore extends BetterPlugin {
     private ShardsModule shards;
     private TagModule tags;
     private CreditsModule credits;
+    private LocationService locations;
+    private SelectionWand wand;
+    private SpawnModule spawns;
+    private TeamModule teams;
+    private HomesModule homes;
+    private RtpModule rtp;
 
     public static DonutSMPCore getInstance() {
         return instance;
@@ -72,6 +87,15 @@ public final class DonutSMPCore extends BetterPlugin {
         shards = add(new ShardsModule(this));
         tags = add(new TagModule(this));
         credits = add(new CreditsModule(this, tags));
+        locations = add(new LocationService(this));
+        add(new BackModule(this, locations));
+        wand = add(new SelectionWand(this));
+        spawns = add(new SpawnModule(this, wand));
+        add(new WarpModule(this));
+        add(new TpaModule(this));
+        rtp = add(new RtpModule(this, wand));
+        teams = add(new TeamModule(this));
+        homes = add(new HomesModule(this, teams));
 
         for (Module module : modules) {
             try {
@@ -164,5 +188,25 @@ public final class DonutSMPCore extends BetterPlugin {
 
     public CreditsModule credits() {
         return credits;
+    }
+
+    public LocationService locations() {
+        return locations;
+    }
+
+    public SpawnModule spawns() {
+        return spawns;
+    }
+
+    public TeamModule teams() {
+        return teams;
+    }
+
+    public HomesModule homes() {
+        return homes;
+    }
+
+    public RtpModule rtp() {
+        return rtp;
     }
 }

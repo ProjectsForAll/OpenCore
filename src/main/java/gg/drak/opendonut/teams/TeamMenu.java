@@ -1,0 +1,212 @@
+package gg.drak.opendonut.teams;
+
+import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.gui.Items;
+import gg.drak.opendonut.gui.Menu;
+import gg.drak.opendonut.util.ChatPrompt;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+
+/**
+ * The {@code /team} menu from {@code guis/teamgui.yml}: members as heads, empty seats
+ * as invite buttons, and search, sort, home and PvP controls along the bottom.
+ */
+final class TeamMenu extends Menu {
+    private enum Sort { ROLE, NAME, ONLINE }
+
+    private static final int PER_PAGE = 45;
+
+    private final DonutSMPCore plugin;
+    private final TeamModule teams;
+    private final Team team;
+    private final YamlConfiguration layout;
+    private int page;
+    private Sort sort = Sort.ROLE;
+    private String search = "";
+
+    TeamMenu(DonutSMPCore plugin, TeamModule teams, Player player, Team team) {
+        super(player, plugin.files().get("guis/teamgui.yml").getString("title", "ᴛᴇᴀᴍ")
+                .replace("%page%", "1").replace("%team_name%", team.getRawDisplayName()), 6);
+        this.plugin = plugin;
+        this.teams = teams;
+        this.team = team;
+        this.layout = plugin.files().get("guis/teamgui.yml");
+    }
+
+    private ConfigurationSection item(String key) {
+        return layout.getConfigurationSection("items." + key);
+    }
+
+    private int slot(String key, int fallback) {
+        return layout.getInt("items." + key + ".slot", fallback);
+    }
+
+    private List<UUID> members() {
+        List<UUID> list = new ArrayList<>(team.membersByRole().keySet());
+        if (!search.isBlank()) {
+            String lower = search.toLowerCase(Locale.ROOT);
+            list.removeIf(uuid -> !team.memberName(uuid).toLowerCase(Locale.ROOT).contains(lower));
+        }
+        switch (sort) {
+            case NAME -> list.sort(Comparator.comparing(uuid -> team.memberName(uuid).toLowerCase(Locale.ROOT)));
+            case ONLINE -> list.sort(Comparator.comparing((UUID uuid) -> Bukkit.getPlayer(uuid) == null));
+            default -> {
+                // membersByRole() is already in role order.
+            }
+        }
+        return list;
+    }
+
+    @Override
+    protected void draw() {
+        if (!team.isMember(getPlayer().getUniqueId())) {
+            getPlayer().closeInventory();
+            return;
+        }
+        List<UUID> members = members();
+        int seats = Math.max(members.size(), teams.maxMembers());
+        int pages = Math.max(1, (seats + PER_PAGE - 1) / PER_PAGE);
+        page = Math.min(page, pages - 1);
+        for (int i = 0; i < PER_PAGE; i++) {
+            int index = page * PER_PAGE + i;
+            if (index < members.size()) {
+                UUID uuid = members.get(index);
+                set(i, memberIcon(uuid), Click.of(() -> manage(uuid)));
+            } else if (index < teams.maxMembers() && search.isBlank()) {
+                set(i, Items.from(item("invite")).build(), Click.of(this::invite));
+            }
+        }
+        for (int slot = 45; slot < 54; slot++) {
+            set(slot, Items.blackPane());
+        }
+        Object[] placeholders = {"team_name", team.getRawDisplayName(), "page", page + 1};
+        set(slot("search", 45), Items.from(item("search"), placeholders)
+                .lore(search.isBlank() ? List.of("#FFFFFFClick to search") : List.of("#AAAAAASearching: &f" + search, "#FFFFFFClick to clear"))
+                .build(), Click.of(() -> {
+                    if (!search.isBlank()) {
+                        search = "";
+                        refresh();
+                        return;
+                    }
+                    ChatPrompt.ask(getPlayer(), "#00FC88Type a member name to search for", text -> {
+                        search = text;
+                        open();
+                    });
+                }));
+        set(slot("sort", 46), Items.from(item("sort"), placeholders)
+                .lore("#AAAAAASorted by: &f" + sort.name().toLowerCase(Locale.ROOT), "#FFFFFFClick to change").build(),
+                Click.of(() -> {
+                    sort = Sort.values()[(sort.ordinal() + 1) % Sort.values().length];
+                    refresh();
+                }));
+        if (page > 0) {
+            set(slot("back", 48), Items.from(item("back"), placeholders).build(), Click.of(() -> {
+                page--;
+                refresh();
+            }));
+        }
+        set(slot("info", 49), Items.from(item("info"), placeholders).build(), Click.of(this::refresh));
+        if (page < pages - 1) {
+            set(slot("next", 50), Items.from(item("next"), placeholders).build(), Click.of(() -> {
+                page++;
+                refresh();
+            }));
+        }
+        set(slot("home", 52), Items.from(item("home"), placeholders).build(), Click.of(() -> {
+            getPlayer().closeInventory();
+            TeamCommand.home(getPlayer(), team);
+        }));
+        set(slot("pvp", 53), Items.from(item("pvp"), placeholders)
+                .lore("#AAAAAAFriendly fire: " + (team.isPvpEnabled() ? "&aon" : "&coff"),
+                        team.canTogglePvP(getPlayer().getUniqueId()) ? "#FFFFFFClick to toggle" : "")
+                .build(), Click.of(() -> {
+                    if (team.canTogglePvP(getPlayer().getUniqueId())) {
+                        teams.setPvp(team, !team.isPvpEnabled());
+                        refresh();
+                    }
+                }));
+    }
+
+    private org.bukkit.inventory.ItemStack memberIcon(UUID uuid) {
+        Team.Role role = team.role(uuid);
+        boolean online = Bukkit.getPlayer(uuid) != null;
+        List<String> lore = new ArrayList<>();
+        lore.add("#AAAAAARole: &f" + plugin.messages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT)));
+        lore.add(online ? "#00FC88Online" : "#FF5555Offline");
+        if (canManage(uuid)) {
+            lore.add("");
+            lore.add("#FFFFFFClick to manage");
+        }
+        return Items.head(uuid, team.memberName(uuid)).name("#00FC88" + team.memberName(uuid)).lore(lore).build();
+    }
+
+    private boolean canManage(UUID target) {
+        UUID self = getPlayer().getUniqueId();
+        return !target.equals(self) && team.canKick(self) && team.role(self).ordinal() < team.role(target).ordinal();
+    }
+
+    private void invite() {
+        if (!team.canInvite(getPlayer().getUniqueId())) {
+            plugin.messages().send(getPlayer(), "teams.no-rank");
+            return;
+        }
+        ChatPrompt.ask(getPlayer(), "#00FC88Type the name of the player to invite", text ->
+                getPlayer().performCommand("team invite " + text));
+    }
+
+    private void manage(UUID target) {
+        if (canManage(target)) {
+            new ManageMenu(target).open();
+        }
+    }
+
+    private final class ManageMenu extends Menu {
+        private final UUID target;
+
+        ManageMenu(UUID target) {
+            super(TeamMenu.this.getPlayer(), "#00FC88" + team.memberName(target), 3);
+            this.target = target;
+        }
+
+        @Override
+        protected void draw() {
+            fillEmpty(Items.blackPane());
+            boolean leader = team.isLeader(getPlayer().getUniqueId());
+            String name = team.memberName(target);
+            set(4, Items.head(target, name).name("#00FC88" + name).build());
+            if (leader) {
+                boolean manager = team.role(target) == Team.Role.MANAGER;
+                set(10, Items.of(manager ? Material.IRON_INGOT : Material.GOLD_INGOT)
+                        .name(manager ? "#FFED6Aᴅᴇᴍᴏᴛᴇ" : "#00FC88ᴘʀᴏᴍᴏᴛᴇ").build(),
+                        Click.of(() -> run((manager ? "team demote " : "team promote ") + name)));
+                set(12, Items.of(Material.GOLDEN_HELMET).name("#FFD700ᴍᴀᴋᴇ ʟᴇᴀᴅᴇʀ")
+                        .lore("#AAAAAAShift-click to hand over the team").build(), event -> {
+                            if (event.isShiftClick()) {
+                                run("team transfer " + name);
+                            }
+                        });
+            }
+            set(16, Items.of(Material.BARRIER).name("#FF5555ᴋɪᴄᴋ").lore("#AAAAAAShift-click to remove " + name).build(),
+                    event -> {
+                        if (event.isShiftClick()) {
+                            run("team kick " + name);
+                        }
+                    });
+            set(22, Items.back(), Click.of(() -> TeamMenu.this.open()));
+        }
+
+        private void run(String command) {
+            getPlayer().performCommand(command);
+            TeamMenu.this.open();
+        }
+    }
+
+}

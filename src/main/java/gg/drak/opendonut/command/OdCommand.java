@@ -1,12 +1,11 @@
 package gg.drak.opendonut.command;
 
 import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.util.Completions;
 import gg.drak.opendonut.util.Players;
 import host.plas.bou.commands.CommandContext;
 import host.plas.bou.commands.SimplifiedCommand;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.logging.Level;
@@ -133,14 +132,7 @@ public abstract class OdCommand extends SimplifiedCommand {
     }
 
     protected static List<String> filter(List<String> options, String prefix) {
-        String lower = prefix == null ? "" : prefix.toLowerCase(Locale.ROOT);
-        List<String> out = new ArrayList<>();
-        for (String option : options) {
-            if (option.toLowerCase(Locale.ROOT).startsWith(lower)) {
-                out.add(option);
-            }
-        }
-        return out;
+        return Completions.filter(options, prefix);
     }
 
     protected static List<String> onlineNames(String prefix) {
