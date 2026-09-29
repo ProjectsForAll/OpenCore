@@ -1,0 +1,280 @@
+package gg.drak.opendonut.database;
+
+import host.plas.bou.BetterPlugin;
+import host.plas.bou.sql.ConnectorSet;
+import host.plas.bou.sql.DBOperator;
+import host.plas.bou.sql.DatabaseType;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import org.bukkit.configuration.ConfigurationSection;
+
+/**
+ * OpenDonut's SQL store, backed by a BOU {@link DBOperator} connection pool.
+ *
+ * <p>Every table is created with the configured prefix (default {@code od_}) via
+ * {@link #table(String)}, so the recoded schema never collides with tables an older
+ * OpenDonut build left in the same database.
+ *
+ * <p>Writes that do not need an answer go through {@link #run(SqlTask)}, which queues them
+ * on a single background thread. One thread keeps writes in submission order, and it
+ * matches SQLite's single-connection pool. Reads that feed a login or a menu call the
+ * blocking methods directly from whatever async thread already owns that work.
+ */
+public final class Database {
+    private final BetterPlugin plugin;
+    private final Operator operator;
+    private final boolean mysql;
+    private final String prefix;
+    private volatile Thread databaseThread;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "OpenDonut-Database");
+        thread.setDaemon(true);
+        databaseThread = thread;
+        return thread;
+    });
+
+    public Database(BetterPlugin plugin, ConfigurationSection config) {
+        this.plugin = plugin;
+        String type = config.getString("type", "sqlite").toLowerCase(Locale.ROOT);
+        this.mysql = type.equals("mysql") || type.equals("mariadb");
+        this.prefix = config.getString("table-prefix", "od_");
+        ConfigurationSection my = config.getConfigurationSection("mysql");
+        ConnectorSet connectors = new ConnectorSet(
+                mysql ? DatabaseType.MYSQL : DatabaseType.SQLITE,
+                my == null ? "localhost" : my.getString("host", "localhost"),
+                my == null ? 3306 : my.getInt("port", 3306),
+                my == null ? "opendonut" : my.getString("database", "opendonut"),
+                my == null ? "root" : my.getString("username", "root"),
+                my == null ? "" : my.getString("password", ""),
+                prefix,
+                config.getString("sqlite-file", "opendonut.db"));
+        this.operator = new Operator(connectors, plugin);
+    }
+
+    public boolean isMySql() {
+        return mysql;
+    }
+
+    public boolean isUsable() {
+        return operator.isPoolOpen();
+    }
+
+    public String table(String name) {
+        return prefix + name;
+    }
+
+    /** Column definition for an auto-incrementing numeric primary key. */
+    public String autoIncrementKey(String column) {
+        return mysql
+                ? column + " BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY"
+                : column + " INTEGER PRIMARY KEY AUTOINCREMENT";
+    }
+
+    /**
+     * An insert-or-update statement for {@code table} (already prefixed), keyed on
+     * {@code keys}. Parameters bind in the order {@code keys} then {@code values}.
+     */
+    public String upsert(String table, String[] keys, String[] values) {
+        List<String> columns = new ArrayList<>(List.of(keys));
+        columns.addAll(List.of(values));
+        String placeholders = String.join(", ", columns.stream().map(c -> "?").toList());
+        StringBuilder sql = new StringBuilder("INSERT INTO ").append(table)
+                .append(" (").append(String.join(", ", columns)).append(") VALUES (")
+                .append(placeholders).append(")");
+        if (values.length == 0) {
+            sql.append(mysql ? " ON DUPLICATE KEY UPDATE " + keys[0] + " = " + keys[0] : " ON CONFLICT DO NOTHING");
+            return sql.toString();
+        }
+        if (mysql) {
+            sql.append(" ON DUPLICATE KEY UPDATE ");
+            sql.append(String.join(", ", List.of(values).stream().map(v -> v + " = VALUES(" + v + ")").toList()));
+        } else {
+            sql.append(" ON CONFLICT(").append(String.join(", ", keys)).append(") DO UPDATE SET ");
+            sql.append(String.join(", ", List.of(values).stream().map(v -> v + " = excluded." + v).toList()));
+        }
+        return sql.toString();
+    }
+
+    /** Runs schema statements (such as {@code CREATE TABLE IF NOT EXISTS}) immediately. */
+    public void schema(String... statements) {
+        for (String statement : statements) {
+            try (Connection connection = connection(); Statement stmt = connection.createStatement()) {
+                stmt.execute(statement);
+            } catch (SQLException exception) {
+                plugin.getLogger().log(Level.SEVERE, "Schema statement failed: " + statement, exception);
+            }
+        }
+    }
+
+    /** Like {@link #schema(String...)} but silent on failure, for idempotent migrations. */
+    public void tryStatement(String statement) {
+        try (Connection connection = connection(); Statement stmt = connection.createStatement()) {
+            stmt.execute(statement);
+        } catch (SQLException ignored) {
+            // Expected when the change is already applied (for example a column that exists).
+        }
+    }
+
+    public int update(String sql, Object... params) {
+        try (Connection connection = connection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            bind(statement, params);
+            return statement.executeUpdate();
+        } catch (SQLException exception) {
+            throw new DataException(sql, exception);
+        }
+    }
+
+    /** Inserts a row and returns its generated key, or {@code -1} when none was produced. */
+    public long insert(String sql, Object... params) {
+        try (Connection connection = connection();
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            bind(statement, params);
+            statement.executeUpdate();
+            try (ResultSet keys = statement.getGeneratedKeys()) {
+                return keys.next() ? keys.getLong(1) : -1L;
+            }
+        } catch (SQLException exception) {
+            throw new DataException(sql, exception);
+        }
+    }
+
+    public <T> List<T> query(String sql, RowMapper<T> mapper, Object... params) {
+        try (Connection connection = connection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            bind(statement, params);
+            try (ResultSet rows = statement.executeQuery()) {
+                List<T> out = new ArrayList<>();
+                while (rows.next()) {
+                    out.add(mapper.map(rows));
+                }
+                return out;
+            }
+        } catch (SQLException exception) {
+            throw new DataException(sql, exception);
+        }
+    }
+
+    public <T> Optional<T> queryOne(String sql, RowMapper<T> mapper, Object... params) {
+        List<T> rows = query(sql, mapper, params);
+        return rows.isEmpty() ? Optional.empty() : Optional.ofNullable(rows.get(0));
+    }
+
+    /** Queues work on the database thread; failures are logged, never thrown. */
+    public void run(SqlTask task) {
+        executor.execute(() -> {
+            try {
+                task.run();
+            } catch (Throwable throwable) {
+                plugin.getLogger().log(Level.SEVERE, "Database task failed", throwable);
+            }
+        });
+    }
+
+    /**
+     * Runs {@code task} on the database thread and completes with its result. Called from
+     * the database thread itself, the task runs inline so a caller that joins the result
+     * cannot wait on its own thread.
+     */
+    public <T> CompletableFuture<T> supply(Callable<T> task) {
+        CompletableFuture<T> future = new CompletableFuture<>();
+        if (Thread.currentThread() == databaseThread) {
+            try {
+                future.complete(task.call());
+            } catch (Throwable throwable) {
+                plugin.getLogger().log(Level.SEVERE, "Database task failed", throwable);
+                future.completeExceptionally(throwable);
+            }
+            return future;
+        }
+        executor.execute(() -> {
+            try {
+                future.complete(task.call());
+            } catch (Throwable throwable) {
+                plugin.getLogger().log(Level.SEVERE, "Database task failed", throwable);
+                future.completeExceptionally(throwable);
+            }
+        });
+        return future;
+    }
+
+    /** Drains queued writes, then closes the pool. */
+    public void shutdown() {
+        executor.shutdown();
+        try {
+            if (!executor.awaitTermination(15, TimeUnit.SECONDS)) {
+                plugin.getLogger().warning("Timed out waiting for queued database writes; some may be lost.");
+                executor.shutdownNow();
+            }
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+        }
+        DBOperator.threadedShutdown(operator);
+    }
+
+    private Connection connection() throws SQLException {
+        Connection connection = operator.getConnection();
+        if (connection == null) {
+            throw new SQLException("No database connection is available (check the database section of config.yml).");
+        }
+        return connection;
+    }
+
+    private static void bind(PreparedStatement statement, Object[] params) throws SQLException {
+        for (int i = 0; i < params.length; i++) {
+            Object value = params[i];
+            if (value instanceof UUID uuid) {
+                statement.setString(i + 1, uuid.toString());
+            } else if (value instanceof Boolean bool) {
+                statement.setInt(i + 1, bool ? 1 : 0);
+            } else if (value instanceof Enum<?> constant) {
+                statement.setString(i + 1, constant.name());
+            } else {
+                statement.setObject(i + 1, value);
+            }
+        }
+    }
+
+    @FunctionalInterface
+    public interface RowMapper<T> {
+        T map(ResultSet row) throws SQLException;
+    }
+
+    @FunctionalInterface
+    public interface SqlTask {
+        void run() throws Exception;
+    }
+
+    public static final class DataException extends RuntimeException {
+        public DataException(String sql, SQLException cause) {
+            super("SQL failed: " + sql + " (" + cause.getMessage() + ")", cause);
+        }
+    }
+
+    /** Tables are created by each feature through {@link #schema(String...)}, not by BOU. */
+    private static final class Operator extends DBOperator {
+        private Operator(ConnectorSet connectors, BetterPlugin plugin) {
+            super(connectors, plugin);
+        }
+
+        @Override
+        public void ensureTables() {
+        }
+
+        @Override
+        public void ensureDatabase() {
+        }
+    }
+}

@@ -1,0 +1,120 @@
+# ============================================================================
+#  OpenDonut messages
+#  Colours: &a style codes, #RRGGBB or &#RRGGBB hex.
+#  Set a message to "" to stop it being sent. A list sends one line per entry.
+#  %placeholders% are filled in by the plugin; each message lists what it gets.
+# ============================================================================
+
+general:
+  no-permission: "&cYou don't have permission to do this."
+  invalid-player: "&cPlayer not found."
+  players-only: "#FF5555Only players can use this command."
+  command-disabled: "&cThis command is currently disabled."
+  error: "#FF5555Something went wrong. Please tell a staff member."
+  reload-success: "&fConfiguration reloaded."
+
+teleport:
+  countdown: "&7Teleporting in #2399FF%seconds%s"            # %seconds%
+  cancelled: "&cTeleport cancelled because you moved."
+  cancelled-actionbar: "&cCancelled"
+  destination-unavailable: "#FF5555That location is not available right now."
+  combat-blocked: "#FF5555You cannot teleport while in combat!"
+
+economy:
+  unavailable: "#FF5555The economy is not available."
+  balance: "#AAAAAAYou have #00FF00%amount%#AAAAAA."                             # %amount%
+  balance-other: "#00A6FF%player% #AAAAAAhas #00FF00%amount%#AAAAAA."            # %player% %amount%
+  usage-pay: "#FF5555Usage: /pay <player> <amount>"
+  pay-self: "#FF5555You can't pay yourself."
+  invalid-amount: "#FF5555Invalid amount! Use numbers like 1000, 1K, 1M, 1B"
+  payments-disabled: "#FF5555%player% is not accepting payments."
+  insufficient: "#FF5555You don't have enough funds to do this."
+  pay-success: "#AAAAAAYou paid #00A6FF%player% #00FF00%amount%#AAAAAA."          # %player% %amount%
+  pay-received: "#AAAAAAYou received #00FF00%amount% #AAAAAAfrom #00A6FF%player%#AAAAAA."
+  usage-eco: "#FF5555Usage: /eco <give|take|set|reset> <player> (amount)"
+  eco-success: "#00FC88Updated #00A6FF%player%#00FC88's balance. New balance: #00FF00%amount%"
+  eco-failed: "#FF5555Could not update #00A6FF%player%#FF5555's balance."
+  baltop-unavailable: "#FF5555Balance top is only available when OpenDonut provides the economy."
+  baltop-header: "#00FF00&lʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ #AAAAAA(page %page%)"                       # %page%
+  baltop-entry: "#AAAAAA#%rank% #FFFFFF%player% #AAAAAA- #00FF00%amount%"            # %rank% %player% %amount%
+  baltop-empty: "#AAAAAANobody here yet."
+
+shards:
+  balance: "&7Your shards: &d%amount%"
+  balance-other: "&f%player% &7has &d%amount% &7shards."
+  usage: "#FF5555Usage: /shards (player) | /shards pay <player> <amount>"
+  pay-self: "#FF5555You can't pay yourself."
+  invalid-amount: "#FF5555Invalid amount."
+  insufficient: "&cYou don't have enough shards!"
+  pay-success: "&aYou sent &d%amount% shards &ato &f%player%"
+  pay-received: "&aYou received &d%amount% shards &afrom &f%player%"
+  admin-success: "#00FC88Updated #00A6FF%player%#00FC88's shards. New balance: &d%amount%"
+  admin-failed: "#FF5555Could not update #00A6FF%player%#FF5555's shards."
+
+credits:
+  balance: "#AAAAAAYou have #FFD700%amount% #AAAAAAcredits."
+  balance-other: "#00A6FF%player% #AAAAAAhas #FFD700%amount% #AAAAAAcredits."
+  usage: "#FF5555Usage: /credits (get <player>|pay <player> <amount>|ask <player> <amount>|accept|deny)"
+  self: "#FF5555You can't do that with yourself."
+  invalid-amount: "#FF5555Invalid amount."
+  insufficient: "#FF5555You don't have enough credits."
+  pay-success: "#AAAAAAYou paid #00A6FF%player% #FFD700%amount% #AAAAAAcredits."
+  pay-received: "#AAAAAAYou received #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA."
+  admin-success: "#00FC88Updated #00A6FF%player%#00FC88's credits. New balance: #FFD700%amount%"
+  admin-failed: "#FF5555Failed to update credits."
+  ask-sent: "#AAAAAAYou requested #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA."
+  ask-received: "#00A6FF%player% #AAAAAAis requesting #FFD700%amount% #AAAAAAcredits from you."
+  ask-accept-button: "#00FC88[Accept]"
+  ask-deny-button: "#FF5555[Deny]"
+  ask-accept-hover: "#00FC88Click to pay the request"
+  ask-deny-hover: "#FF5555Click to deny the request"
+  ask-accepted-target: "#AAAAAAYou paid #FFD700%amount% #AAAAAAcredits to #00A6FF%player%#AAAAAA."
+  ask-accepted-sender: "#AAAAAAYou received #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA."
+  ask-denied-target: "#FF5555You denied the credit request."
+  ask-denied-sender: "#FF5555%player% denied your credit request."
+  no-pending-request: "#FF5555You have no pending credit requests."
+  request-sender-offline: "#FF5555The player who sent that request is no longer online."
+  request-failed: "#FF5555That payment request could not be completed."
+  request-expired: "#FF5555A credit request expired."
+  purchase-success: "#00FC88Purchased #FFD700%item% #00FC88for #FFD700%price% #00FC88credits."   # %item% %price%
+  purchase-owned: "#FF5555You already own that."
+  purchase-unavailable: "#FF5555That item is not for sale."
+  editor-tag-enabled: "#00FC88Tag put on sale."
+  editor-tag-disabled: "#FF5555Tag taken off sale."
+  editor-invalid-package: "#FF5555That package id is invalid or already used."
+  editor-command-deleted: "#00FC88Command deleted."
+
+tags:
+  selected: "#00FC88Active tag set to %tag%"
+  cleared: "#00FC88Your chat tag has been cleared."
+  no-access: "#FF5555You no longer have access to that tag."
+  received: "#00FC88You received a new chat tag. Use &f/tags #00FC88to equip it."
+  usage:
+    - "#FF5555Tag admin commands:"
+    - "#AAAAAA/tag create <id> <display>"
+    - "#AAAAAA/tag set <id> <display>"
+    - "#AAAAAA/tag remove <id>"
+    - "#AAAAAA/tag grant|revoke <player> <id>"
+    - "#AAAAAA/tag list"
+    - "#AAAAAA/tag group create <group>"
+    - "#AAAAAA/tag group add|remove <group> <id>"
+    - "#AAAAAA/tag group grant <player> <group>"
+  list:
+    - "#AAAAAATags: &f%tags%"
+    - "#AAAAAAGroups: &f%groups%"
+  invalid-id: "#FF5555Ids use lowercase letters, numbers, underscores or hyphens."
+  unknown: "#FF5555Unknown tag id."
+  exists: "#FF5555A tag with that id already exists."
+  created: "#00FC88Created tag &f%id% #00FC88as %tag%"
+  updated: "#00FC88Tag &f%id% #00FC88now shows %tag%"
+  removed: "#00FC88Removed tag &f%id%"
+  granted: "#00FC88Granted tag &f%id% #00FC88to &f%player%"
+  revoked: "#00FC88Revoked tag &f%id% #00FC88from &f%player%"
+  already-granted: "#FFAA00That player already has that tag."
+  group-exists: "#FF5555A group with that id already exists."
+  group-unknown: "#FF5555Unknown tag group."
+  group-created: "#00FC88Created tag group &f%group%"
+  group-added: "#00FC88Added tag &f%id% #00FC88to group &f%group%"
+  group-removed: "#00FC88Removed tag &f%id% #00FC88from group &f%group%"
+  group-granted: "#00FC88Granted &f%count% #00FC88tag(s) from &f%group% #00FC88to &f%player%"
+  no-change: "#FFAA00No change made."

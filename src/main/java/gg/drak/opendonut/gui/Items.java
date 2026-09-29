@@ -1,0 +1,172 @@
+package gg.drak.opendonut.gui;
+
+import gg.drak.opendonut.config.Messages;
+import gg.drak.opendonut.util.Text;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.Color;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.SkullMeta;
+
+/** Fluent construction of menu items with non-italic, colour-coded names and lore. */
+public final class Items {
+    private final ItemStack item;
+
+    private Items(ItemStack item) {
+        this.item = item;
+    }
+
+    public static Items of(Material material) {
+        return new Items(new ItemStack(material == null || material.isAir() ? Material.STONE : material));
+    }
+
+    public static Items of(ItemStack base) {
+        return new Items(base.clone());
+    }
+
+    /** A player head for {@code uuid}; the server resolves the skin in the background. */
+    public static Items head(UUID uuid, String name) {
+        Items items = of(Material.PLAYER_HEAD);
+        items.item.editMeta(SkullMeta.class, meta -> {
+            Player online = Bukkit.getPlayer(uuid);
+            meta.setPlayerProfile(online != null ? online.getPlayerProfile() : Bukkit.createProfile(uuid, name));
+        });
+        return items;
+    }
+
+    public static Items head(OfflinePlayer player) {
+        return head(player.getUniqueId(), player.getName());
+    }
+
+    /**
+     * Reads a menu item definition:
+     * {@code material}, {@code name}, {@code lore} (or {@code lores}), {@code amount},
+     * {@code glow}, {@code leather-color} (hex without #).
+     */
+    public static Items from(ConfigurationSection section, Object... placeholders) {
+        if (section == null) {
+            return of(Material.BARRIER).name("&cMissing menu item");
+        }
+        Material material = material(section.getString("material"), Material.STONE);
+        Items items = of(material)
+                .name(Messages.apply(section.getString("name", ""), placeholders))
+                .lore(apply(section.isList("lore") ? section.getStringList("lore") : section.getStringList("lores"), placeholders))
+                .amount(section.getInt("amount", 1));
+        if (section.getBoolean("glow", false)) {
+            items.glow();
+        }
+        String leather = section.getString("leather-color");
+        if (leather != null && !leather.isBlank()) {
+            try {
+                Color color = Color.fromRGB(Integer.parseInt(leather.replace("#", ""), 16));
+                items.item.editMeta(LeatherArmorMeta.class, meta -> meta.setColor(color));
+            } catch (NumberFormatException ignored) {
+                // An unreadable colour leaves the default leather colour.
+            }
+        }
+        return items.hideAttributes();
+    }
+
+    public static Material material(String name, Material fallback) {
+        if (name == null || name.isBlank()) {
+            return fallback;
+        }
+        Material material = Material.matchMaterial(name.trim().toUpperCase(Locale.ROOT));
+        return material == null || !material.isItem() ? fallback : material;
+    }
+
+    public static List<String> apply(List<String> lines, Object... placeholders) {
+        List<String> out = new ArrayList<>(lines.size());
+        for (String line : lines) {
+            out.add(Messages.apply(line, placeholders));
+        }
+        return out;
+    }
+
+    public Items name(String name) {
+        if (name != null) {
+            item.editMeta(meta -> meta.displayName(Text.item(name)));
+        }
+        return this;
+    }
+
+    public Items lore(List<String> lines) {
+        if (lines != null) {
+            item.editMeta(meta -> meta.lore(Text.itemLines(lines)));
+        }
+        return this;
+    }
+
+    public Items lore(String... lines) {
+        return lore(List.of(lines));
+    }
+
+    public Items addLore(List<String> lines) {
+        item.editMeta(meta -> {
+            List<net.kyori.adventure.text.Component> current = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
+            current.addAll(Text.itemLines(lines));
+            meta.lore(current);
+        });
+        return this;
+    }
+
+    public Items amount(int amount) {
+        item.setAmount(Math.max(1, Math.min(amount, item.getMaxStackSize())));
+        return this;
+    }
+
+    public Items glow() {
+        item.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        return this;
+    }
+
+    public Items hideAttributes() {
+        item.editMeta(meta -> meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES));
+        return this;
+    }
+
+    public ItemStack build() {
+        return item.clone();
+    }
+
+    // ---- common menu chrome -------------------------------------------------------------
+
+    public static ItemStack filler(Material material) {
+        ItemStack pane = new ItemStack(material);
+        pane.editMeta(meta -> meta.setHideTooltip(true));
+        return pane;
+    }
+
+    public static ItemStack blackPane() {
+        return filler(Material.BLACK_STAINED_GLASS_PANE);
+    }
+
+    public static ItemStack grayPane() {
+        return filler(Material.GRAY_STAINED_GLASS_PANE);
+    }
+
+    public static ItemStack back() {
+        return of(Material.ARROW).name("#00FC88ʙᴀᴄᴋ").lore("#FFFFFFClick to go back").build();
+    }
+
+    public static ItemStack previousPage(int page) {
+        return of(Material.ARROW).name("#00FC88ᴘʀᴇᴠɪᴏᴜѕ ᴘᴀɢᴇ").lore("#AAAAAAPage " + page).build();
+    }
+
+    public static ItemStack nextPage(int page) {
+        return of(Material.ARROW).name("#00FC88ɴᴇxᴛ ᴘᴀɢᴇ").lore("#AAAAAAPage " + page).build();
+    }
+
+    public static ItemStack close() {
+        return of(Material.BARRIER).name("#FF5555ᴄʟᴏѕᴇ").build();
+    }
+}

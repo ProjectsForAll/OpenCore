@@ -1,0 +1,259 @@
+package gg.drak.opendonut.tags;
+
+import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.database.Database;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.entity.Player;
+
+/**
+ * Chat tags. A player can use a tag when they hold {@code donuttags.tag.<id>}, were
+ * granted it (by staff or a credit-shop purchase), or hold {@code donuttags.group.<group>}
+ * for a group that contains it. Tag definitions are cached for everyone; grants and the
+ * active selection are cached per online player.
+ */
+public final class TagModule implements Module, PlayerLifecycle.PlayerData {
+    private final DonutSMPCore plugin;
+    private final Map<String, String> displays = new ConcurrentHashMap<>();
+    private final Map<String, Set<String>> groups = new ConcurrentHashMap<>();
+    private final Map<UUID, Set<String>> grants = new ConcurrentHashMap<>();
+    private final Map<UUID, String> active = new ConcurrentHashMap<>();
+    private String tags;
+    private String groupTable;
+    private String members;
+    private String grantTable;
+    private String activeTable;
+
+    public TagModule(DonutSMPCore plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public void enable() {
+        Database db = plugin.database();
+        tags = db.table("tags");
+        groupTable = db.table("tag_groups");
+        members = db.table("tag_group_members");
+        grantTable = db.table("tag_grants");
+        activeTable = db.table("tag_active");
+        db.schema(
+                "CREATE TABLE IF NOT EXISTS " + tags + " (tag_id VARCHAR(64) NOT NULL PRIMARY KEY, display TEXT NOT NULL)",
+                "CREATE TABLE IF NOT EXISTS " + groupTable + " (group_id VARCHAR(64) NOT NULL PRIMARY KEY)",
+                "CREATE TABLE IF NOT EXISTS " + members + " (group_id VARCHAR(64) NOT NULL, tag_id VARCHAR(64) NOT NULL, PRIMARY KEY (group_id, tag_id))",
+                "CREATE TABLE IF NOT EXISTS " + grantTable + " (uuid VARCHAR(36) NOT NULL, tag_id VARCHAR(64) NOT NULL, PRIMARY KEY (uuid, tag_id))",
+                "CREATE TABLE IF NOT EXISTS " + activeTable + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, tag_id VARCHAR(64) NOT NULL)");
+        loadDefinitions();
+        plugin.lifecycle().register(this);
+        new TagsCommand(plugin, this);
+        new TagCommand(plugin, this);
+    }
+
+    private void loadDefinitions() {
+        Database db = plugin.database();
+        displays.clear();
+        groups.clear();
+        db.query("SELECT tag_id, display FROM " + tags, row -> displays.put(row.getString(1), row.getString(2)));
+        db.query("SELECT group_id FROM " + groupTable, row -> groups.put(row.getString(1), ConcurrentHashMap.newKeySet()));
+        db.query("SELECT group_id, tag_id FROM " + members, row ->
+                groups.computeIfAbsent(row.getString(1), ignored -> ConcurrentHashMap.newKeySet()).add(row.getString(2)));
+    }
+
+    @Override
+    public void load(UUID uuid, String name) {
+        Set<String> granted = ConcurrentHashMap.newKeySet();
+        plugin.database().query("SELECT tag_id FROM " + grantTable + " WHERE uuid = ?", row -> granted.add(row.getString(1)), uuid);
+        grants.put(uuid, granted);
+        plugin.database().queryOne("SELECT tag_id FROM " + activeTable + " WHERE uuid = ?", row -> row.getString(1), uuid)
+                .ifPresentOrElse(tag -> active.put(uuid, tag), () -> active.remove(uuid));
+    }
+
+    @Override
+    public void unload(Player player) {
+        grants.remove(player.getUniqueId());
+        active.remove(player.getUniqueId());
+    }
+
+    // ---- definitions -------------------------------------------------------------------
+
+    public boolean exists(String tagId) {
+        return displays.containsKey(tagId);
+    }
+
+    public String display(String tagId) {
+        return displays.get(tagId);
+    }
+
+    public List<String> ids() {
+        List<String> ids = new ArrayList<>(displays.keySet());
+        Collections.sort(ids);
+        return ids;
+    }
+
+    public boolean groupExists(String groupId) {
+        return groups.containsKey(groupId);
+    }
+
+    public List<String> groupIds() {
+        List<String> ids = new ArrayList<>(groups.keySet());
+        Collections.sort(ids);
+        return ids;
+    }
+
+    public void create(String tagId, String display) {
+        displays.put(tagId, display);
+        plugin.database().run(() -> plugin.database().update(
+                plugin.database().upsert(tags, new String[]{"tag_id"}, new String[]{"display"}), tagId, display));
+    }
+
+    public void remove(String tagId) {
+        displays.remove(tagId);
+        groups.values().forEach(set -> set.remove(tagId));
+        grants.values().forEach(set -> set.remove(tagId));
+        active.values().removeIf(tagId::equals);
+        plugin.database().run(() -> {
+            plugin.database().update("DELETE FROM " + members + " WHERE tag_id = ?", tagId);
+            plugin.database().update("DELETE FROM " + grantTable + " WHERE tag_id = ?", tagId);
+            plugin.database().update("DELETE FROM " + activeTable + " WHERE tag_id = ?", tagId);
+            plugin.database().update("DELETE FROM " + tags + " WHERE tag_id = ?", tagId);
+        });
+    }
+
+    public void createGroup(String groupId) {
+        groups.putIfAbsent(groupId, ConcurrentHashMap.newKeySet());
+        plugin.database().run(() -> plugin.database().update(
+                plugin.database().upsert(groupTable, new String[]{"group_id"}, new String[0]), groupId));
+    }
+
+    public boolean addToGroup(String groupId, String tagId) {
+        boolean added = groups.computeIfAbsent(groupId, ignored -> ConcurrentHashMap.newKeySet()).add(tagId);
+        if (added) {
+            plugin.database().run(() -> plugin.database().update(
+                    plugin.database().upsert(members, new String[]{"group_id", "tag_id"}, new String[0]), groupId, tagId));
+        }
+        return added;
+    }
+
+    public boolean removeFromGroup(String groupId, String tagId) {
+        Set<String> set = groups.get(groupId);
+        boolean removed = set != null && set.remove(tagId);
+        if (removed) {
+            plugin.database().run(() -> plugin.database().update(
+                    "DELETE FROM " + members + " WHERE group_id = ? AND tag_id = ?", groupId, tagId));
+        }
+        return removed;
+    }
+
+    public List<String> tagsInGroup(String groupId) {
+        List<String> ids = new ArrayList<>(groups.getOrDefault(groupId, Set.of()));
+        Collections.sort(ids);
+        return ids;
+    }
+
+    // ---- grants & selection ------------------------------------------------------------
+
+    /** @return false when the player already had the tag granted */
+    public boolean grant(UUID uuid, String tagId) {
+        Set<String> cached = grants.get(uuid);
+        if (cached != null && !cached.add(tagId)) {
+            return false;
+        }
+        if (cached == null) {
+            boolean exists = plugin.database().supply(() -> plugin.database().queryOne(
+                    "SELECT 1 FROM " + grantTable + " WHERE uuid = ? AND tag_id = ?", row -> true, uuid, tagId).isPresent()).join();
+            if (exists) {
+                return false;
+            }
+        }
+        plugin.database().run(() -> plugin.database().update(
+                plugin.database().upsert(grantTable, new String[]{"uuid", "tag_id"}, new String[0]), uuid, tagId));
+        return true;
+    }
+
+    public void revoke(UUID uuid, String tagId) {
+        Set<String> cached = grants.get(uuid);
+        if (cached != null) {
+            cached.remove(tagId);
+        }
+        plugin.database().run(() -> plugin.database().update(
+                "DELETE FROM " + grantTable + " WHERE uuid = ? AND tag_id = ?", uuid, tagId));
+    }
+
+    public boolean canUse(Player player, String tagId) {
+        if (!exists(tagId)) {
+            return false;
+        }
+        if (player.hasPermission("donuttags.tag." + tagId)) {
+            return true;
+        }
+        Set<String> granted = grants.get(player.getUniqueId());
+        if (granted != null && granted.contains(tagId)) {
+            return true;
+        }
+        for (Map.Entry<String, Set<String>> group : groups.entrySet()) {
+            if (group.getValue().contains(tagId) && player.hasPermission("donuttags.group." + group.getKey())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<String> usable(Player player) {
+        List<String> out = new ArrayList<>();
+        for (String id : ids()) {
+            if (canUse(player, id)) {
+                out.add(id);
+            }
+        }
+        return out;
+    }
+
+    public String activeId(UUID uuid) {
+        return active.get(uuid);
+    }
+
+    /** The coloured display of the player's active tag, or an empty string. */
+    public String activeDisplay(Player player) {
+        String id = active.get(player.getUniqueId());
+        if (id == null || !canUse(player, id)) {
+            return "";
+        }
+        String display = displays.get(id);
+        return display == null ? "" : display;
+    }
+
+    public boolean select(Player player, String tagId) {
+        if (!canUse(player, tagId)) {
+            return false;
+        }
+        active.put(player.getUniqueId(), tagId);
+        UUID uuid = player.getUniqueId();
+        plugin.database().run(() -> plugin.database().update(
+                plugin.database().upsert(activeTable, new String[]{"uuid"}, new String[]{"tag_id"}), uuid, tagId));
+        return true;
+    }
+
+    public void clear(UUID uuid) {
+        active.remove(uuid);
+        plugin.database().run(() -> plugin.database().update("DELETE FROM " + activeTable + " WHERE uuid = ?", uuid));
+    }
+
+    /** Removes a player's grants and selection (used by {@code /wipe}). */
+    public void wipe(UUID uuid) {
+        Set<String> cached = grants.get(uuid);
+        if (cached != null) {
+            cached.clear();
+        }
+        active.remove(uuid);
+        plugin.database().run(() -> {
+            plugin.database().update("DELETE FROM " + grantTable + " WHERE uuid = ?", uuid);
+            plugin.database().update("DELETE FROM " + activeTable + " WHERE uuid = ?", uuid);
+        });
+    }
+}
