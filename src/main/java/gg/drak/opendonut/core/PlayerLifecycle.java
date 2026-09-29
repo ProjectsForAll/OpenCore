@@ -123,11 +123,7 @@ public final class PlayerLifecycle implements Listener {
 
     /** A feature's per-player data. */
     public interface PlayerData {
-        /**
-         * Reads the player's data into memory. Runs on the database thread: call the
-         * blocking {@link Database} methods directly, never {@link Database#supply}, which
-         * would wait on itself.
-         */
+        /** Reads the player's data into memory. Runs on the database thread, so blocking calls are fine. */
         void load(UUID uuid, String name) throws Exception;
 
         /** The player is now in the world. Runs on the main thread. */

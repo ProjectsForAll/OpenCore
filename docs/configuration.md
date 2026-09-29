@@ -1,0 +1,57 @@
+# Configuration files
+
+All files live in `plugins/OpenDonut/`. `/opendonut reload` re-reads them.
+
+| File | What it holds |
+|---|---|
+| `config.yml` | Database, feature and command switches, and every feature's settings. Keys added in new versions are written in on startup. |
+| `messages.yml` | Every player-facing message. `""` switches a message off; a list sends several lines. New keys are written in on startup. |
+| `donutrtpconfig.yml` | RTP destinations (world, radii, shape, height range, biome filter). |
+| `leaderboards.yml` | LuckPerms group rewards for leaderboard positions. |
+| `aliases.yml` | Custom command aliases (also edited with `/aliaseditor`). |
+| `guide.yml`, `store.yml` | The `/guide` and `/store` menus. |
+| `guis/*.yml` | Layouts for `/settings`, `/homes`, `/spawn`, `/rtp`, `/stats`, `/team`, the TPA menus, `/help`, `/rules`, `/media`. Items removed from these files stay removed. |
+| `data/*.yml` | Plugin-managed data: spawns, warps, RTP zones, holograms, leaderboard rank holders. Edit with the commands rather than by hand. |
+| `storage/opendonut.db` | The SQLite database (when `database.type: sqlite`). |
+
+## Colours
+
+Anywhere text is shown: `&a` codes, `#RRGGBB` or `&#RRGGBB` hex, and MiniMessage tags
+(`<gradient:#FF0000:#0000FF>text</gradient>`, `<bold>` ...).
+
+## Database
+
+```yaml
+database:
+  type: sqlite          # or mysql (MySQL/MariaDB)
+  table-prefix: "od_"
+  sqlite-file: "opendonut.db"
+  mysql:
+    host: localhost
+    port: 3306
+    database: opendonut
+    username: root
+    password: ""
+```
+
+With MySQL, create the database first; OpenDonut creates its tables. The connection pool,
+SQLite and MySQL drivers come from BukkitOfUtils. Writes are queued on one background
+thread, in order; `/opendonut version` shows which engine is in use.
+
+## Menu item format
+
+```yaml
+some-item:
+  material: DIAMOND
+  slot: 13
+  name: "#00FC88Title"
+  lore:
+    - "&7Line one"
+  amount: 1
+  glow: false
+  leather-color: "FA409D"   # leather armour only
+```
+
+The info menus (`/help`, `/rules`, `/media`, `/guide`, `/store`) add an `action`:
+`close`, `back`, `open-menu` (+ `menu`), `open-url` (+ `url`), `open-rules`,
+`command` (+ `command`, run as the player) or `message` (+ `messages`).

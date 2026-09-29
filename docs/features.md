@@ -1,0 +1,113 @@
+# Features
+
+Every feature has a switch under `features:` in `config.yml` (and small commands under
+`commands:`), all of which can be flipped live in `/serversettings`. Commands for a switched
+off feature reply with `general.command-disabled`.
+
+## Currencies
+
+- **Money** (`economy-enabled`, `economy.enabled`): with `economy.enabled: true` OpenDonut
+  stores balances and registers as the Vault economy. Set it to `false` if another plugin
+  (Essentials, CMI...) owns the economy; `/bal`, `/pay` and the scoreboard then use that
+  provider, and `/baltop` is unavailable. `/eco give|take|set|reset` for admins.
+- **Shards** (`shards-enabled`): a whole-number second currency. `/shards`, `/shards pay`,
+  and `give|take|set|reset` with `donutsmpcore.shards.admin`.
+- **Credits** (`credits-enabled`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
+  `/credits set|add|remove` (admin). Spent in `/creditshop` on chat tags and command packages,
+  which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).
+
+Players can refuse payments and hide payment alerts in `/settings`.
+
+## Chat, names and tags
+
+- **Chat** (`chat-enabled`): `chat.format` with `%prefix%` `%suffix%` (LuckPerms),
+  `%displayname%`, `%tag%`/`%tag-left%`/`%tag-right%`, `%message%` and any PlaceholderAPI
+  placeholder. Hovering the sender shows `chat.hover` from `messages.yml`; clicking starts
+  a `/msg`. Player text is never parsed for colours unless they have
+  `donutsmpcore.chat.color`. Turn the switch off to let another chat plugin format chat.
+- **Display names**: `display-name.format` (prefix + nickname + suffix) is used for the
+  display name, the tab list and join/quit messages (`connection-messages`). `/nick`.
+- **Tags** (`tags-enabled`): `/tags` to pick one; `/tag` to create, group and grant them.
+  Access is via grants, `donuttags.tag.<id>` or `donuttags.group.<group>`.
+- **Private messages** (`msg-enabled`): `/msg`, `/r`. Staff with `donutsmpcore.msg.spy` see all.
+
+## Teleports
+
+All player teleports share a stand-still warmup (`tpa.teleport-countdown`); moving or taking
+damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the combat tag blocks it.
+
+- **Homes** (`homes-enabled`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
+  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner).
+  Limits come from `donuthomes.<N>` / `donuthomes.unlimited`. `/cmihomes` views legacy CMI
+  homes; `/cmihomes import <player|all>` copies them into OpenDonut.
+- **TPA** (`tpa-enabled`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
+  Players can turn off request types and the confirm menus in `/settings`.
+- **Spawn** (`spawn-enabled`): `/spawn` menu or `/spawn <id>`. Admins set points with
+  `/setspawn location <id>`, give them an area with the wand (`/donutcorewand`, then
+  `/setspawn region <id>`) and a capacity (`/setspawn max`). First-join and respawn
+  spawning are under `spawns:`.
+- **Warps** (`warps-enabled`): `/warp`, `/setwarp <name> (permission)`, `/delwarp`.
+- **Back** (`back-enabled`): `/back` keeps the last `back.history-size` teleport origins;
+  `/dback` returns to the last death. Both take other players with permissions.
+- **RTP** (`rtp-enabled`, plus `rtp-overworld/nether/end-enabled`): destinations in
+  `donutrtpconfig.yml`; safe spots are found with async chunk loading. First-join and
+  respawn RTP are under `first-join-rtp` / `respawn-rtp` (respawns land instantly from a
+  pool of pre-found spots).
+- **RTP zones** (`rtp-zone-enabled`): select a box with the wand, `/rtpzone create <id>`;
+  standing inside for `rtp-zone.countdown-seconds` sends the player to a random spot.
+
+## Teams
+
+`/team` (`teams-enabled`): create, invite, join, kick, promote/demote (managers can invite,
+kick, set the home and toggle PvP), transfer, rename (colours only), team home, friendly
+fire toggle, team chat (`/team chat` toggles, or `/team chat <message>`). Name colours on
+the scoreboard follow `team-colors`. Other plugins can read teams through the API.
+
+## Status, scoreboard and stats
+
+- **Combat tag** (`combat-enabled`): see `combat:`. Blocks commands (except
+  `allowed-commands`) and OpenDonut teleports; logging out can kill the player.
+- **AFK** (`afk-enabled`): `/afk`, auto-AFK after `afk.idle-seconds`, `[AFK]` in the tab list.
+- **Scoreboard** (`scoreboard-enabled`): `scoreboard.lines` with `%opendonut_*%` and
+  PlaceholderAPI placeholders, built on Paper's own scoreboard API. Players can hide it.
+- **Stats** (`stats-enabled`): `/stats`. OpenDonut counts blocks broken/placed and AFK time;
+  kills, deaths, mob kills and playtime come from vanilla statistics.
+- **Leaderboards** (`leaderboards-enabled`): `/leaderboards` (money, shards, kills, deaths,
+  playtime, mob kills, blocks), holograms via `/leaderboard spawn <board>`, and LuckPerms
+  group rewards in `leaderboards.yml` (`leaderboard-ranks-enabled`).
+- **Profile / playtime**: `/profile`, `/playtime`, `/playtimetop`.
+
+## Player utilities
+
+`/settings`, `/enderchest` (54 slots with `enderchest-enabled`; the first 27 stay vanilla),
+`/repair`, `/rename`, `/enchant`, `/trashcan`, `/craft` `/anvil` `/stonecutter` `/smith`
+`/grindstone` `/loom` `/cartography` `/enchanting` and `/workbench <type>`
+(`workbenches-enabled`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
+`/help`, `/rules`, `/media`, `/guide`, `/store`.
+
+Gameplay extras: the chainmail kit on respawn (`respawn-kit-enabled`, players can opt out),
+bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard flag
+`double-jump-allowed`), hiding other players and stopping monster spawns nearby (both in
+`/settings`), and the anti health indicator (needs packetevents).
+
+## Staff
+
+- Self/other tools (`donutsmpcore.staff.others` for others): `/heal`, `/feed`, `/extinguish`,
+  `/air`, `/fly`, `/flyspeed`, `/god`, `/gmc` `/gms` `/gma` `/gmsp`. On an offline player the
+  change is queued and applied at their next join. God, staff flight and freeze persist.
+- Teleports: `/tp`, `/tphere`, `/tppos` (and `/tpo*`). An offline player is found where they
+  logged out; moving an offline player queues it for their next join.
+- `/invsee` (live for online players; the saved inventory, with edits applied at next join,
+  for offline ones), `/i`, `/hat`, `/head`, `/freeze`, `/sudo`, `/broadcast`, `/near`,
+  `/findplayer`, `/jump` `/top` `/down` `/upper`, `/kill` (confirm menu), `/wipe` (pick data
+  to reset).
+- **Bans** (`punishments-enabled`): `/offend <player> <reason> (time|perm)`, `/unban`;
+  checked at login; optional Discord webhook.
+- **Reports** (`reports-enabled`): `/reports`, `/seereports`.
+- **Inventory backups** (`inventory-backup-enabled`, off by default): snapshots on join,
+  leave, death and world change; `/donutinvs restore <player>` to preview, restore or copy.
+
+## Admin
+
+`/opendonut reload|version`, `/serversettings`, `/aliaseditor` (custom commands in
+`aliases.yml`), `/imlive` and `/streamer` (`streaming-enabled`).

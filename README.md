@@ -1,32 +1,43 @@
 # OpenDonut
 
-Paper 1.21 SMP core plugin (v2.2) — economy, teleportation, teams/claims, crates, shops, PvP, progression, staff tools, and more. Folia-supported.
+DonutSMP-style survival core for **Paper 26.2 and 26.3** (v3, the recode), built on
+[BukkitOfUtils](https://modrinth.com/plugin/bukkitofutils) (BOU).
+
+Money, shards and credits, chat tags, homes, TPA, spawn, warps, `/back`, RTP and RTP
+zones, teams, chat and display names, private messages, combat tag, AFK, the scoreboard,
+stats, leaderboards, profiles, staff tools with offline-player support, bans, reports,
+inventory backups, 54-slot ender chests, aliases, and more.
 
 ## Documentation
 
-Full docs live in **[docs/](docs/README.md)**:
+- [Commands & permissions](docs/commands.md)
+- [Features](docs/features.md)
+- [Configuration files](docs/configuration.md)
+- [Developer notes](docs/developer.md) (architecture, API, placeholders, building)
 
-- [Installation](docs/getting-started/installation.md)
-- [Quick start](docs/getting-started/quick-start.md)
-- [Commands](docs/commands/index.md)
-- [Permissions](docs/admin/permissions.md)
-- [Configuration](docs/configuration/overview.md)
-- [Developer API](docs/developer/api.md)
-- [FAQ](docs/reference/faq.md)
+## Install
 
-## Quick install
+1. Paper **26.2** or **26.3**, running on **Java 25**.
+2. Put **BukkitOfUtils** (1.19.2+) and **OpenDonut** in `plugins/`.
+   `OpenDonut-Libs` is optional; OpenDonut itself does not need it.
+3. Optional: Vault, PlaceholderAPI, LuckPerms, WorldGuard (double jump regions),
+   packetevents (anti health indicator).
+4. Start once, then edit `plugins/OpenDonut/config.yml` and restart (most settings reload
+   with `/opendonut reload`).
 
-1. Install **BukkitOfUtils** (1.19.2+), **packetevents**, **OpenDonut-Libs**, and **OpenDonut** into `plugins/`.
-2. Start once to generate configs under `plugins/OpenDonut/`.
-3. Edit `config.yml` + `donutrtpconfig.yml`, then restart.
+Storage is SQLite out of the box (`plugins/OpenDonut/storage/opendonut.db`); set
+`database.type: mysql` for a MySQL/MariaDB server. Tables use the `od_` prefix, so the
+recode never touches tables an older OpenDonut left behind.
 
 ## Build
 
 ```powershell
-.\clean-build.ps1
+.\gradlew.bat build
 ```
 
-Requires Java 21. See [Building](docs/developer/building.md).
+Needs a Java 25 JDK installed (Gradle's toolchain support finds it). Jars land in `build/libs/`
+and are copied to `deploy/`. Compile against Paper 26.3 with
+`.\gradlew.bat compileJava '-PpaperApi=26.3.build.135-beta'`.
 
 ## License
 
