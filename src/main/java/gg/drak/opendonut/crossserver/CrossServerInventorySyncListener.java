@@ -51,10 +51,10 @@ public class CrossServerInventorySyncListener implements Listener {
    private final boolean inventorySyncEnabled;
    private final boolean statsSyncEnabled;
 
-   public CrossServerInventorySyncListener(org.mz.donutsmpcore.DonutSMPCore legacyPlugin) {
-      this((DonutSMPCore) (Object) legacyPlugin);
-   }
-
+   // No legacy org.mz.donutsmpcore.DonutSMPCore bridge overload here: shadowJar relocates
+   // org.mz.donutsmpcore -> gg.drak.opendonut, which would collapse both constructors onto
+   // one descriptor and produce a ClassFormatError ("duplicate method name <init>") at
+   // classload. skido callsites are relocated identically, so they bind to this constructor.
    public CrossServerInventorySyncListener(DonutSMPCore plugin) {
       this.plugin = plugin;
       instance = this;

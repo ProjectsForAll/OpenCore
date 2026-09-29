@@ -479,7 +479,7 @@ public final class DonutSMPCore extends BetterPlugin {
 
       oOoOoOo0KoOK.init(legacy());
       CrossServerShutdown.preloadClasses(this.getClass().getClassLoader());
-      this.getServer().getPluginManager().registerEvents(new CrossServerInventorySyncListener(legacy()), this);
+      this.getServer().getPluginManager().registerEvents(new CrossServerInventorySyncListener(this), this);
       oOoOo0o0oOK.getInstance();
       KKKo0oOK.load();
       oOoOoOKoOoOK.load();
