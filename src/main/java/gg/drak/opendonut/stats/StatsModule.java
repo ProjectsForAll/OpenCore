@@ -1,0 +1,175 @@
+package gg.drak.opendonut.stats;
+
+import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.placeholders.PlayerValues;
+import host.plas.bou.scheduling.TaskManager;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.Statistic;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+
+/**
+ * Player statistics. OpenDonut counts what vanilla does not total up (blocks broken and
+ * placed, time spent AFK) and keeps a per-player snapshot of vanilla figures (kills,
+ * deaths, mob kills, playtime) and balances, so leaderboards can rank offline players
+ * with one query. Snapshots are written on quit and every {@code stats.save-interval-seconds}.
+ */
+public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Listener {
+    /** Columns leaderboards may sort by. */
+    public static final Set<String> COLUMNS = Set.of("kills", "deaths", "mob_kills", "playtime", "blocks_broken",
+            "blocks_placed", "afk_ms", "money", "shards");
+    private static final Set<String> COUNTERS = Set.of("blocks_broken", "blocks_placed", "afk_ms");
+
+    private final DonutSMPCore plugin;
+    private final Map<UUID, Map<String, Long>> counters = new ConcurrentHashMap<>();
+    private String table;
+
+    public StatsModule(DonutSMPCore plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public void enable() {
+        table = plugin.database().table("player_stats");
+        plugin.database().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
+                + "name VARCHAR(16), kills BIGINT NOT NULL DEFAULT 0, deaths BIGINT NOT NULL DEFAULT 0, "
+                + "mob_kills BIGINT NOT NULL DEFAULT 0, playtime BIGINT NOT NULL DEFAULT 0, "
+                + "blocks_broken BIGINT NOT NULL DEFAULT 0, blocks_placed BIGINT NOT NULL DEFAULT 0, "
+                + "afk_ms BIGINT NOT NULL DEFAULT 0, money DOUBLE NOT NULL DEFAULT 0, shards DOUBLE NOT NULL DEFAULT 0, "
+                + "last_seen BIGINT NOT NULL DEFAULT 0)");
+        for (String column : COLUMNS) {
+            plugin.database().tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
+        }
+        plugin.lifecycle().register(this);
+        plugin.registerListener(this);
+        if (plugin.afk() != null) {
+            plugin.afk().onAfkEnded((uuid, millis) -> add(uuid, "afk_ms", millis));
+        }
+        long interval = Math.max(30, plugin.conf().integer("stats.save-interval-seconds", 300)) * 20L;
+        TaskManager.runTaskTimer(this::snapshotOnline, interval, interval);
+        new StatsCommand(plugin, this);
+    }
+
+    @Override
+    public void disable() {
+        snapshotOnline();
+    }
+
+    @Override
+    public void load(UUID uuid, String name) {
+        Map<String, Long> values = new ConcurrentHashMap<>();
+        plugin.database().queryOne("SELECT blocks_broken, blocks_placed, afk_ms FROM " + table + " WHERE uuid = ?", row -> {
+            values.put("blocks_broken", row.getLong(1));
+            values.put("blocks_placed", row.getLong(2));
+            values.put("afk_ms", row.getLong(3));
+            return null;
+        }, uuid);
+        counters.put(uuid, values);
+    }
+
+    @Override
+    public void unload(Player player) {
+        snapshot(player);
+        counters.remove(player.getUniqueId());
+    }
+
+    public void add(UUID uuid, String counter, long amount) {
+        Map<String, Long> values = counters.get(uuid);
+        if (values != null) {
+            values.merge(counter, amount, Long::sum);
+        }
+    }
+
+    /**
+     * An OpenDonut counter ({@code blocks_broken}, {@code blocks_placed}, {@code afk_ms}).
+     * Offline players are read from the database.
+     */
+    public long counter(UUID uuid, String counter) {
+        Map<String, Long> values = counters.get(uuid);
+        if (values != null) {
+            return values.getOrDefault(counter, 0L);
+        }
+        if (!COUNTERS.contains(counter)) {
+            return 0L;
+        }
+        return plugin.database().supply(() -> plugin.database().queryOne(
+                "SELECT " + counter + " FROM " + table + " WHERE uuid = ?", row -> row.getLong(1), uuid).orElse(0L)).join();
+    }
+
+    /** Time spent AFK, including the current AFK spell. */
+    public long afkMillis(OfflinePlayer player) {
+        return counter(player.getUniqueId(), "afk_ms");
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        add(event.getPlayer().getUniqueId(), "blocks_broken", 1);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        add(event.getPlayer().getUniqueId(), "blocks_placed", 1);
+    }
+
+    private void snapshotOnline() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            snapshot(player);
+        }
+    }
+
+    /** Writes the player's current figures to the database. Main thread. */
+    public void snapshot(Player player) {
+        UUID uuid = player.getUniqueId();
+        Map<String, Long> values = counters.getOrDefault(uuid, Map.of());
+        Object[] params = {
+                uuid, player.getName(),
+                PlayerValues.stat(player, Statistic.PLAYER_KILLS),
+                PlayerValues.stat(player, Statistic.DEATHS),
+                PlayerValues.stat(player, Statistic.MOB_KILLS),
+                PlayerValues.stat(player, Statistic.PLAY_ONE_MINUTE),
+                values.getOrDefault("blocks_broken", 0L),
+                values.getOrDefault("blocks_placed", 0L),
+                values.getOrDefault("afk_ms", 0L),
+                plugin.economy().available() ? plugin.economy().balance(player) : 0D,
+                (double) plugin.shards().balance(uuid),
+                System.currentTimeMillis()
+        };
+        plugin.database().run(() -> plugin.database().update(plugin.database().upsert(table, new String[]{"uuid"},
+                new String[]{"name", "kills", "deaths", "mob_kills", "playtime", "blocks_broken", "blocks_placed",
+                        "afk_ms", "money", "shards", "last_seen"}), params));
+    }
+
+    public record Ranked(UUID uuid, String name, double value) {
+    }
+
+    /** The top {@code limit} players by {@code column} (one of {@link #COLUMNS}). Database thread or async. */
+    public List<Ranked> top(String column, int limit) {
+        if (!COLUMNS.contains(column)) {
+            return List.of();
+        }
+        return plugin.database().query("SELECT uuid, name, " + column + " FROM " + table
+                        + " WHERE " + column + " > 0 ORDER BY " + column + " DESC LIMIT ?",
+                row -> new Ranked(UUID.fromString(row.getString(1)), row.getString(2), row.getDouble(3)), limit);
+    }
+
+    /** Resets a player's OpenDonut counters (used by {@code /wipe}). */
+    public void wipe(UUID uuid) {
+        Map<String, Long> values = counters.get(uuid);
+        if (values != null) {
+            values.clear();
+        }
+        plugin.database().run(() -> plugin.database().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
+    }
+}

@@ -1,6 +1,9 @@
 package gg.drak.opendonut;
 
+import gg.drak.opendonut.afk.AfkModule;
 import gg.drak.opendonut.back.BackModule;
+import gg.drak.opendonut.chat.ChatModule;
+import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.Messages;
@@ -8,12 +11,16 @@ import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.credits.CreditsModule;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.display.DisplayModule;
 import gg.drak.opendonut.economy.EconomyModule;
 import gg.drak.opendonut.homes.HomesModule;
 import gg.drak.opendonut.locations.LocationService;
+import gg.drak.opendonut.msg.MsgModule;
+import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.rtp.RtpModule;
 import gg.drak.opendonut.selection.SelectionWand;
 import gg.drak.opendonut.spawn.SpawnModule;
+import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.teams.TeamModule;
 import gg.drak.opendonut.tpa.TpaModule;
 import gg.drak.opendonut.warps.WarpModule;
@@ -55,6 +62,11 @@ public final class DonutSMPCore extends BetterPlugin {
     private TeamModule teams;
     private HomesModule homes;
     private RtpModule rtp;
+    private PlayerValues values;
+    private DisplayModule display;
+    private AfkModule afk;
+    private CombatModule combat;
+    private StatsModule stats;
 
     public static DonutSMPCore getInstance() {
         return instance;
@@ -96,6 +108,13 @@ public final class DonutSMPCore extends BetterPlugin {
         rtp = add(new RtpModule(this, wand));
         teams = add(new TeamModule(this));
         homes = add(new HomesModule(this, teams));
+        values = new PlayerValues(this);
+        display = add(new DisplayModule(this));
+        afk = add(new AfkModule(this));
+        combat = add(new CombatModule(this));
+        add(new MsgModule(this));
+        add(new ChatModule(this, display, values));
+        stats = add(new StatsModule(this));
 
         for (Module module : modules) {
             try {
@@ -208,5 +227,25 @@ public final class DonutSMPCore extends BetterPlugin {
 
     public RtpModule rtp() {
         return rtp;
+    }
+
+    public PlayerValues values() {
+        return values;
+    }
+
+    public DisplayModule display() {
+        return display;
+    }
+
+    public AfkModule afk() {
+        return afk;
+    }
+
+    public CombatModule combat() {
+        return combat;
+    }
+
+    public StatsModule stats() {
+        return stats;
     }
 }

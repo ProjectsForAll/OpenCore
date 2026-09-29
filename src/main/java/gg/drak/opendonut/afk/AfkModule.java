@@ -1,0 +1,167 @@
+package gg.drak.opendonut.afk;
+
+import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.core.Module;
+import host.plas.bou.commands.CommandContext;
+import host.plas.bou.scheduling.TaskManager;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+
+/**
+ * AFK status: {@code /afk} toggles it, and a player idle for {@code afk.idle-seconds}
+ * becomes AFK automatically. Only things the player does count as activity (looking
+ * around, walking, chatting, commands, clicks), so AFK fishing farms still read as AFK.
+ */
+public final class AfkModule implements Module, Listener {
+    private final DonutSMPCore plugin;
+    private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> afkSince = new ConcurrentHashMap<>();
+    private final List<BiConsumer<UUID, Long>> endListeners = new CopyOnWriteArrayList<>();
+
+    public AfkModule(DonutSMPCore plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public void enable() {
+        plugin.registerListener(this);
+        plugin.display().addTabSuffix(player -> isAfk(player) ? plugin.messages().raw("afk.tab-suffix") : null);
+        TaskManager.runTaskTimer(this::checkIdle, 100L, 100L);
+        new AfkCommand();
+    }
+
+    public boolean isAfk(Player player) {
+        return afkSince.containsKey(player.getUniqueId());
+    }
+
+    /** Called with a player's UUID and how long they were AFK, each time an AFK spell ends. */
+    public void onAfkEnded(BiConsumer<UUID, Long> listener) {
+        endListeners.add(listener);
+    }
+
+    public void setAfk(Player player, boolean afk, boolean automatic) {
+        if (afk == isAfk(player)) {
+            return;
+        }
+        if (afk) {
+            afkSince.put(player.getUniqueId(), System.currentTimeMillis());
+            plugin.messages().send(player, automatic ? "afk.auto-enabled" : "afk.enabled");
+        } else {
+            Long since = afkSince.remove(player.getUniqueId());
+            if (since != null) {
+                long spent = System.currentTimeMillis() - since;
+                endListeners.forEach(listener -> listener.accept(player.getUniqueId(), spent));
+            }
+            plugin.messages().send(player, "afk.disabled");
+        }
+        plugin.display().refresh(player);
+    }
+
+    private void checkIdle() {
+        if (!plugin.conf().feature("afk")) {
+            return;
+        }
+        long idle = Math.max(10, plugin.conf().integer("afk.idle-seconds", 300)) * 1000L;
+        long now = System.currentTimeMillis();
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            long last = lastActive.getOrDefault(player.getUniqueId(), now);
+            if (!isAfk(player) && now - last >= idle) {
+                setAfk(player, true, true);
+            }
+        }
+    }
+
+    private void active(Player player) {
+        lastActive.put(player.getUniqueId(), System.currentTimeMillis());
+        if (isAfk(player)) {
+            TaskManager.runTask(player, () -> setAfk(player, false, false));
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        lastActive.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
+        Long since = afkSince.remove(uuid);
+        if (since != null) {
+            long spent = System.currentTimeMillis() - since;
+            endListeners.forEach(listener -> listener.accept(uuid, spent));
+        }
+        lastActive.remove(uuid);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent event) {
+        Location from = event.getFrom();
+        Location to = event.getTo();
+        boolean looked = from.getYaw() != to.getYaw() || from.getPitch() != to.getPitch();
+        boolean walked = from.getBlockX() != to.getBlockX() || from.getBlockZ() != to.getBlockZ();
+        if (looked || (walked && !event.getPlayer().isInsideVehicle() && !event.getPlayer().isInWater())) {
+            active(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onChat(AsyncChatEvent event) {
+        active(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onCommand(PlayerCommandPreprocessEvent event) {
+        String label = event.getMessage().toLowerCase(java.util.Locale.ROOT);
+        if (!label.startsWith("/afk")) {
+            active(event.getPlayer());
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onInteract(PlayerInteractEvent event) {
+        active(event.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onClick(InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player player) {
+            active(player);
+        }
+    }
+
+    /** {@code /afk} */
+    private final class AfkCommand extends OdCommand {
+        AfkCommand() {
+            super(AfkModule.this.plugin, "afk", "afk");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            Player player = player(ctx);
+            if (player != null) {
+                lastActive.put(player.getUniqueId(), System.currentTimeMillis());
+                setAfk(player, !isAfk(player), false);
+            }
+        }
+    }
+}

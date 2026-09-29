@@ -1,0 +1,59 @@
+package gg.drak.opendonut.integration;
+
+import java.util.UUID;
+import java.util.function.Consumer;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+
+/**
+ * Optional plugins. Each check happens at call time, and the classes that touch a soft
+ * dependency's API are only loaded when that plugin is present.
+ */
+public final class Integrations {
+    private Integrations() {
+    }
+
+    public static boolean placeholderApi() {
+        return Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
+    }
+
+    public static boolean luckPerms() {
+        return Bukkit.getPluginManager().isPluginEnabled("LuckPerms");
+    }
+
+    public static boolean worldGuard() {
+        return Bukkit.getPluginManager().isPluginEnabled("WorldGuard");
+    }
+
+    /** Applies PlaceholderAPI placeholders when it is installed; otherwise returns the text unchanged. */
+    public static String placeholders(OfflinePlayer player, String text) {
+        if (text == null || text.indexOf('%') < 0 || !placeholderApi()) {
+            return text;
+        }
+        try {
+            return PapiHook.apply(player, text);
+        } catch (Throwable throwable) {
+            return text;
+        }
+    }
+
+    public static String prefix(Player player) {
+        return luckPerms() ? LuckPermsHook.prefix(player.getUniqueId()) : "";
+    }
+
+    public static String suffix(Player player) {
+        return luckPerms() ? LuckPermsHook.suffix(player.getUniqueId()) : "";
+    }
+
+    public static String primaryGroup(Player player) {
+        return luckPerms() ? LuckPermsHook.primaryGroup(player.getUniqueId()) : "";
+    }
+
+    /** Runs {@code listener} with a player's UUID whenever LuckPerms recalculates their data. */
+    public static void onLuckPermsChange(Object plugin, Consumer<UUID> listener) {
+        if (luckPerms()) {
+            LuckPermsHook.subscribe(plugin, listener);
+        }
+    }
+}

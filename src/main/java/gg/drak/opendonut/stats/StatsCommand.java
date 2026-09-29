@@ -1,0 +1,106 @@
+package gg.drak.opendonut.stats;
+
+import gg.drak.opendonut.DonutSMPCore;
+import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.gui.Items;
+import gg.drak.opendonut.gui.Menu;
+import gg.drak.opendonut.placeholders.PlayerValues;
+import gg.drak.opendonut.util.Durations;
+import gg.drak.opendonut.util.Numbers;
+import host.plas.bou.commands.CommandContext;
+import java.util.List;
+import java.util.Map;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.Statistic;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+
+/** {@code /stats (player)} — a player's statistics, laid out by {@code guis/statsgui.yml}. */
+final class StatsCommand extends OdCommand {
+    private static final String OTHERS = "donutsmpcore.stats.others";
+    private final StatsModule stats;
+
+    StatsCommand(DonutSMPCore plugin, StatsModule stats) {
+        super(plugin, "stats", "stats");
+        this.stats = stats;
+    }
+
+    @Override
+    protected void execute(CommandContext ctx) {
+        Player viewer = player(ctx);
+        if (viewer == null) {
+            return;
+        }
+        OfflinePlayer target = viewer;
+        if (argCount(ctx) >= 1 && !arg(ctx, 0).equalsIgnoreCase(viewer.getName())) {
+            if (!permitted(ctx, OTHERS)) {
+                return;
+            }
+            target = known(ctx, arg(ctx, 0)).orElse(null);
+            if (target == null) {
+                return;
+            }
+        }
+        OfflinePlayer subject = target;
+        plugin.database().supply(() -> values(subject)).thenAccept(values -> new StatsMenu(viewer, subject, values).open());
+    }
+
+    /** Every value the menu can show, keyed by the item keys used in {@code statsgui.yml}. Off-thread. */
+    private Map<String, String> values(OfflinePlayer player) {
+        PlayerValues values = plugin.values();
+        long playtime = PlayerValues.stat(player, Statistic.PLAY_ONE_MINUTE) * 50L;
+        long afk = stats.afkMillis(player);
+        return Map.of(
+                "money", values.money(player),
+                "shards", values.shards(player),
+                "kills", values.kills(player),
+                "deaths", values.deaths(player),
+                "playtime", Durations.formatShort(playtime),
+                "blocks_placed", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_placed")),
+                "blocks_broken", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_broken")),
+                "mob_kills", Numbers.grouped(PlayerValues.stat(player, Statistic.MOB_KILLS)),
+                "afk_time", Durations.formatShort(afk),
+                "real_playtime", Durations.formatShort(Math.max(0, playtime - afk)));
+    }
+
+    @Override
+    protected List<String> complete(CommandContext ctx) {
+        return argCount(ctx) == 1 && ctx.getCommandSender().hasPermission(OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
+    }
+
+    private final class StatsMenu extends Menu {
+        private final OfflinePlayer subject;
+        private final Map<String, String> values;
+        private final YamlConfiguration layout;
+
+        StatsMenu(Player viewer, OfflinePlayer subject, Map<String, String> values) {
+            super(viewer, plugin.files().get("guis/statsgui.yml").getString("title", "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ")
+                    .replace("%player%", subject.getName() == null ? "?" : subject.getName()),
+                    plugin.files().get("guis/statsgui.yml").getInt("size", 36) / 9);
+            this.subject = subject;
+            this.values = values;
+            this.layout = plugin.files().get("guis/statsgui.yml");
+        }
+
+        @Override
+        protected void draw() {
+            ConfigurationSection items = layout.getConfigurationSection("items");
+            if (items != null) {
+                for (String key : items.getKeys(false)) {
+                    ConfigurationSection item = items.getConfigurationSection(key);
+                    String value = values.get(key);
+                    if (item == null || value == null) {
+                        continue;
+                    }
+                    set(item.getInt("slot"), Items.from(item, "value", value, "player", subject.getName()).build());
+                }
+            }
+            int headSlot = layout.getInt("head-slot", 4);
+            if (headSlot >= 0) {
+                set(headSlot, Items.head(subject).name("#00FC88" + subject.getName()).build());
+            }
+            fillEmpty(Items.blackPane());
+        }
+    }
+}

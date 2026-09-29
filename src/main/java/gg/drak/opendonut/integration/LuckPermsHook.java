@@ -1,0 +1,45 @@
+package gg.drak.opendonut.integration;
+
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.luckperms.api.LuckPerms;
+import net.luckperms.api.LuckPermsProvider;
+import net.luckperms.api.event.user.UserDataRecalculateEvent;
+import net.luckperms.api.model.user.User;
+
+/** The only class that references LuckPerms' API. */
+final class LuckPermsHook {
+    private LuckPermsHook() {
+    }
+
+    private static User user(UUID uuid) {
+        try {
+            return LuckPermsProvider.get().getUserManager().getUser(uuid);
+        } catch (IllegalStateException exception) {
+            return null;
+        }
+    }
+
+    static String prefix(UUID uuid) {
+        User user = user(uuid);
+        String prefix = user == null ? null : user.getCachedData().getMetaData().getPrefix();
+        return prefix == null ? "" : prefix;
+    }
+
+    static String suffix(UUID uuid) {
+        User user = user(uuid);
+        String suffix = user == null ? null : user.getCachedData().getMetaData().getSuffix();
+        return suffix == null ? "" : suffix;
+    }
+
+    static String primaryGroup(UUID uuid) {
+        User user = user(uuid);
+        return user == null ? "" : user.getPrimaryGroup();
+    }
+
+    static void subscribe(Object plugin, Consumer<UUID> listener) {
+        LuckPerms api = LuckPermsProvider.get();
+        api.getEventBus().subscribe(plugin, UserDataRecalculateEvent.class,
+                event -> listener.accept(event.getUser().getUniqueId()));
+    }
+}

@@ -6,6 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -14,10 +15,24 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
  *
  * <p>Accepted syntax, freely mixed: {@code &a}-style codes, {@code §a}-style codes,
  * {@code #RRGGBB}, {@code &#RRGGBB}, and the Bukkit {@code &x&R&R&G&G&B&B} hex form.
+ * Text that contains MiniMessage tags ({@code <gradient:...>}, {@code <#RRGGBB>},
+ * {@code <bold>} ...) is parsed as MiniMessage, with any legacy codes in it translated
+ * to the matching tags first; LuckPerms prefixes commonly look like that.
  */
 public final class Text {
-    private static final Pattern BARE_HEX = Pattern.compile("(?<!&)#([0-9A-Fa-f]{6})");
+    private static final Pattern BARE_HEX = Pattern.compile("(?<![&<:])#([0-9A-Fa-f]{6})");
     private static final Pattern SPACED_HEX = Pattern.compile("&[xX]((?:&[0-9A-Fa-f]){6})");
+    private static final Pattern MINI_TAG = Pattern.compile(
+            "<(/?)(#[0-9A-Fa-f]{6}|gradient|rainbow|transition|bold|b|italic|i|underlined|u|strikethrough|st|obfuscated|obf|reset|"
+                    + "black|dark_blue|dark_green|dark_aqua|dark_red|dark_purple|gold|gray|grey|dark_gray|dark_grey|blue|green|aqua|red|"
+                    + "light_purple|yellow|white|color|colour|c|shadow|hover|click|font)[:>]");
+    private static final Pattern AMPERSAND_HEX = Pattern.compile("&#([0-9A-Fa-f]{6})");
+    private static final String LEGACY_CODES = "0123456789abcdefklmnor";
+    private static final String[] LEGACY_TAGS = {
+            "<reset><black>", "<reset><dark_blue>", "<reset><dark_green>", "<reset><dark_aqua>", "<reset><dark_red>",
+            "<reset><dark_purple>", "<reset><gold>", "<reset><gray>", "<reset><dark_gray>", "<reset><blue>",
+            "<reset><green>", "<reset><aqua>", "<reset><red>", "<reset><light_purple>", "<reset><yellow>", "<reset><white>",
+            "<obfuscated>", "<bold>", "<strikethrough>", "<underlined>", "<italic>", "<reset>"};
 
     private static final LegacyComponentSerializer AMPERSAND = LegacyComponentSerializer.builder()
             .character('&')
@@ -54,7 +69,50 @@ public final class Text {
     }
 
     public static Component component(String input) {
-        return AMPERSAND.deserialize(normalize(input));
+        String normalized = normalize(input);
+        if (normalized.indexOf('<') >= 0 && MINI_TAG.matcher(normalized).find()) {
+            try {
+                return MiniMessage.miniMessage().deserialize(legacyToMiniMessage(normalized));
+            } catch (RuntimeException exception) {
+                // Not valid MiniMessage after all; fall back to legacy parsing below.
+            }
+        }
+        return AMPERSAND.deserialize(normalized);
+    }
+
+    /** Rewrites {@code &}-codes and {@code &#RRGGBB} into MiniMessage tags. */
+    private static String legacyToMiniMessage(String normalized) {
+        String text = AMPERSAND_HEX.matcher(normalized).replaceAll("<reset><#$1>");
+        StringBuilder out = new StringBuilder(text.length() + 16);
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch == '&' && i + 1 < text.length()) {
+                int code = LEGACY_CODES.indexOf(Character.toLowerCase(text.charAt(i + 1)));
+                if (code >= 0) {
+                    out.append(LEGACY_TAGS[code]);
+                    i++;
+                    continue;
+                }
+            }
+            out.append(ch);
+        }
+        String result = out.toString();
+        return result.startsWith("<reset>") ? result.substring("<reset>".length()) : result;
+    }
+
+    /**
+     * Parses {@code template} and puts {@code value} where {@code token} appears. The value
+     * is inserted as a finished component, so player-written text inside it is never read
+     * as colour codes or MiniMessage tags.
+     */
+    public static Component splice(String template, String token, Component value) {
+        int at = template.indexOf(token);
+        if (at < 0) {
+            return component(template);
+        }
+        Component before = component(template.substring(0, at));
+        String rest = template.substring(at + token.length());
+        return rest.isEmpty() ? before.append(value) : before.append(value).append(component(rest));
     }
 
     /** A component for item names and lore, which the client renders italic unless told otherwise. */

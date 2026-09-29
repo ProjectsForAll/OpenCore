@@ -283,9 +283,13 @@ public final class TeamModule implements Module, Listener, ITeamManager {
                 "UPDATE " + teamTable + " SET home = ? WHERE team_key = ?", home == null ? null : home.serialize(), team.key()));
     }
 
+    /**
+     * Changes how the name is written (colour codes, capitals) but never the name itself.
+     * MiniMessage tags are refused: a team name is shown to other players, and a tag such
+     * as a click action must not ride along with it.
+     */
     boolean rename(Team team, String name) {
-        String newKey = key(name);
-        if (!newKey.equals(team.key())) {
+        if (name.indexOf('<') >= 0 || name.indexOf('>') >= 0 || !key(name).equals(team.key())) {
             return false;
         }
         team.name(name);
@@ -324,12 +328,13 @@ public final class TeamModule implements Module, Listener, ITeamManager {
             plugin.messages().send(sender, "teams.not-in-team");
             return;
         }
-        String line = plugin.messages().raw("teams.chat-format", "team", team.getRawDisplayName(),
-                "player", sender.getName(), "message", message);
+        net.kyori.adventure.text.Component line = Text.splice(plugin.messages().raw("teams.chat-format",
+                "team", team.getRawDisplayName(), "player", sender.getName()), "%message%",
+                net.kyori.adventure.text.Component.text(message));
         for (UUID member : team.getMembers()) {
             Player online = Bukkit.getPlayer(member);
             if (online != null && (online.equals(sender) || plugin.playerSettings().is(online, Setting.TEAM_CHAT))) {
-                online.sendMessage(Text.component(line));
+                online.sendMessage(line);
             }
         }
         plugin.getLogger().info("[Team " + team.getName() + "] " + sender.getName() + ": " + message);
