@@ -1,0 +1,31 @@
+# /spawn menu. Placeholders: %id%, %players%, %max%
+gui:
+  title: "ѕᴘᴀᴡɴѕ"
+
+spawn-item:
+  material: "ITEM_FRAME"
+  material-current: "GLOW_ITEM_FRAME"
+  name: "#38C1FCѕᴘᴀᴡɴ %id%"
+  name-current: "#00FF00ѕᴘᴀᴡɴ %id% #AAAAAA(ʏᴏᴜ ᴀʀᴇ ʜᴇʀᴇ)"
+  lore:
+    - "#555555%players%/%max%"
+    - ""
+    - "#AAAAAAClick to go to this"
+    - "#AAAAAAspawn area."
+  lore-current:
+    - "#555555%players%/%max%"
+    - ""
+    - "#00FF00You are currently in"
+    - "#00FF00this spawn area."
+
+buttons:
+  back:
+    slot: 45
+  next:
+    slot: 53
+  random:
+    slot: 49
+    material: "LIGHT_BLUE_GLAZED_TERRACOTTA"
+    name: "#00FC88ѕᴘᴀᴡɴ"
+    lore:
+      - "#FFFFFFClick to teleport to the least busy spawn"

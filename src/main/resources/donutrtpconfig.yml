@@ -1,0 +1,42 @@
+# Per-destination RTP settings. The section name is the destination id used by
+# /rtp <id>, the RTP menu, first-join-rtp.world, respawn-rtp.world and RTP zones.
+# overworld / nether / end can also be switched off live with the
+# features.rtp-<id>-enabled toggles (see /serversettings).
+overworld:
+  enabled: true
+  world-name: "world"
+  use-world-border: false   # true: search the whole world border instead of the radii below
+  biomes: []                # e.g. [plains, forest]; empty = any biome
+  min-radius: 500
+  max-radius: 10000
+  center-x: 0
+  center-z: 0
+  shape: "square"           # square or circle
+  min-y: -64
+  max-y: 320
+
+nether:
+  enabled: true
+  world-name: "world_nether"
+  use-world-border: false
+  biomes: []
+  min-radius: 200
+  max-radius: 5000
+  center-x: 0
+  center-z: 0
+  shape: "square"
+  min-y: 30
+  max-y: 120
+
+end:
+  enabled: true
+  world-name: "world_the_end"
+  use-world-border: false
+  biomes: []
+  min-radius: 1000
+  max-radius: 8000
+  center-x: 0
+  center-z: 0
+  shape: "square"
+  min-y: 0
+  max-y: 256

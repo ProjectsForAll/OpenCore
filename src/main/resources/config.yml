@@ -128,6 +128,7 @@ respawn-rtp:
   enabled: false
   world: overworld
   respect-bed-spawn: true
+  pool-size: 8                    # pre-found spots kept ready so respawns land instantly
   world-blacklist:
     - spawn
     - lobby
