@@ -48,6 +48,8 @@ features:
   leaderboards-enabled: true
   leaderboard-ranks-enabled: true   # LuckPerms groups for top players (see leaderboards.yml)
   playtime-enabled: true
+  collections-enabled: true         # collection menus + leaderboards, levels claimable for karma
+  karma-enabled: true               # chat karma for wb/welcome/gg, shown in /stats
   afk-enabled: true                 # /afk + idle AFK
   enderchest-enabled: false         # 54-slot ender chests. Off by default for safety.
   workbenches-enabled: true         # /craft /anvil /stonecutter ...
@@ -362,3 +364,34 @@ cmi-homes:
 
 streaming:
   announce-cooldown-seconds: 600
+
+# Chat karma: saying one of these (matched against the whole trimmed message) soon after a
+# player joins or dies earns karma. /wb and /gg let players have it said for them.
+karma:
+  welcome-back-amount: 5
+  welcome-amount: 100
+  gg-amount: 1
+  join-window-seconds: 60
+  death-window-seconds: 60
+  # A returning player can be welcomed back for karma once per this many seconds.
+  welcome-back-cooldown-seconds: 600
+  patterns:
+    welcome-back: '(?i)^\s*(w+e*l*c*o*m*e*\s*b+a+c+k+|wb|weba|w\.?b\.?)[!?.]*\s*$'
+    welcome: '(?i)^\s*(welcome|welc|welome|welcom)[!?.]*\s*$'
+    gg: '(?i)^\s*g+\s*g+[!?.]*\s*$'
+
+# Collections: blocks broken, mob drops, fish and bucket fills count toward collections.
+collections:
+  track-block-break: true
+  track-mob-kills: true
+  track-fishing: true
+  # Changed amounts are written this often (and on quit).
+  save-interval-seconds: 60
+  # Completed levels are claimed by clicking them in the collection's menu.
+  tier-rewards:
+    enabled: true
+    # Karma for claiming levels 1 through 10.
+    karma-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    remind-on-join: true
+    # Reminds online players with unclaimed levels this often; 0 turns it off.
+    remind-interval-minutes: 60

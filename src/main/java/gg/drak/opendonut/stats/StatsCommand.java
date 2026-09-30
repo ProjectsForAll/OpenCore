@@ -50,17 +50,18 @@ final class StatsCommand extends OdCommand {
         PlayerValues values = plugin.getValues();
         long playtime = PlayerValues.stat(player, Statistic.PLAY_ONE_MINUTE) * 50L;
         long afk = stats.afkMillis(player);
-        return Map.of(
-                "money", values.money(player),
-                "shards", values.shards(player),
-                "kills", values.kills(player),
-                "deaths", values.deaths(player),
-                "playtime", Durations.formatShort(playtime),
-                "blocks_placed", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_placed")),
-                "blocks_broken", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_broken")),
-                "mob_kills", Numbers.grouped(PlayerValues.stat(player, Statistic.MOB_KILLS)),
-                "afk_time", Durations.formatShort(afk),
-                "real_playtime", Durations.formatShort(Math.max(0, playtime - afk)));
+        return Map.ofEntries(
+                Map.entry("money", values.money(player)),
+                Map.entry("shards", values.shards(player)),
+                Map.entry("kills", values.kills(player)),
+                Map.entry("deaths", values.deaths(player)),
+                Map.entry("playtime", Durations.formatShort(playtime)),
+                Map.entry("blocks_placed", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_placed"))),
+                Map.entry("blocks_broken", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_broken"))),
+                Map.entry("mob_kills", Numbers.grouped(PlayerValues.stat(player, Statistic.MOB_KILLS))),
+                Map.entry("afk_time", Durations.formatShort(afk)),
+                Map.entry("real_playtime", Durations.formatShort(Math.max(0, playtime - afk))),
+                Map.entry("karma", values.karma(player)));
     }
 
     @Override

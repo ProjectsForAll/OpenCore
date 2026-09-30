@@ -1,6 +1,6 @@
 # /stats menu. Each item key is a value OpenDonut fills into %value%:
 # money, shards, kills, deaths, playtime, blocks_placed, blocks_broken, mob_kills,
-# afk_time, real_playtime.  %player% is the player shown.
+# afk_time, real_playtime, karma.  %player% is the player shown.
 title: "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ"
 size: 36
 head-slot: 4
@@ -50,13 +50,13 @@ items:
       - '#FFFFFF%value%'
   mob_kills:
     material: ZOMBIE_HEAD
-    slot: 21
+    slot: 19
     name: '#00FC88ᴍᴏʙѕ ᴋɪʟʟᴇᴅ'
     lore:
       - '#FFFFFF%value%'
   afk_time:
     material: RED_BED
-    slot: 22
+    slot: 21
     name: '#00FC88ᴀꜰᴋ ᴛɪᴍᴇ'
     lore:
       - '#FFFFFF%value%'
@@ -64,5 +64,11 @@ items:
     material: CLOCK
     slot: 23
     name: '#00FC88ʀᴇᴀʟ ᴘʟᴀʏᴛɪᴍᴇ'
+    lore:
+      - '#FFFFFF%value%'
+  karma:
+    material: NETHER_STAR
+    slot: 25
+    name: '#00FC88ᴋᴀʀᴍᴀ'
     lore:
       - '#FFFFFF%value%'

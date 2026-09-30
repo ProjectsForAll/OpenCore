@@ -76,8 +76,13 @@ public final class PlayerValues {
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_broken"));
             case "blocks_placed" -> player == null || plugin.getStats() == null ? "0"
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_placed"));
+            case "karma" -> karma(player);
             default -> null;
         };
+    }
+
+    public String karma(OfflinePlayer player) {
+        return player == null || plugin.getKarma() == null ? "0" : Numbers.grouped(plugin.getKarma().karma(player.getUniqueId()));
     }
 
     public String money(OfflinePlayer player) {
