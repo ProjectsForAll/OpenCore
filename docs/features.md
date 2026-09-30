@@ -98,6 +98,16 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 (`workbenches-enabled`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
+Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards. Vote crates cost
+vote credits, play crates (Featured, Simple) cost play credits, shard crates (Tool, Armor) cost
+shards; the price per purchase is set per type at the top of `crates.yml` (1 / 50 / 50). Each
+reward's amount is rolled per player (between `count.min` and `count.max`), saved, and rolled
+again for the whole crate after that player buys from it. Clicking a reward buys it; without
+enough currency a villager "no" plays. The bottom-left book explains this. Place a crate with
+`/setcrate <vote|play|shard> <crate-name>` then break or click a block (a crate can sit on many
+blocks); `/delcrate` removes one the same way. Crate blocks cannot be broken, blown up or
+pushed. Each nearby player sees their own hologram (name and lore, with placeholders).
+
 Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - **Veinminer book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
   Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),

@@ -15,6 +15,7 @@ import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.credits.CreditsModule;
+import gg.drak.opendonut.crates.CratesModule;
 import gg.drak.opendonut.currency.PlayCreditsModule;
 import gg.drak.opendonut.currency.VoteCreditsModule;
 import gg.drak.opendonut.database.Database;
@@ -95,6 +96,8 @@ public final class OpenDonut extends BetterPlugin {
     private PlayCreditsModule playCredits;
     @Getter
     private VoteCreditsModule voteCredits;
+    @Getter
+    private CratesModule crates;
     @Getter
     private TagModule tags;
     @Getter
@@ -202,6 +205,7 @@ public final class OpenDonut extends BetterPlugin {
         add(new AliasModule());
         add(new RecipesModule());
         add(new ShardedItemsModule());
+        crates = add(new CratesModule());
 
         for (Module module : modules) {
             try {

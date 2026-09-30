@@ -79,6 +79,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/creditseditor` | - | `donutcredits.admin` | Edit the credits shop |
 | `/tag <create\|set\|remove\|grant\|revoke\|list\|group> ...` | - | `donuttags.admin` | Manage chat tags |
 | `/setspawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
+| `/setcrate <vote\|play\|shard> <crate-name>` | - | `opendonut.crates.admin` | Make the next block you break or click a crate |
+| `/delcrate` | - | `opendonut.crates.admin` | Remove the crate at the next block you break or click |
 | `/setmainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
 | `/mainspawnjoin` | - | `donutcore.admin` | Toggle sending players to the main spawn on every join |
 | `/donutcorewand` | - | `donutcore.admin` | Get the selection wand |

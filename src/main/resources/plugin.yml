@@ -264,6 +264,14 @@ commands:
     description: Manage spawn points
     usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)
     permission: donutcore.admin
+  setcrate:
+    description: Make the next block you break or click a crate
+    usage: /setcrate <vote|play|shard> <crate-name>
+    permission: opendonut.crates.admin
+  delcrate:
+    description: Remove the crate at the next block you break or click
+    usage: /delcrate
+    permission: opendonut.crates.admin
   setmainspawn:
     description: Set the main spawn to your location
     usage: /setmainspawn
@@ -552,6 +560,9 @@ permissions:
     default: false
   donutsmpcore.shards.admin:
     description: Give, take and set shards
+    default: op
+  opendonut.crates.admin:
+    description: Place and remove crates
     default: op
   opendonut.playcredits.admin:
     description: Add, set and remove play credits

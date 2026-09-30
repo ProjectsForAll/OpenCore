@@ -1,0 +1,276 @@
+# ============================================================================
+#  Crates. Place one with /setcrate <vote|play|shard> <crate-name>, remove with /delcrate.
+#  Reload with /opendonut reload.
+# ============================================================================
+
+# What one purchase from a crate of each type costs, in that type's currency:
+# VOTE -> vote credits, PLAY -> play credits, SHARD -> shards.
+types:
+  VOTE:
+    price: 1
+    currency: "Vote Credits"
+  PLAY:
+    price: 50
+    currency: "Play Credits"
+  SHARD:
+    price: 50
+    currency: "Shards"
+
+# Added under every reward in a crate menu. %price%, %currency%, %balance%, <color>.
+purchase-lore:
+  - ""
+  - "#AAAAAACost: <color>%price% %currency%"
+  - "#00FC88Click to buy!"
+
+# The book in the bottom-left corner of every crate menu. %price%, %currency%, %balance%, <color>.
+info-book:
+  material: BOOK
+  name: "#38C1FCHow This Crate Works"
+  lore:
+    - "#FFFFFFClick any item to buy it for"
+    - "<color>%price% %currency%#FFFFFF."
+    - ""
+    - "#FFD700Rolled amounts"
+    - "#FFFFFFThe amount of each item is rolled"
+    - "#FFFFFFjust for you, and stays the same"
+    - "#FFFFFFuntil you buy something here."
+    - "#FFFFFFEvery purchase rolls all of this"
+    - "#FFFFFFcrate's amounts again."
+    - ""
+    - "#AAAAAAYou have <color>%balance% %currency%#AAAAAA."
+
+# Holograms above crate blocks; each player sees their own (placeholders are per player).
+hologram:
+  height: 1.3           # blocks above the crate block's base
+  range: 24             # blocks
+  refresh-ticks: 20
+
+# crates.<id>:
+#   enabled, hologram     true/false
+#   type                  VOTE, PLAY or SHARD
+#   color                 replaces <color> in this crate's text
+#   display-name          menu title and top line of the hologram
+#   lore                  hologram lines under the name (%opendonut_...% and PlaceholderAPI work)
+#   items.<key>:          <key> is only an identifier
+#     material            item type, or
+#     custom              a sharded item: veinminer_book, replanting_book, bore_pickaxe, bore_shovel,
+#                         healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
+#     count: {min, max}   the rolled amount range
+#     display-name        "null" keeps the item's own name
+#     lore                [] keeps the item's own lore
+crates:
+  vote:
+    enabled: true
+    hologram: true
+    type: VOTE
+    color: "#38C1FC"
+    display-name: "<color>Vote Crate"
+    lore:
+      - "&7You have <color>%opendonut_vote_credits% <color>Vote Credits&7!"
+      - "&7Get more by voting with <color>/vote"
+    items:
+      0:
+        material: "DIAMOND"
+        count:
+          min: 2
+          max: 4
+        display-name: "null"
+        lore: []
+      1:
+        material: "EMERALD"
+        count:
+          min: 8
+          max: 16
+        display-name: "null"
+        lore: []
+      2:
+        material: "GOLDEN_APPLE"
+        count:
+          min: 2
+          max: 4
+        display-name: "null"
+        lore: []
+      3:
+        material: "EXPERIENCE_BOTTLE"
+        count:
+          min: 16
+          max: 32
+        display-name: "null"
+        lore: []
+      4:
+        material: "NETHERITE_SCRAP"
+        count:
+          min: 1
+          max: 2
+        display-name: "null"
+        lore: []
+
+  featured:
+    enabled: true
+    hologram: true
+    type: PLAY
+    color: "#FFD24A"
+    display-name: "<color>Featured Crate"
+    lore:
+      - "&7You have <color>%opendonut_play_credits% <color>Play Credits&7!"
+      - "&7Earn more just by playing."
+    items:
+      0:
+        material: "NETHERITE_INGOT"
+        count:
+          min: 1
+          max: 2
+        display-name: "null"
+        lore: []
+      1:
+        material: "ENCHANTED_GOLDEN_APPLE"
+        count:
+          min: 1
+          max: 2
+        display-name: "null"
+        lore: []
+      2:
+        material: "TOTEM_OF_UNDYING"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      3:
+        material: "SHULKER_BOX"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      4:
+        material: "DIAMOND_BLOCK"
+        count:
+          min: 1
+          max: 3
+        display-name: "null"
+        lore: []
+
+  simple:
+    enabled: true
+    hologram: true
+    type: PLAY
+    color: "#FFE08A"
+    display-name: "<color>Simple Crate"
+    lore:
+      - "&7You have <color>%opendonut_play_credits% <color>Play Credits&7!"
+      - "&7Earn more just by playing."
+    items:
+      0:
+        material: "IRON_INGOT"
+        count:
+          min: 16
+          max: 32
+        display-name: "null"
+        lore: []
+      1:
+        material: "GOLD_INGOT"
+        count:
+          min: 8
+          max: 16
+        display-name: "null"
+        lore: []
+      2:
+        material: "DIAMOND"
+        count:
+          min: 1
+          max: 3
+        display-name: "null"
+        lore: []
+      3:
+        material: "ENDER_PEARL"
+        count:
+          min: 4
+          max: 8
+        display-name: "null"
+        lore: []
+      4:
+        material: "GOLDEN_CARROT"
+        count:
+          min: 16
+          max: 32
+        display-name: "null"
+        lore: []
+
+  tool:
+    enabled: true
+    hologram: true
+    type: SHARD
+    color: "#5CE1E6"
+    display-name: "<color>Tool Crate"
+    lore:
+      - "&7You have <color>%opendonut_shards% <color>Shards&7!"
+      - "&7Sharded tools and tool enchants."
+    items:
+      veinminer:
+        custom: "veinminer_book"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      replanting:
+        custom: "replanting_book"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      bore-pickaxe:
+        custom: "bore_pickaxe"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      bore-shovel:
+        custom: "bore_shovel"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+
+  armor:
+    enabled: true
+    hologram: true
+    type: SHARD
+    color: "#FF7A59"
+    display-name: "<color>Armor Crate"
+    lore:
+      - "&7You have <color>%opendonut_shards% <color>Shards&7!"
+      - "&7Sharded healplate armor."
+    items:
+      helmet:
+        custom: "healplate_helmet"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      chestplate:
+        custom: "healplate_chestplate"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      leggings:
+        custom: "healplate_leggings"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
+      boots:
+        custom: "healplate_boots"
+        count:
+          min: 1
+          max: 1
+        display-name: "null"
+        lore: []
