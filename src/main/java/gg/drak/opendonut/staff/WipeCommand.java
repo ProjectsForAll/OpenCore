@@ -42,7 +42,7 @@ public final class WipeCommand extends OdCommand {
         BOUNTY(Material.GOLD_INGOT, "ʙᴏᴜɴᴛʏ"),
         PACIFISM(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ"),
         COMMUNITY_GOALS(Material.NETHER_STAR, "ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ ѕᴄᴏʀᴇѕ"),
-        ORDERS(Material.WRITABLE_BOOK, "ᴏʀᴅᴇʀѕ (ɴᴏ ʀᴇꜰᴜɴᴅ)");
+        ORDERS(Material.WRITABLE_BOOK, "ᴏʀᴅᴇʀѕ (ʀᴇꜰᴜɴᴅᴇᴅ)");
 
         private final Material icon;
         private final String label;

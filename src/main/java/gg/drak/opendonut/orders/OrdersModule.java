@@ -424,16 +424,16 @@ public final class OrdersModule implements Module, Listener {
         });
     }
 
-    /** Deletes a player's orders without refunds or items (used by {@code /wipe}). */
+    /**
+     * Cancels a player's active orders the same way {@link #cancel} does (used by {@code /wipe}):
+     * the money they still hold goes back to the player, and delivered items stay collectable.
+     */
     public void wipe(UUID uuid) {
         for (Order order : ownedBy(uuid)) {
-            synchronized (order) {
-                order.close(OrderStatus.CANCELLED);
-                order.take(Integer.MAX_VALUE);
-                orders.remove(order.getId());
-            }
+            close(order, OrderStatus.CANCELLED, refund -> {
+            }, () -> {
+            });
         }
-        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE owner = ?", uuid));
     }
 
     // ---- items ----------------------------------------------------------------------------------
