@@ -67,6 +67,10 @@ repositories {
     maven {
         url = 'https://repo.codemc.io/repository/streamline-essentials/'
     }
+
+    maven {
+        url = 'https://repo.fancyinnovations.com/releases'
+    }
 }
 
 dependencies {
@@ -93,6 +97,12 @@ dependencies {
 
     // Optional at runtime: only the anti-health-indicator uses it.
     compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
+
+    // Optional at runtime: holograms use it when installed. Newer 2.x releases are not
+    // published to Maven; the 2.x API is the same, so this builds against the last one that is.
+    compileOnly('de.oliver:FancyHolograms:2.10.0') {
+        transitive = false
+    }
 
     // Tests
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'

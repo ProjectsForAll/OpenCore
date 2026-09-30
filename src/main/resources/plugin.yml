@@ -8,7 +8,7 @@ author: Drak
 description: DonutSMP-style survival core.
 
 depend: [BukkitOfUtils]
-softdepend: [OpenDonut-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI]
+softdepend: [OpenDonut-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms]
 
 # Commands must all be declared here: OpenDonut binds each one by name at startup.
 commands:

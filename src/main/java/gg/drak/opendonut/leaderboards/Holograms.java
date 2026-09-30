@@ -2,6 +2,7 @@ package gg.drak.opendonut.leaderboards;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
+import gg.drak.opendonut.hologram.TextHologram;
 import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
@@ -14,13 +15,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Display;
-import org.bukkit.entity.TextDisplay;
 
 /**
- * Leaderboard holograms: text displays showing a board's top players, kept in
- * {@code data/holograms.yml}. The entities are not saved with the world; they are
- * (re)spawned whenever their chunk is loaded and refreshed on a timer.
+ * Leaderboard holograms showing a board's top players, kept in {@code data/holograms.yml}.
+ * The holograms are not saved with the world; they are (re)spawned whenever their chunk
+ * is loaded and refreshed on a timer.
  */
 final class Holograms {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -29,7 +28,7 @@ final class Holograms {
     private YamlFile data;
     private MyScheduledTask task;
 
-    record Hologram(String id, Board board, StoredLocation location, TextDisplay[] entity) {
+    record Hologram(String id, Board board, StoredLocation location, TextHologram[] entity) {
     }
 
     void enable() {
@@ -62,7 +61,7 @@ final class Holograms {
             Board board = Board.byId(section.getString(id + ".board"));
             StoredLocation location = StoredLocation.parse(section.getString(id + ".location"));
             if (board != null && location != null) {
-                holograms.put(id, new Hologram(id, board, location, new TextDisplay[1]));
+                holograms.put(id, new Hologram(id, board, location, new TextHologram[1]));
             }
         }
     }
@@ -80,7 +79,7 @@ final class Holograms {
         if (previous != null) {
             despawn(previous);
         }
-        Hologram hologram = new Hologram(id, board, StoredLocation.of(location), new TextDisplay[1]);
+        Hologram hologram = new Hologram(id, board, StoredLocation.of(location), new TextHologram[1]);
         holograms.put(id, hologram);
         data.getYaml().set("holograms." + id + ".board", board.id());
         data.getYaml().set("holograms." + id + ".location", hologram.location().serialize());
@@ -109,12 +108,9 @@ final class Holograms {
             return;
         }
         Component text = text(hologram.board());
-        TextDisplay display = hologram.entity()[0];
+        TextHologram display = hologram.entity()[0];
         if (display == null || !display.isValid()) {
-            display = location.getWorld().spawn(location, TextDisplay.class, entity -> {
-                entity.setBillboard(Display.Billboard.CENTER);
-                entity.setPersistent(false);
-            });
+            display = TextHologram.spawn(location);
             hologram.entity()[0] = display;
         }
         display.text(text);
@@ -137,8 +133,8 @@ final class Holograms {
     }
 
     private void despawn(Hologram hologram) {
-        TextDisplay display = hologram.entity()[0];
-        if (display != null && display.isValid()) {
+        TextHologram display = hologram.entity()[0];
+        if (display != null) {
             display.remove();
         }
         hologram.entity()[0] = null;

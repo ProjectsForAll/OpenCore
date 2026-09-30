@@ -108,7 +108,13 @@ again for the whole crate after that player buys from it. Clicking a reward buys
 enough currency a villager "no" plays. The book in the middle of the top row explains this. Place a crate with
 `/setcrate <vote|play|shard> <crate-name>` then break or click a block (a crate can sit on many
 blocks); `/delcrate` removes one the same way. Crate blocks cannot be broken, blown up or
-pushed. Each nearby player sees their own hologram (name and lore, with placeholders).
+pushed. Each nearby player sees their own hologram: the crate's name and their balance for
+that crate type (`hologram.lines` in `crates.yml`).
+
+Holograms (leaderboards, crates, RTP zones) are drawn by FancyHolograms when it is installed
+(built against 2.10.0, runs on later 2.x such as 2.12.0) and by the server's own text displays
+otherwise. `hologram-transparent-background` in `/serversettings` switches every hologram
+between no background and the vanilla grey box, live.
 
 Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - **Veinmining book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.

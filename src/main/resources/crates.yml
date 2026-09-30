@@ -47,17 +47,25 @@ info-book:
     - "#AAAAAAYou have <color>%balance% %currency%#AAAAAA."
 
 # Holograms above crate blocks; each player sees their own (placeholders are per player).
+# Drawn by FancyHolograms when it is installed. The background is set by
+# features.hologram-transparent-background-enabled in config.yml (/serversettings).
 hologram:
   height: 1.3           # blocks above the crate block's base
   range: 24             # blocks
   refresh-ticks: 20
+  # %crate% is the crate's display-name, %amount% the player's balance in the crate's
+  # currency, <color> the crate's color. %opendonut_...% and PlaceholderAPI work too.
+  lines:
+    - "%crate%"
+    - "&7You have &a%amount% #FFA500Crate Tokens"
+    - "&7for this crate type! Get more"
+    - "&7with &din-game &7money: &b/crates"
 
 # crates.<id>:
 #   enabled, hologram     true/false
 #   type                  VOTE, PLAY or SHARD
 #   color                 replaces <color> in this crate's text
-#   display-name          menu title and top line of the hologram
-#   lore                  hologram lines under the name (%opendonut_...% and PlaceholderAPI work)
+#   display-name          menu title and %crate% in the hologram
 #   items.<key>:          <key> is only an identifier
 #     material            item type, or
 #     custom              a sharded item: veinmining_book, replanting_book, bore_pickaxe, bore_shovel,
@@ -73,9 +81,6 @@ crates:
     type: VOTE
     color: "#38C1FC"
     display-name: "<color>Vote Crate"
-    lore:
-      - "&7You have <color>%opendonut_vote_credits% <color>Vote Credits&7!"
-      - "&7Get more by voting with <color>/vote"
     items:
       0:
         material: "DIAMOND"
@@ -119,9 +124,6 @@ crates:
     type: PLAY
     color: "#FFD24A"
     display-name: "<color>Featured Crate"
-    lore:
-      - "&7You have <color>%opendonut_play_crate_tokens% <color>Playtime Crate Tokens&7!"
-      - "&7Buy more with <color>/crates"
     items:
       0:
         material: "NETHERITE_INGOT"
@@ -165,9 +167,6 @@ crates:
     type: PLAY
     color: "#FFE08A"
     display-name: "<color>Simple Crate"
-    lore:
-      - "&7You have <color>%opendonut_play_crate_tokens% <color>Playtime Crate Tokens&7!"
-      - "&7Buy more with <color>/crates"
     items:
       0:
         material: "IRON_INGOT"
@@ -211,10 +210,6 @@ crates:
     type: SHARD
     color: "#5CE1E6"
     display-name: "<color>Tool Crate"
-    lore:
-      - "&7You have <color>%opendonut_shard_crate_tokens% <color>Sharded Crate Tokens&7!"
-      - "&7Buy more with <color>/crates"
-      - "&7Sharded tools and tool enchants."
     items:
       veinmining:
         custom: "veinmining_book"
@@ -251,10 +246,6 @@ crates:
     type: SHARD
     color: "#FF7A59"
     display-name: "<color>Armor Crate"
-    lore:
-      - "&7You have <color>%opendonut_shard_crate_tokens% <color>Sharded Crate Tokens&7!"
-      - "&7Buy more with <color>/crates"
-      - "&7Sharded healplate armor."
     items:
       helmet:
         custom: "healplate_helmet"

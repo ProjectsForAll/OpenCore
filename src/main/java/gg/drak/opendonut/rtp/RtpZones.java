@@ -3,6 +3,7 @@ package gg.drak.opendonut.rtp;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
+import gg.drak.opendonut.hologram.TextHologram;
 import gg.drak.opendonut.selection.Cuboid;
 import gg.drak.opendonut.selection.SelectionWand;
 import gg.drak.opendonut.util.Text;
@@ -23,9 +24,7 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
 
 /**
  * RTP zones: boxes where standing still for {@code rtp-zone.countdown-seconds} sends the
@@ -147,7 +146,7 @@ final class RtpZones {
         private final String id;
         private final Cuboid region;
         private final String destination;
-        private TextDisplay hologram;
+        private TextHologram hologram;
 
         private void ensureHologram() {
             if (!plugin.getConf().bool("rtp-zone.hologram.enabled", true)) {
@@ -170,16 +169,12 @@ final class RtpZones {
                 }
                 text = text.append(Text.component(lines.get(i)));
             }
-            Component content = text;
-            hologram = at.getWorld().spawn(at, TextDisplay.class, display -> {
-                display.text(content);
-                display.setBillboard(Display.Billboard.CENTER);
-                display.setPersistent(false);
-            });
+            hologram = TextHologram.spawn(at);
+            hologram.text(text);
         }
 
         private void removeHologram() {
-            if (hologram != null && hologram.isValid()) {
+            if (hologram != null) {
                 hologram.remove();
             }
             hologram = null;

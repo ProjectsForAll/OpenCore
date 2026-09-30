@@ -25,6 +25,10 @@ public class Integrations {
         return Bukkit.getPluginManager().isPluginEnabled("WorldGuard");
     }
 
+    public static boolean fancyHolograms() {
+        return Bukkit.getPluginManager().isPluginEnabled("FancyHolograms");
+    }
+
     /** Applies PlaceholderAPI placeholders when it is installed; otherwise returns the text unchanged. */
     public static String placeholders(OfflinePlayer player, String text) {
         if (text == null || text.indexOf('%') < 0 || !placeholderApi()) {

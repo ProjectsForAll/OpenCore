@@ -9,7 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
  * the crate's {@code color}.
  */
 record Crate(String id, boolean enabled, boolean hologram, CrateType type, String color, String displayName,
-             List<String> lore, List<CrateItem> items) {
+             List<CrateItem> items) {
 
     static Crate parse(String id, ConfigurationSection section) {
         CrateType type = CrateType.byName(section.getString("type"));
@@ -27,8 +27,7 @@ record Crate(String id, boolean enabled, boolean hologram, CrateType type, Strin
             }
         }
         return new Crate(id, section.getBoolean("enabled", true), section.getBoolean("hologram", true), type,
-                section.getString("color", "#FFFFFF"), section.getString("display-name", id), section.getStringList("lore"),
-                List.copyOf(items));
+                section.getString("color", "#FFFFFF"), section.getString("display-name", id), List.copyOf(items));
     }
 
     String colored(String text) {

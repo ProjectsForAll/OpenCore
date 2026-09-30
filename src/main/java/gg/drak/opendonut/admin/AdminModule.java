@@ -5,6 +5,7 @@ import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
+import gg.drak.opendonut.hologram.TextHologram;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -116,6 +117,9 @@ public final class AdminModule implements Module {
             boolean next = !plugin.getConf().yaml().getBoolean(toggle.path());
             plugin.getConf().yaml().set(toggle.path(), next);
             plugin.getConf().save();
+            if (toggle.path().equals(TextHologram.TRANSPARENT_TOGGLE)) {
+                TextHologram.refreshBackgrounds();
+            }
             plugin.getMessages().send(getPlayer(), "admin.toggled", "setting", toggle.path(), "state", next ? "on" : "off");
             refresh();
         }
