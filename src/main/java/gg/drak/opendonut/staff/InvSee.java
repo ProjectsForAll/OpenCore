@@ -2,6 +2,7 @@ package gg.drak.opendonut.staff;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
+import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.commands.CommandContext;
@@ -78,8 +79,10 @@ final class InvSee implements Listener {
                 inventory.setItem(view, items[toStore(view)]);
             }
             ItemStack filler = Items.grayPane();
+            // Only the outer ring gets filler; the empty slots inside stay air. Clicks on
+            // every slot from EDITABLE on are cancelled either way.
             for (int slot = EDITABLE; slot < 54; slot++) {
-                inventory.setItem(slot, filler);
+                inventory.setItem(slot, Menu.isOuter(slot, 54) ? filler : null);
             }
             Player online = Bukkit.getPlayer(target);
             inventory.setItem(INFO_SLOT, Items.head(target, name).name("#00FC88" + name)

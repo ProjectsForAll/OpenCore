@@ -24,7 +24,7 @@ public class Bores {
     private static final String USES_PREFIX = "Uses left: ";
 
     public static int maxUses() {
-        return Math.max(1, OpenDonut.getInstance().getConf().integer("bore.max-uses", 1000));
+        return Math.max(1, OpenDonut.getInstance().getConf().integer("bore.max-uses", 256));
     }
 
     public static int uses(ItemStack item) {

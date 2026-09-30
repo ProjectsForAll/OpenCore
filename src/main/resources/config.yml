@@ -107,7 +107,7 @@ healplate:
 # Bore pickaxe and shovel: each 3x3 break spends one use; at 0 the tool becomes a plain
 # netherite pickaxe or shovel.
 bore:
-  max-uses: 1000
+  max-uses: 256
 
 # Play credits: `amount` for every `x-millis` of playtime spent not AFK. Time towards
 # the next credit carries over between sessions.

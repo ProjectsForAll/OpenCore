@@ -243,7 +243,9 @@ public final class InventoryBackupModule implements Module, Listener {
                 }
             }
             for (int slot = 41; slot < 54; slot++) {
-                set(slot, Items.grayPane());
+                if (isOuter(slot, size())) {
+                    set(slot, Items.grayPane());
+                }
             }
             set(45, Items.back(), Click.of(back::open));
             set(49, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ʀᴇѕᴛᴏʀᴇ")

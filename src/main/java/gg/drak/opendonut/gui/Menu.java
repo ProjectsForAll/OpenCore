@@ -96,9 +96,20 @@ public abstract class Menu extends ScreenInstance {
         getInventorySheet().setIcon(slot, icon);
     }
 
-    /** Fills every slot that has nothing in it. */
+    /** Whether {@code slot} is on the outer ring (top or bottom row, first or last column) of a {@code size}-slot chest. */
+    public static boolean isOuter(int slot, int size) {
+        int rows = size / 9;
+        int row = slot / 9;
+        int column = slot % 9;
+        return row == 0 || row == rows - 1 || column == 0 || column == 8;
+    }
+
+    /** Fills every empty slot on the outer ring; filler never goes inside a menu, where empty slots stay air. */
     public void fillEmpty(ItemStack filler) {
         for (int slot = 0; slot < size(); slot++) {
+            if (!isOuter(slot, size())) {
+                continue;
+            }
             ItemStack current = getInventorySheet().getSlot(slot) == null ? null
                     : getInventorySheet().getSlot(slot).getIcon() == null ? null
                     : getInventorySheet().getSlot(slot).getIcon().getItem();

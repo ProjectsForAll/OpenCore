@@ -219,9 +219,6 @@ public final class RecipesModule implements Module {
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
-            for (int slot : GRID) {
-                set(slot, Items.filler(Material.LIGHT_GRAY_STAINED_GLASS_PANE));
-            }
             switch (recipe) {
                 case ShapedRecipe shaped -> {
                     String[] shape = shaped.getShape();
