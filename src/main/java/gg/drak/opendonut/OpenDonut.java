@@ -35,6 +35,7 @@ import gg.drak.opendonut.msg.MsgModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.profile.ProfileModule;
+import gg.drak.opendonut.progression.ProgressionModule;
 import gg.drak.opendonut.punishments.PunishmentsModule;
 import gg.drak.opendonut.recipes.RecipesModule;
 import gg.drak.opendonut.reports.ReportsModule;
@@ -126,6 +127,8 @@ public final class OpenDonut extends BetterPlugin {
     @Getter
     private StatsModule stats;
     @Getter
+    private ProgressionModule progression;
+    @Getter
     private LeaderboardsModule leaderboards;
     @Getter
     private InventoryStore inventories;
@@ -184,6 +187,7 @@ public final class OpenDonut extends BetterPlugin {
         add(new MsgModule());
         add(new ChatModule());
         stats = add(new StatsModule());
+        progression = add(new ProgressionModule());
         leaderboards = add(new LeaderboardsModule());
         add(new ProfileModule());
         add(new PlaceholdersModule());

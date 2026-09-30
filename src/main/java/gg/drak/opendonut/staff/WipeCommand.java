@@ -88,7 +88,12 @@ public final class WipeCommand extends OdCommand {
                     }
                     plugin.getEnderChests().wipe(uuid);
                 }
-                case STATS -> plugin.getStats().wipe(uuid);
+                case STATS -> {
+                    plugin.getStats().wipe(uuid);
+                    if (plugin.getProgression() != null) {
+                        plugin.getProgression().wipe(uuid);
+                    }
+                }
                 case TAGS -> plugin.getTags().wipe(uuid);
                 case NICKNAME -> plugin.getDisplay().wipe(uuid);
                 case SETTINGS -> plugin.getPlayerSettings().wipe(uuid);

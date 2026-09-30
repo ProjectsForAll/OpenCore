@@ -38,6 +38,13 @@ public final class PlayerValues {
     public String resolve(OfflinePlayer player, String name) {
         String key = name.toLowerCase(Locale.ROOT);
         Player online = player == null ? null : player.getPlayer();
+        // star_exp_<category> is open-ended, so progression values are matched by prefix.
+        if (key.startsWith("star") && plugin.getProgression() != null) {
+            String progression = plugin.getProgression().placeholder(player, key);
+            if (progression != null) {
+                return progression;
+            }
+        }
         return switch (key) {
             case "money" -> money(player);
             case "money_raw" -> player == null ? "0" : raw(plugin.getEconomy().balance(player));

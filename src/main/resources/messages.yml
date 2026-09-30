@@ -395,8 +395,26 @@ afk:
   placeholder: "AFK"
 
 
+progression:
+  usage: "#FF5555Usage: /progression (gui|stars get (player)|exp <get|set|add|remove> ...|skills (player))"
+  star-up: "#FFFFFF&lLEVEL UP#AAAAAA! #AAAAAA&oYou are now #FFD700★ #00FC88%stars% #AAAAAA&o!"
+  # What %stars% in chat.format becomes; here %stars% is the star level.
+  chat-prefix: "#FFD700★ %stars% "
+  star-emoji: "#FFD700★"
+  stars-get: "#FFFFFF%player% #FFD700has #00FC88%stars% #FFD700stars#AAAAAA."
+  stars-usage: "#FF5555Usage: /progression stars get (player)"
+  stars-derived: "#FF5555Stars are calculated from total experience and cannot be set directly. #AAAAAAUse #FFFFFF/progression exp <set|add|remove> #AAAAAAinstead."
+  exp-usage: "#FF5555Usage: /progression exp get <category> (player) #AAAAAAor #FF5555/progression exp <set|add|remove> <amount> <player> <category>"
+  exp-get: "#FFFFFF%player% #AAAAAA%category%: #00FC88%amount%"
+  exp-changed: "#FFD700%player%#AAAAAA's %category% is now #00FC88%amount%#AAAAAA."
+  unknown-category: "#FF5555Unknown category: #FFFFFF%category%"
+  invalid-amount: "#FF5555Invalid amount: #FFFFFF%amount%"
+  skills-header: "#38C1FC&lSkills for #FFFFFF%player%"
+  skills-entry: "#AAAAAA- #FFFFFF%skill%#AAAAAA: #00FC88Level %level% #AAAAAA(#FFFFFF%xp% XP#AAAAAA)"
+  console-player: "#FF5555Name a player when running this from the console."
+
 leaderboards:
-  usage: "#FF5555Usage: /leaderboard (spawn <board> (id)|remove (id)|refresh|info|holotp <id>)"
+  usage:"#FF5555Usage: /leaderboard (spawn <board> (id)|remove (id)|refresh|info|holotp <id>)"
   hologram-spawned: "#00FC88Leaderboard hologram #FFFFFF%id% #00FC88(%board%) created."
   hologram-removed: "#00FC88Removed hologram #FFFFFF%id%#00FC88."
   hologram-unknown: "#FF5555No hologram called #FFFFFF%id%#FF5555."

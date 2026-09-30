@@ -44,6 +44,7 @@ features:
   rtp-zone-enabled: true
   teams-enabled: true
   stats-enabled: true
+  progression-enabled: true         # cosmetic stars and skills (no combat buffs or loot bonuses)
   profile-enabled: true
   leaderboards-enabled: true
   leaderboard-ranks-enabled: true   # LuckPerms groups for top players (see leaderboards.yml)
@@ -201,9 +202,10 @@ double-jump:
 # Chat, display names and messages
 # ---------------------------------------------------------------------------
 chat:
-  # %prefix% %suffix% (LuckPerms), %player%, %displayname%, %tag%, %tag-left%,
-  # %tag-right%, %message%, plus any PlaceholderAPI placeholder when installed.
-  format: "%displayname%%tag-left% &8» &r%message%"
+  # %prefix% %suffix% (LuckPerms), %player%, %displayname%, %stars% (progression
+  # star prefix), %tag%, %tag-left%, %tag-right%, %message%, plus any
+  # PlaceholderAPI placeholder when installed.
+  format: "%stars%%displayname%%tag-left% &8» &r%message%"
   hover-enabled: true
 
 display-name:
@@ -291,6 +293,19 @@ leaderboard-hologram:
 
 stats:
   # How often online players' counters are written to the database.
+  save-interval-seconds: 300
+
+# Cosmetic star progression and skills (no combat buffs or loot bonuses).
+# Per-category XP weights live in progression.yml. Stars come from total weighted XP:
+# star n -> n+1 costs min(max-needed, n * formula-multiplier + formula-base).
+progression:
+  formula-multiplier: 250
+  formula-base: 500
+  max-needed: 5000
+  # Prefix chat with the star level through %stars% in chat.format.
+  chat-stars-enabled: true
+  skill-xp-per-level: 1000
+  # How often online players' progression is written to the database.
   save-interval-seconds: 300
 
 # ---------------------------------------------------------------------------
