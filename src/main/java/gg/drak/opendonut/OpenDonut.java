@@ -48,6 +48,7 @@ import gg.drak.opendonut.teams.TeamModule;
 import gg.drak.opendonut.tpa.TpaModule;
 import gg.drak.opendonut.utility.UtilityModule;
 import gg.drak.opendonut.warps.WarpModule;
+import gg.drak.opendonut.sharded.ShardedItemsModule;
 import gg.drak.opendonut.shards.ShardsModule;
 import gg.drak.opendonut.tags.TagModule;
 import gg.drak.opendonut.settings.PlayerSettings;
@@ -200,6 +201,7 @@ public final class OpenDonut extends BetterPlugin {
         add(new StreamingModule());
         add(new AliasModule());
         add(new RecipesModule());
+        add(new ShardedItemsModule());
 
         for (Module module : modules) {
             try {

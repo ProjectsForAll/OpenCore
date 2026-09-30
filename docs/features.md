@@ -98,6 +98,22 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 (`workbenches-enabled`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
+Sharded items (`sharded-items-enabled`), handed out by the shard crates:
+- **Veinminer book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
+  Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),
+  ores with a pickaxe (64), leaves with shears (64), dirt/sand/gravel/clay with a shovel (16),
+  grown crops with a hoe (25). Wears off after 1000 blocks; the uses left show in the lore.
+- **Replanting book**: drag onto a hoe. Broken crops replant themselves using one dropped seed.
+- **Bore pickaxe / shovel**: netherite tools that break a 3x3 area facing you (only blocks the
+  tool is right for), with one explosion sound per break.
+- **Healplate helmet / chestplate / leggings / boots**: netherite armor. Taking damage gives
+  Regeneration for 5 seconds with a 10 second cooldown: I with 1-2 pieces, II with 3, III with
+  4. Killed by a player while worn, each piece becomes plain netherite armor (enchants and
+  name kept).
+
+Extra blocks from veinminer and bore are broken as the player, so protection plugins,
+fortune, silk touch and durability apply to each.
+
 Gameplay extras: the chainmail kit on respawn (`respawn-kit-enabled`, players can opt out),
 bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard flag
 `double-jump-allowed`), hiding other players and stopping monster spawns nearby (both in

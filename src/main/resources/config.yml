@@ -28,6 +28,7 @@ features:
   shards-enabled: true
   credits-enabled: true
   play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
+  sharded-items-enabled: true       # veinminer/replanting books, bore tools, healplate armor (from shard crates)
   vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
   tags-enabled: true
   homes-enabled: true
