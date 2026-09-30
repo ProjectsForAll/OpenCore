@@ -3,6 +3,7 @@ package gg.drak.opendonut.staff;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
+import gg.drak.opendonut.gui.PagedMenu;
 import host.plas.bou.commands.CommandContext;
 import java.util.EnumSet;
 import java.util.List;
@@ -37,7 +38,9 @@ public final class WipeCommand extends OdCommand {
         STAFF_STATE(Material.GOLDEN_HELMET, "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ"),
         BACKUPS(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ"),
         KARMA(Material.NETHER_STAR, "ᴋᴀʀᴍᴀ"),
-        COLLECTIONS(Material.BOOKSHELF, "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ");
+        COLLECTIONS(Material.BOOKSHELF, "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ"),
+        BOUNTY(Material.GOLD_INGOT, "ʙᴏᴜɴᴛʏ"),
+        PACIFISM(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ");
 
         private final Material icon;
         private final String label;
@@ -104,6 +107,8 @@ public final class WipeCommand extends OdCommand {
                 case BACKUPS -> plugin.getBackups().wipe(uuid);
                 case KARMA -> plugin.getKarma().wipe(uuid);
                 case COLLECTIONS -> plugin.getCollections().wipe(uuid);
+                case BOUNTY -> plugin.getBounties().wipe(uuid);
+                case PACIFISM -> plugin.getPacifism().wipe(uuid);
             }
         }
     }
@@ -120,10 +125,11 @@ public final class WipeCommand extends OdCommand {
         @Override
         protected void draw() {
             Part[] parts = Part.values();
-            for (int i = 0; i < parts.length; i++) {
+            int[] slots = PagedMenu.innerSlots(5);
+            for (int i = 0; i < parts.length && i < slots.length; i++) {
                 Part part = parts[i];
                 boolean on = selected.contains(part);
-                set(10 + (i / 7) * 9 + i % 7, Items.of(on ? part.icon : Material.GRAY_DYE)
+                set(slots[i], Items.of(on ? part.icon : Material.GRAY_DYE)
                         .name((on ? "#FF5555" : "#AAAAAA") + part.label)
                         .lore(on ? "#FF5555Will be wiped" : "#AAAAAAClick to select").build(),
                         Click.of(() -> {

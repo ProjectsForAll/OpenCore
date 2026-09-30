@@ -25,7 +25,9 @@ database:
 # Feature toggles. Every toggle can also be flipped live in /serversettings.
 features:
   economy-enabled: true
-  shards-enabled: true
+  shards-enabled: true              # off: no shards are earned and /shards is disabled
+  bounty-enabled: true              # /bounty money bounties, paid to whoever kills the target
+  pacifism-enabled: true            # /togglepvp; see pacifism below
   credits-enabled: true
   play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
   crates-enabled: true              # vote/play/shard crates (crates.yml)
@@ -98,6 +100,37 @@ economy:
 
 shards:
   starting-balance: 0
+  # Shards are earned only by being AFK: amount for every interval-seconds of AFK time.
+  # AFK time adds up across AFK spells within a session and resets when the player leaves.
+  afk-reward:
+    enabled: true
+    interval-seconds: 600
+    amount: 1
+
+# Pacifism: players turn their own PVP off with /togglepvp (/tpvp). Either side having PVP
+# off blocks the fight. Can't be toggled while combat-tagged unless forced (-f).
+pacifism:
+  # PVP state for players who have never toggled.
+  default-pvp-enabled: true
+  toggle:
+    block-in-combat: true
+    cooldown:
+      enabled: true
+      # Server ticks (20 = 1s). 600 = 30 seconds.
+      ticks: 600
+  # World filter. whitelist: false = listed worlds skip pacifism; true = only listed worlds use it.
+  worlds:
+    whitelist: false
+    list: []
+  explosions:
+    # Cancel TNT/crystal/bed/anchor/fireball blasts within this many blocks of a pacifist.
+    radius: 15
+  fire:
+    # Block flint-and-steel / fire-charge ignition within this many blocks of a pacifist.
+    radius: 3
+  wind-charge:
+    # Wind charges still burst (self-boosts work), but pacifists this close aren't knocked back.
+    radius: 4.5
 
 # Healplate armor. Each piece holds max-charges charges; every time the regeneration
 # triggers, each worn piece with charges left spends one. /healplate refills a piece to full

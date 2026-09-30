@@ -277,6 +277,56 @@ shards:
   pay-received: "&aYou received &d%amount% shards &afrom &f%player%"
   admin-success: "#00FC88Updated #00A6FF%player%#00FC88's shards. New balance: &d%amount%"
   admin-failed: "#FF5555Could not update #00A6FF%player%#FF5555's shards."
+  afk-earned: "#AAAAAAYou earned &d%amount% shards #AAAAAAfor being AFK."
+
+bounty:
+  usage: "#FF5555Usage: /bounty (<player>|add <player> <amount>)"
+  invalid-amount: "#FF5555Invalid amount."
+  self: "#FF5555You can't place a bounty on yourself."
+  no-economy: "#FF5555Bounties need an economy, and none is set up."
+  insufficient: "#FF5555You don't have enough money!"
+  placed: "#00FC88You placed #FFFFFF%amount% #00FC88on #FFFFFF%target%#00FC88. Their bounty is now #FFFFFF%total%#00FC88."
+  placed-broadcast: "#FFFFFF%player% #AAAAAAplaced #00FC88%amount% #AAAAAAon #FFFFFF%target%#AAAAAA. Bounty: #00FC88%total%"
+  claimed: "#00FC88You claimed #FFFFFF%target%#00FC88's bounty of #FFFFFF%amount%#00FC88!"
+  claimed-broadcast: "#FFFFFF%player% #AAAAAAclaimed #FFFFFF%target%#AAAAAA's bounty of #00FC88%amount%#AAAAAA!"
+  info: "#FFFFFF%player% #AAAAAAhas a bounty of #00FC88%amount%#AAAAAA."
+  none: "#FFFFFF%player% #AAAAAAhas no bounty."
+  removed: "#00FC88Removed #FFFFFF%player%#00FC88's bounty."
+  menu-title: "#FF5555ʙᴏᴜɴᴛɪᴇѕ"
+  menu-lore:
+    - "#AAAAAABounty: #00FC88%amount%"
+    - ""
+    - "#AAAAAAKill them to claim it."
+  menu-empty: "#AAAAAANo open bounties"
+
+pacifism:
+  enabled: "#00FC88PVP enabled#AAAAAA — you can fight and be fought."
+  disabled: "#00FC88PVP disabled#AAAAAA — you are a pacifist."
+  enabled-other: "#00FC88Enabled PVP for #FFFFFF%player%#00FC88."
+  disabled-other: "#00FC88Disabled PVP for #FFFFFF%player%#00FC88."
+  enabled-by: "#00FC88Your PVP was enabled by #FFFFFF%player%#00FC88."
+  disabled-by: "#00FC88Your PVP was disabled by #FFFFFF%player%#00FC88."
+  in-combat: "#FF5555You cannot toggle PVP while in combat (#FFFFFF%seconds%s#FF5555 left)."
+  cooldown: "#FF5555You must wait #FFFFFF%seconds%s #FF5555before toggling PVP again."
+  self-protected: "#FF5555You have PVP disabled! You cannot hurt other players."
+  target-protected: "#FF5555That player has PVP disabled! You cannot hurt them."
+  ignite-blocked: "#FF5555You cannot ignite blocks near a pacifist player."
+
+toggles:
+  invalid-duration: "#FF5555Invalid duration. Use e.g. 30t, 10s, 5m, 2h, 1d."
+  wither:
+    usage: "#FF5555Usage: /withertoggle <on|off|status|temp> (duration)"
+    on: "#00FC88Wither toggle is now #FFFFFFON#00FC88 — wither spawning is disabled."
+    off: "#00FC88Wither toggle is now #FFFFFFOFF#00FC88 — wither spawning is allowed."
+    temp: "#00FC88Wither toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 — wither spawning is disabled."
+    status: "#AAAAAAWither toggle: #FFFFFF%status%#AAAAAA."
+    blocked: "#FF5555Spawning withers is currently disabled. Ask an admin to enable it for you."
+  explosion:
+    usage: "#FF5555Usage: /explosiontoggle <on|off|status|temp> (duration)"
+    on: "#00FC88Explosion toggle is now #FFFFFFON#00FC88 — explosions are disabled."
+    off: "#00FC88Explosion toggle is now #FFFFFFOFF#00FC88 — explosions are allowed."
+    temp: "#00FC88Explosion toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 — explosions are disabled."
+    status: "#AAAAAAExplosion toggle: #FFFFFF%status%#AAAAAA."
 
 credits:
   balance: "#AAAAAAYou have #FFD700%amount% #AAAAAAcredits."

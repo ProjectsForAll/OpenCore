@@ -5,6 +5,9 @@ import gg.drak.opendonut.admin.StrictOpModule;
 import gg.drak.opendonut.afk.AfkModule;
 import gg.drak.opendonut.aliases.AliasModule;
 import gg.drak.opendonut.back.BackModule;
+import gg.drak.opendonut.bounty.BountyModule;
+import gg.drak.opendonut.pacifism.PacifismModule;
+import gg.drak.opendonut.toggles.ServerTogglesModule;
 import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
 import gg.drak.opendonut.collections.CollectionsModule;
@@ -144,6 +147,11 @@ public final class OpenDonut extends BetterPlugin {
     private KarmaModule karma;
     @Getter
     private CollectionsModule collections;
+    private BountyModule bounties;
+    @Getter
+    private PacifismModule pacifism;
+    @Getter
+    private ServerTogglesModule toggles;
 
     @Override
     public void onBaseLoad() {
@@ -219,6 +227,9 @@ public final class OpenDonut extends BetterPlugin {
         crates = add(new CratesModule());
         karma = add(new KarmaModule());
         collections = add(new CollectionsModule());
+        bounties = add(new BountyModule());
+        pacifism = add(new PacifismModule());
+        toggles = add(new ServerTogglesModule());
 
         for (Module module : modules) {
             try {
