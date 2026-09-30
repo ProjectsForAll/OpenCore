@@ -90,6 +90,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         new SetCrateCommand();
         new DelCrateCommand();
         new CratesCommand();
+        new CrateTokenCommand();
     }
 
     @Override

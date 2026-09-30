@@ -235,6 +235,12 @@ crates:
   disabled: "#FF5555This crate is disabled."
   bought: "#00FC88You bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% %currency%#00FC88."
   token-bought: "#00FC88Token bought! You now have #FFFFFF%tokens% %currency%#00FC88."
+  token-usage: "#FF5555Usage: /cratetoken <play|shard> <add|remove|get> (<amount> (player)|<player> (amount))"
+  token-unknown-type: "#FF5555Unknown crate token type #FFFFFF%type%#FF5555. Options: #FFFFFFplay, shard"   # %type%
+  token-invalid-amount: "#FF5555Give a whole number of tokens above 0."
+  token-balance: "#FFFFFF%player% #AAAAAAhas #FFFFFF%tokens% %currency%#AAAAAA."                 # %player% %tokens% %currency%
+  token-updated: "#00FC88Updated #FFFFFF%player%#00FC88. They now have #FFFFFF%tokens% %currency%#00FC88."   # %player% %tokens% %currency%
+  token-failed: "#FFFFFF%player% #FF5555doesn't have that many %currency%."          # %player% %currency%
 
 customenchant:
   usage: "#FF5555Usage: /customenchant <custom-enchantment> <get|apply|remove> (level)"

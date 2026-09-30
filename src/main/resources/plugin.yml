@@ -32,6 +32,10 @@ commands:
   crates:
     description: Buy playtime and sharded crate tokens
     usage: /crates
+  cratetoken:
+    description: Show, add or remove a player's playtime or sharded crate tokens
+    usage: /cratetoken <play|shard> <add|remove|get> (<amount> (player)|<player> (amount))
+    permission: opendonut.crates.admin
   playcredits:
     description: View play credits, or manage a player's play credits
     usage: /playcredits (<target> (get|<add|set|remove> <amount>))
@@ -572,7 +576,7 @@ permissions:
     description: Use /customenchant
     default: op
   opendonut.crates.admin:
-    description: Place and remove crates
+    description: Place and remove crates, and manage crate tokens
     default: op
   opendonut.playcredits.admin:
     description: Add, set and remove play credits

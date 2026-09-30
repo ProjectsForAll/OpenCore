@@ -2,6 +2,7 @@ package gg.drak.opendonut.sharded;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.items.CustomItems;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -60,6 +61,23 @@ public final class ShardedItemsModule implements Module, Listener {
     public void enable() {
         plugin.registerListener(this);
         new CustomEnchantCommand();
+        registerItems();
+    }
+
+    /**
+     * Puts every sharded item in BOU's item factory as {@code opendonut:<id>}, and each level
+     * of a multi-level enchant book as {@code opendonut:<book id>_<level>}.
+     */
+    private static void registerItems() {
+        for (ShardedItem item : ShardedItem.values()) {
+            CustomItems.register(item.id(), item::create);
+        }
+        for (CustomEnchant enchant : CustomEnchant.values()) {
+            for (int level = 1; enchant.getMaxLevel() > 1 && level <= enchant.getMaxLevel(); level++) {
+                int applied = level;
+                CustomItems.register(enchant.getBook().id() + "_" + applied, () -> enchant.createBook(applied));
+            }
+        }
     }
 
     private boolean enabled() {

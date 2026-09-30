@@ -27,6 +27,7 @@ import gg.drak.opendonut.gameplay.DoubleJumpModule;
 import gg.drak.opendonut.gameplay.GameplayModule;
 import gg.drak.opendonut.homes.HomesModule;
 import gg.drak.opendonut.info.InfoMenusModule;
+import gg.drak.opendonut.items.CustomItems;
 import gg.drak.opendonut.items.ItemToolsModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
@@ -231,6 +232,7 @@ public final class OpenDonut extends BetterPlugin {
             }
         }
         modules.clear();
+        CustomItems.unregisterAll();
         if (database != null) {
             database.shutdown();
         }
