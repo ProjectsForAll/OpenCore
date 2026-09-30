@@ -483,6 +483,24 @@ commands:
     description: Manage custom command aliases
     usage: /aliaseditor <list|info|add|set|remove|toggle|perm|tab|reload> ...
     permission: donutalias.admin
+  bounty:
+    description: View, place or check bounties
+    usage: /bounty (<player>|add <player> <amount>|remove <player>)
+  togglepvp:
+    description: Toggle your PVP (pacifism)
+    usage: /togglepvp ((player) (-f))
+    aliases: [tpvp, pvp]
+    permission: donutsmpcore.pacifism.toggle
+  withertoggle:
+    description: Toggle whether wither spawning is blocked server-wide
+    usage: /withertoggle <on|off|status|temp> (duration)
+    aliases: [wtoggle]
+    permission: donutsmpcore.withertoggle
+  explosiontoggle:
+    description: Toggle whether explosions are blocked server-wide
+    usage: /explosiontoggle <on|off|status|temp> (duration)
+    aliases: [etoggle]
+    permission: donutsmpcore.explosiontoggle
 
 # ---------------------------------------------------------------------------------------
 # Permissions. Nodes not listed here default to operators only.
@@ -702,3 +720,21 @@ permissions:
   donutalias.admin:
     description: Manage aliases
     default: false
+  donutsmpcore.bounty.admin:
+    description: Remove bounties with /bounty remove
+    default: op
+  donutsmpcore.pacifism.toggle:
+    description: Toggle your own PVP with /tpvp or /togglepvp
+    default: true
+  donutsmpcore.pacifism.toggle.others:
+    description: Toggle another player's PVP
+    default: op
+  donutsmpcore.pacifism.force:
+    description: Force-toggle PVP ignoring combat tag and cooldown
+    default: op
+  donutsmpcore.withertoggle:
+    description: Toggle server-wide wither spawn blocking with /withertoggle
+    default: op
+  donutsmpcore.explosiontoggle:
+    description: Toggle server-wide explosion blocking with /explosiontoggle
+    default: op

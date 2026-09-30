@@ -14,6 +14,7 @@ public enum Setting {
     PRIVATE_MESSAGES(true),
     SERVER_MESSAGES(true),
     PAY_ALERTS(true),
+    BOUNTY_ALERTS(true),
     PAYMENTS(true),
     CHAINMAIL_ON_RESPAWN(true),
     DISABLE_MOB_SPAWNS(false),

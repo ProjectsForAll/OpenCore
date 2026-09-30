@@ -76,6 +76,14 @@ public final class PlayerValues {
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_broken"));
             case "blocks_placed" -> player == null || plugin.getStats() == null ? "0"
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_placed"));
+            case "bounty" -> player == null || plugin.getBounties() == null ? "0"
+                    : Numbers.compact(plugin.getBounties().amount(player.getUniqueId()));
+            case "bounty_raw" -> player == null || plugin.getBounties() == null ? "0"
+                    : raw(plugin.getBounties().amount(player.getUniqueId()));
+            case "pvp" -> player == null || plugin.getPacifism() == null ? "true"
+                    : String.valueOf(plugin.getPacifism().isPvpEnabled(player.getUniqueId()));
+            case "status_withertoggle" -> plugin.getToggles() == null ? "off" : plugin.getToggles().getWither().statusLabel();
+            case "status_explosiontoggle" -> plugin.getToggles() == null ? "off" : plugin.getToggles().getExplosions().statusLabel();
             default -> null;
         };
     }

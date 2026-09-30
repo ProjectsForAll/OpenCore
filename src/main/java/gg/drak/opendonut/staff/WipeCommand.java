@@ -3,6 +3,7 @@ package gg.drak.opendonut.staff;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
+import gg.drak.opendonut.gui.PagedMenu;
 import host.plas.bou.commands.CommandContext;
 import java.util.EnumSet;
 import java.util.List;
@@ -35,7 +36,9 @@ public final class WipeCommand extends OdCommand {
         SETTINGS(Material.COMPARATOR, "ѕᴇᴛᴛɪɴɢѕ"),
         LOCATIONS(Material.COMPASS, "ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ"),
         STAFF_STATE(Material.GOLDEN_HELMET, "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ"),
-        BACKUPS(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ");
+        BACKUPS(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ"),
+        BOUNTY(Material.GOLD_INGOT, "ʙᴏᴜɴᴛʏ"),
+        PACIFISM(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ");
 
         private final Material icon;
         private final String label;
@@ -95,6 +98,8 @@ public final class WipeCommand extends OdCommand {
                 case LOCATIONS -> plugin.getLocations().wipe(uuid);
                 case STAFF_STATE -> plugin.getStaff().wipe(uuid);
                 case BACKUPS -> plugin.getBackups().wipe(uuid);
+                case BOUNTY -> plugin.getBounties().wipe(uuid);
+                case PACIFISM -> plugin.getPacifism().wipe(uuid);
             }
         }
     }
@@ -104,17 +109,18 @@ public final class WipeCommand extends OdCommand {
         private final Set<Part> selected = EnumSet.noneOf(Part.class);
 
         WipeMenu(Player staff, OfflinePlayer target) {
-            super(staff, "#FF5555ᴡɪᴘᴇ » " + target.getName(), 4);
+            super(staff, "#FF5555ᴡɪᴘᴇ » " + target.getName(), 5);
             this.target = target;
         }
 
         @Override
         protected void draw() {
             Part[] parts = Part.values();
-            for (int i = 0; i < parts.length; i++) {
+            int[] slots = PagedMenu.innerSlots(5);
+            for (int i = 0; i < parts.length && i < slots.length; i++) {
                 Part part = parts[i];
                 boolean on = selected.contains(part);
-                set(i < 7 ? 10 + i : 12 + i, Items.of(on ? part.icon : Material.GRAY_DYE)
+                set(slots[i], Items.of(on ? part.icon : Material.GRAY_DYE)
                         .name((on ? "#FF5555" : "#AAAAAA") + part.label)
                         .lore(on ? "#FF5555Will be wiped" : "#AAAAAAClick to select").build(),
                         Click.of(() -> {
@@ -124,7 +130,7 @@ public final class WipeCommand extends OdCommand {
                             refresh();
                         }));
             }
-            set(31, Items.of(Material.TNT).name("#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ")
+            set(40, Items.of(Material.TNT).name("#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ")
                     .lore("#AAAAAA" + selected.size() + " selected", "#FF5555Shift-click to confirm").build(), event -> {
                         if (!event.isShiftClick() || selected.isEmpty()) {
                             return;
