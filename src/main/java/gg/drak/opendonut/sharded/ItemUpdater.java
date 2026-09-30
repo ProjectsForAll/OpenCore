@@ -35,8 +35,12 @@ public final class ItemUpdater implements Listener {
         if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
             return null;
         }
+        ShardedItem sharded = ShardedItem.of(item);
+        // Other plugins' items are never touched, not even round-tripped through their meta.
+        if (sharded == null && !ToolEnchants.hasData(item)) {
+            return null;
+        }
         ItemStack copy = item.clone();
-        ShardedItem sharded = ShardedItem.of(copy);
         if (sharded != null) {
             ItemStack fresh = sharded.create(ShardedItem.level(copy));
             copy.editMeta(meta -> {

@@ -103,6 +103,20 @@ public class ToolEnchants {
         });
     }
 
+    /** Whether the item carries any custom enchant data, current or legacy. */
+    public static boolean hasData(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return false;
+        }
+        PersistentDataContainer data = item.getItemMeta().getPersistentDataContainer();
+        for (CustomEnchant enchant : CustomEnchant.values()) {
+            if (data.has(enchant.getUsesKey()) || (enchant.getLegacyFlag() != null && data.has(enchant.getLegacyFlag()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Brings the tool's enchant data and lines up to date: a legacy flag becomes level I with
      * full uses, and the enchant lines are rebuilt with the current labels.
