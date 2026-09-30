@@ -52,7 +52,6 @@ shard:
     - "&7Cost: <color>%price% <color>Shards"
     - "&7You have: <color>%amount% <color>Shards"
 
+# The close button is the standard barrier; only its slot is set here.
 close:
   slot: 22
-  material: BARRIER
-  name: "&cClose"

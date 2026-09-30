@@ -15,6 +15,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/shards (player) \| /shards pay <player> <amount>` | - | - | View shards or send them to a player |
 | `/credits (get <player>\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | - | View, send or request credits |
 | `/crates` | - | - | Buy playtime and sharded crate tokens |
+| `/healplate` | - | - | Recharge the healplate armor you are wearing with shards |
 | `/playcredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.playcredits.admin` for add/set/remove | View play credits, or manage a player's play credits |
 | `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
 | `/creditshop` | - | - | Open the credits shop |
@@ -49,7 +50,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/reports <player> <reason>` | report | - | Report a player to staff |
 | `/repair (hand\|all) (player)` | - | `donutsmpcore.repair.use` | Repair the held item, or everything |
 | `/rename <name> \| /rename clear` | itemname, renameitem | `donutitems.rename` | Rename the held item |
-| `/enchant <enchantment> (level\|remove)` | enchantment, enchantitem | `donutitems.enchant` | Enchant the held item (also takes the custom enchants `veinminer` and `replanting`) |
+| `/enchant <enchantment> (level\|remove)` | enchantment, enchantitem | `donutitems.enchant` | Enchant the held item (also takes the custom enchants `veinmining` and `replanting`) |
 | `/trashcan` | trash | `donutsmpcore.trash.use` | Throw items away |
 | `/workbench <type>` | workbenches | `donutsmpcore.workbench` | Open a virtual workstation |
 | `/craft` | - | `donutsmpcore.workbench` | Open a crafting table |

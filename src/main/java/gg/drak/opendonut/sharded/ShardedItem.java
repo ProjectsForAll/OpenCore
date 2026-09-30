@@ -15,10 +15,13 @@ import org.bukkit.persistence.PersistentDataType;
  * The sharded items handed out by the shard crates. Each is tagged with its id under
  * {@link #KEY}, so it is recognised no matter how it is renamed or enchanted. The label is
  * set as the item name (not a custom display name), so an anvil rename stays on top of it
- * and survives a healplate being stripped.
+ * and survives the item being stripped back to a plain one.
+ *
+ * <p>Healplate and bore lore is written by {@link Healplates} and {@link Bores}, since it
+ * shows the item's charges or uses left.
  */
 public enum ShardedItem {
-    VEINMINER_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Veinminer Book", List.of(
+    VEINMINING_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Veinmining Book", List.of(
             "#AAAAAADrag onto an axe, pickaxe, shears,",
             "#AAAAAAshovel or hoe to apply it.",
             "",
@@ -36,30 +39,16 @@ public enum ShardedItem {
             "#FFFFFFCrops you break are replanted",
             "#FFFFFFautomatically, using one seed.",
             "",
-            "#AAAAAANever wears off.")),
-    BORE_PICKAXE(Material.NETHERITE_PICKAXE, ShardedItem.TOOL_COLOR + "Bore Pickaxe", List.of(
-            "#FFFFFFBreaks a #AAAAAA3x3 #FFFFFFarea facing you.")),
-    BORE_SHOVEL(Material.NETHERITE_SHOVEL, ShardedItem.TOOL_COLOR + "Bore Shovel", List.of(
-            "#FFFFFFDigs a #AAAAAA3x3 #FFFFFFarea facing you.")),
-    HEALPLATE_HELMET(Material.NETHERITE_HELMET, ShardedItem.ARMOR_COLOR + "Healplate Helmet", Healplate.LORE),
-    HEALPLATE_CHESTPLATE(Material.NETHERITE_CHESTPLATE, ShardedItem.ARMOR_COLOR + "Healplate Chestplate", Healplate.LORE),
-    HEALPLATE_LEGGINGS(Material.NETHERITE_LEGGINGS, ShardedItem.ARMOR_COLOR + "Healplate Leggings", Healplate.LORE),
-    HEALPLATE_BOOTS(Material.NETHERITE_BOOTS, ShardedItem.ARMOR_COLOR + "Healplate Boots", Healplate.LORE);
+            "#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% #AAAAAAcrops.")),
+    BORE_PICKAXE(Material.NETHERITE_PICKAXE, ShardedItem.TOOL_COLOR + "Bore Pickaxe", List.of()),
+    BORE_SHOVEL(Material.NETHERITE_SHOVEL, ShardedItem.TOOL_COLOR + "Bore Shovel", List.of()),
+    HEALPLATE_HELMET(Material.NETHERITE_HELMET, ShardedItem.ARMOR_COLOR + "Healplate Helmet", List.of()),
+    HEALPLATE_CHESTPLATE(Material.NETHERITE_CHESTPLATE, ShardedItem.ARMOR_COLOR + "Healplate Chestplate", List.of()),
+    HEALPLATE_LEGGINGS(Material.NETHERITE_LEGGINGS, ShardedItem.ARMOR_COLOR + "Healplate Leggings", List.of()),
+    HEALPLATE_BOOTS(Material.NETHERITE_BOOTS, ShardedItem.ARMOR_COLOR + "Healplate Boots", List.of());
 
     public static final String TOOL_COLOR = "#5CE1E6";
     public static final String ARMOR_COLOR = "#FF7A59";
-    /** Kept outside the enum's own statics, which are not yet set while its constants are built. */
-    private static final class Healplate {
-        static final List<String> LORE = List.of(
-            "#FFFFFFGetting hit gives you Regeneration",
-            "#FFFFFFfor 5 seconds #AAAAAA(10 second cooldown).",
-            "",
-            "#AAAAAA1-2 pieces: #FFFFFFRegeneration I",
-            "#AAAAAA3 pieces: #FFFFFFRegeneration II",
-            "#AAAAAA4 pieces: #FFFFFFRegeneration III",
-            "",
-            "#FF5555Lost if a player kills you while worn.");
-    }
 
     /** Holds the {@link #id()} of a sharded item. */
     public static final NamespacedKey KEY = new NamespacedKey(OpenDonut.getInstance(), "sharded");
@@ -87,6 +76,10 @@ public enum ShardedItem {
         return name().startsWith("HEALPLATE_");
     }
 
+    public boolean isBore() {
+        return name().startsWith("BORE_");
+    }
+
     public ItemStack create() {
         return create(1);
     }
@@ -94,10 +87,11 @@ public enum ShardedItem {
     /**
      * The item; for an enchant book, one that applies {@code level}. Levels above 1 are shown
      * as a numeral after the name, and {@code %uses%} in the lore becomes the uses it grants.
+     * Healplates start fully charged and bore tools with all their uses.
      */
     public ItemStack create(int level) {
         int applied = Math.max(1, level);
-        String uses = String.valueOf(applied * ToolEnchants.VEINMINER_USES_PER_LEVEL);
+        String uses = String.valueOf(applied * ToolEnchants.USES_PER_LEVEL);
         ItemStack item = new ItemStack(material);
         item.editMeta(meta -> {
             meta.itemName(Text.component(applied > 1 ? name + " " + ToolEnchants.roman(applied) : name));
@@ -108,6 +102,11 @@ public enum ShardedItem {
                 meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, applied);
             }
         });
+        if (isHealplate()) {
+            Healplates.setCharges(item, Healplates.maxCharges());
+        } else if (isBore()) {
+            Bores.setUses(item, Bores.maxUses());
+        }
         return item;
     }
 
@@ -127,12 +126,17 @@ public enum ShardedItem {
         return byId(item.getItemMeta().getPersistentDataContainer().get(KEY, PersistentDataType.STRING));
     }
 
+    /** Accepts {@code veinminer_book}, the id that books and crates.yml files already in use carry. */
     public static ShardedItem byId(String id) {
         if (id == null) {
             return null;
         }
+        String name = id.trim().toUpperCase(Locale.ROOT).replace('-', '_');
+        if (name.equals("VEINMINER_BOOK")) {
+            return VEINMINING_BOOK;
+        }
         try {
-            return valueOf(id.trim().toUpperCase(Locale.ROOT).replace('-', '_'));
+            return valueOf(name);
         } catch (IllegalArgumentException exception) {
             return null;
         }

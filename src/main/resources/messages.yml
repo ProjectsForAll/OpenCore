@@ -255,7 +255,16 @@ customenchant:
 sharded:
   applied: "#00FC88Applied #5CE1E6%item% #00FC88to your tool."
   already-applied: "#FF5555This tool already has #5CE1E6%item%#FF5555."
-  veinminer-worn: "&cThe veinminer on your tool has worn off after #5CE1E6%uses% &cuses."   # %uses%
+  enchant-worn: "&c#5CE1E6%enchant% &con your tool has worn off after #5CE1E6%uses% &cuses."   # %enchant% %uses%
+  bore-worn: "&cYour #5CE1E6%item% &cwore out after #5CE1E6%uses% &cuses and is now a plain netherite tool."   # %item% %uses%
+  healplate-empty: "&cYour #FF7A59%item% &cis out of charges. Recharge it with #FF7A59/healplate&c."   # %item%
+
+healplate:
+  recharged: "#00FC88Recharged your #FF7A59%item% #00FC88for #FFFFFF%cost% shards#00FC88."   # %item% %cost%
+  recharged-all: "#00FC88Recharged #FFFFFF%pieces% #00FC88healplate piece(s) for #FFFFFF%cost% shards#00FC88."   # %pieces% %cost%
+  already-full: "#FF5555Your #FF7A59%item% #FF5555is already fully charged."   # %item%
+  nothing-to-charge: "#FF5555None of the healplate armor you're wearing needs charging."
+  not-enough-shards: "#FF5555You need #FFFFFF%cost% shards #FF5555but have #FFFFFF%shards%#FF5555."   # %cost% %shards%
 
 shards:
   balance: "&7Your shards: &d%amount%"

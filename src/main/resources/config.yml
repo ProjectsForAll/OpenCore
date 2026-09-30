@@ -29,7 +29,7 @@ features:
   credits-enabled: true
   play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
   crates-enabled: true              # vote/play/shard crates (crates.yml)
-  sharded-items-enabled: true       # veinminer/replanting books, bore tools, healplate armor (from shard crates)
+  sharded-items-enabled: true       # veinmining/replanting books, bore tools, healplate armor (from shard crates)
   vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
   tags-enabled: true
   homes-enabled: true
@@ -94,6 +94,20 @@ economy:
 
 shards:
   starting-balance: 0
+
+# Healplate armor. Each piece holds max-charges charges; every time the regeneration
+# triggers, each worn piece with charges left spends one. /healplate refills a piece to full
+# for recharge-cost shards, however many charges it has left.
+healplate:
+  max-charges: 100
+  recharge-cost: 50
+  regen-seconds: 3
+  cooldown-seconds: 15
+
+# Bore pickaxe and shovel: each 3x3 break spends one use; at 0 the tool becomes a plain
+# netherite pickaxe or shovel.
+bore:
+  max-uses: 1000
 
 # Play credits: `amount` for every `x-millis` of playtime spent not AFK. Time towards
 # the next credit carries over between sessions.

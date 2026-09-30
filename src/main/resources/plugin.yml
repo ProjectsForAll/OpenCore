@@ -271,6 +271,9 @@ commands:
     description: Manage spawn points
     usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)
     permission: donutcore.admin
+  healplate:
+    description: Recharge the healplate armor you are wearing with shards
+    usage: /healplate
   customenchant:
     description: Get a custom enchant book, or apply or remove a custom enchant on the tool you hold
     usage: /customenchant <custom-enchantment> <get|apply|remove> (level)

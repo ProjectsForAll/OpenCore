@@ -60,9 +60,9 @@ hologram:
 #   lore                  hologram lines under the name (%opendonut_...% and PlaceholderAPI work)
 #   items.<key>:          <key> is only an identifier
 #     material            item type, or
-#     custom              a sharded item: veinminer_book, replanting_book, bore_pickaxe, bore_shovel,
+#     custom              a sharded item: veinmining_book, replanting_book, bore_pickaxe, bore_shovel,
 #                         healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
-#     level               for veinminer_book: the level it applies (1000 uses per level, max 10)
+#     level               for veinmining_book / replanting_book: the level it applies (1000 uses per level, max 10)
 #     count: {min, max}   the rolled amount range
 #     display-name        "null" keeps the item's own name
 #     lore                [] keeps the item's own lore
@@ -216,8 +216,8 @@ crates:
       - "&7Buy more with <color>/crates"
       - "&7Sharded tools and tool enchants."
     items:
-      veinminer:
-        custom: "veinminer_book"
+      veinmining:
+        custom: "veinmining_book"
         count:
           min: 1
           max: 1

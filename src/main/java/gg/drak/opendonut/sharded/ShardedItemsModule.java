@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -41,7 +40,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.RayTraceResult;
 
 /**
- * Sharded items ({@link ShardedItem}): the veinminer and replanting books (dragged onto a
+ * Sharded items ({@link ShardedItem}): the veinmining and replanting books (dragged onto a
  * tool in the inventory to apply), the 3x3 bore pickaxe and shovel, and healplate armor.
  *
  * <p>Extra blocks are broken with {@link Player#breakBlock}, which fires a normal break
@@ -49,8 +48,8 @@ import org.bukkit.util.RayTraceResult;
  * apply. Those nested breaks are marked so they never start another vein or bore.
  */
 public final class ShardedItemsModule implements Module, Listener {
-    private static final long HEALPLATE_COOLDOWN_MILLIS = 10_000L;
-    private static final int HEALPLATE_TICKS = 100;
+    private static final List<EquipmentSlot> ARMOR_SLOTS =
+            List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     /** Players whose extra blocks are being broken right now. */
@@ -60,7 +59,9 @@ public final class ShardedItemsModule implements Module, Listener {
     @Override
     public void enable() {
         plugin.registerListener(this);
+        plugin.registerListener(new ItemUpdater());
         new CustomEnchantCommand();
+        new HealplateCommand();
         registerItems();
     }
 
@@ -113,7 +114,7 @@ public final class ShardedItemsModule implements Module, Listener {
         plugin.getMessages().send(player, "sharded.applied", "item", label);
     }
 
-    // ---- veinminer and bore -------------------------------------------------------------
+    // ---- veinmining and bore ------------------------------------------------------------
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
@@ -125,12 +126,31 @@ public final class ShardedItemsModule implements Module, Listener {
         ShardedItem sharded = ShardedItem.of(tool);
         if (sharded == ShardedItem.BORE_PICKAXE) {
             bore(player, event.getBlock(), tool, Tag.MINEABLE_PICKAXE);
+            spendBoreUse(player, sharded);
         } else if (sharded == ShardedItem.BORE_SHOVEL) {
             bore(player, event.getBlock(), tool, Tag.MINEABLE_SHOVEL);
+            spendBoreUse(player, sharded);
         }
-        if (ToolEnchants.veinminerUses(player.getInventory().getItemInMainHand()) > 0) {
+        if (CustomEnchant.VEINMINING.uses(player.getInventory().getItemInMainHand()) > 0) {
             veinmine(player, event.getBlock());
         }
+    }
+
+    /** One use per bore break; at 0 the tool in hand becomes a plain netherite tool. */
+    private void spendBoreUse(Player player, ShardedItem sharded) {
+        ItemStack after = player.getInventory().getItemInMainHand();
+        if (ShardedItem.of(after) != sharded) {
+            return;
+        }
+        int left = Bores.uses(after) - 1;
+        if (left > 0) {
+            Bores.setUses(after, left);
+            player.getInventory().setItemInMainHand(after);
+            return;
+        }
+        player.getInventory().setItemInMainHand(strip(after));
+        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1F, 1F);
+        plugin.getMessages().send(player, "sharded.bore-worn", "item", Text.strip(sharded.getName()), "uses", Bores.maxUses());
     }
 
     /**
@@ -180,7 +200,7 @@ public final class ShardedItemsModule implements Module, Listener {
     private void veinmine(Player player, Block origin) {
         ItemStack tool = player.getInventory().getItemInMainHand();
         // One use per extra block, so the last use still breaks a two-block vein.
-        int uses = ToolEnchants.veinminerUses(tool);
+        int uses = CustomEnchant.VEINMINING.uses(tool);
         int cap = Math.min(veinCap(tool.getType(), origin), uses + 1);
         if (cap <= 1) {
             return;
@@ -210,13 +230,23 @@ public final class ShardedItemsModule implements Module, Listener {
         }
         int broken = breakAll(player, vein, tool.getType());
         ItemStack after = player.getInventory().getItemInMainHand();
-        if (broken == 0 || after.getType() != tool.getType() || ToolEnchants.veinminerUses(after) <= 0) {
+        if (broken == 0 || after.getType() != tool.getType()) {
             return;
         }
-        int total = ToolEnchants.veinminerLevel(after) * ToolEnchants.VEINMINER_USES_PER_LEVEL;
-        if (ToolEnchants.useVeinminer(after, broken) <= 0) {
-            plugin.getMessages().send(player, "sharded.veinminer-worn", "uses", total);
+        spendEnchantUses(player, after, CustomEnchant.VEINMINING, broken);
+    }
+
+    /** Spends uses of {@code enchant} on the tool in hand, telling the player when it wears off. */
+    private void spendEnchantUses(Player player, ItemStack tool, CustomEnchant enchant, int used) {
+        int level = enchant.level(tool);
+        if (level <= 0) {
+            return;
         }
+        if (enchant.use(tool, used) <= 0) {
+            plugin.getMessages().send(player, "sharded.enchant-worn", "enchant", enchant.label(level),
+                    "uses", level * ToolEnchants.USES_PER_LEVEL);
+        }
+        player.getInventory().setItemInMainHand(tool);
     }
 
     /** How many blocks one veinmine may break with {@code tool} starting at {@code block}; 0 when it does not apply. */
@@ -274,7 +304,7 @@ public final class ShardedItemsModule implements Module, Listener {
     public void onDrops(BlockDropItemEvent event) {
         Player player = event.getPlayer();
         BlockState state = event.getBlockState();
-        if (!enabled() || !isCrop(state.getType()) || !ToolEnchants.hasReplanting(player.getInventory().getItemInMainHand())) {
+        if (!enabled() || !isCrop(state.getType()) || CustomEnchant.REPLANTING.uses(player.getInventory().getItemInMainHand()) <= 0) {
             return;
         }
         Material seed = state.getBlockData().getPlacementMaterial();
@@ -293,34 +323,50 @@ public final class ShardedItemsModule implements Module, Listener {
             if (block.getType().isAir()) {
                 block.setBlockData(Bukkit.createBlockData(state.getType()));
             }
+            spendEnchantUses(player, player.getInventory().getItemInMainHand(), CustomEnchant.REPLANTING, 1);
             return;
         }
     }
 
     // ---- healplate ---------------------------------------------------------------------
 
+    /**
+     * Getting hit gives Regeneration by how many worn pieces still have charges, then every
+     * one of those pieces spends a charge. The cooldown starts only when it triggers.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         if (!(event.getEntity() instanceof Player player) || !enabled()) {
             return;
         }
-        int pieces = 0;
-        for (ItemStack armor : player.getInventory().getArmorContents()) {
-            ShardedItem sharded = ShardedItem.of(armor);
-            if (sharded != null && sharded.isHealplate()) {
-                pieces++;
+        PlayerInventory inventory = player.getInventory();
+        List<EquipmentSlot> charged = new ArrayList<>();
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack worn = inventory.getItem(slot);
+            if (Healplates.isHealplate(worn) && Healplates.charges(worn) > 0) {
+                charged.add(slot);
             }
         }
-        if (pieces == 0) {
+        if (charged.isEmpty()) {
             return;
         }
         long now = System.currentTimeMillis();
         if (healplateReady.getOrDefault(player.getUniqueId(), 0L) > now) {
             return;
         }
-        healplateReady.put(player.getUniqueId(), now + HEALPLATE_COOLDOWN_MILLIS);
+        healplateReady.put(player.getUniqueId(), now + Healplates.cooldownSeconds() * 1000L);
+        int pieces = charged.size();
         int amplifier = pieces >= 4 ? 2 : pieces >= 3 ? 1 : 0;
-        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, HEALPLATE_TICKS, amplifier, false, true));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, Healplates.regenSeconds() * 20, amplifier, false, true));
+        for (EquipmentSlot slot : charged) {
+            ItemStack worn = inventory.getItem(slot);
+            int left = Healplates.charges(worn) - 1;
+            Healplates.setCharges(worn, left);
+            inventory.setItem(slot, worn);
+            if (left <= 0) {
+                plugin.getMessages().send(player, "sharded.healplate-empty", "item", Text.strip(ShardedItem.of(worn).getName()));
+            }
+        }
     }
 
     /** Killed by another player: worn healplate pieces become plain netherite armor. */
@@ -333,10 +379,9 @@ public final class ShardedItemsModule implements Module, Listener {
         }
         PlayerInventory inventory = victim.getInventory();
         boolean stripped = false;
-        for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack worn = inventory.getItem(slot);
-            ShardedItem sharded = ShardedItem.of(worn);
-            if (sharded == null || !sharded.isHealplate()) {
+            if (!Healplates.isHealplate(worn)) {
                 continue;
             }
             stripped = true;
@@ -360,26 +405,26 @@ public final class ShardedItemsModule implements Module, Listener {
         return false;
     }
 
-    /** A copy without the healplate tag, label and lore; enchants, custom name and other lore stay. */
+    /**
+     * A plain copy of a healplate or bore tool: no sharded tag, label, charges or uses, and
+     * none of its own lore. Enchants, custom enchants, a custom name and durability stay.
+     */
     static ItemStack strip(ItemStack item) {
         ShardedItem sharded = ShardedItem.of(item);
         ItemStack copy = item.clone();
         if (sharded == null) {
             return copy;
         }
-        Set<String> ours = new HashSet<>();
-        sharded.getLore().forEach(line -> ours.add(Text.strip(line)));
+        if (sharded.isBore()) {
+            Bores.clear(copy, sharded);
+        } else if (sharded.isHealplate()) {
+            Healplates.clear(copy);
+        }
         copy.editMeta(meta -> {
             meta.getPersistentDataContainer().remove(ShardedItem.KEY);
             meta.itemName(null);
-            if (meta.lore() != null) {
-                List<Component> kept = new ArrayList<>();
-                for (Component line : meta.lore()) {
-                    if (!ours.contains(Text.plain(line))) {
-                        kept.add(line);
-                    }
-                }
-                meta.lore(kept.isEmpty() ? null : kept);
+            if (sharded.isHealplate()) {
+                meta.lore(null);
             }
         });
         return copy;

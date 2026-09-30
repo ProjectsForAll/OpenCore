@@ -111,27 +111,36 @@ blocks); `/delcrate` removes one the same way. Crate blocks cannot be broken, bl
 pushed. Each nearby player sees their own hologram (name and lore, with placeholders).
 
 Sharded items (`sharded-items-enabled`), handed out by the shard crates:
-- **Veinminer book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
+- **Veinmining book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
   Levels 1-10; each level grants 1000 uses (crate rewards take a `level:`).
   Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),
   ores with a pickaxe (64), leaves with shears (64), dirt/sand/gravel/clay with a shovel (16),
   grown crops with a hoe (25). Each extra block mined uses one of its 1000 uses; the uses
   left show in the lore.
 - **Replanting book**: drag onto a hoe. Broken crops replant themselves using one dropped seed.
+  Levels 1-10; each level grants 1000 uses, and each replanted crop uses one.
+- Both enchants wear off when their uses run out.
 - **Bore pickaxe / shovel**: netherite tools that break a 3x3 area facing you (only
   pickaxe-mineable or shovel-mineable blocks, so chests, beds and the like are left alone),
-  with one explosion sound per break.
+  with one explosion sound per break. Each break uses one of 1000 uses (`bore.max-uses`); at 0 the
+  tool becomes a plain netherite pickaxe or shovel (enchants and name kept).
 - **Healplate helmet / chestplate / leggings / boots**: netherite armor. Taking damage gives
-  Regeneration for 5 seconds with a 10 second cooldown: I with 1-2 pieces, II with 3, III with
-  4. Killed by a player while worn, each piece becomes plain netherite armor (enchants and
-  name kept).
+  Regeneration for 3 seconds with a 15 second cooldown: I with 1-2 pieces, II with 3, III with
+  4, counting only pieces that still have charges. Each piece holds 100 charges and every
+  regeneration spends one from each charged piece worn. `/healplate` opens a menu that recharges
+  a worn piece to full for 50 shards, or every piece that needs it at once (all `healplate.*`
+  in config.yml). Killed by a player while worn, each piece becomes plain netherite armor
+  (enchants and name kept).
 
 Admins can hand out books or change tools directly with
-`/customenchant <veinminer|replanting> <get|apply|remove> (level)`, and `/enchant` accepts the
+`/customenchant <veinmining|replanting> <get|apply|remove> (level)`, and `/enchant` accepts the
 same two ids.
 
-Extra blocks from veinminer and bore are broken as the player, so protection plugins,
+Extra blocks from veinmining and bore are broken as the player, so protection plugins,
 fortune, silk touch and durability apply to each.
+
+Sharded items and custom-enchanted tools from older versions are updated to the current
+name, lore and data when a player joins, opens a chest or other container, or picks one up.
 
 Gameplay extras: the chainmail kit on respawn (`respawn-kit-enabled`, players can opt out),
 bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard flag

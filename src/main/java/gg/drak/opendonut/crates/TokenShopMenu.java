@@ -39,11 +39,7 @@ final class TokenShopMenu extends Menu {
                 "shards", value("shards"), "money", value("money"));
         buyButton(CrateType.PLAY, "play", 11, Material.CLOCK, player);
         buyButton(CrateType.SHARD, "shard", 15, Material.AMETHYST_SHARD, player);
-        ConfigurationSection close = layout.getConfigurationSection("close");
-        set(close == null ? 22 : close.getInt("slot", 22),
-                Items.of(Items.material(close == null ? null : close.getString("material"), Material.BARRIER))
-                        .name(close == null ? "&cClose" : close.getString("name", "&cClose")).build(),
-                Click.of(() -> getPlayer().closeInventory()));
+        set(layout.getInt("close.slot", 22), Items.close(), Click.of(() -> getPlayer().closeInventory()));
     }
 
     @Override

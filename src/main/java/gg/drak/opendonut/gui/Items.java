@@ -165,7 +165,8 @@ public final class Items {
         return of(Material.ARROW).name("#00FC88ɴᴇxᴛ ᴘᴀɢᴇ").lore("#AAAAAAPage " + page).build();
     }
 
+    /** The close button every menu uses. */
     public static ItemStack close() {
-        return of(Material.BARRIER).name("#FF5555ᴄʟᴏѕᴇ").build();
+        return of(Material.BARRIER).name("&c&lClose").lore("&7Close this GUI.").build();
     }
 }
