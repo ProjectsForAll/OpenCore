@@ -260,9 +260,15 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
             }
             Player pick = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
             // Speaking through the normal chat pipeline formats the line like any other message;
-            // the chat listener then claims the award for the speaker.
+            // the chat listener then claims the award for the speaker. It is not the player's own
+            // activity, so it does not end their AFK spell.
             TaskManager.runTask(pick, () -> {
-                if (pick.isOnline()) {
+                if (!pick.isOnline()) {
+                    return;
+                }
+                if (plugin.getAfk() != null) {
+                    plugin.getAfk().onBehalfOf(pick, () -> pick.chat(message));
+                } else {
                     pick.chat(message);
                 }
             });
