@@ -12,6 +12,14 @@ off feature reply with `general.command-disabled`.
   provider, and `/baltop` is unavailable. `/eco give|take|set|reset` for admins.
 - **Shards** (`shards-enabled`): a whole-number second currency. `/shards`, `/shards pay`,
   and `give|take|set|reset` with `donutsmpcore.shards.admin`.
+- **Play credits** (`play-credits-enabled`): earned by playtime spent not AFK
+  (`play-credits.accrual`: 1 every 10 minutes by default; partial time carries over between
+  sessions) and spent in play crates. Cannot be paid to other players. `/playcredits (target)`,
+  `/playcredits <target> get`, and `add|set|remove` with `opendonut.playcredits.admin`.
+  Placeholders `%opendonut_play_credits%` / `_raw`.
+- **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenDonut does not receive
+  votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
+  shape as `/playcredits`. Placeholders `%opendonut_vote_credits%` / `_raw`.
 - **Credits** (`credits-enabled`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
   `/credits set|add|remove` (admin). Spent in `/creditshop` on chat tags and command packages,
   which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).

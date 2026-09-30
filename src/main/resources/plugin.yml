@@ -29,6 +29,12 @@ commands:
   shards:
     description: View shards or send them to a player
     usage: /shards (player) | /shards pay <player> <amount>
+  playcredits:
+    description: View play credits, or manage a player's play credits
+    usage: /playcredits (<target> (get|<add|set|remove> <amount>))
+  votecredits:
+    description: View vote credits, or manage a player's vote credits
+    usage: /votecredits (<target> (get|<add|set|remove> <amount>))
   credits:
     description: View, send or request credits
     usage: /credits (get <player>|pay <player> <amount>|ask <player> <amount>|accept|deny)
@@ -546,6 +552,12 @@ permissions:
     default: false
   donutsmpcore.shards.admin:
     description: Give, take and set shards
+    default: op
+  opendonut.playcredits.admin:
+    description: Add, set and remove play credits
+    default: op
+  opendonut.votecredits.admin:
+    description: Add, set and remove vote credits (the console has it, for vote plugin rewards)
     default: op
   donutcredits.use:
     description: View credits and open /creditshop

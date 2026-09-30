@@ -15,6 +15,8 @@ import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.credits.CreditsModule;
+import gg.drak.opendonut.currency.PlayCreditsModule;
+import gg.drak.opendonut.currency.VoteCreditsModule;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.display.DisplayModule;
 import gg.drak.opendonut.economy.EconomyModule;
@@ -89,6 +91,10 @@ public final class OpenDonut extends BetterPlugin {
     @Getter
     private ShardsModule shards;
     @Getter
+    private PlayCreditsModule playCredits;
+    @Getter
+    private VoteCreditsModule voteCredits;
+    @Getter
     private TagModule tags;
     @Getter
     private CreditsModule credits;
@@ -153,6 +159,8 @@ public final class OpenDonut extends BetterPlugin {
         playerSettings = add(new PlayerSettings());
         economy = add(new EconomyModule());
         shards = add(new ShardsModule());
+        playCredits = add(new PlayCreditsModule());
+        voteCredits = add(new VoteCreditsModule());
         tags = add(new TagModule());
         credits = add(new CreditsModule());
         locations = add(new LocationService());

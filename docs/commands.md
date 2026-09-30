@@ -14,6 +14,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/baltop (page)` | - | - | View the richest players |
 | `/shards (player) \| /shards pay <player> <amount>` | - | - | View shards or send them to a player |
 | `/credits (get <player>\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | - | View, send or request credits |
+| `/playcredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.playcredits.admin` for add/set/remove | View play credits, or manage a player's play credits |
+| `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
 | `/creditshop` | - | - | Open the credits shop |
 | `/tags` | - | - | Choose your chat tag |
 | `/homes (name\|number)` | home | - | Open your homes, or teleport with /home <name|number> |

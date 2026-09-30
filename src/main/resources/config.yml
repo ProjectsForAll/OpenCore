@@ -27,6 +27,8 @@ features:
   economy-enabled: true
   shards-enabled: true
   credits-enabled: true
+  play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
+  vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
   tags-enabled: true
   homes-enabled: true
   tpa-enabled: true
@@ -90,6 +92,19 @@ economy:
 
 shards:
   starting-balance: 0
+
+# Play credits: `amount` for every `x-millis` of playtime spent not AFK. Time towards
+# the next credit carries over between sessions.
+play-credits:
+  accrual:
+    amount: 1
+    x-millis: 600000
+  starting: 0
+
+# Vote credits: OpenDonut does not receive votes itself. Have your vote plugin run
+# "votecredits %player% add 1" as a reward.
+vote-credits:
+  starting: 0
 
 credits:
   payment-request-timeout-seconds: 60

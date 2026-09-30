@@ -206,6 +206,23 @@ economy:
   baltop-entry: "#AAAAAA#%rank% #FFFFFF%player% #AAAAAA- #00FF00%amount%"            # %rank% %player% %amount%
   baltop-empty: "#AAAAAANobody here yet."
 
+play-credits:
+  balance: "#AAAAAAYou have #FFD24A%amount% #AAAAAAplay credits."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #FFD24A%amount% #AAAAAAplay credits."
+  usage: "#FF5555Usage: /playcredits (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's play credits. New balance: #FFD24A%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's play credits."
+  earned: "#AAAAAAYou earned #FFD24A%amount% play credit(s) #AAAAAAfor playing."
+
+vote-credits:
+  balance: "#AAAAAAYou have #38C1FC%amount% #AAAAAAvote credits."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #38C1FC%amount% #AAAAAAvote credits."
+  usage: "#FF5555Usage: /votecredits (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's vote credits. New balance: #38C1FC%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's vote credits."
+
 shards:
   balance: "&7Your shards: &d%amount%"
   balance-other: "&f%player% &7has &d%amount% &7shards."
