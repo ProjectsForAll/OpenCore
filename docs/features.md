@@ -112,6 +112,7 @@ pushed. Each nearby player sees their own hologram (name and lore, with placehol
 
 Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - **Veinminer book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
+  Levels 1-10; each level grants 1000 uses (crate rewards take a `level:`).
   Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),
   ores with a pickaxe (64), leaves with shears (64), dirt/sand/gravel/clay with a shovel (16),
   grown crops with a hoe (25). Each extra block mined uses one of its 1000 uses; the uses
@@ -124,6 +125,10 @@ Sharded items (`sharded-items-enabled`), handed out by the shard crates:
   Regeneration for 5 seconds with a 10 second cooldown: I with 1-2 pieces, II with 3, III with
   4. Killed by a player while worn, each piece becomes plain netherite armor (enchants and
   name kept).
+
+Admins can hand out books or change tools directly with
+`/customenchant <veinminer|replanting> <get|apply|remove> (level)`, and `/enchant` accepts the
+same two ids.
 
 Extra blocks from veinminer and bore are broken as the player, so protection plugins,
 fortune, silk touch and durability apply to each.

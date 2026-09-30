@@ -236,6 +236,16 @@ crates:
   bought: "#00FC88You bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% %currency%#00FC88."
   token-bought: "#00FC88Token bought! You now have #FFFFFF%tokens% %currency%#00FC88."
 
+customenchant:
+  usage: "#FF5555Usage: /customenchant <custom-enchantment> <get|apply|remove> (level)"
+  unknown: "#FF5555Unknown custom enchant #FFFFFF%enchant%#FF5555. Options: #FFFFFF%options%"
+  bad-level: "#FF5555%enchant% goes from level 1 to %max%."
+  cannot-apply: "#FF5555%enchant% can't go on the item in your hand."
+  applied: "#00FC88Applied #5CE1E6%enchant% #00FC88to the item in your hand."
+  removed: "#00FC88Removed #5CE1E6%enchant% #00FC88from the item in your hand."
+  not-present: "#FF5555The item in your hand doesn't have #5CE1E6%enchant%#FF5555."
+  given: "#00FC88You got a #5CE1E6%enchant% #00FC88book."
+
 sharded:
   applied: "#00FC88Applied #5CE1E6%item% #00FC88to your tool."
   already-applied: "#FF5555This tool already has #5CE1E6%item%#FF5555."

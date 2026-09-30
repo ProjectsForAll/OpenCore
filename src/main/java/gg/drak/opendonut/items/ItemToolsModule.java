@@ -2,6 +2,7 @@ package gg.drak.opendonut.items;
 
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.sharded.CustomEnchant;
 import gg.drak.opendonut.util.Text;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
@@ -139,6 +140,8 @@ public final class ItemToolsModule implements Module {
      * {@code /enchant <enchantment> (level|remove)}. Any enchantment unless
      * {@code donutitems.enchant.<name>} is explicitly denied; levels above vanilla, or
      * enchantments that do not fit the item, need {@code donutitems.enchant.unsafe}.
+     * OpenDonut's {@link CustomEnchant}s are accepted by id too, always within their own
+     * levels and items, since they have no effect anywhere else.
      */
     private final class EnchantCommand extends OdCommand {
         EnchantCommand() {
@@ -158,6 +161,11 @@ public final class ItemToolsModule implements Module {
             ItemStack hand = player.getInventory().getItemInMainHand();
             if (hand.isEmpty()) {
                 msg(player, "items.hold-item");
+                return;
+            }
+            CustomEnchant custom = CustomEnchant.byId(arg(ctx, 0));
+            if (custom != null) {
+                custom(ctx, player, hand, custom);
                 return;
             }
             Enchantment enchantment = find(arg(ctx, 0));
@@ -204,6 +212,38 @@ public final class ItemToolsModule implements Module {
             msg(player, "items.enchanted", "enchant", key, "level", level);
         }
 
+        private void custom(CommandContext ctx, Player player, ItemStack hand, CustomEnchant enchant) {
+            String node = "donutitems.enchant." + enchant.id();
+            if (player.isPermissionSet(node) && !player.hasPermission(node)) {
+                msg(player, "general.no-permission");
+                return;
+            }
+            String second = arg(ctx, 1).toLowerCase(Locale.ROOT);
+            if (List.of("remove", "clear", "off", "0").contains(second)) {
+                boolean had = enchant.level(hand) > 0;
+                if (had) {
+                    enchant.remove(hand);
+                }
+                msg(player, had ? "items.enchant-removed" : "items.enchant-missing", "enchant", enchant.id());
+                return;
+            }
+            int level = argCount(ctx) >= 2 ? ctx.getIntArg(1).orElse(-1) : 1;
+            if (level < 1) {
+                msg(player, "items.enchant-level");
+                return;
+            }
+            if (level > enchant.getMaxLevel()) {
+                msg(player, "items.enchant-max", "enchant", enchant.id(), "max", enchant.getMaxLevel());
+                return;
+            }
+            if (!enchant.canApply(hand)) {
+                msg(player, "items.enchant-wrong-item", "enchant", enchant.id());
+                return;
+            }
+            enchant.apply(hand, level);
+            msg(player, "items.enchanted", "enchant", enchant.id(), "level", level);
+        }
+
         private Enchantment find(String input) {
             NamespacedKey key = NamespacedKey.fromString(input.toLowerCase(Locale.ROOT).replace(' ', '_'));
             return key == null ? null : enchantments().get(key);
@@ -214,7 +254,19 @@ public final class ItemToolsModule implements Module {
             if (argCount(ctx) == 1) {
                 List<String> keys = new ArrayList<>();
                 enchantments().forEach(enchantment -> keys.add(enchantment.getKey().getKey()));
+                for (CustomEnchant custom : CustomEnchant.values()) {
+                    keys.add(custom.id());
+                }
                 return filter(keys, arg(ctx, 0));
+            }
+            CustomEnchant custom = CustomEnchant.byId(arg(ctx, 0));
+            if (argCount(ctx) == 2 && custom != null) {
+                List<String> options = new ArrayList<>();
+                for (int level = 1; level <= custom.getMaxLevel(); level++) {
+                    options.add(String.valueOf(level));
+                }
+                options.add("remove");
+                return filter(options, arg(ctx, 1));
             }
             if (argCount(ctx) == 2) {
                 return filter(List.of("1", "2", "3", "4", "5", "remove"), arg(ctx, 1));

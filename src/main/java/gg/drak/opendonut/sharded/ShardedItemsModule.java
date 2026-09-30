@@ -59,6 +59,7 @@ public final class ShardedItemsModule implements Module, Listener {
     @Override
     public void enable() {
         plugin.registerListener(this);
+        new CustomEnchantCommand();
     }
 
     private boolean enabled() {
@@ -72,33 +73,20 @@ public final class ShardedItemsModule implements Module, Listener {
         if (!(event.getWhoClicked() instanceof Player player) || !enabled()) {
             return;
         }
-        ShardedItem book = ShardedItem.of(event.getCursor());
+        CustomEnchant enchant = CustomEnchant.byBook(ShardedItem.of(event.getCursor()));
         ItemStack tool = event.getCurrentItem();
-        if ((book != ShardedItem.VEINMINER_BOOK && book != ShardedItem.REPLANTING_BOOK)
-                || tool == null || tool.getType().isAir() || tool.getAmount() != 1) {
-            return;
-        }
-        boolean fits = book == ShardedItem.VEINMINER_BOOK
-                ? ToolEnchants.canTakeVeinminer(tool.getType()) : ToolEnchants.canTakeReplanting(tool.getType());
-        if (!fits) {
+        if (enchant == null || tool == null || tool.getAmount() != 1 || !enchant.canApply(tool)) {
             // Anything else is an ordinary click, so vanilla swaps the book with it.
             return;
         }
         event.setCancelled(true);
-        String label = Text.strip(book.getName());
-        if (book == ShardedItem.VEINMINER_BOOK) {
-            if (ToolEnchants.veinminerUses(tool) > 0) {
-                plugin.getMessages().send(player, "sharded.already-applied", "item", label);
-                return;
-            }
-            ToolEnchants.setVeinminerUses(tool, ToolEnchants.VEINMINER_USES);
-        } else {
-            if (ToolEnchants.hasReplanting(tool)) {
-                plugin.getMessages().send(player, "sharded.already-applied", "item", label);
-                return;
-            }
-            ToolEnchants.addReplanting(tool);
+        int level = Math.min(ShardedItem.level(event.getCursor()), enchant.getMaxLevel());
+        String label = enchant.label(level);
+        if (enchant.level(tool) > 0) {
+            plugin.getMessages().send(player, "sharded.already-applied", "item", enchant.getLabel());
+            return;
         }
+        enchant.apply(tool, level);
         event.setCurrentItem(tool);
         ItemStack cursor = event.getCursor();
         cursor.setAmount(cursor.getAmount() - 1);
@@ -207,10 +195,9 @@ public final class ShardedItemsModule implements Module, Listener {
         if (broken == 0 || after.getType() != tool.getType() || ToolEnchants.veinminerUses(after) <= 0) {
             return;
         }
-        int left = ToolEnchants.veinminerUses(after) - broken;
-        ToolEnchants.setVeinminerUses(after, left);
-        if (left <= 0) {
-            plugin.getMessages().send(player, "sharded.veinminer-worn", "uses", ToolEnchants.VEINMINER_USES);
+        int total = ToolEnchants.veinminerLevel(after) * ToolEnchants.VEINMINER_USES_PER_LEVEL;
+        if (ToolEnchants.useVeinminer(after, broken) <= 0) {
+            plugin.getMessages().send(player, "sharded.veinminer-worn", "uses", total);
         }
     }
 

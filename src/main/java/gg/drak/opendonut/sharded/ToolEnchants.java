@@ -15,14 +15,16 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * The custom enchants a sharded book puts on a tool. Each is stored in the tool's
- * persistent data and shown as a lore line at the top of the tool's lore; the lore lines
- * are rebuilt from the data whenever it changes, so they never drift from it.
+ * Storage for the {@link CustomEnchant}s on a tool. Each is kept in the tool's persistent
+ * data and shown as a lore line at the top of the tool's lore; the lore lines are rebuilt
+ * from the data whenever it changes, so they never drift from it.
  */
 @UtilityClass
 public class ToolEnchants {
-    public static final int VEINMINER_USES = 1000;
+    /** Veinminer uses granted per level. */
+    public static final int VEINMINER_USES_PER_LEVEL = 1000;
     private static final NamespacedKey VEINMINER = new NamespacedKey(OpenDonut.getInstance(), "veinminer_uses");
+    private static final NamespacedKey VEINMINER_LEVEL = new NamespacedKey(OpenDonut.getInstance(), "veinminer_level");
     private static final NamespacedKey REPLANTING = new NamespacedKey(OpenDonut.getInstance(), "replanting");
     private static final String VEINMINER_LABEL = "Veinminer";
     private static final String REPLANTING_LABEL = "Replanting";
@@ -44,22 +46,48 @@ public class ToolEnchants {
         return tool.getItemMeta().getPersistentDataContainer().getOrDefault(VEINMINER, PersistentDataType.INTEGER, 0);
     }
 
+    /** The veinminer level on the tool, or 0 when it has none. */
+    public static int veinminerLevel(ItemStack tool) {
+        if (veinminerUses(tool) <= 0) {
+            return 0;
+        }
+        return tool.getItemMeta().getPersistentDataContainer().getOrDefault(VEINMINER_LEVEL, PersistentDataType.INTEGER, 1);
+    }
+
+    /** Puts veinminer at {@code level} on the tool with a full {@code level × 1000} uses. */
+    public static void setVeinminer(ItemStack tool, int level) {
+        tool.editMeta(meta -> {
+            meta.getPersistentDataContainer().set(VEINMINER, PersistentDataType.INTEGER, level * VEINMINER_USES_PER_LEVEL);
+            meta.getPersistentDataContainer().set(VEINMINER_LEVEL, PersistentDataType.INTEGER, level);
+            relore(meta);
+        });
+    }
+
+    /** Spends {@code used} veinminer uses; returns what is left, removing the enchant at 0. */
+    public static int useVeinminer(ItemStack tool, int used) {
+        int left = Math.max(0, veinminerUses(tool) - used);
+        if (left == 0) {
+            removeVeinminer(tool);
+        } else {
+            tool.editMeta(meta -> {
+                meta.getPersistentDataContainer().set(VEINMINER, PersistentDataType.INTEGER, left);
+                relore(meta);
+            });
+        }
+        return left;
+    }
+
+    public static void removeVeinminer(ItemStack tool) {
+        tool.editMeta(meta -> {
+            meta.getPersistentDataContainer().remove(VEINMINER);
+            meta.getPersistentDataContainer().remove(VEINMINER_LEVEL);
+            relore(meta);
+        });
+    }
+
     public static boolean hasReplanting(ItemStack tool) {
         return tool != null && tool.hasItemMeta()
                 && tool.getItemMeta().getPersistentDataContainer().has(REPLANTING, PersistentDataType.BYTE);
-    }
-
-    /** Sets the veinminer uses left; 0 or less removes the enchant. */
-    public static void setVeinminerUses(ItemStack tool, int uses) {
-        tool.editMeta(meta -> {
-            PersistentDataContainer data = meta.getPersistentDataContainer();
-            if (uses > 0) {
-                data.set(VEINMINER, PersistentDataType.INTEGER, uses);
-            } else {
-                data.remove(VEINMINER);
-            }
-            relore(meta);
-        });
     }
 
     public static void addReplanting(ItemStack tool) {
@@ -69,12 +97,26 @@ public class ToolEnchants {
         });
     }
 
+    public static void removeReplanting(ItemStack tool) {
+        tool.editMeta(meta -> {
+            meta.getPersistentDataContainer().remove(REPLANTING);
+            relore(meta);
+        });
+    }
+
+    /** {@code I} to {@code X}, and the plain number beyond that. */
+    public static String roman(int level) {
+        String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+        return level >= 1 && level <= numerals.length ? numerals[level - 1] : String.valueOf(level);
+    }
+
     private static void relore(ItemMeta meta) {
         List<Component> lore = new ArrayList<>();
         PersistentDataContainer data = meta.getPersistentDataContainer();
         Integer uses = data.get(VEINMINER, PersistentDataType.INTEGER);
         if (uses != null && uses > 0) {
-            lore.add(Text.item("#AAAAAA" + VEINMINER_LABEL + " #FFFFFF(" + uses + " uses left)"));
+            int level = data.getOrDefault(VEINMINER_LEVEL, PersistentDataType.INTEGER, 1);
+            lore.add(Text.item("#AAAAAA" + VEINMINER_LABEL + " " + roman(level) + " #FFFFFF(" + uses + " uses left)"));
         }
         if (data.has(REPLANTING, PersistentDataType.BYTE)) {
             lore.add(Text.item("#AAAAAA" + REPLANTING_LABEL));
@@ -82,7 +124,8 @@ public class ToolEnchants {
         if (meta.lore() != null) {
             for (Component line : meta.lore()) {
                 String plain = Text.plain(line);
-                if (!plain.startsWith(VEINMINER_LABEL + " (") && !plain.equals(REPLANTING_LABEL)) {
+                boolean veinminerLine = plain.startsWith(VEINMINER_LABEL + " ") && plain.endsWith(" uses left)");
+                if (!veinminerLine && !plain.equals(REPLANTING_LABEL)) {
                     lore.add(line);
                 }
             }

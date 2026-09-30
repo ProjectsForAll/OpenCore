@@ -29,7 +29,7 @@ public enum ShardedItem {
             "#AAAAAA• Dirt, sand, gravel, clay (shovel): up to #FFFFFF16",
             "#AAAAAA• Grown crops (hoe): up to #FFFFFF25",
             "",
-            "#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "1000 #AAAAAAblocks.")),
+            "#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% #AAAAAAblocks.")),
     REPLANTING_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Replanting Book", List.of(
             "#AAAAAADrag onto a hoe to apply it.",
             "",
@@ -63,6 +63,8 @@ public enum ShardedItem {
 
     /** Holds the {@link #id()} of a sharded item. */
     public static final NamespacedKey KEY = new NamespacedKey(OpenDonut.getInstance(), "sharded");
+    /** The enchant level an enchant book applies. */
+    private static final NamespacedKey LEVEL = new NamespacedKey(OpenDonut.getInstance(), "sharded_level");
 
     @Getter
     private final Material material;
@@ -86,16 +88,35 @@ public enum ShardedItem {
     }
 
     public ItemStack create() {
+        return create(1);
+    }
+
+    /**
+     * The item; for an enchant book, one that applies {@code level}. Levels above 1 are shown
+     * as a numeral after the name, and {@code %uses%} in the lore becomes the uses it grants.
+     */
+    public ItemStack create(int level) {
+        int applied = Math.max(1, level);
+        String uses = String.valueOf(applied * ToolEnchants.VEINMINER_USES_PER_LEVEL);
         ItemStack item = new ItemStack(material);
         item.editMeta(meta -> {
-            meta.itemName(Text.component(name));
-            meta.lore(Text.itemLines(lore));
+            meta.itemName(Text.component(applied > 1 ? name + " " + ToolEnchants.roman(applied) : name));
+            meta.lore(Text.itemLines(lore.stream().map(line -> line.replace("%uses%", uses)).toList()));
             meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, id());
             if (material == Material.ENCHANTED_BOOK) {
                 meta.setEnchantmentGlintOverride(true);
+                meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, applied);
             }
         });
         return item;
+    }
+
+    /** The level an enchant book applies; 1 for books made without one. */
+    public static int level(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return 1;
+        }
+        return Math.max(1, item.getItemMeta().getPersistentDataContainer().getOrDefault(LEVEL, PersistentDataType.INTEGER, 1));
     }
 
     /** The sharded item {@code item} is, or null. */

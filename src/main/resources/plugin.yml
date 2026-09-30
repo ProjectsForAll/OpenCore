@@ -267,6 +267,10 @@ commands:
     description: Manage spawn points
     usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)
     permission: donutcore.admin
+  customenchant:
+    description: Get a custom enchant book, or apply or remove a custom enchant on the tool you hold
+    usage: /customenchant <custom-enchantment> <get|apply|remove> (level)
+    permission: opendonut.customenchant.admin
   setcrate:
     description: Make the next block you break or click a crate
     usage: /setcrate <vote|play|shard> <crate-name>
@@ -563,6 +567,9 @@ permissions:
     default: false
   donutsmpcore.shards.admin:
     description: Give, take and set shards
+    default: op
+  opendonut.customenchant.admin:
+    description: Use /customenchant
     default: op
   opendonut.crates.admin:
     description: Place and remove crates

@@ -49,7 +49,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/reports <player> <reason>` | report | - | Report a player to staff |
 | `/repair (hand\|all) (player)` | - | `donutsmpcore.repair.use` | Repair the held item, or everything |
 | `/rename <name> \| /rename clear` | itemname, renameitem | `donutitems.rename` | Rename the held item |
-| `/enchant <enchantment> (level\|remove)` | enchantment, enchantitem | `donutitems.enchant` | Enchant the held item |
+| `/enchant <enchantment> (level\|remove)` | enchantment, enchantitem | `donutitems.enchant` | Enchant the held item (also takes the custom enchants `veinminer` and `replanting`) |
 | `/trashcan` | trash | `donutsmpcore.trash.use` | Throw items away |
 | `/workbench <type>` | workbenches | `donutsmpcore.workbench` | Open a virtual workstation |
 | `/craft` | - | `donutsmpcore.workbench` | Open a crafting table |
@@ -80,6 +80,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/creditseditor` | - | `donutcredits.admin` | Edit the credits shop |
 | `/tag <create\|set\|remove\|grant\|revoke\|list\|group> ...` | - | `donuttags.admin` | Manage chat tags |
 | `/setspawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
+| `/customenchant <custom-enchantment> <get\|apply\|remove> (level)` | - | `opendonut.customenchant.admin` | Get a custom enchant book, or apply/remove one on the held tool (level defaults to 1) |
 | `/setcrate <vote\|play\|shard> <crate-name>` | - | `opendonut.crates.admin` | Make the next block you break or click a crate |
 | `/delcrate` | - | `opendonut.crates.admin` | Remove the crate at the next block you break or click |
 | `/setmainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
