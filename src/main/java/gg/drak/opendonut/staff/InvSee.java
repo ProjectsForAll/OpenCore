@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.UUID;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
@@ -138,6 +139,8 @@ final class InvSee implements Listener {
         private final boolean editable;
         @Getter
         private final Inventory inventory;
+        /** Where an offline target logged out (or is queued to arrive); null while online. */
+        private StoredLocation offlineLocation;
         private MyScheduledTask refresher;
         private long lastEdit;
         private boolean dirty;
@@ -166,9 +169,11 @@ final class InvSee implements Listener {
             }
             inventory.setItem(ENDER_SLOT, Items.of(Material.ENDER_CHEST).name("#00FC88ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ")
                     .lore("#FFFFFFClick to open " + name + "'s ender chest").build());
-            inventory.setItem(LOCATION_SLOT, viewer.hasPermission(LOCATION) && online != null
+            String where = online != null ? StoredLocation.describe(online.getLocation())
+                    : offlineLocation != null ? offlineLocation.describe() + " #AAAAAA(last seen)" : null;
+            inventory.setItem(LOCATION_SLOT, viewer.hasPermission(LOCATION) && where != null
                     ? Items.of(Material.MAP).name("#38C1FCʟᴏᴄᴀᴛɪᴏɴ")
-                    .lore("#AAAAAA" + StoredLocation.describe(online.getLocation()), "", "#FFFFFFClick to teleport").build()
+                    .lore("#AAAAAA" + where, "", "#FFFFFFClick to teleport").build()
                     : filler);
 
             ItemStack[] crafting = online == null ? null : crafting(online);
@@ -325,15 +330,21 @@ final class InvSee implements Listener {
             session.open();
             return;
         }
-        plugin.getDatabase().supply(() -> store.read(target.getUniqueId())).thenAccept(items -> TaskManager.runTask(viewer, () -> {
-            if (items == null) {
-                plugin.getMessages().send(viewer, "staff.invsee-no-data", "player", target.getName());
-                return;
-            }
-            Session session = new Session(viewer, target, editable);
-            session.fill(items);
-            session.open();
-        }));
+        UUID uuid = target.getUniqueId();
+        plugin.getDatabase().supply(() -> new OfflineData(store.read(uuid), plugin.getLocations().offlineLocation(uuid)))
+                .thenAccept(data -> TaskManager.runTask(viewer, () -> {
+                    if (data.items() == null) {
+                        plugin.getMessages().send(viewer, "staff.invsee-no-data", "player", target.getName());
+                        return;
+                    }
+                    Session session = new Session(viewer, target, editable);
+                    session.offlineLocation = data.location();
+                    session.fill(data.items());
+                    session.open();
+                }));
+    }
+
+    private record OfflineData(ItemStack[] items, StoredLocation location) {
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -343,18 +354,26 @@ final class InvSee implements Listener {
         }
         int raw = event.getRawSlot();
         boolean inTop = raw < 54;
+        // Buttons close this view, which Bukkit forbids inside the click event, so they run a tick later.
+        Player viewer = session.viewer;
         if (inTop && raw == ENDER_SLOT) {
             event.setCancelled(true);
-            session.viewer.closeInventory();
-            session.viewer.performCommand("enderchest " + session.name);
+            TaskManager.runTask(viewer, () -> {
+                viewer.closeInventory();
+                viewer.performCommand("enderchest " + session.name);
+            });
             return;
         }
-        if (inTop && raw == LOCATION_SLOT && session.viewer.hasPermission(LOCATION)) {
+        if (inTop && raw == LOCATION_SLOT && viewer.hasPermission(LOCATION)) {
             event.setCancelled(true);
             Player online = Bukkit.getPlayer(session.target);
-            if (online != null) {
-                session.viewer.closeInventory();
-                session.viewer.teleportAsync(online.getLocation());
+            Location destination = online != null ? online.getLocation()
+                    : session.offlineLocation != null ? session.offlineLocation.toLocation() : null;
+            if (destination != null && destination.getWorld() != null) {
+                TaskManager.runTask(viewer, () -> {
+                    viewer.closeInventory();
+                    viewer.teleportAsync(destination);
+                });
             }
             return;
         }
@@ -422,7 +441,15 @@ final class InvSee implements Listener {
                 msg(viewer, "staff.invsee-usage");
                 return;
             }
-            known(ctx, arg(ctx, 0)).ifPresent(target -> invSee.open(viewer, target));
+            known(ctx, arg(ctx, 0)).ifPresent(target -> {
+                // The view mirrors the target's inventory, so opening your own would let
+                // items be copied between the mirror and the real slots.
+                if (target.getUniqueId().equals(viewer.getUniqueId())) {
+                    msg(viewer, "staff.invsee-self");
+                    return;
+                }
+                invSee.open(viewer, target);
+            });
         }
 
         @Override

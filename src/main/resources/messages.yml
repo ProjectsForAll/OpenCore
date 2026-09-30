@@ -492,6 +492,7 @@ staff:
   killed: "#00FC88Killed #38C1FC%player%#00FC88."
   invsee-usage: "#FF5555Usage: /invsee <player>"
   invsee-no-data: "#FF5555No saved inventory for %player%."
+  invsee-self: "#FF5555You cannot open your own inventory with /invsee."
   wipe-usage: "#FF5555Usage: /wipe <player>"
   wiped: "#00FC88Wiped %count% kind(s) of data for #38C1FC%player%#00FC88."
 
