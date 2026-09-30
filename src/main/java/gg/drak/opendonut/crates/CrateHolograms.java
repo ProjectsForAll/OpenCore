@@ -22,7 +22,8 @@ import org.bukkit.entity.Player;
  * Crate holograms: the {@code hologram.lines} of {@code crates.yml} above each crate block.
  * The lines carry per-player values (a player's own balance), so every nearby player gets
  * their own hologram, hidden from everyone else. Holograms are not saved with the world
- * and are removed when the player leaves range, leaves the server, or on reload.
+ * and are removed when the player leaves range (FancyHolograms ones: leaves the world),
+ * leaves the server, or on reload.
  */
 final class CrateHolograms {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -69,6 +70,11 @@ final class CrateHolograms {
                     }
                     Location location = crates.hologramLocation(block);
                     if (!location.isChunkLoaded() || location.distanceSquared(player.getLocation()) > range * range) {
+                        // One that hides itself by distance stays until the player leaves the world.
+                        TextHologram kept = mine.get(position.getKey());
+                        if (kept != null && kept.hidesByDistance()) {
+                            wanted.add(position.getKey());
+                        }
                         continue;
                     }
                     wanted.add(position.getKey());

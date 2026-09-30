@@ -75,6 +75,12 @@ public abstract class TextHologram {
 
     public abstract boolean isValid();
 
+    /**
+     * True when the hologram hides itself from viewers beyond its view distance, so it can be
+     * kept while a viewer is away instead of being removed and spawned again.
+     */
+    public abstract boolean hidesByDistance();
+
     protected abstract void setText(Component text);
 
     protected abstract void background(boolean transparent);

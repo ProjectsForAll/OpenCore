@@ -14,6 +14,8 @@ import org.bukkit.entity.TextDisplay;
  */
 final class DisplayTextHologram extends TextHologram {
     private static final Color TRANSPARENT = Color.fromARGB(0, 0, 0, 0);
+    /** The vanilla text display background: black at a quarter opacity. */
+    private static final Color DEFAULT = Color.fromARGB(0x40000000);
 
     private final TextDisplay display;
 
@@ -43,8 +45,12 @@ final class DisplayTextHologram extends TextHologram {
 
     @Override
     protected void background(boolean transparent) {
-        // A null colour is the vanilla default background.
-        display.setBackgroundColor(transparent ? TRANSPARENT : null);
+        display.setBackgroundColor(transparent ? TRANSPARENT : DEFAULT);
+    }
+
+    @Override
+    public boolean hidesByDistance() {
+        return false;
     }
 
     @Override

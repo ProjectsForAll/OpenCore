@@ -34,8 +34,10 @@ final class FancyTextHologram extends TextHologram {
         data.setText(List.of(""));
         hologram = manager.create(data);
         if (viewer != null) {
-            // FancyHolograms shows a MANUAL hologram to its "distant viewers" once they come in range.
-            Visibility.ManualVisibility.addDistantViewer(hologram, viewer.getUniqueId());
+            // FancyHolograms shows a MANUAL hologram to its "distant viewers" once they come in
+            // range. The viewer set is only safe to change on FancyHolograms' hologram thread.
+            UUID uuid = viewer.getUniqueId();
+            FancyHologramsPlugin.get().getHologramThread().submit(() -> Visibility.ManualVisibility.addDistantViewer(hologram, uuid));
         }
         manager.addHologram(hologram);
     }
@@ -58,8 +60,14 @@ final class FancyTextHologram extends TextHologram {
     }
 
     @Override
+    public boolean hidesByDistance() {
+        return true;
+    }
+
+    /** FancyHolograms rewrites its holograms file on every removal, so callers keep holograms where they can. */
+    @Override
     protected void despawn() {
         manager.removeHologram(hologram);
-        Visibility.ManualVisibility.remove(hologram);
+        FancyHologramsPlugin.get().getHologramThread().submit(() -> Visibility.ManualVisibility.remove(hologram));
     }
 }
