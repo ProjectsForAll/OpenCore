@@ -47,6 +47,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Progress> online = new ConcurrentHashMap<>();
     private final Map<String, CachedBoard> boards = new ConcurrentHashMap<>();
+    private final PlacedBlocks placed = new PlacedBlocks();
     private String amounts;
     private String claims;
     private MyScheduledTask saveTask;
@@ -66,6 +67,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         db.tryStatement("CREATE INDEX " + amounts + "_board ON " + amounts + " (collection_id, amount)");
         plugin.getLifecycle().register(this);
         plugin.registerListener(this);
+        plugin.registerListener(placed);
         startTasks();
         new CollectionsCommand();
         new CollectionsLeaderboardCommand();
@@ -204,16 +206,22 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
+        Block block = event.getBlock();
+        // The mark goes with the block whether or not this break counts.
+        boolean playerPlaced = placed.clear(block);
         if (!tracking(event.getPlayer(), "track-block-break")) {
             return;
         }
-        Block block = event.getBlock();
         String id = CollectionCatalog.getBlocks().get(block.getType());
         if (id == null) {
             return;
         }
-        if (CollectionCatalog.needsMaturity(block.getType()) && block.getBlockData() instanceof Ageable crop
-                && crop.getAge() < crop.getMaximumAge()) {
+        if (CollectionCatalog.needsMaturity(block.getType())) {
+            // Crops are always planted by someone, so they count once fully grown instead.
+            if (block.getBlockData() instanceof Ageable crop && crop.getAge() < crop.getMaximumAge()) {
+                return;
+            }
+        } else if (playerPlaced && !plugin.getConf().bool("collections.count-placed-blocks", false)) {
             return;
         }
         add(event.getPlayer(), id, 1L);

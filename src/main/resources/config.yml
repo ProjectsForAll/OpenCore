@@ -441,6 +441,8 @@ collections:
   track-block-break: true
   track-mob-kills: true
   track-fishing: true
+  # Blocks a player placed don't count when broken again (crops count once fully grown).
+  count-placed-blocks: false
   # Changed amounts are written this often (and on quit).
   save-interval-seconds: 60
   # Completed levels are claimed by clicking them in the collection's menu.
