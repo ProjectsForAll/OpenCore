@@ -8,6 +8,7 @@ import gg.drak.opendonut.back.BackModule;
 import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
 import gg.drak.opendonut.combat.CombatModule;
+import gg.drak.opendonut.community.CommunityGoalsModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.LegacyConfigs;
@@ -32,6 +33,7 @@ import gg.drak.opendonut.items.ItemToolsModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
+import gg.drak.opendonut.orders.OrdersModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.profile.ProfileModule;
@@ -135,6 +137,10 @@ public final class OpenDonut extends BetterPlugin {
     private EnderChestModule enderChests;
     @Getter
     private InventoryBackupModule backups;
+    @Getter
+    private CommunityGoalsModule communityGoals;
+    @Getter
+    private OrdersModule orders;
 
     @Override
     public void onBaseLoad() {
@@ -207,6 +213,8 @@ public final class OpenDonut extends BetterPlugin {
         add(new RecipesModule());
         add(new ShardedItemsModule());
         crates = add(new CratesModule());
+        communityGoals = add(new CommunityGoalsModule());
+        orders = add(new OrdersModule());
 
         for (Module module : modules) {
             try {
