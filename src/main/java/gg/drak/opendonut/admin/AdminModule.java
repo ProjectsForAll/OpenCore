@@ -19,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
  * {@code /opendonut <reload|version>} and {@code /serversettings}, a menu that flips any
  * on/off switch under {@code features:} or {@code commands:} in {@code config.yml} and
  * saves it. Features read their switch each time they run, so changes apply at once.
+ * {@code /donutguis} resets menu layouts to the bundled copies.
  */
 public final class AdminModule implements Module {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -27,6 +28,7 @@ public final class AdminModule implements Module {
     public void enable() {
         new CoreCommand();
         new ServerSettingsCommand();
+        new GuiFilesCommand();
     }
 
     /** {@code /opendonut} (aliases {@code /donutsmpcore}, {@code /dsc}) */
