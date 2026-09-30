@@ -63,6 +63,19 @@ public final class ShardedItemsModule implements Module, Listener {
         new CustomEnchantCommand();
         new HealplateCommand();
         registerItems();
+        dropStaleBoreSetting();
+    }
+
+    /**
+     * config.yml files from earlier 3.0 builds hold {@code bore.max-uses} at its old 1000
+     * default; the setting is {@code bore.uses}, so the stale key is removed rather than left
+     * looking like it does something.
+     */
+    private void dropStaleBoreSetting() {
+        if (plugin.getConf().yaml().contains("bore.max-uses", true)) {
+            plugin.getConf().yaml().set("bore.max-uses", null);
+            plugin.getConf().save();
+        }
     }
 
     /**

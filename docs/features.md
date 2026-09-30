@@ -122,7 +122,7 @@ Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - Both enchants wear off when their uses run out.
 - **Bore pickaxe / shovel**: netherite tools that break a 3x3 area facing you (only
   pickaxe-mineable or shovel-mineable blocks, so chests, beds and the like are left alone),
-  with one explosion sound per break. Each break uses one of 256 uses (`bore.max-uses`); at 0 the
+  with one explosion sound per break. Each break uses one of 256 uses (`bore.uses`); at 0 the
   tool becomes a plain netherite pickaxe or shovel (enchants and name kept).
 - **Healplate helmet / chestplate / leggings / boots**: netherite armor. Taking damage gives
   Regeneration for 3 seconds with a 15 second cooldown: I with 1-2 pieces, II with 3, III with
