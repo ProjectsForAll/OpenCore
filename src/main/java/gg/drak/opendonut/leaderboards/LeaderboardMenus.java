@@ -74,7 +74,6 @@ public class LeaderboardMenus {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             if (entries().isEmpty()) {
                 set(22, Items.of(Material.BARRIER).name("#FF5555Nobody here yet").build());
             }

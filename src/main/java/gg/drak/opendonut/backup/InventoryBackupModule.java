@@ -178,14 +178,11 @@ public final class InventoryBackupModule implements Module, Listener {
 
         @Override
         protected int[] contentSlots() {
-            return allButBottom(6);
+            return innerSlots(6);
         }
 
         @Override
         protected void drawChrome() {
-            for (int slot = 45; slot < 54; slot++) {
-                set(slot, Items.blackPane());
-            }
             if (snapshots.isEmpty()) {
                 set(22, Items.of(Material.BARRIER).name("#FF5555No backups").build());
             }
@@ -225,6 +222,11 @@ public final class InventoryBackupModule implements Module, Listener {
             this.snapshot = snapshot;
             this.items = items;
             this.back = back;
+        }
+
+        @Override
+        protected boolean shell() {
+            return false;
         }
 
         @Override

@@ -99,14 +99,7 @@ public final class AdminModule implements Module {
 
         @Override
         protected int[] contentSlots() {
-            return allButBottom(6);
-        }
-
-        @Override
-        protected void drawChrome() {
-            for (int slot = 45; slot < 54; slot++) {
-                set(slot, Items.blackPane());
-            }
+            return innerSlots(6);
         }
 
         @Override

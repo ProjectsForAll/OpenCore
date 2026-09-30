@@ -30,24 +30,21 @@ final class SpawnMenu extends PagedMenu<Spawn> {
 
     @Override
     protected int[] contentSlots() {
-        return allButBottom(6);
+        return innerSlots(6);
     }
 
     @Override
     protected int previousSlot() {
-        return layout.getInt("buttons.back.slot", 45);
+        return layout.getInt("buttons.back.slot", 48);
     }
 
     @Override
     protected int nextSlot() {
-        return layout.getInt("buttons.next.slot", 53);
+        return layout.getInt("buttons.next.slot", 50);
     }
 
     @Override
     protected void drawChrome() {
-        for (int slot = 45; slot < 54; slot++) {
-            set(slot, Items.blackPane());
-        }
         ConfigurationSection random = layout.getConfigurationSection("buttons.random");
         if (random != null) {
             set(random.getInt("slot", 49), Items.from(random).build(), Click.of(() -> {

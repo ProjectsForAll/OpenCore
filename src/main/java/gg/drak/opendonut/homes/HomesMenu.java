@@ -197,7 +197,6 @@ final class HomesMenu extends Menu {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             set(49, Items.back(), Click.of(() -> new HomesMenu(getPlayer()).open()));
         }
 

@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.util.Numbers;
+import host.plas.bou.gui.GuiLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,11 +15,11 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * A crate's shop: each reward at the player's rolled amount, a black bottom row, and the
+ * A crate's shop: each reward at the player's rolled amount inside the shell, and the
  * info book in the bottom-left corner. Clicking a reward buys it.
  */
 final class CrateMenu extends Menu {
-    private static final int MAX_REWARDS = 45;
+    private static final int MAX_REWARDS = 28;
 
     private final CratesModule crates = OpenDonut.getInstance().getCrates();
     private final Crate crate;
@@ -28,9 +29,10 @@ final class CrateMenu extends Menu {
         this.crate = crate;
     }
 
+    /** Enough 7-wide inner rows for the rewards, plus the shell's top and bottom rows. */
     private static int rows(Crate crate) {
         int rewards = Math.min(MAX_REWARDS, crate.items().size());
-        return Math.max(2, Math.min(6, (rewards + 8) / 9 + 1));
+        return Math.max(3, Math.min(6, (rewards + 6) / 7 + 2));
     }
 
     @Override
@@ -40,8 +42,10 @@ final class CrateMenu extends Menu {
         Object[] placeholders = placeholders(player);
         List<String> purchaseLore = crates.config().getStringList("purchase-lore");
         List<CrateItem> items = crate.items();
-        for (int slot = 0; slot < items.size() && slot < MAX_REWARDS; slot++) {
-            CrateItem item = items.get(slot);
+        int[] slots = GuiLayout.listContentSlots(size());
+        for (int i = 0; i < items.size() && i < slots.length; i++) {
+            CrateItem item = items.get(i);
+            int slot = slots[i];
             ItemStack display = item.create(crate);
             int amount = amounts.getOrDefault(item.key(), item.min());
             display.setAmount(Math.max(1, Math.min(amount, display.getMaxStackSize())));
@@ -64,11 +68,7 @@ final class CrateMenu extends Menu {
                 }
             });
         }
-        int bottom = size() - 9;
-        for (int slot = bottom; slot < size(); slot++) {
-            set(slot, Items.blackPane());
-        }
-        set(bottom, book(placeholders));
+        set(size() - 9, book(placeholders));
     }
 
     private Object[] placeholders(Player player) {

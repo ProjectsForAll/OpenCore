@@ -2,6 +2,8 @@ package gg.drak.opendonut.gui;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
+import host.plas.bou.gui.CornerColor;
+import host.plas.bou.gui.GuiLayout;
 import host.plas.bou.gui.GuiType;
 import host.plas.bou.gui.InventorySheet;
 import host.plas.bou.gui.screens.ScreenInstance;
@@ -21,7 +23,9 @@ import org.bukkit.inventory.ItemStack;
  * A chest menu for one player, built on BOU's {@link ScreenInstance}.
  *
  * <p>Subclasses place buttons in {@link #draw()}; it runs before every open and
- * {@link #refresh()}, so a menu always shows current data. The title is kept as an
+ * {@link #refresh()}, so a menu always shows current data. Before each draw the menu gets
+ * BOU's shell ({@link GuiLayout#createShell}): a black border with {@link #cornerColor()}
+ * corners and an empty interior, which {@code draw()} then fills in. The title is kept as an
  * Adventure component because BOU's own title path cuts legacy strings at 32 characters,
  * which would chop most hex-coloured titles.
  *
@@ -29,10 +33,39 @@ import org.bukkit.inventory.ItemStack;
  */
 public abstract class Menu extends ScreenInstance {
     private Component title;
+    private String rawTitle;
 
     protected Menu(Player player, String title, int rows) {
         super(player, new Type(title), InventorySheet.empty(Math.max(1, Math.min(6, rows)) * 9));
         this.title = Text.component(title);
+        this.rawTitle = title;
+    }
+
+    /** The shell's corner colour: by default the closest pane colour to the title's first colour. */
+    protected CornerColor cornerColor() {
+        return CornerColor.fromDisplayText(rawTitle);
+    }
+
+    /**
+     * Whether the menu gets the BOU shell. Views whose slots stand for real inventory
+     * positions turn it off, since a border would hide items.
+     */
+    protected boolean shell() {
+        return true;
+    }
+
+    private void drawShell() {
+        if (!shell()) {
+            return;
+        }
+        ItemStack[] shell = GuiLayout.createShell(size(), cornerColor());
+        for (int slot = 0; slot < shell.length; slot++) {
+            if (shell[slot] != null) {
+                ItemStack pane = shell[slot];
+                pane.editMeta(meta -> meta.setHideTooltip(true));
+                set(slot, pane);
+            }
+        }
     }
 
     /** Places this menu's buttons. Runs on the main thread before each open and refresh. */
@@ -75,18 +108,6 @@ public abstract class Menu extends ScreenInstance {
         }
     }
 
-    /** Fills the outer ring of the menu. */
-    public void border(ItemStack filler) {
-        int rows = size() / 9;
-        for (int slot = 0; slot < size(); slot++) {
-            int row = slot / 9;
-            int col = slot % 9;
-            if (row == 0 || row == rows - 1 || col == 0 || col == 8) {
-                set(slot, filler.clone());
-            }
-        }
-    }
-
     @Override
     public void open() {
         if (!Bukkit.isPrimaryThread()) {
@@ -94,6 +115,7 @@ public abstract class Menu extends ScreenInstance {
             return;
         }
         getInventorySheet().setAllEmpty();
+        drawShell();
         draw();
         super.open();
     }
@@ -105,6 +127,7 @@ public abstract class Menu extends ScreenInstance {
             return;
         }
         getInventorySheet().setAllEmpty();
+        drawShell();
         draw();
         getItems().clear();
         build(getInventorySheet());
@@ -113,6 +136,7 @@ public abstract class Menu extends ScreenInstance {
     /** Changes the title; takes effect the next time the menu is opened. */
     public void title(String title) {
         this.title = Text.component(title);
+        this.rawTitle = title;
     }
 
     @Override

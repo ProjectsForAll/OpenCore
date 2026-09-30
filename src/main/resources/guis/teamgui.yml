@@ -9,11 +9,11 @@ items:
       - '#FFFFFFClick to invite a new player'
   search:
     material: OAK_SIGN
-    slot: 45
+    slot: 46
     name: '#00FC88ѕᴇᴀʀᴄʜ'
   sort:
     material: HOPPER
-    slot: 46
+    slot: 47
     name: '#00FC88ѕᴏʀᴛ'
   back:
     material: ARROW
@@ -35,11 +35,11 @@ items:
       - '#FFFFFFClick to go to the next page'
   home:
     material: WHITE_BANNER
-    slot: 52
+    slot: 51
     name: '#00FC88ᴛᴇᴀᴍ ʜᴏᴍᴇ'
     lore:
       - '#FFFFFFClick to teleport to ᴛᴇᴀᴍ ʜᴏᴍᴇ'
   pvp:
     material: IRON_SWORD
-    slot: 53
+    slot: 52
     name: '#00FC88ᴘᴠᴘ'

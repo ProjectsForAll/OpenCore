@@ -76,7 +76,6 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
         }
 
@@ -130,7 +129,6 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
             set(51, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ᴄʀᴇᴀᴛᴇ ᴘᴀᴄᴋᴀɢᴇ")
                     .lore("#AAAAAAClick, then type an id in chat").build(), Click.of(this::create));
@@ -184,7 +182,6 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             set(10, Items.of(pack.icon).name(pack.displayName).lore("#AAAAAAHold an item and click", "#AAAAAAto use it as the icon").build(),
                     Click.of(() -> {
                         ItemStack hand = getPlayer().getInventory().getItemInMainHand();
@@ -224,7 +221,7 @@ final class CreditsEditorCommand extends OdCommand {
                     Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the command to run (without a leading /)", text -> {
                         credits.getShop().addCommand(pack, text).thenRun(() -> new PackageEditor(getPlayer(), pack).open());
                     })));
-            set(45, Items.of(Material.BARRIER).name("#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ").lore("#AAAAAAShift-right-click to delete").build(),
+            set(46, Items.of(Material.BARRIER).name("#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ").lore("#AAAAAAShift-right-click to delete").build(),
                     event -> {
                         if (event.getClick() == ClickType.SHIFT_RIGHT) {
                             credits.getShop().deletePackage(pack);

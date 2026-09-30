@@ -146,14 +146,11 @@ public final class ReportsModule implements Module {
 
         @Override
         protected int[] contentSlots() {
-            return allButBottom(6);
+            return innerSlots(6);
         }
 
         @Override
         protected void drawChrome() {
-            for (int slot = 45; slot < 54; slot++) {
-                set(slot, Items.blackPane());
-            }
             set(49, Items.of(org.bukkit.Material.BOOK).name("#FF5555" + open.size() + " open report(s)")
                     .lore("#AAAAAALeft-click: teleport to player", "#AAAAAAShift-click: /invsee", "#AAAAAARight-click: close").build());
         }

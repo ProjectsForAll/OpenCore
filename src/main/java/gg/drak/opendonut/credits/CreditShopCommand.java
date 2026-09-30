@@ -77,7 +77,6 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             set(4, balance(getPlayer()));
             set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
         }
@@ -117,7 +116,6 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             set(4, balance(getPlayer()));
             set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
         }

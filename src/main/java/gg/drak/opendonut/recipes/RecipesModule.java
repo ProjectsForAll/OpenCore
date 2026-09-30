@@ -186,14 +186,11 @@ public final class RecipesModule implements Module {
 
         @Override
         protected int[] contentSlots() {
-            return allButBottom(6);
+            return innerSlots(6);
         }
 
         @Override
         protected void drawChrome() {
-            for (int slot = 45; slot < 54; slot++) {
-                set(slot, Items.blackPane());
-            }
             set(49, Items.back(), Click.of(() -> new Hub(getPlayer()).open()));
         }
 

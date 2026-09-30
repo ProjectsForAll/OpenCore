@@ -20,9 +20,9 @@ spawn-item:
 
 buttons:
   back:
-    slot: 45
+    slot: 48
   next:
-    slot: 53
+    slot: 50
   random:
     slot: 49
     material: "LIGHT_BLUE_GLAZED_TERRACOTTA"

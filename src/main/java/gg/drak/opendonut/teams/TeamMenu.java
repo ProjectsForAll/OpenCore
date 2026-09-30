@@ -3,6 +3,7 @@ package gg.drak.opendonut.teams;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
+import gg.drak.opendonut.gui.PagedMenu;
 import gg.drak.opendonut.util.ChatPrompt;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,7 +23,8 @@ import org.bukkit.entity.Player;
 final class TeamMenu extends Menu {
     private enum Sort { ROLE, NAME, ONLINE }
 
-    private static final int PER_PAGE = 45;
+    private static final int[] MEMBER_SLOTS = PagedMenu.innerSlots(6);
+    private static final int PER_PAGE = MEMBER_SLOTS.length;
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final TeamModule teams = OpenDonut.getInstance().getTeams();
@@ -77,16 +79,13 @@ final class TeamMenu extends Menu {
             int index = page * PER_PAGE + i;
             if (index < members.size()) {
                 UUID uuid = members.get(index);
-                set(i, memberIcon(uuid), Click.of(() -> manage(uuid)));
+                set(MEMBER_SLOTS[i], memberIcon(uuid), Click.of(() -> manage(uuid)));
             } else if (index < teams.maxMembers() && search.isBlank()) {
-                set(i, Items.from(item("invite")).build(), Click.of(this::invite));
+                set(MEMBER_SLOTS[i], Items.from(item("invite")).build(), Click.of(this::invite));
             }
         }
-        for (int slot = 45; slot < 54; slot++) {
-            set(slot, Items.blackPane());
-        }
         Object[] placeholders = {"team_name", team.getRawDisplayName(), "page", page + 1};
-        set(slot("search", 45), Items.from(item("search"), placeholders)
+        set(slot("search", 46), Items.from(item("search"), placeholders)
                 .lore(search.isBlank() ? List.of("#FFFFFFClick to search") : List.of("#AAAAAASearching: &f" + search, "#FFFFFFClick to clear"))
                 .build(), Click.of(() -> {
                     if (!search.isBlank()) {
@@ -99,7 +98,7 @@ final class TeamMenu extends Menu {
                         open();
                     });
                 }));
-        set(slot("sort", 46), Items.from(item("sort"), placeholders)
+        set(slot("sort", 47), Items.from(item("sort"), placeholders)
                 .lore("#AAAAAASorted by: &f" + sort.name().toLowerCase(Locale.ROOT), "#FFFFFFClick to change").build(),
                 Click.of(() -> {
                     sort = Sort.values()[(sort.ordinal() + 1) % Sort.values().length];
@@ -118,11 +117,11 @@ final class TeamMenu extends Menu {
                 refresh();
             }));
         }
-        set(slot("home", 52), Items.from(item("home"), placeholders).build(), Click.of(() -> {
+        set(slot("home", 51), Items.from(item("home"), placeholders).build(), Click.of(() -> {
             getPlayer().closeInventory();
             TeamCommand.home(getPlayer(), team);
         }));
-        set(slot("pvp", 53), Items.from(item("pvp"), placeholders)
+        set(slot("pvp", 52), Items.from(item("pvp"), placeholders)
                 .lore("#AAAAAAFriendly fire: " + (team.isPvpEnabled() ? "&aon" : "&coff"),
                         team.canTogglePvP(getPlayer().getUniqueId()) ? "#FFFFFFClick to toggle" : "")
                 .build(), Click.of(() -> {

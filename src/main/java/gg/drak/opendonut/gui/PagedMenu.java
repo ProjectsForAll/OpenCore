@@ -1,5 +1,6 @@
 package gg.drak.opendonut.gui;
 
+import host.plas.bou.gui.GuiLayout;
 import java.util.List;
 import lombok.Getter;
 import org.bukkit.entity.Player;
@@ -32,12 +33,13 @@ public abstract class PagedMenu<T> extends Menu {
     protected void drawChrome() {
     }
 
+    /** Left of the bottom row's centre, so the arrows never sit on the shell's corners. */
     protected int previousSlot() {
-        return size() - 9;
+        return GuiLayout.pagePrevSlot(GuiLayout.defaultBackSlot(size()));
     }
 
     protected int nextSlot() {
-        return size() - 1;
+        return GuiLayout.pageNextSlot(GuiLayout.defaultBackSlot(size()));
     }
 
     @Override
@@ -82,12 +84,4 @@ public abstract class PagedMenu<T> extends Menu {
         return slots;
     }
 
-    /** Every slot except the bottom row. */
-    public static int[] allButBottom(int rows) {
-        int[] slots = new int[(rows - 1) * 9];
-        for (int i = 0; i < slots.length; i++) {
-            slots[i] = i;
-        }
-        return slots;
-    }
 }

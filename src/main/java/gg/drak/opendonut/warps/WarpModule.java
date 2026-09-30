@@ -188,7 +188,6 @@ public final class WarpModule implements Module {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
         }
 
         @Override

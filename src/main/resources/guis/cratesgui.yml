@@ -1,10 +1,11 @@
-# /crates menu (3 rows): buy crate tokens. Corners use corner-pane, the rest of the edge border-pane.
+# /crates menu (3 rows): buy crate tokens. The edge is a black border with corner-color corners
+# (a BOU corner colour: WHITE, ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, GRAY, LIGHT_GRAY,
+# CYAN, PURPLE, BLUE, BROWN, GREEN, RED, BLACK).
 # <color> in an icon's text is that icon's color.
 # info: %credits% %play_credits% %shards% %money%
 # play / shard: %price% (cost of one token), %amount% (the player's play credits / shards), %tokens% (tokens owned)
 title: "ᴄʀᴀᴛᴇѕ"
-corner-pane: LIME_STAINED_GLASS_PANE
-border-pane: BLACK_STAINED_GLASS_PANE
+corner-color: LIME
 
 info:
   slot: 4

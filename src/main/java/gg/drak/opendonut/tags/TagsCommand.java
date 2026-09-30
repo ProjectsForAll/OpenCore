@@ -45,7 +45,6 @@ final class TagsCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             if (entries().isEmpty()) {
                 set(22, Items.of(Material.BARRIER).name("#FF5555No tags available")
                         .lore("#AAAAAAEarn or buy tags in #FFD700/creditshop#AAAAAA.").build());

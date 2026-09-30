@@ -5,7 +5,9 @@ import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.util.Numbers;
+import host.plas.bou.gui.CornerColor;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -15,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code /crates}: the player's balances and the buttons that buy playtime and sharded crate
- * tokens, laid out by {@code guis/cratesgui.yml}. {@code <color>} in an icon's text is that
+ * tokens, laid out by {@code guis/cratesgui.yml} inside a {@code corner-color} shell. {@code <color>} in an icon's text is that
  * icon's {@code color}.
  */
 final class TokenShopMenu extends Menu {
@@ -32,17 +34,6 @@ final class TokenShopMenu extends Menu {
 
     @Override
     protected void draw() {
-        ItemStack corner = Items.filler(Items.material(layout.getString("corner-pane"), Material.LIME_STAINED_GLASS_PANE));
-        ItemStack border = Items.filler(Items.material(layout.getString("border-pane"), Material.BLACK_STAINED_GLASS_PANE));
-        for (int slot = 0; slot < 27; slot++) {
-            int row = slot / 9;
-            int col = slot % 9;
-            if ((row == 0 || row == 2) && (col == 0 || col == 8)) {
-                set(slot, corner);
-            } else if (row != 1 || col == 0 || col == 8) {
-                set(slot, border);
-            }
-        }
         Player player = getPlayer();
         icon("info", 4, Material.BOOK, "credits", value("credits"), "play_credits", value("play_credits"),
                 "shards", value("shards"), "money", value("money"));
@@ -53,6 +44,15 @@ final class TokenShopMenu extends Menu {
                 Items.of(Items.material(close == null ? null : close.getString("material"), Material.BARRIER))
                         .name(close == null ? "&cClose" : close.getString("name", "&cClose")).build(),
                 Click.of(() -> getPlayer().closeInventory()));
+    }
+
+    @Override
+    protected CornerColor cornerColor() {
+        try {
+            return CornerColor.valueOf(layout.getString("corner-color", "LIME").trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            return CornerColor.LIME;
+        }
     }
 
     private void buyButton(CrateType type, String key, int defaultSlot, Material fallback, Player player) {

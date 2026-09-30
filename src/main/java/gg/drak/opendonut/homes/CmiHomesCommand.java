@@ -260,7 +260,6 @@ final class CmiHomesCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            border(Items.blackPane());
             if (cmi.homes().isEmpty()) {
                 set(22, Items.of(Material.BARRIER).name("#FF5555No CMI homes").build());
             }
