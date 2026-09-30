@@ -29,7 +29,7 @@ purchase-lore:
   - "#AAAAAACost: <color>%price% %currency%"
   - "#00FC88Click to buy!"
 
-# The book in the bottom-left corner of every crate menu. %price%, %currency%, %balance%, <color>.
+# The book in the middle of the top row of every crate menu. %price%, %currency%, %balance%, <color>.
 info-book:
   material: BOOK
   name: "#38C1FCHow This Crate Works"

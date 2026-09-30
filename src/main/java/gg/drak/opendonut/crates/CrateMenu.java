@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * A crate's shop: each reward at the player's rolled amount inside the shell, and the
- * info book in the bottom-left corner. Clicking a reward buys it.
+ * info book in the middle of the top row. Clicking a reward buys it.
  */
 final class CrateMenu extends Menu {
     private static final int MAX_REWARDS = 28;
@@ -68,7 +68,7 @@ final class CrateMenu extends Menu {
                 }
             });
         }
-        set(size() - 9, book(placeholders));
+        set(4, book(placeholders));
     }
 
     private Object[] placeholders(Player player) {
