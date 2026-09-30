@@ -39,6 +39,11 @@ public final class WarpModule implements Module {
         data.reload();
     }
 
+    @Override
+    public void reloadStoredData() {
+        reload();
+    }
+
     record Warp(String name, StoredLocation location, Material icon, String permission) {
         boolean allowed(Player player) {
             return permission == null || permission.isBlank() || player.hasPermission(permission);

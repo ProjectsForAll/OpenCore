@@ -46,12 +46,18 @@ public final class ReportsModule implements Module {
                 + "reporter VARCHAR(36) NOT NULL, reporter_name VARCHAR(16), target VARCHAR(36) NOT NULL, "
                 + "target_name VARCHAR(16), reason TEXT NOT NULL, location VARCHAR(255), created BIGINT NOT NULL, "
                 + "closed_by VARCHAR(16), closed_at BIGINT)");
+        reloadStoredData();
+        new ReportCommand();
+        new SeeReportsCommand();
+    }
+
+    @Override
+    public void reloadStoredData() {
+        open.clear();
         plugin.getDatabase().query("SELECT id, reporter, reporter_name, target, target_name, reason, location, created FROM "
                 + table + " WHERE closed_at IS NULL ORDER BY created", row -> open.add(new Report(row.getLong(1),
                 UUID.fromString(row.getString(2)), row.getString(3), UUID.fromString(row.getString(4)), row.getString(5),
                 row.getString(6), StoredLocation.parse(row.getString(7)), row.getLong(8))));
-        new ReportCommand();
-        new SeeReportsCommand();
     }
 
     private void closeReport(Report report, String staff) {

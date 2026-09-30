@@ -35,10 +35,16 @@ public final class StreamingModule implements Module {
         table = plugin.getDatabase().table("streamers");
         plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table
                 + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, name VARCHAR(16) NOT NULL, added BIGINT NOT NULL)");
-        plugin.getDatabase().query("SELECT uuid, name FROM " + table,
-                row -> streamers.put(UUID.fromString(row.getString(1)), row.getString(2)));
+        reloadStoredData();
         new ImLiveCommand();
         new StreamerCommand();
+    }
+
+    @Override
+    public void reloadStoredData() {
+        streamers.clear();
+        plugin.getDatabase().query("SELECT uuid, name FROM " + table,
+                row -> streamers.put(UUID.fromString(row.getString(1)), row.getString(2)));
     }
 
     private static boolean validLink(String link) {

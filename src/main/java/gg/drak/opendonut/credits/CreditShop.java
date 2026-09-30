@@ -42,6 +42,11 @@ final class CreditShop {
                         + "enabled INT NOT NULL DEFAULT 0, sort_order INT NOT NULL DEFAULT 0)",
                 "CREATE TABLE IF NOT EXISTS " + commandTable + " (" + db.autoIncrementKey("id") + ", "
                         + "package_id VARCHAR(64) NOT NULL, priority INT NOT NULL DEFAULT 0, command TEXT NOT NULL)");
+        load();
+    }
+
+    void load() {
+        Database db = plugin.getDatabase();
         tagOffers.clear();
         packages.clear();
         db.query("SELECT tag_id, enabled, price FROM " + tagTable, row ->

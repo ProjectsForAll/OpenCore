@@ -11,6 +11,7 @@ import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.LegacyConfigs;
+import gg.drak.opendonut.migration.LegacyMigration;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -213,6 +214,16 @@ public final class OpenDonut extends BetterPlugin {
                 module.enable();
             } catch (Throwable throwable) {
                 logSevere("Failed to enable " + module.getClass().getSimpleName(), throwable);
+            }
+        }
+        // Tables exist once every module is enabled; the 2.x import fills them before any player loads.
+        if (new LegacyMigration().run()) {
+            for (Module module : modules) {
+                try {
+                    module.reloadStoredData();
+                } catch (Throwable throwable) {
+                    logSevere("Failed to reload data of " + module.getClass().getSimpleName(), throwable);
+                }
             }
         }
         lifecycle.loadOnline();

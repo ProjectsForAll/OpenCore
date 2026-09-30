@@ -69,6 +69,11 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         OpenDonutAPI.unregister();
     }
 
+    @Override
+    public void reloadStoredData() {
+        load();
+    }
+
     private void load() {
         teams.clear();
         byMember.clear();

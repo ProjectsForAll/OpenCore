@@ -51,6 +51,11 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
         new TagCommand();
     }
 
+    @Override
+    public void reloadStoredData() {
+        loadDefinitions();
+    }
+
     private void loadDefinitions() {
         Database db = plugin.getDatabase();
         displays.clear();

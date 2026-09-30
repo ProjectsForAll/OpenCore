@@ -169,6 +169,57 @@ public final class Database {
         return rows.isEmpty() ? Optional.empty() : Optional.ofNullable(rows.get(0));
     }
 
+    /** One statement of a {@link #transaction(List)}. */
+    public record Write(String sql, Object... params) {
+    }
+
+    /**
+     * Runs {@code writes} on one connection and commits them together: either every
+     * statement applies or, on a failure, none do and the failure is thrown.
+     */
+    public void transaction(List<Write> writes) {
+        if (writes.isEmpty()) {
+            return;
+        }
+        try (Connection connection = connection()) {
+            boolean autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            String current = null;
+            try {
+                for (Write write : writes) {
+                    current = write.sql();
+                    try (PreparedStatement statement = connection.prepareStatement(write.sql())) {
+                        bind(statement, write.params());
+                        statement.executeUpdate();
+                    }
+                }
+                connection.commit();
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw new DataException(current, exception);
+            } finally {
+                connection.setAutoCommit(autoCommit);
+            }
+        } catch (SQLException exception) {
+            throw new DataException("transaction", exception);
+        }
+    }
+
+    /**
+     * Copies the SQLite database to {@code target} with {@code VACUUM INTO}, a consistent
+     * snapshot even while the pool holds the file open. Does nothing on MySQL.
+     */
+    public void snapshotTo(java.io.File target) {
+        if (mysql) {
+            return;
+        }
+        try (Connection connection = connection(); Statement statement = connection.createStatement()) {
+            statement.execute("VACUUM INTO '" + target.getAbsolutePath().replace("'", "''") + "'");
+        } catch (SQLException exception) {
+            throw new DataException("VACUUM INTO", exception);
+        }
+    }
+
     /** Queues work on the database thread; failures are logged, never thrown. */
     public void run(SqlTask task) {
         executor.execute(() -> {

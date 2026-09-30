@@ -55,6 +55,11 @@ public final class AliasModule implements Module {
     }
 
     @Override
+    public void reloadStoredData() {
+        reload();
+    }
+
+    @Override
     public void reload() {
         file.reload();
         registerAll();

@@ -38,6 +38,11 @@ public final class CreditsModule implements Module {
         new CreditsEditorCommand();
     }
 
+    @Override
+    public void reloadStoredData() {
+        shop.load();
+    }
+
     public long balance(UUID uuid) {
         return (long) store.get(uuid);
     }

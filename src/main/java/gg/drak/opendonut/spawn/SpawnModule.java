@@ -50,6 +50,11 @@ public final class SpawnModule implements Module, Listener {
     }
 
     @Override
+    public void reloadStoredData() {
+        reload();
+    }
+
+    @Override
     public void reload() {
         data.reload();
         load();
