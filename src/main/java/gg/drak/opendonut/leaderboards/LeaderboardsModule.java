@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.stats.StatsModule;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -31,11 +32,12 @@ public final class LeaderboardsModule implements Module {
     @Getter(AccessLevel.PACKAGE)
     private Holograms holograms;
     private RankRewards ranks;
+    private MyScheduledTask task;
 
     @Override
     public void enable() {
         refresh();
-        TaskManager.runTaskTimer(this::refresh, REFRESH_TICKS, REFRESH_TICKS);
+        task = TaskManager.runTaskTimer(this::refresh, REFRESH_TICKS, REFRESH_TICKS);
         holograms = new Holograms();
         holograms.enable();
         ranks = new RankRewards();
@@ -46,6 +48,10 @@ public final class LeaderboardsModule implements Module {
 
     @Override
     public void disable() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
         if (holograms != null) {
             holograms.disable();
         }

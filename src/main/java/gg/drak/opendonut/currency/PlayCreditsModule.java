@@ -5,6 +5,7 @@ import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.util.Numbers;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Map;
 import java.util.UUID;
@@ -33,6 +34,7 @@ public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerDa
     /** When each online player's time was last counted. */
     private final Map<UUID, Long> lastCounted = new ConcurrentHashMap<>();
     private String progressTable;
+    private MyScheduledTask task;
 
     @Override
     public void enable() {
@@ -46,12 +48,16 @@ public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerDa
         // still lands in the cached balance instead of a blocking database write.
         plugin.getLifecycle().register(this);
         plugin.getLifecycle().register(store);
-        TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
+        task = TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
         new CurrencyCommand("playcredits", "play-credits", this::getStore, "play-credits", ADMIN);
     }
 
     @Override
     public void disable() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
             saveProgress(player.getUniqueId());
         }

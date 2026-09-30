@@ -34,6 +34,11 @@ public final class PlayerLifecycle implements Listener {
         handlers.add(handler);
     }
 
+    /** Registers {@code handler} ahead of every other, so it loads and unloads first. */
+    public void registerFirst(PlayerData handler) {
+        handlers.add(0, handler);
+    }
+
     /** Loads everyone already online, for a plugin enable while players are connected. */
     public void loadOnline() {
         for (Player player : Bukkit.getOnlinePlayers()) {

@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import host.plas.bou.commands.CommandContext;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.List;
@@ -36,13 +37,22 @@ public final class AfkModule implements Module, Listener {
     private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
     private final Map<UUID, Long> afkSince = new ConcurrentHashMap<>();
     private final List<BiConsumer<UUID, Long>> endListeners = new CopyOnWriteArrayList<>();
+    private MyScheduledTask task;
 
     @Override
     public void enable() {
         plugin.registerListener(this);
         plugin.getDisplay().addTabSuffix(player -> isAfk(player) ? plugin.getMessages().raw("afk.tab-suffix") : null);
-        TaskManager.runTaskTimer(this::checkIdle, 100L, 100L);
+        task = TaskManager.runTaskTimer(this::checkIdle, 100L, 100L);
         new AfkCommand();
+    }
+
+    @Override
+    public void disable() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
     }
 
     public boolean isAfk(Player player) {

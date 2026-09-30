@@ -2,6 +2,7 @@ package gg.drak.opendonut.rtp;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Deque;
 import java.util.LinkedHashMap;
@@ -39,6 +40,7 @@ public final class RtpModule implements Module, Listener {
     /** Pre-found safe spots for respawn RTP, so a respawn can land instantly. */
     private final Map<String, Deque<Location>> respawnPool = new ConcurrentHashMap<>();
     private RtpZones zones;
+    private MyScheduledTask task;
 
     @Override
     public void enable() {
@@ -47,11 +49,15 @@ public final class RtpModule implements Module, Listener {
         new RtpCommand();
         zones = new RtpZones();
         zones.enable();
-        TaskManager.runTaskTimer(this::topUpRespawnPool, 200L, 200L);
+        task = TaskManager.runTaskTimer(this::topUpRespawnPool, 200L, 200L);
     }
 
     @Override
     public void disable() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
         if (zones != null) {
             zones.disable();
         }

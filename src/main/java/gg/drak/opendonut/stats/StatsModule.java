@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.placeholders.PlayerValues;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Map<String, Long>> counters = new ConcurrentHashMap<>();
     private String table;
+    private MyScheduledTask task;
 
     @Override
     public void enable() {
@@ -48,19 +50,25 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         for (String column : COLUMNS) {
             plugin.getDatabase().tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
         }
-        plugin.getLifecycle().register(this);
+        // First in line on quit, so the snapshot reads balances while they are still cached.
+        plugin.getLifecycle().registerFirst(this);
         plugin.registerListener(this);
         if (plugin.getAfk() != null) {
             plugin.getAfk().onAfkEnded((uuid, millis) -> add(uuid, "afk_ms", millis));
         }
         long interval = Math.max(30, plugin.getConf().integer("stats.save-interval-seconds", 300)) * 20L;
-        TaskManager.runTaskTimer(this::snapshotOnline, interval, interval);
+        task = TaskManager.runTaskTimer(this::snapshotOnline, interval, interval);
         new StatsCommand();
     }
 
     @Override
     public void disable() {
-        snapshotOnline();
+        // Online players were already snapshotted by the lifecycle's unload, which also
+        // dropped their counters; another snapshot here would write those counters as zero.
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
     }
 
     @Override

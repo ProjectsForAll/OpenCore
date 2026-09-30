@@ -3,6 +3,7 @@ package gg.drak.opendonut.combat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.util.Text;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.List;
 import java.util.Locale;
@@ -32,13 +33,22 @@ public final class CombatModule implements Module, Listener {
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Long> taggedUntil = new ConcurrentHashMap<>();
+    private MyScheduledTask task;
 
     @Override
     public void enable() {
         plugin.registerListener(this);
         plugin.getTeleports().addGuard(player -> isTagged(player) && plugin.getConf().bool("combat.block-teleports", true)
                 && !player.hasPermission(BYPASS) ? "teleport.combat-blocked" : null);
-        TaskManager.runTaskTimer(this::tick, 20L, 20L);
+        task = TaskManager.runTaskTimer(this::tick, 20L, 20L);
+    }
+
+    @Override
+    public void disable() {
+        if (task != null) {
+            task.cancel();
+            task = null;
+        }
     }
 
     public boolean isTagged(Player player) {
