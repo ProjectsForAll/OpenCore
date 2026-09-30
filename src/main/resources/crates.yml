@@ -4,17 +4,24 @@
 # ============================================================================
 
 # What one purchase from a crate of each type costs, in that type's currency:
-# VOTE -> vote credits, PLAY -> play credits, SHARD -> shards.
+# VOTE -> vote credits, PLAY -> playtime crate tokens, SHARD -> sharded crate tokens.
 types:
   VOTE:
     price: 1
     currency: "Vote Credits"
   PLAY:
+    price: 1
+    currency: "Playtime Crate Tokens"
+  SHARD:
+    price: 1
+    currency: "Sharded Crate Tokens"
+
+# What one token costs in /crates: PLAY tokens in play credits, SHARD tokens in shards.
+tokens:
+  PLAY:
     price: 50
-    currency: "Play Credits"
   SHARD:
     price: 50
-    currency: "Shards"
 
 # Added under every reward in a crate menu. %price%, %currency%, %balance%, <color>.
 purchase-lore:
@@ -112,8 +119,8 @@ crates:
     color: "#FFD24A"
     display-name: "<color>Featured Crate"
     lore:
-      - "&7You have <color>%opendonut_play_credits% <color>Play Credits&7!"
-      - "&7Earn more just by playing."
+      - "&7You have <color>%opendonut_play_crate_tokens% <color>Playtime Crate Tokens&7!"
+      - "&7Buy more with <color>/crates"
     items:
       0:
         material: "NETHERITE_INGOT"
@@ -158,8 +165,8 @@ crates:
     color: "#FFE08A"
     display-name: "<color>Simple Crate"
     lore:
-      - "&7You have <color>%opendonut_play_credits% <color>Play Credits&7!"
-      - "&7Earn more just by playing."
+      - "&7You have <color>%opendonut_play_crate_tokens% <color>Playtime Crate Tokens&7!"
+      - "&7Buy more with <color>/crates"
     items:
       0:
         material: "IRON_INGOT"
@@ -204,7 +211,8 @@ crates:
     color: "#5CE1E6"
     display-name: "<color>Tool Crate"
     lore:
-      - "&7You have <color>%opendonut_shards% <color>Shards&7!"
+      - "&7You have <color>%opendonut_shard_crate_tokens% <color>Sharded Crate Tokens&7!"
+      - "&7Buy more with <color>/crates"
       - "&7Sharded tools and tool enchants."
     items:
       veinminer:
@@ -243,7 +251,8 @@ crates:
     color: "#FF7A59"
     display-name: "<color>Armor Crate"
     lore:
-      - "&7You have <color>%opendonut_shards% <color>Shards&7!"
+      - "&7You have <color>%opendonut_shard_crate_tokens% <color>Sharded Crate Tokens&7!"
+      - "&7Buy more with <color>/crates"
       - "&7Sharded healplate armor."
     items:
       helmet:

@@ -234,6 +234,7 @@ crates:
   not-a-crate: "#FF5555That block is not a crate."
   disabled: "#FF5555This crate is disabled."
   bought: "#00FC88You bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% %currency%#00FC88."
+  token-bought: "#00FC88Token bought! You now have #FFFFFF%tokens% %currency%#00FC88."
 
 sharded:
   applied: "#00FC88Applied #5CE1E6%item% #00FC88to your tool."

@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.util.Numbers;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -35,8 +37,9 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Crates: blocks that open a shop of rewards bought with vote credits, play credits or
- * shards, one fixed price per purchase ({@code crates.yml}). Each player sees their own
+ * Crates: blocks that open a shop of rewards bought with vote credits or crate tokens,
+ * one fixed price per purchase ({@code crates.yml}). Playtime and sharded crate tokens are
+ * per-player balances bought in {@code /crates} with play credits or shards. Each player sees their own
  * rolled amount for every reward; the amounts are saved ({@code crate_rolls}) and only
  * rolled again, for the whole crate, after that player buys from it.
  *
@@ -54,6 +57,10 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     private final Map<UUID, Map<String, Map<String, Integer>>> rolls = new ConcurrentHashMap<>();
     /** Players choosing a block for /setcrate (the crate id) or /delcrate (an empty string). */
     private final Map<UUID, String> pending = new ConcurrentHashMap<>();
+    @Getter
+    private BalanceStore playTokens;
+    @Getter
+    private BalanceStore shardTokens;
     private YamlFile data;
     private CrateHolograms holograms;
     private String rollTable;
@@ -67,6 +74,12 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
                 + "item VARCHAR(64) NOT NULL, "
                 + "amount INT NOT NULL, "
                 + "PRIMARY KEY (uuid, crate, item))");
+        playTokens = new BalanceStore("play_crate_tokens", 0, true);
+        playTokens.createTable();
+        shardTokens = new BalanceStore("shard_crate_tokens", 0, true);
+        shardTokens.createTable();
+        plugin.getLifecycle().register(playTokens);
+        plugin.getLifecycle().register(shardTokens);
         data = new YamlFile("data/crates.yml", false);
         loadCrates();
         loadPositions();
@@ -76,6 +89,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         holograms.start();
         new SetCrateCommand();
         new DelCrateCommand();
+        new CratesCommand();
     }
 
     @Override
@@ -159,7 +173,17 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     }
 
     long price(CrateType type) {
-        return Math.max(0, config().getLong("types." + type.name() + ".price", type == CrateType.VOTE ? 1 : 50));
+        return Math.max(0, config().getLong("types." + type.name() + ".price", 1));
+    }
+
+    /** What one token of a play or shard crate costs, in {@link #tokenCurrency}. */
+    long tokenPrice(CrateType type) {
+        return Math.max(0, config().getLong("tokens." + type.name() + ".price", 50));
+    }
+
+    /** The currency tokens are bought with: play credits for play crates, shards for shard crates. */
+    BalanceStore tokenCurrency(CrateType type) {
+        return type == CrateType.SHARD ? plugin.getShards().getStore() : plugin.getPlayCredits().getStore();
     }
 
     String currency(CrateType type) {
@@ -266,6 +290,19 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1F);
         plugin.getMessages().send(player, "crates.bought", "amount", amount, "item", Text.plain(reward.effectiveName()),
                 "price", Numbers.compact(price), "currency", currency(crate.type()));
+        return true;
+    }
+
+    /** Buys one play or shard crate token; false (with a villager "no") when the player cannot pay. */
+    boolean buyToken(Player player, CrateType type) {
+        long price = tokenPrice(type);
+        if (type == CrateType.VOTE || (price > 0 && !tokenCurrency(type).withdraw(player.getUniqueId(), price))) {
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1F, 1F);
+            return false;
+        }
+        type.store().deposit(player.getUniqueId(), 1);
+        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1F);
+        plugin.getMessages().send(player, "crates.token-bought", "tokens", balance(player, type), "currency", currency(type));
         return true;
     }
 

@@ -47,6 +47,10 @@ public final class PlayerValues {
             case "play_credits_raw" -> player == null ? "0" : String.valueOf(plugin.getPlayCredits().balance(player.getUniqueId()));
             case "vote_credits" -> player == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
             case "vote_credits_raw" -> player == null ? "0" : String.valueOf(plugin.getVoteCredits().balance(player.getUniqueId()));
+            case "play_crate_tokens" -> player == null || plugin.getCrates().getPlayTokens() == null ? "0"
+                    : Numbers.compact(plugin.getCrates().getPlayTokens().get(player.getUniqueId()));
+            case "shard_crate_tokens" -> player == null || plugin.getCrates().getShardTokens() == null ? "0"
+                    : Numbers.compact(plugin.getCrates().getShardTokens().get(player.getUniqueId()));
             case "credits" -> player == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));
             case "credits_raw" -> player == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
             case "kills" -> kills(player);

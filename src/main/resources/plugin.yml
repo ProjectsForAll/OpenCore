@@ -29,6 +29,9 @@ commands:
   shards:
     description: View shards or send them to a player
     usage: /shards (player) | /shards pay <player> <amount>
+  crates:
+    description: Buy playtime and sharded crate tokens
+    usage: /crates
   playcredits:
     description: View play credits, or manage a player's play credits
     usage: /playcredits (<target> (get|<add|set|remove> <amount>))

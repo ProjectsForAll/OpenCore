@@ -14,7 +14,7 @@ off feature reply with `general.command-disabled`.
   and `give|take|set|reset` with `donutsmpcore.shards.admin`.
 - **Play credits** (`play-credits-enabled`): earned by playtime spent not AFK
   (`play-credits.accrual`: 1 every 10 minutes by default; partial time carries over between
-  sessions) and spent in play crates. Cannot be paid to other players. `/playcredits (target)`,
+  sessions) and spent on playtime crate tokens in `/crates`. Cannot be paid to other players. `/playcredits (target)`,
   `/playcredits <target> get`, and `add|set|remove` with `opendonut.playcredits.admin`.
   Placeholders `%opendonut_play_credits%` / `_raw`.
 - **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenDonut does not receive
@@ -99,8 +99,10 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
 Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards. Vote crates cost
-vote credits, play crates (Featured, Simple) cost play credits, shard crates (Tool, Armor) cost
-shards; the price per purchase is set per type at the top of `crates.yml` (1 / 50 / 50). Each
+1 vote credit per purchase; play crates (Featured, Simple) cost 1 playtime crate token and shard
+crates (Tool, Armor) 1 sharded crate token. Tokens are per-player balances bought in `/crates`
+(`guis/cratesgui.yml`) for 50 play credits or 50 shards each (`tokens:` in `crates.yml`);
+placeholders `%opendonut_play_crate_tokens%` and `%opendonut_shard_crate_tokens%`. Each
 reward's amount is rolled per player (between `count.min` and `count.max`), saved, and rolled
 again for the whole crate after that player buys from it. Clicking a reward buys it; without
 enough currency a villager "no" plays. The bottom-left book explains this. Place a crate with
