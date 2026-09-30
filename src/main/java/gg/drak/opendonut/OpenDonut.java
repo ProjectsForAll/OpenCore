@@ -12,6 +12,7 @@ import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
 import gg.drak.opendonut.collections.CollectionsModule;
 import gg.drak.opendonut.combat.CombatModule;
+import gg.drak.opendonut.community.CommunityGoalsModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.LegacyConfigs;
@@ -37,6 +38,7 @@ import gg.drak.opendonut.karma.KarmaModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
+import gg.drak.opendonut.orders.OrdersModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.profile.ProfileModule;
@@ -147,11 +149,16 @@ public final class OpenDonut extends BetterPlugin {
     private KarmaModule karma;
     @Getter
     private CollectionsModule collections;
+    @Getter
     private BountyModule bounties;
     @Getter
     private PacifismModule pacifism;
     @Getter
     private ServerTogglesModule toggles;
+    @Getter
+    private CommunityGoalsModule communityGoals;
+    @Getter
+    private OrdersModule orders;
 
     @Override
     public void onBaseLoad() {
@@ -230,6 +237,8 @@ public final class OpenDonut extends BetterPlugin {
         bounties = add(new BountyModule());
         pacifism = add(new PacifismModule());
         toggles = add(new ServerTogglesModule());
+        communityGoals = add(new CommunityGoalsModule());
+        orders = add(new OrdersModule());
 
         for (Module module : modules) {
             try {

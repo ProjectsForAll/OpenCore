@@ -26,7 +26,8 @@ public enum Setting {
     TPA_AUTO_ACCEPT(false),
     TEAM_INVITES(true),
     TEAM_CHAT(true),
-    SOUND_NOTIFICATIONS(true);
+    SOUND_NOTIFICATIONS(true),
+    ORDER_NOTIFICATIONS(true);
 
     @Getter
     private final boolean defaultValue;

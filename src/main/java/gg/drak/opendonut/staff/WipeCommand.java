@@ -40,7 +40,9 @@ public final class WipeCommand extends OdCommand {
         KARMA(Material.NETHER_STAR, "ᴋᴀʀᴍᴀ"),
         COLLECTIONS(Material.BOOKSHELF, "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ"),
         BOUNTY(Material.GOLD_INGOT, "ʙᴏᴜɴᴛʏ"),
-        PACIFISM(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ");
+        PACIFISM(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ"),
+        COMMUNITY_GOALS(Material.NETHER_STAR, "ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ ѕᴄᴏʀᴇѕ"),
+        ORDERS(Material.WRITABLE_BOOK, "ᴏʀᴅᴇʀѕ (ɴᴏ ʀᴇꜰᴜɴᴅ)");
 
         private final Material icon;
         private final String label;
@@ -109,6 +111,8 @@ public final class WipeCommand extends OdCommand {
                 case COLLECTIONS -> plugin.getCollections().wipe(uuid);
                 case BOUNTY -> plugin.getBounties().wipe(uuid);
                 case PACIFISM -> plugin.getPacifism().wipe(uuid);
+                case COMMUNITY_GOALS -> plugin.getCommunityGoals().wipe(uuid);
+                case ORDERS -> plugin.getOrders().wipe(uuid);
             }
         }
     }

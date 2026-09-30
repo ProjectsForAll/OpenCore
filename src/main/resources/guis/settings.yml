@@ -5,7 +5,7 @@
 # Built-in ids: public_chat, private_messages, server_messages, pay_alerts, bounty_alerts, payments,
 # chainmail_on_respawn, disable_mob_spawns, player_visibility, scoreboard,
 # tpa_confirm_menus, tpa_requests, tpa_here_requests, tpa_auto_accept, team_invites,
-# team_chat, sound_notifications
+# team_chat, sound_notifications, order_notifications
 title: "ѕᴇᴛᴛɪɴɢѕ"
 rows: 4
 status-enabled: "#00FC88Enabled"
@@ -116,3 +116,10 @@ items:
     name: "#00FC88ꜱᴏᴜɴᴅ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴꜱ"
     lore:
       - "#FFFFFFCurrently: %status%"
+  order_notifications:
+    material: WRITABLE_BOOK
+    slot: 32
+    name: "#00FC88ᴏʀᴅᴇʀ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴꜱ"
+    lore:
+      - "#FFFFFFCurrently: %status%"
+      - "#AAAAAABe told when someone delivers to your order."

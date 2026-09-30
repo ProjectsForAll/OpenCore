@@ -71,6 +71,8 @@ features:
   inventory-backup-enabled: false
   bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
   hologram-transparent-background-enabled: false # holograms without the grey background box
+  orders-enabled: true              # /order buy orders (see orders: below)
+  community-goals-enabled: true     # /community server-wide mining/killing contests
 
 # Small command toggles. A disabled command answers with general.command-disabled.
 commands:
@@ -443,3 +445,12 @@ collections:
     remind-on-join: true
     # Reminds online players with unclaimed levels this often; 0 turns it off.
     remind-interval-minutes: 60
+
+# Buy orders (/order). Posting an order takes amount x price from the poster at once;
+# deliverers are paid from that as they hand items in, and whatever is left is refunded
+# when the order is cancelled or expires. Delivered items stay collectable either way.
+orders:
+  expiration: "7d"          # s, m, h, d, w; e.g. 12h, 1d12h
+  default-limit: 10         # active orders per player; donutsmpcore.orders.limit.<n> raises it
+  max-amount: 100000        # most items one order may ask for
+  min-price-each: 1.0

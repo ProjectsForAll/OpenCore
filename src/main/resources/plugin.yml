@@ -523,6 +523,13 @@ commands:
     usage: /explosiontoggle <on|off|status|temp> (duration)
     aliases: [etoggle]
     permission: donutsmpcore.explosiontoggle
+  order:
+    description: Open buy orders, or post one
+    usage: /order (create (<amount> <price each> (item))|mine)
+    aliases: [orders]
+  community:
+    description: Manage and view server-wide community goals
+    usage: /community (list|info <id>|leaderboard <id>|create <id> <type>|setup <id> set (<activity>) <target> <points>|start <id>|timed <id> <duration>|finish <id>|cancel <id>|announce <id> <message>)
 
 # ---------------------------------------------------------------------------------------
 # Permissions. Nodes not listed here default to operators only.
@@ -771,4 +778,10 @@ permissions:
     default: op
   donutsmpcore.explosiontoggle:
     description: Toggle server-wide explosion blocking with /explosiontoggle
+    default: op
+  donutsmpcore.orders.admin:
+    description: Cancel any player's order from the order menu (shift-right-click), refunding its owner
+    default: op
+  donutsmpcore.community.admin:
+    description: Create, configure, start, finish, and cancel community goals
     default: op
