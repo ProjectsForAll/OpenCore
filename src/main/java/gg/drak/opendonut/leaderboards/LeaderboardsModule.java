@@ -67,6 +67,9 @@ public final class LeaderboardsModule implements Module {
     public CompletableFuture<Void> refresh() {
         for (Player player : Bukkit.getOnlinePlayers()) {
             stats.snapshot(player);
+            if (plugin.getProgression() != null) {
+                plugin.getProgression().snapshot(player);
+            }
         }
         return plugin.getDatabase().supply(() -> {
             Map<Board, List<StatsModule.Ranked>> fresh = new EnumMap<>(Board.class);
@@ -100,6 +103,9 @@ public final class LeaderboardsModule implements Module {
                 out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));
             }
             return out;
+        }
+        if (board == Board.STARS) {
+            return plugin.getProgression() == null ? List.of() : plugin.getProgression().top(null, SIZE);
         }
         return stats.top(board.getColumn(), SIZE);
     }

@@ -9,6 +9,7 @@ import host.plas.bou.scheduling.TaskManager;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -37,6 +38,7 @@ public final class AfkModule implements Module, Listener {
     private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
     private final Map<UUID, Long> afkSince = new ConcurrentHashMap<>();
     private final List<BiConsumer<UUID, Long>> endListeners = new CopyOnWriteArrayList<>();
+    private final Set<UUID> speakingForThem = ConcurrentHashMap.newKeySet();
     private MyScheduledTask task;
 
     @Override
@@ -62,6 +64,20 @@ public final class AfkModule implements Module, Listener {
     /** Called with a player's UUID and how long they were AFK, each time an AFK spell ends. */
     public void onAfkEnded(BiConsumer<UUID, Long> listener) {
         endListeners.add(listener);
+    }
+
+    /**
+     * Runs {@code action} (such as {@link Player#chat}) without it counting as activity, for
+     * things OpenDonut says on a player's behalf. {@code Player.chat} on the main thread fires
+     * the chat event before it returns, so the mark covers it.
+     */
+    public void onBehalfOf(Player player, Runnable action) {
+        speakingForThem.add(player.getUniqueId());
+        try {
+            action.run();
+        } finally {
+            speakingForThem.remove(player.getUniqueId());
+        }
     }
 
     public void setAfk(Player player, boolean afk, boolean automatic) {
@@ -132,6 +148,9 @@ public final class AfkModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onChat(AsyncChatEvent event) {
+        if (speakingForThem.contains(event.getPlayer().getUniqueId())) {
+            return;
+        }
         active(event.getPlayer());
     }
 

@@ -125,6 +125,28 @@ commands:
     description: View player statistics
     usage: /stats (player)
     aliases: [statistics, stat]
+  progression:
+    description: View your progression stars, category XP and skills
+    usage: /progression (gui|stars get (player)|exp <get|set|add|remove> ...|skills (player))
+    aliases: [prog]
+  progressionleaderboard:
+    description: Open the progression star and category leaderboards
+    usage: /progressionleaderboard (stars|total|<category>)
+    aliases: [progleaderboard, progboard, plb, progressionlb]
+  collections:
+    description: Open the collections menu
+    usage: /collections ((player)|open <collection>)
+    aliases: [collection, col]
+  collectionsleaderboard:
+    description: Open collections leaderboards (overall, category, or one collection)
+    usage: /collectionsleaderboard (overall|<category> (total|<collection>)|<collection>)
+    aliases: [collectionleaderboard, colleaderboard, clb, collectionslb]
+  wb:
+    description: Toggle auto welcome-back messages for karma
+    usage: /wb ((on|off) (player))
+  gg:
+    description: Toggle auto GG messages for karma
+    usage: /gg ((on|off) (player))
   leaderboards:
     description: Open the leaderboards
     usage: /leaderboards (board)
@@ -483,6 +505,31 @@ commands:
     description: Manage custom command aliases
     usage: /aliaseditor <list|info|add|set|remove|toggle|perm|tab|reload> ...
     permission: donutalias.admin
+  bounty:
+    description: View, place or check bounties
+    usage: /bounty (<player>|add <player> <amount>|remove <player>)
+  togglepvp:
+    description: Toggle your PVP (pacifism)
+    usage: /togglepvp ((player) (-f))
+    aliases: [tpvp, pvp]
+    permission: donutsmpcore.pacifism.toggle
+  withertoggle:
+    description: Toggle whether wither spawning is blocked server-wide
+    usage: /withertoggle <on|off|status|temp> (duration)
+    aliases: [wtoggle]
+    permission: donutsmpcore.withertoggle
+  explosiontoggle:
+    description: Toggle whether explosions are blocked server-wide
+    usage: /explosiontoggle <on|off|status|temp> (duration)
+    aliases: [etoggle]
+    permission: donutsmpcore.explosiontoggle
+  order:
+    description: Open buy orders, or post one
+    usage: /order (create (<amount> <price each> (item))|mine)
+    aliases: [orders]
+  community:
+    description: Manage and view server-wide community goals
+    usage: /community (list|info <id>|leaderboard <id>|create <id> <type>|setup <id> set (<activity>) <target> <points>|start <id>|timed <id> <duration>|finish <id>|cancel <id>|announce <id> <message>)
 
 # ---------------------------------------------------------------------------------------
 # Permissions. Nodes not listed here default to operators only.
@@ -518,6 +565,18 @@ permissions:
   donutsmpcore.stats.others:
     description: View another player's /stats
     default: true
+  donutsmpcore.progression.admin:
+    description: Change players' progression XP with /progression exp set|add|remove
+    default: op
+  donutsmpcore.collections:
+    description: Open the collections menu
+    default: true
+  donutsmpcore.collections.others:
+    description: View another player's collections
+    default: true
+  donutsmpcore.karma.admin:
+    description: Toggle auto wb/gg for other players
+    default: op
   donutsmpcore.profile.homes:
     description: See another player's home locations on their /profile
     default: op
@@ -702,3 +761,27 @@ permissions:
   donutalias.admin:
     description: Manage aliases
     default: false
+  donutsmpcore.bounty.admin:
+    description: Remove bounties with /bounty remove
+    default: op
+  donutsmpcore.pacifism.toggle:
+    description: Toggle your own PVP with /tpvp or /togglepvp
+    default: true
+  donutsmpcore.pacifism.toggle.others:
+    description: Toggle another player's PVP
+    default: op
+  donutsmpcore.pacifism.force:
+    description: Force-toggle PVP ignoring combat tag and cooldown
+    default: op
+  donutsmpcore.withertoggle:
+    description: Toggle server-wide wither spawn blocking with /withertoggle
+    default: op
+  donutsmpcore.explosiontoggle:
+    description: Toggle server-wide explosion blocking with /explosiontoggle
+    default: op
+  donutsmpcore.orders.admin:
+    description: Cancel any player's order from the order menu (shift-right-click), refunding its owner
+    default: op
+  donutsmpcore.community.admin:
+    description: Create, configure, start, finish, and cancel community goals
+    default: op

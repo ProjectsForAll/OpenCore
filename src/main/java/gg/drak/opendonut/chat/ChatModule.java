@@ -70,6 +70,7 @@ public final class ChatModule implements Module, Listener {
                 .replace("%suffix%", Integrations.suffix(sender))
                 .replace("%player%", sender.getName())
                 .replace("%displayname%", display.displayNameRaw(sender))
+                .replace("%stars%", plugin.getProgression() == null ? "" : plugin.getProgression().chatPrefix(sender))
                 .replace("%tag-left%", tag.isEmpty() ? "" : " " + tag)
                 .replace("%tag-right%", tag.isEmpty() ? "" : tag + " ")
                 .replace("%tag%", tag);

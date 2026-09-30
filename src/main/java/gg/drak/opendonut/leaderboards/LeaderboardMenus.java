@@ -15,7 +15,7 @@ import org.bukkit.inventory.ItemStack;
 /** The leaderboard menus: a hub of boards, and one board's ranking as player heads. */
 @UtilityClass
 public class LeaderboardMenus {
-    private static final int[] HUB_SLOTS = {10, 11, 12, 13, 14, 15, 16, 22};
+    private static final int[] HUB_SLOTS = {10, 11, 12, 13, 14, 15, 16, 21, 23};
 
     public static void openHub(Player player) {
         new Hub(player).open();

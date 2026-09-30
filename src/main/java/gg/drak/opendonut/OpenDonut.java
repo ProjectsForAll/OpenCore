@@ -5,9 +5,14 @@ import gg.drak.opendonut.admin.StrictOpModule;
 import gg.drak.opendonut.afk.AfkModule;
 import gg.drak.opendonut.aliases.AliasModule;
 import gg.drak.opendonut.back.BackModule;
+import gg.drak.opendonut.bounty.BountyModule;
+import gg.drak.opendonut.pacifism.PacifismModule;
+import gg.drak.opendonut.toggles.ServerTogglesModule;
 import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
+import gg.drak.opendonut.collections.CollectionsModule;
 import gg.drak.opendonut.combat.CombatModule;
+import gg.drak.opendonut.community.CommunityGoalsModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.LegacyConfigs;
@@ -30,12 +35,15 @@ import gg.drak.opendonut.homes.HomesModule;
 import gg.drak.opendonut.info.InfoMenusModule;
 import gg.drak.opendonut.items.CustomItems;
 import gg.drak.opendonut.items.ItemToolsModule;
+import gg.drak.opendonut.karma.KarmaModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
+import gg.drak.opendonut.orders.OrdersModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.profile.ProfileModule;
+import gg.drak.opendonut.progression.ProgressionModule;
 import gg.drak.opendonut.punishments.PunishmentsModule;
 import gg.drak.opendonut.recipes.RecipesModule;
 import gg.drak.opendonut.reports.ReportsModule;
@@ -127,6 +135,8 @@ public final class OpenDonut extends BetterPlugin {
     @Getter
     private StatsModule stats;
     @Getter
+    private ProgressionModule progression;
+    @Getter
     private LeaderboardsModule leaderboards;
     @Getter
     private InventoryStore inventories;
@@ -136,6 +146,20 @@ public final class OpenDonut extends BetterPlugin {
     private EnderChestModule enderChests;
     @Getter
     private InventoryBackupModule backups;
+    @Getter
+    private KarmaModule karma;
+    @Getter
+    private CollectionsModule collections;
+    @Getter
+    private BountyModule bounties;
+    @Getter
+    private PacifismModule pacifism;
+    @Getter
+    private ServerTogglesModule toggles;
+    @Getter
+    private CommunityGoalsModule communityGoals;
+    @Getter
+    private OrdersModule orders;
 
     @Override
     public void onBaseLoad() {
@@ -185,6 +209,7 @@ public final class OpenDonut extends BetterPlugin {
         add(new MsgModule());
         add(new ChatModule());
         stats = add(new StatsModule());
+        progression = add(new ProgressionModule());
         leaderboards = add(new LeaderboardsModule());
         add(new ProfileModule());
         add(new PlaceholdersModule());
@@ -208,6 +233,13 @@ public final class OpenDonut extends BetterPlugin {
         add(new RecipesModule());
         add(new ShardedItemsModule());
         crates = add(new CratesModule());
+        karma = add(new KarmaModule());
+        collections = add(new CollectionsModule());
+        bounties = add(new BountyModule());
+        pacifism = add(new PacifismModule());
+        toggles = add(new ServerTogglesModule());
+        communityGoals = add(new CommunityGoalsModule());
+        orders = add(new OrdersModule());
 
         for (Module module : modules) {
             try {

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
+import gg.drak.opendonut.progression.StarsFormula;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Numbers;
 import java.util.Locale;
@@ -17,7 +18,9 @@ public enum Board {
     PLAYTIME("playtime", Material.CLOCK, "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"),
     MOB_KILLS("mob_kills", Material.ZOMBIE_HEAD, "#00FC88ᴍᴏʙ ᴋɪʟʟѕ"),
     BLOCKS_BROKEN("blocks_broken", Material.DIAMOND_PICKAXE, "#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ"),
-    BLOCKS_PLACED("blocks_placed", Material.GRASS_BLOCK, "#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ");
+    BLOCKS_PLACED("blocks_placed", Material.GRASS_BLOCK, "#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ"),
+    /** Ranked by total progression XP, shown as the star level it gives. */
+    STARS("star_xp", Material.NETHER_STAR, "#FFD700ѕᴛᴀʀѕ");
 
     @Getter
     private final String column;
@@ -35,6 +38,7 @@ public enum Board {
             case MONEY -> Numbers.money(value);
             case SHARDS -> Numbers.compact(value);
             case PLAYTIME -> Durations.formatShort((long) value * 50L);
+            case STARS -> "★ " + StarsFormula.starsFromTotalXp(value);
             default -> Numbers.grouped((long) value);
         };
     }

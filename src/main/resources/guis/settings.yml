@@ -2,10 +2,10 @@
 # (usage: built-in) or a button that runs a command as the player
 # (usage: command + execute-command, %player% = their name).
 #
-# Built-in ids: public_chat, private_messages, server_messages, pay_alerts, payments,
+# Built-in ids: public_chat, private_messages, server_messages, pay_alerts, bounty_alerts, payments,
 # chainmail_on_respawn, disable_mob_spawns, player_visibility, scoreboard,
 # tpa_confirm_menus, tpa_requests, tpa_here_requests, tpa_auto_accept, team_invites,
-# team_chat, sound_notifications
+# team_chat, sound_notifications, order_notifications
 title: "ѕᴇᴛᴛɪɴɢѕ"
 rows: 4
 status-enabled: "#00FC88Enabled"
@@ -103,9 +103,23 @@ items:
     lore:
       - "#FFFFFFCurrently: %status%"
       - "#AAAAAASee your team's chat."
+  bounty_alerts:
+    material: GOLD_INGOT
+    slot: 30
+    name: "#00FC88ʙᴏᴜɴᴛʏ ᴀʟᴇʀᴛꜱ"
+    lore:
+      - "#FFFFFFCurrently: %status%"
+      - "#AAAAAABe told when bounties are placed or claimed."
   sound_notifications:
     material: MUSIC_DISC_RELIC
     slot: 31
     name: "#00FC88ꜱᴏᴜɴᴅ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴꜱ"
     lore:
       - "#FFFFFFCurrently: %status%"
+  order_notifications:
+    material: WRITABLE_BOOK
+    slot: 32
+    name: "#00FC88ᴏʀᴅᴇʀ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴꜱ"
+    lore:
+      - "#FFFFFFCurrently: %status%"
+      - "#AAAAAABe told when someone delivers to your order."

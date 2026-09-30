@@ -14,6 +14,7 @@ public enum Setting {
     PRIVATE_MESSAGES(true),
     SERVER_MESSAGES(true),
     PAY_ALERTS(true),
+    BOUNTY_ALERTS(true),
     PAYMENTS(true),
     CHAINMAIL_ON_RESPAWN(true),
     DISABLE_MOB_SPAWNS(false),
@@ -25,7 +26,8 @@ public enum Setting {
     TPA_AUTO_ACCEPT(false),
     TEAM_INVITES(true),
     TEAM_CHAT(true),
-    SOUND_NOTIFICATIONS(true);
+    SOUND_NOTIFICATIONS(true),
+    ORDER_NOTIFICATIONS(true);
 
     @Getter
     private final boolean defaultValue;

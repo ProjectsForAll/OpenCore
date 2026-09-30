@@ -31,7 +31,9 @@ legacy-migration:
 # Feature toggles. Every toggle can also be flipped live in /serversettings.
 features:
   economy-enabled: true
-  shards-enabled: true
+  shards-enabled: true              # off: no shards are earned and /shards is disabled
+  bounty-enabled: true              # /bounty money bounties, paid to whoever kills the target
+  pacifism-enabled: true            # /togglepvp; see pacifism below
   credits-enabled: true
   play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
   crates-enabled: true              # vote/play/shard crates (crates.yml)
@@ -50,10 +52,13 @@ features:
   rtp-zone-enabled: true
   teams-enabled: true
   stats-enabled: true
+  progression-enabled: true         # cosmetic stars and skills (no combat buffs or loot bonuses)
   profile-enabled: true
   leaderboards-enabled: true
   leaderboard-ranks-enabled: true   # LuckPerms groups for top players (see leaderboards.yml)
   playtime-enabled: true
+  collections-enabled: true         # collection menus + leaderboards, levels claimable for karma
+  karma-enabled: true               # chat karma for wb/welcome/gg, shown in /stats
   afk-enabled: true                 # /afk + idle AFK
   enderchest-enabled: false         # 54-slot ender chests. Off by default for safety.
   workbenches-enabled: true         # /craft /anvil /stonecutter ...
@@ -72,6 +77,8 @@ features:
   inventory-backup-enabled: false
   bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
   hologram-transparent-background-enabled: false # holograms without the grey background box
+  orders-enabled: true              # /order buy orders (see orders: below)
+  community-goals-enabled: true     # /community server-wide mining/killing contests
 
 # Small command toggles. A disabled command answers with general.command-disabled.
 commands:
@@ -101,6 +108,37 @@ economy:
 
 shards:
   starting-balance: 0
+  # Shards are earned only by being AFK: amount for every interval-seconds of AFK time.
+  # AFK time adds up across AFK spells within a session and resets when the player leaves.
+  afk-reward:
+    enabled: true
+    interval-seconds: 600
+    amount: 1
+
+# Pacifism: players turn their own PVP off with /togglepvp (/tpvp). Either side having PVP
+# off blocks the fight. Can't be toggled while combat-tagged unless forced (-f).
+pacifism:
+  # PVP state for players who have never toggled.
+  default-pvp-enabled: true
+  toggle:
+    block-in-combat: true
+    cooldown:
+      enabled: true
+      # Server ticks (20 = 1s). 600 = 30 seconds.
+      ticks: 600
+  # World filter. whitelist: false = listed worlds skip pacifism; true = only listed worlds use it.
+  worlds:
+    whitelist: false
+    list: []
+  explosions:
+    # Cancel TNT/crystal/bed/anchor/fireball blasts within this many blocks of a pacifist.
+    radius: 15
+  fire:
+    # Block flint-and-steel / fire-charge ignition within this many blocks of a pacifist.
+    radius: 3
+  wind-charge:
+    # Wind charges still burst (self-boosts work), but pacifists this close aren't knocked back.
+    radius: 4.5
 
 # Healplate armor. Each piece holds max-charges charges; every time the regeneration
 # triggers, each worn piece with charges left spends one. /healplate refills a piece to full
@@ -207,9 +245,10 @@ double-jump:
 # Chat, display names and messages
 # ---------------------------------------------------------------------------
 chat:
-  # %prefix% %suffix% (LuckPerms), %player%, %displayname%, %tag%, %tag-left%,
-  # %tag-right%, %message%, plus any PlaceholderAPI placeholder when installed.
-  format: "%displayname%%tag-left% &8» &r%message%"
+  # %prefix% %suffix% (LuckPerms), %player%, %displayname%, %stars% (progression
+  # star prefix), %tag%, %tag-left%, %tag-right%, %message%, plus any
+  # PlaceholderAPI placeholder when installed.
+  format: "%stars%%displayname%%tag-left% &8» &r%message%"
   hover-enabled: true
 
 display-name:
@@ -299,6 +338,19 @@ stats:
   # How often online players' counters are written to the database.
   save-interval-seconds: 300
 
+# Cosmetic star progression and skills (no combat buffs or loot bonuses).
+# Per-category XP weights live in progression.yml. Stars come from total weighted XP:
+# star n -> n+1 costs min(max-needed, n * formula-multiplier + formula-base).
+progression:
+  formula-multiplier: 250
+  formula-base: 500
+  max-needed: 5000
+  # Prefix chat with the star level through %stars% in chat.format.
+  chat-stars-enabled: true
+  skill-xp-per-level: 1000
+  # How often online players' progression is written to the database.
+  save-interval-seconds: 300
+
 # ---------------------------------------------------------------------------
 # Staff & moderation
 # ---------------------------------------------------------------------------
@@ -368,3 +420,43 @@ cmi-homes:
 
 streaming:
   announce-cooldown-seconds: 600
+
+# Chat karma: saying one of these (matched against the whole trimmed message) soon after a
+# player joins or dies earns karma. /wb and /gg let players have it said for them.
+karma:
+  welcome-back-amount: 5
+  welcome-amount: 100
+  gg-amount: 1
+  join-window-seconds: 60
+  death-window-seconds: 60
+  # A returning player can be welcomed back for karma once per this many seconds.
+  welcome-back-cooldown-seconds: 600
+  patterns:
+    welcome-back: '(?i)^\s*(w+e*l*c*o*m*e*\s*b+a+c+k+|wb|weba|w\.?b\.?)[!?.]*\s*$'
+    welcome: '(?i)^\s*(welcome|welc|welome|welcom)[!?.]*\s*$'
+    gg: '(?i)^\s*g+\s*g+[!?.]*\s*$'
+
+# Collections: blocks broken, mob drops, fish and bucket fills count toward collections.
+collections:
+  track-block-break: true
+  track-mob-kills: true
+  track-fishing: true
+  # Changed amounts are written this often (and on quit).
+  save-interval-seconds: 60
+  # Completed levels are claimed by clicking them in the collection's menu.
+  tier-rewards:
+    enabled: true
+    # Karma for claiming levels 1 through 10.
+    karma-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    remind-on-join: true
+    # Reminds online players with unclaimed levels this often; 0 turns it off.
+    remind-interval-minutes: 60
+
+# Buy orders (/order). Posting an order takes amount x price from the poster at once;
+# deliverers are paid from that as they hand items in, and whatever is left is refunded
+# when the order is cancelled or expires. Delivered items stay collectable either way.
+orders:
+  expiration: "7d"          # s, m, h, d, w; e.g. 12h, 1d12h
+  default-limit: 10         # active orders per player; donutsmpcore.orders.limit.<n> raises it
+  max-amount: 100000        # most items one order may ask for
+  min-price-each: 1.0
