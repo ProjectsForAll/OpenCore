@@ -237,7 +237,6 @@ crates:
 
 sharded:
   applied: "#00FC88Applied #5CE1E6%item% #00FC88to your tool."
-  cannot-apply: "#FF5555That book can't be applied to this item."
   already-applied: "#FF5555This tool already has #5CE1E6%item%#FF5555."
   veinminer-worn: "&cThe veinminer on your tool has worn off after #5CE1E6%uses% &cuses."   # %uses%
 

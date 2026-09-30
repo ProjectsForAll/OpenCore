@@ -42,8 +42,10 @@ public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerDa
         plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + progressTable + " ("
                 + "uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                 + "millis BIGINT NOT NULL DEFAULT 0)");
-        plugin.getLifecycle().register(store);
+        // Registered before the store, so a credit earned in the final count on quit
+        // still lands in the cached balance instead of a blocking database write.
         plugin.getLifecycle().register(this);
+        plugin.getLifecycle().register(store);
         TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
         new CurrencyCommand("playcredits", "play-credits", this::getStore, "play-credits", ADMIN);
     }

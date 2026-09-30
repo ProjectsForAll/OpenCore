@@ -78,23 +78,21 @@ public final class ShardedItemsModule implements Module, Listener {
                 || tool == null || tool.getType().isAir() || tool.getAmount() != 1) {
             return;
         }
+        boolean fits = book == ShardedItem.VEINMINER_BOOK
+                ? ToolEnchants.canTakeVeinminer(tool.getType()) : ToolEnchants.canTakeReplanting(tool.getType());
+        if (!fits) {
+            // Anything else is an ordinary click, so vanilla swaps the book with it.
+            return;
+        }
         event.setCancelled(true);
         String label = Text.strip(book.getName());
         if (book == ShardedItem.VEINMINER_BOOK) {
-            if (!ToolEnchants.canTakeVeinminer(tool.getType())) {
-                plugin.getMessages().send(player, "sharded.cannot-apply");
-                return;
-            }
             if (ToolEnchants.veinminerUses(tool) > 0) {
                 plugin.getMessages().send(player, "sharded.already-applied", "item", label);
                 return;
             }
             ToolEnchants.setVeinminerUses(tool, ToolEnchants.VEINMINER_USES);
         } else {
-            if (!ToolEnchants.canTakeReplanting(tool.getType())) {
-                plugin.getMessages().send(player, "sharded.cannot-apply");
-                return;
-            }
             if (ToolEnchants.hasReplanting(tool)) {
                 plugin.getMessages().send(player, "sharded.already-applied", "item", label);
                 return;
@@ -119,15 +117,22 @@ public final class ShardedItemsModule implements Module, Listener {
         }
         ItemStack tool = player.getInventory().getItemInMainHand();
         ShardedItem sharded = ShardedItem.of(tool);
-        if (sharded == ShardedItem.BORE_PICKAXE || sharded == ShardedItem.BORE_SHOVEL) {
-            bore(player, event.getBlock(), tool);
+        if (sharded == ShardedItem.BORE_PICKAXE) {
+            bore(player, event.getBlock(), tool, Tag.MINEABLE_PICKAXE);
+        } else if (sharded == ShardedItem.BORE_SHOVEL) {
+            bore(player, event.getBlock(), tool, Tag.MINEABLE_SHOVEL);
         }
         if (ToolEnchants.veinminerUses(player.getInventory().getItemInMainHand()) > 0) {
             veinmine(player, event.getBlock());
         }
     }
 
-    private void bore(Player player, Block origin, ItemStack tool) {
+    /**
+     * Breaks the 3x3 around {@code origin} facing the player. Only blocks in
+     * {@code mineable} are taken: {@code isPreferredTool} alone also accepts anything that
+     * needs no tool, such as chests, beds and torches.
+     */
+    private void bore(Player player, Block origin, ItemStack tool, Tag<Material> mineable) {
         BlockFace face = facing(player, origin);
         List<Block> targets = new ArrayList<>();
         for (int a = -1; a <= 1; a++) {
@@ -141,7 +146,7 @@ public final class ShardedItemsModule implements Module, Listener {
                     default -> origin.getRelative(a, b, 0);
                 };
                 Material type = block.getType();
-                if (!type.isAir() && !block.isLiquid() && type.getHardness() >= 0 && block.isPreferredTool(tool)) {
+                if (mineable.isTagged(type) && type.getHardness() >= 0 && block.isPreferredTool(tool)) {
                     targets.add(block);
                 }
             }
@@ -168,8 +173,9 @@ public final class ShardedItemsModule implements Module, Listener {
 
     private void veinmine(Player player, Block origin) {
         ItemStack tool = player.getInventory().getItemInMainHand();
+        // One use per extra block, so the last use still breaks a two-block vein.
         int uses = ToolEnchants.veinminerUses(tool);
-        int cap = Math.min(veinCap(tool.getType(), origin), uses);
+        int cap = Math.min(veinCap(tool.getType(), origin), uses + 1);
         if (cap <= 1) {
             return;
         }
@@ -201,7 +207,7 @@ public final class ShardedItemsModule implements Module, Listener {
         if (broken == 0 || after.getType() != tool.getType() || ToolEnchants.veinminerUses(after) <= 0) {
             return;
         }
-        int left = ToolEnchants.veinminerUses(after) - (broken + 1);
+        int left = ToolEnchants.veinminerUses(after) - broken;
         ToolEnchants.setVeinminerUses(after, left);
         if (left <= 0) {
             plugin.getMessages().send(player, "sharded.veinminer-worn", "uses", ToolEnchants.VEINMINER_USES);

@@ -10,6 +10,7 @@ import java.util.Map;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 /**
@@ -53,11 +54,15 @@ final class CrateMenu extends Menu {
                 extra.add(crate.colored(line));
             }
             ItemStack shown = Items.of(display).addLore(Items.apply(extra, placeholders)).build();
-            set(slot, shown, Click.of(() -> {
+            set(slot, shown, event -> {
+                // A double-click arrives after its own single clicks; buying on it would charge again.
+                if (event.getClick() == ClickType.DOUBLE_CLICK) {
+                    return;
+                }
                 if (crates.buy(player, crate, item)) {
                     refresh();
                 }
-            }));
+            });
         }
         int bottom = size() - 9;
         for (int slot = bottom; slot < size(); slot++) {

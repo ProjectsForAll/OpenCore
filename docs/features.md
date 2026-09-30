@@ -112,10 +112,12 @@ Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - **Veinminer book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
   Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),
   ores with a pickaxe (64), leaves with shears (64), dirt/sand/gravel/clay with a shovel (16),
-  grown crops with a hoe (25). Wears off after 1000 blocks; the uses left show in the lore.
+  grown crops with a hoe (25). Each extra block mined uses one of its 1000 uses; the uses
+  left show in the lore.
 - **Replanting book**: drag onto a hoe. Broken crops replant themselves using one dropped seed.
-- **Bore pickaxe / shovel**: netherite tools that break a 3x3 area facing you (only blocks the
-  tool is right for), with one explosion sound per break.
+- **Bore pickaxe / shovel**: netherite tools that break a 3x3 area facing you (only
+  pickaxe-mineable or shovel-mineable blocks, so chests, beds and the like are left alone),
+  with one explosion sound per break.
 - **Healplate helmet / chestplate / leggings / boots**: netherite armor. Taking damage gives
   Regeneration for 5 seconds with a 10 second cooldown: I with 1-2 pieces, II with 3, III with
   4. Killed by a player while worn, each piece becomes plain netherite armor (enchants and
