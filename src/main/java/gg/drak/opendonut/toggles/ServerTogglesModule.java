@@ -43,6 +43,12 @@ public final class ServerTogglesModule implements Module, Listener {
         new ToggleCommand("explosiontoggle", explosions, "toggles.explosion");
     }
 
+    @Override
+    public void reloadStoredData() {
+        wither.load();
+        explosions.load();
+    }
+
     // ---- wither ------------------------------------------------------------------------
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

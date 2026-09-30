@@ -83,6 +83,7 @@ public final class OrdersModule implements Module, Listener {
     }
 
     /** Re-reads every order, for when rows were written behind the module's back (a data import). */
+    @Override
     public void reloadStoredData() {
         load();
     }

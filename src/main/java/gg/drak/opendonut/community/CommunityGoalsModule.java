@@ -93,6 +93,7 @@ public final class CommunityGoalsModule implements Module, Listener {
     }
 
     /** Re-reads every goal, for when rows were written behind the module's back (a data import). */
+    @Override
     public void reloadStoredData() {
         load();
     }

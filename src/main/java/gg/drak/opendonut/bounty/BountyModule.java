@@ -45,6 +45,11 @@ public final class BountyModule implements Module, Listener {
         new BountyCommand();
     }
 
+    @Override
+    public void reloadStoredData() {
+        load();
+    }
+
     private void load() {
         bounties.clear();
         plugin.getDatabase().query("SELECT target_uuid, target_name, amount FROM " + table + " WHERE amount > 0", row -> {
