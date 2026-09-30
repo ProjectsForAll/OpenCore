@@ -7,6 +7,7 @@ import gg.drak.opendonut.aliases.AliasModule;
 import gg.drak.opendonut.back.BackModule;
 import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
+import gg.drak.opendonut.collections.CollectionsModule;
 import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.CoreConfig;
@@ -29,6 +30,7 @@ import gg.drak.opendonut.homes.HomesModule;
 import gg.drak.opendonut.info.InfoMenusModule;
 import gg.drak.opendonut.items.CustomItems;
 import gg.drak.opendonut.items.ItemToolsModule;
+import gg.drak.opendonut.karma.KarmaModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
@@ -138,6 +140,10 @@ public final class OpenDonut extends BetterPlugin {
     private EnderChestModule enderChests;
     @Getter
     private InventoryBackupModule backups;
+    @Getter
+    private KarmaModule karma;
+    @Getter
+    private CollectionsModule collections;
 
     @Override
     public void onBaseLoad() {
@@ -211,6 +217,8 @@ public final class OpenDonut extends BetterPlugin {
         add(new RecipesModule());
         add(new ShardedItemsModule());
         crates = add(new CratesModule());
+        karma = add(new KarmaModule());
+        collections = add(new CollectionsModule());
 
         for (Module module : modules) {
             try {

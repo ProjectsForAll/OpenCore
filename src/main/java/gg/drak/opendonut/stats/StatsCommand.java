@@ -63,7 +63,8 @@ final class StatsCommand extends OdCommand {
                 Map.entry("mob_kills", Numbers.grouped(PlayerValues.stat(player, Statistic.MOB_KILLS))),
                 Map.entry("afk_time", Durations.formatShort(afk)),
                 Map.entry("real_playtime", Durations.formatShort(Math.max(0, playtime - afk))),
-                Map.entry("stars", stars));
+                Map.entry("stars", stars),
+                Map.entry("karma", values.karma(player)));
     }
 
     @Override

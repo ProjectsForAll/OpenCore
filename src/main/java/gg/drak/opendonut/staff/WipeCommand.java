@@ -35,7 +35,9 @@ public final class WipeCommand extends OdCommand {
         SETTINGS(Material.COMPARATOR, "ѕᴇᴛᴛɪɴɢѕ"),
         LOCATIONS(Material.COMPASS, "ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ"),
         STAFF_STATE(Material.GOLDEN_HELMET, "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ"),
-        BACKUPS(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ");
+        BACKUPS(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ"),
+        KARMA(Material.NETHER_STAR, "ᴋᴀʀᴍᴀ"),
+        COLLECTIONS(Material.BOOKSHELF, "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ");
 
         private final Material icon;
         private final String label;
@@ -100,6 +102,8 @@ public final class WipeCommand extends OdCommand {
                 case LOCATIONS -> plugin.getLocations().wipe(uuid);
                 case STAFF_STATE -> plugin.getStaff().wipe(uuid);
                 case BACKUPS -> plugin.getBackups().wipe(uuid);
+                case KARMA -> plugin.getKarma().wipe(uuid);
+                case COLLECTIONS -> plugin.getCollections().wipe(uuid);
             }
         }
     }
@@ -109,7 +113,7 @@ public final class WipeCommand extends OdCommand {
         private final Set<Part> selected = EnumSet.noneOf(Part.class);
 
         WipeMenu(Player staff, OfflinePlayer target) {
-            super(staff, "#FF5555ᴡɪᴘᴇ » " + target.getName(), 4);
+            super(staff, "#FF5555ᴡɪᴘᴇ » " + target.getName(), 5);
             this.target = target;
         }
 
@@ -119,7 +123,7 @@ public final class WipeCommand extends OdCommand {
             for (int i = 0; i < parts.length; i++) {
                 Part part = parts[i];
                 boolean on = selected.contains(part);
-                set(i < 7 ? 10 + i : 12 + i, Items.of(on ? part.icon : Material.GRAY_DYE)
+                set(10 + (i / 7) * 9 + i % 7, Items.of(on ? part.icon : Material.GRAY_DYE)
                         .name((on ? "#FF5555" : "#AAAAAA") + part.label)
                         .lore(on ? "#FF5555Will be wiped" : "#AAAAAAClick to select").build(),
                         Click.of(() -> {
@@ -129,7 +133,7 @@ public final class WipeCommand extends OdCommand {
                             refresh();
                         }));
             }
-            set(31, Items.of(Material.TNT).name("#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ")
+            set(40, Items.of(Material.TNT).name("#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ")
                     .lore("#AAAAAA" + selected.size() + " selected", "#FF5555Shift-click to confirm").build(), event -> {
                         if (!event.isShiftClick() || selected.isEmpty()) {
                             return;

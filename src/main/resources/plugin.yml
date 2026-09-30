@@ -133,6 +133,20 @@ commands:
     description: Open the progression star and category leaderboards
     usage: /progressionleaderboard (stars|total|<category>)
     aliases: [progleaderboard, progboard, plb, progressionlb]
+  collections:
+    description: Open the collections menu
+    usage: /collections ((player)|open <collection>)
+    aliases: [collection, col]
+  collectionsleaderboard:
+    description: Open collections leaderboards (overall, category, or one collection)
+    usage: /collectionsleaderboard (overall|<category> (total|<collection>)|<collection>)
+    aliases: [collectionleaderboard, colleaderboard, clb, collectionslb]
+  wb:
+    description: Toggle auto welcome-back messages for karma
+    usage: /wb ((on|off) (player))
+  gg:
+    description: Toggle auto GG messages for karma
+    usage: /gg ((on|off) (player))
   leaderboards:
     description: Open the leaderboards
     usage: /leaderboards (board)
@@ -528,6 +542,15 @@ permissions:
     default: true
   donutsmpcore.progression.admin:
     description: Change players' progression XP with /progression exp set|add|remove
+    default: op
+  donutsmpcore.collections:
+    description: Open the collections menu
+    default: true
+  donutsmpcore.collections.others:
+    description: View another player's collections
+    default: true
+  donutsmpcore.karma.admin:
+    description: Toggle auto wb/gg for other players
     default: op
   donutsmpcore.profile.homes:
     description: See another player's home locations on their /profile

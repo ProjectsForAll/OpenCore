@@ -600,3 +600,32 @@ admin:
 strict-op:
   warn-staff: "#FF5555[Strict OP] #FFFFFF%player% #FF5555was an operator without being allowed. Action: #FFFFFF%action%"   # %player% %action%
   ban-reason: "Unauthorized operator status"
+
+karma:
+  toggle:
+    usage: "#FF5555Usage: /%command% ((on|off) (player))"
+    "on": "#00FC88ON"
+    "off": "#FF5555OFF"
+    welcome-back: "#00FC88Auto welcome back is now %state%#00FC88."
+    welcome-back-other: "#00FC88Set auto welcome back for #FFFFFF%player% #00FC88to %state%#00FC88."
+    welcome-back-title: "#00FC88Auto Welcome Back"
+    gg: "#00FC88Auto GG is now %state%#00FC88."
+    gg-other: "#00FC88Set auto GG for #FFFFFF%player% #00FC88to %state%#00FC88."
+    gg-title: "#00FC88Auto GG"
+    button-lore:
+      - "#AAAAAAPlayer: #FFFFFF%player%"
+      - "#AAAAAAStatus: %state%"
+      - ""
+      - "#AAAAAAClick to turn %next%"
+
+collections:
+  # %level% %collection% %id% %karma%. Inside <click>, colour with MiniMessage tags: a legacy code would reset the click.
+  level-complete: "#38C1FCYou completed Level #FFFFFF%level% #38C1FCof #FFED6A%collection%#38C1FC. <click:run_command:'/collections open %id%'><hover:show_text:'<#AAAAAA>Claim <#00FC88>%karma% karma'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  # %count% %id% (the first collection with a level waiting)
+  remind: "#FFED6AYou still have #FFFFFF%count% #FFED6Acollection reward(s) waiting! <click:run_command:'/collections open %id%'><hover:show_text:'<#FFFFFF>Open collections to claim your karma rewards'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  claimed: "#00FC88Claimed Level #FFFFFF%level% #00FC88of #FFED6A%collection% #00FC88(+#FFFFFF%karma% karma#00FC88)"
+  already-claimed: "#AAAAAAThat reward was already claimed."
+  rewards-disabled: "#FF5555Collection rewards are currently disabled."
+  karma-unavailable: "#FF5555Karma rewards are unavailable right now."
+  locked: "#FF5555You have not completed this level yet."
+  unknown: "#FF5555Unknown collection: #FFFFFF%collection%"
