@@ -22,8 +22,11 @@ final class FancyTextHologram extends TextHologram {
     private final HologramManager manager = FancyHologramsPlugin.get().getHologramManager();
     private final TextHologramData data;
     private final Hologram hologram;
+    /** The only player who sees this hologram, or null when everyone nearby does. */
+    private final UUID viewer;
 
     FancyTextHologram(Location location, Player viewer, int viewDistance) {
+        this.viewer = viewer == null ? null : viewer.getUniqueId();
         data = new TextHologramData("opendonut-" + UUID.randomUUID(), location);
         data.setBillboard(Display.Billboard.CENTER);
         data.setPersistent(false);
@@ -33,13 +36,21 @@ final class FancyTextHologram extends TextHologram {
         }
         data.setText(List.of(""));
         hologram = manager.create(data);
-        if (viewer != null) {
-            // FancyHolograms shows a MANUAL hologram to its "distant viewers" once they come in
-            // range. The viewer set is only safe to change on FancyHolograms' hologram thread.
-            UUID uuid = viewer.getUniqueId();
-            FancyHologramsPlugin.get().getHologramThread().submit(() -> Visibility.ManualVisibility.addDistantViewer(hologram, uuid));
-        }
+        allowViewer();
         manager.addHologram(hologram);
+    }
+
+    /**
+     * FancyHolograms shows a MANUAL hologram to its "distant viewers" once they come in range,
+     * and drops the player from that set as soon as it is shown. Any later hide that does not
+     * put them back (a teleport, a respawn, a lost write to its unsynchronised multimap) would
+     * leave the hologram hidden for good, so the viewer is re-added on every refresh. The set
+     * is only safe to change on FancyHolograms' hologram thread.
+     */
+    private void allowViewer() {
+        if (viewer != null) {
+            FancyHologramsPlugin.get().getHologramThread().submit(() -> Visibility.ManualVisibility.addDistantViewer(hologram, viewer));
+        }
     }
 
     /** False once FancyHolograms dropped the hologram, for example on its own reload. */
@@ -51,6 +62,7 @@ final class FancyTextHologram extends TextHologram {
     @Override
     protected void setText(Component text) {
         data.setText(List.of(MiniMessage.miniMessage().serialize(text)));
+        allowViewer();
     }
 
     @Override
