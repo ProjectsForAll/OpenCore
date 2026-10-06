@@ -1,0 +1,9 @@
+// Code and resources shared by both editions. Not a plugin on its own: it has no
+// plugin.yml, and each edition shades it into its jar.
+
+// BundledYamlTest also parses the editions' and libs' bundled YAML.
+tasks.named('test') {
+    ['simple', 'essentials', 'libs'].each { name ->
+        inputs.files(fileTree(rootProject.file("${name}/src/main/resources"))).withPropertyName("${name}Resources")
+    }
+}

@@ -2,9 +2,17 @@
 
 ## Layout
 
+The build has four subprojects. `common` holds everything both editions share; `simple`
+and `essentials` each hold an edition's main class and bundled resources (`plugin.yml`,
+`config.yml`, `messages.yml`, the menus that differ), and essentials also holds its own
+features. Each edition shades `common` into its jar. `libs` is the OpenDonut-Libs plugin.
+All share the `gg.drak.opendonut` packages.
+
 ```text
 gg.drak.opendonut
-├─ OpenDonut             BOU BetterPlugin; creates the core services, then enables every Module in order
+├─ OpenDonut             (common) abstract BOU BetterPlugin; creates the core services, then enables every Module in order
+├─ OpenDonutSimple       (simple) the simple edition's main class; adds no modules
+├─ OpenDonutEssentials   (essentials) adds the essentials modules after the shared ones
 ├─ config/               YamlFile (bundled defaults), CoreConfig (config.yml), Messages, ConfigFiles
 ├─ core/                 Module, PlayerLifecycle (per-player load/unload)
 ├─ database/             Database: BOU DBOperator pool, single ordered write thread, SQL dialect helpers
@@ -21,6 +29,14 @@ feature's switch is read when its commands and listeners run, which is what lets
 
 Commands extend `OdCommand` and must be declared in `plugin.yml`; BOU binds each by name
 in the constructor, so each is constructed once per enable.
+
+Shared code never refers to an essentials class. Essentials features plug into shared
+ones from their module's `enable()` through registries: `PlayerValues.addResolver`
+(placeholders), `ChatModule.addToken` (`chat.format` tokens), `StatsModule.addMenuValue` and
+`addWipeListener` (`/stats`), `StaffModule.addWipePart` (`/wipe`), and
+`LeaderboardsModule.addSource` (external boards such as `stars`). The 2.x import is
+`LegacyMigration` in common, which `EssentialsMigration` extends with steps for its tables.
+Essentials code reaches its own modules through `OpenDonutEssentials.get()`.
 
 Nothing receives the plugin or another service through its constructor. Every class
 resolves what it needs from `OpenDonut.getInstance()` and its Lombok getters
@@ -45,12 +61,13 @@ are only touched from small `*Hook` classes (for FancyHolograms, `hologram.Fancy
 that are loaded when the plugin is present. Holograms go through `hologram.TextHologram`, which
 picks FancyHolograms or a plain text display.
 
-## Two jars
+## Jars
 
-`build` produces `OpenDonut-<version>.jar` (the plugin; shades nothing) and
-`OpenDonut-<version>-libs.jar`, the optional OpenDonut-Libs companion that ships vendored
-helpers (FastBoard, plus FoliaLib/SignGUI/ConfigUpdater when `fromjar/OpenDonut-Libs.jar`
-is present). OpenDonut itself does not depend on it.
+`build` produces `OpenDonut-Simple-<version>.jar` and `OpenDonut-Essentials-<version>.jar`
+(the two editions; each shades only `common`) and `OpenDonut-<version>-libs.jar`, the
+optional OpenDonut-Libs companion that ships vendored helpers (FastBoard, plus
+FoliaLib/SignGUI/ConfigUpdater when `fromjar/OpenDonut-Libs.jar` is present). Neither
+edition depends on it.
 
 ## Building
 
@@ -59,7 +76,8 @@ is present). OpenDonut itself does not depend on it.
 .\gradlew.bat compileJava '-PpaperApi=26.3.build.135-beta'    # check against 26.3
 ```
 
-Java 25 toolchain. Unit tests live in `src/test/java`.
+Java 25 toolchain. Unit tests live in each subproject's `src/test/java`;
+`BundledYamlTest` (in common) parses the bundled YAML of every subproject.
 
 ## Public API
 

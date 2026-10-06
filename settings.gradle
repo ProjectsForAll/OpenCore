@@ -1,1 +1,7 @@
 rootProject.name = 'OpenDonut'
+
+// common: code shared by both editions, shaded into each edition's jar.
+// simple: the lean edition. essentials: simple's feature set plus the 2.x systems
+// (progression, collections, karma, bounties, pacifism, toggles, community goals, orders).
+// libs: the optional OpenDonut-Libs companion plugin.
+include 'common', 'simple', 'essentials', 'libs'

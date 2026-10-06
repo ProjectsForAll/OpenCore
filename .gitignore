@@ -1,5 +1,5 @@
 ﻿# Build outputs
-/build/
+build/
 /deploy/
 out/
 target/
@@ -38,8 +38,9 @@ Thumbs.db
 fromjar/
 decompile-tmp/
 
-# Local compile jars (e.g. optional PacketEvents override) — not shipped
-/libs/
+# Local compile jars (e.g. optional PacketEvents override) — not shipped.
+# libs/ itself is the OpenDonut-Libs subproject.
+/libs/*.jar
 
 # Plugin runtime data
 run/

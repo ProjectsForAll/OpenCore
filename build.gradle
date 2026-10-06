@@ -1,231 +1,183 @@
 plugins {
-    // Java
-    id 'java'
-
     // Shade / Shadow
-    id 'com.gradleup.shadow' version '9.6.1'
+    id 'com.gradleup.shadow' version '9.6.1' apply false
 
     // Lombok
-    id 'io.freefair.lombok' version '9.7.0'
-}
-
-group = 'gg.drak.opendonut'
-version = '3.0.0'
-
-// Paper 26.x servers run on Java 25, and paper-api 26.x ships Java 25 class files.
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
+    id 'io.freefair.lombok' version '9.7.0' apply false
 }
 
 // Compile target. The plugin must work on every Paper release it claims, so CI-style
 // checks compile once per supported line:
 //   .\gradlew.bat build
 //   .\gradlew.bat compileJava '-PpaperApi=26.3.build.135-beta'
-def paperApi = project.findProperty('paperApi') ?: '26.2.build.129-stable'
+def paperApi = findProperty('paperApi') ?: '26.2.build.129-stable'
 
-sourceSets {
-    libsPlugin {
-        java {
-            srcDirs = ['src/libsPlugin/java']
+allprojects {
+    group = 'gg.drak.opendonut'
+    version = '3.0.0'
+}
+
+subprojects {
+    apply plugin: 'java'
+
+    // Paper 26.x servers run on Java 25, and paper-api 26.x ships Java 25 class files.
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
         }
-        resources {
-            srcDirs = ['src/libsPlugin/resources']
+    }
+
+    repositories {
+        mavenCentral()
+        mavenLocal()
+
+        maven {
+            url = 'https://repo.papermc.io/repository/maven-public/'
+        }
+
+        maven {
+            url = 'https://jitpack.io'
+        }
+
+        maven {
+            url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
+        }
+
+        maven {
+            url = 'https://maven.enginehub.org/repo/'
+        }
+
+        maven {
+            url = 'https://repo.codemc.io/repository/maven-releases/'
+        }
+
+        maven {
+            url = 'https://repo.codemc.io/repository/maven-snapshots/'
+        }
+
+        maven {
+            url = 'https://repo.codemc.io/repository/streamline-essentials/'
+        }
+
+        maven {
+            url = 'https://repo.fancyinnovations.com/releases'
+        }
+    }
+
+    dependencies {
+        // Paper
+        compileOnly "io.papermc.paper:paper-api:${paperApi}"
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 25
+        options.compilerArgs += ['-Xlint:deprecation']
+    }
+
+    processResources {
+        def props = [
+                version: project.version
+        ]
+
+        inputs.properties(props)
+
+        filteringCharset = 'UTF-8'
+
+        filesMatching('plugin.yml') {
+            expand(props)
         }
     }
 }
 
-repositories {
-    mavenCentral()
-    mavenLocal()
+// The OpenDonut code itself: the shared core and the two editions built on it.
+configure([project(':common'), project(':simple'), project(':essentials')]) {
+    apply plugin: 'io.freefair.lombok'
 
-    maven {
-        url = 'https://repo.papermc.io/repository/maven-public/'
-    }
+    dependencies {
+        // BukkitOfUtils (BOU) is provided by a separate server plugin.
+        // Never shade or ship it.
+        compileOnly 'gg.drak:BukkitOfUtils:1.19.4'
 
-    maven {
-        url = 'https://jitpack.io'
-    }
+        // BOU's DBOperator exposes HikariCP types.
+        compileOnly 'com.zaxxer:HikariCP:5.1.0'
 
-    maven {
-        url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/'
-    }
+        // Integrations
+        compileOnly 'com.github.MilkBowl:VaultAPI:1.7.1'
+        compileOnly 'me.clip:placeholderapi:2.11.6'
 
-    maven {
-        url = 'https://maven.enginehub.org/repo/'
-    }
-
-    maven {
-        url = 'https://repo.codemc.io/repository/maven-releases/'
-    }
-
-    maven {
-        url = 'https://repo.codemc.io/repository/maven-snapshots/'
-    }
-
-    maven {
-        url = 'https://repo.codemc.io/repository/streamline-essentials/'
-    }
-
-    maven {
-        url = 'https://repo.fancyinnovations.com/releases'
-    }
-}
-
-dependencies {
-    // Paper
-    compileOnly "io.papermc.paper:paper-api:${paperApi}"
-    libsPluginCompileOnly "io.papermc.paper:paper-api:${paperApi}"
-
-    // BukkitOfUtils (BOU) is provided by a separate server plugin.
-    // Never shade or ship it.
-    compileOnly 'gg.drak:BukkitOfUtils:1.19.2'
-
-    // BOU's DBOperator exposes HikariCP types.
-    compileOnly 'com.zaxxer:HikariCP:5.1.0'
-
-    // Integrations
-    compileOnly 'com.github.MilkBowl:VaultAPI:1.7.1'
-    compileOnly 'me.clip:placeholderapi:2.11.6'
-
-    compileOnly('com.sk89q.worldguard:worldguard-bukkit:7.0.9') {
-        exclude group: 'org.spigotmc'
-    }
-
-    compileOnly 'net.luckperms:api:5.4'
-
-    // Optional at runtime: only the anti-health-indicator uses it.
-    compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
-
-    // Optional at runtime: holograms use it when installed. Newer 2.x releases are not
-    // published to Maven; the 2.x API is the same, so this builds against the last one that is.
-    compileOnly('de.oliver:FancyHolograms:2.10.0') {
-        transitive = false
-    }
-
-    // Tests
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation "io.papermc.paper:paper-api:${paperApi}"
-}
-
-tasks.withType(Test).configureEach {
-    useJUnitPlatform()
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
-    options.release = 25
-    options.compilerArgs += ['-Xlint:deprecation']
-}
-
-processResources {
-    def props = [
-            version: project.version
-    ]
-
-    inputs.properties(props)
-
-    filteringCharset = 'UTF-8'
-
-    filesMatching('plugin.yml') {
-        expand(props)
-    }
-}
-
-processLibsPluginResources {
-    def props = [
-            version: project.version
-    ]
-
-    inputs.properties(props)
-
-    filteringCharset = 'UTF-8'
-
-    filesMatching('plugin.yml') {
-        expand(props)
-    }
-}
-
-// The deployable plugin is the shadow jar. It currently shades nothing:
-// BOU, Paper and optional integrations are all provided by the server,
-// so only `implementation` dependencies would ever end up inside it.
-tasks.named('shadowJar') {
-    archiveBaseName.set('OpenDonut')
-    archiveClassifier.set('')
-}
-
-// Plain jar keeps a classifier so it never overwrites the shadow jar.
-tasks.named('jar', Jar) {
-    archiveBaseName.set('OpenDonut')
-    archiveClassifier.set('plain')
-}
-
-// Vendored helpers that are not on Maven Central ship in the separate
-// OpenDonut-Libs plugin jar.
-//
-// FastBoard lives in the libsPlugin source set.
-// FoliaLib / SignGUI / ConfigUpdater are taken verbatim from
-// fromjar/OpenDonut-Libs.jar when it is present, already under their
-// final gg.drak.opendonut.libs.* package names.
-def vendoredLibsJar = file('fromjar/OpenDonut-Libs.jar')
-
-tasks.register('libsJar', Jar) {
-    group = 'build'
-    description = 'Builds the OpenDonut-Libs companion plugin jar.'
-
-    archiveBaseName.set('OpenDonut')
-    archiveClassifier.set('libs')
-
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-    from(sourceSets.libsPlugin.output)
-
-    if (vendoredLibsJar.exists()) {
-        from(zipTree(vendoredLibsJar)) {
-            include 'gg/drak/opendonut/libs/**'
-            exclude 'gg/drak/opendonut/libs/fastboard/**'
+        compileOnly('com.sk89q.worldguard:worldguard-bukkit:7.0.9') {
+            exclude group: 'org.spigotmc'
         }
-    } else {
-        logger.warn(
-                'Missing fromjar/OpenDonut-Libs.jar — libs plugin will ship without FoliaLib/SignGUI/ConfigUpdater.'
-        )
+
+        compileOnly 'net.luckperms:api:5.4'
+
+        // Optional at runtime: only the anti-health-indicator uses it.
+        compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
+
+        // Optional at runtime: holograms use it when installed. Newer 2.x releases are not
+        // published to Maven; the 2.x API is the same, so this builds against the last one that is.
+        compileOnly('de.oliver:FancyHolograms:2.10.0') {
+            transitive = false
+        }
+
+        // Tests
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        testImplementation "io.papermc.paper:paper-api:${paperApi}"
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
     }
 }
+
+// Each edition's deployable plugin is its shadow jar, which shades in :common and
+// nothing else: BOU, Paper and optional integrations are all provided by the server.
+configure([project(':simple'), project(':essentials')]) {
+    apply plugin: 'com.gradleup.shadow'
+
+    dependencies {
+        implementation project(':common')
+    }
+
+    tasks.named('shadowJar') {
+        archiveClassifier.set('')
+    }
+
+    // Plain jar keeps a classifier so it never overwrites the shadow jar.
+    tasks.named('jar', Jar) {
+        archiveClassifier.set('plain')
+    }
+}
+
+// libsJar is registered by libs/build.gradle, which runs after this file unless asked for.
+evaluationDependsOn(':libs')
 
 tasks.register('assembleDist') {
     group = 'build'
     description = 'Copy deployable plugin jars into deploy/ only when contents changed.'
 
-    dependsOn tasks.named('shadowJar'), tasks.named('libsJar')
+    def jarTasks = [
+            project(':simple').tasks.named('shadowJar', Jar),
+            project(':essentials').tasks.named('shadowJar', Jar),
+            project(':libs').tasks.named('libsJar', Jar)
+    ]
+
+    dependsOn jarTasks
 
     def deployDir = layout.projectDirectory.dir('deploy')
+    def jarFiles = jarTasks.collect { task -> task.flatMap { it.archiveFile } }
 
-    def pluginJarFile = tasks
-            .named('shadowJar', Jar)
-            .flatMap { it.archiveFile }
-
-    def libsJarFile = tasks
-            .named('libsJar', Jar)
-            .flatMap { it.archiveFile }
-
-    inputs.files(pluginJarFile, libsJarFile)
-
-    outputs.files(
-            pluginJarFile.map {
-                deployDir.file(it.asFile.name)
-            },
-            libsJarFile.map {
-                deployDir.file(it.asFile.name)
-            }
-    )
+    inputs.files(jarFiles)
+    outputs.files(jarFiles.collect { file -> file.map { deployDir.file(it.asFile.name) } })
 
     doLast {
         def deploy = deployDir.asFile
         deploy.mkdirs()
 
-        def deployIfChanged = { File src ->
+        jarFiles.each { file ->
+            def src = file.get().asFile
             def dest = new File(deploy, src.name)
 
             def unchanged = dest.exists() &&
@@ -246,12 +198,12 @@ tasks.register('assembleDist') {
                 logger.lifecycle("Deployed ${src.name}")
             }
         }
-
-        deployIfChanged(pluginJarFile.get().asFile)
-        deployIfChanged(libsJarFile.get().asFile)
     }
 }
 
-tasks.named('build') {
-    dependsOn tasks.named('assembleDist')
+tasks.register('build') {
+    group = 'build'
+    description = 'Builds and tests every subproject, then deploys the plugin jars.'
+
+    dependsOn subprojects.collect { it.tasks.named('build') }, tasks.named('assembleDist')
 }

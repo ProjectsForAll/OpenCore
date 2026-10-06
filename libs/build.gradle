@@ -1,0 +1,40 @@
+// Vendored helpers that are not on Maven Central ship in the separate
+// OpenDonut-Libs plugin jar.
+//
+// FastBoard lives in this project's sources.
+// FoliaLib / SignGUI / ConfigUpdater are taken verbatim from
+// fromjar/OpenDonut-Libs.jar when it is present, already under their
+// final gg.drak.opendonut.libs.* package names.
+def vendoredLibsJar = rootProject.file('fromjar/OpenDonut-Libs.jar')
+
+tasks.register('libsJar', Jar) {
+    group = 'build'
+    description = 'Builds the OpenDonut-Libs companion plugin jar.'
+
+    archiveBaseName.set('OpenDonut')
+    archiveClassifier.set('libs')
+
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(sourceSets.main.output)
+
+    if (vendoredLibsJar.exists()) {
+        from(zipTree(vendoredLibsJar)) {
+            include 'gg/drak/opendonut/libs/**'
+            exclude 'gg/drak/opendonut/libs/fastboard/**'
+        }
+    } else {
+        logger.warn(
+                'Missing fromjar/OpenDonut-Libs.jar — libs plugin will ship without FoliaLib/SignGUI/ConfigUpdater.'
+        )
+    }
+}
+
+// Plain jar keeps a classifier so it never overwrites the libs jar.
+tasks.named('jar', Jar) {
+    archiveClassifier.set('plain')
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('libsJar')
+}

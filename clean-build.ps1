@@ -1,10 +1,12 @@
-# Removes the Gradle build/ folder when files are locked by daemons or open handles.
+# Removes the Gradle build/ folders (root and every subproject) when files are locked by
+# daemons or open handles.
 # Usage: .\clean-build.ps1
 
 $ErrorActionPreference = 'Continue'
 
 $ProjectRoot = $PSScriptRoot
-$BuildDir = Join-Path $ProjectRoot 'build'
+$BuildDirs = @('build', 'common/build', 'simple/build', 'essentials/build', 'libs/build') |
+   ForEach-Object { Join-Path $ProjectRoot $_ }
 $Gradlew = Join-Path $ProjectRoot 'gradlew.bat'
 
 Set-Location $ProjectRoot
@@ -64,29 +66,35 @@ function Remove-WithRobocopyMirror {
    }
 }
 
-if (-not (Test-Path $BuildDir)) {
-   Write-Host "build directory does not exist."
-   exit 0
+$failed = $false
+
+foreach ($BuildDir in $BuildDirs) {
+   if (-not (Test-Path $BuildDir)) {
+      continue
+   }
+
+   Write-Host "Removing $BuildDir ..."
+
+   if (Remove-DirectoryForce -Path $BuildDir) {
+      continue
+   }
+
+   Write-Host "Direct delete failed; trying robocopy mirror trick..."
+   Remove-WithRobocopyMirror -Path $BuildDir | Out-Null
+   Remove-DirectoryForce -Path $BuildDir | Out-Null
+
+   if (Test-Path $BuildDir) {
+      Write-Host "FAILED: Could not delete $BuildDir." -ForegroundColor Red
+      $failed = $true
+   }
 }
 
-Write-Host "Removing $BuildDir ..."
-
-if (Remove-DirectoryForce -Path $BuildDir) {
-   Write-Host "Successfully removed build directory."
-   exit 0
-}
-
-Write-Host "Direct delete failed; trying robocopy mirror trick..."
-Remove-WithRobocopyMirror -Path $BuildDir | Out-Null
-Remove-DirectoryForce -Path $BuildDir | Out-Null
-
-if (Test-Path $BuildDir) {
+if ($failed) {
    Write-Host ""
-   Write-Host "FAILED: Could not delete build directory." -ForegroundColor Red
-   Write-Host "Close any terminal or IDE whose working directory is under build\,"
+   Write-Host "Close any terminal or IDE whose working directory is under a build\ folder,"
    Write-Host "stop running Gradle/Java tasks for this project, then run this script again."
    exit 1
 }
 
-Write-Host "Successfully removed build directory."
+Write-Host "Successfully removed build directories."
 exit 0

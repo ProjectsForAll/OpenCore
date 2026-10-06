@@ -1,0 +1,14 @@
+# LuckPerms groups for leaderboard positions (needs LuckPerms, and
+# features.leaderboard-ranks-enabled). The group moves automatically when someone
+# else takes the spot.
+#
+# A reward ranks by `board` (everyone, online or offline):
+#   money, shards, kills, deaths, playtime, mob_kills, blocks_broken, blocks_placed
+# or by `placeholder` (a PlaceholderAPI number; online players only).
+poll-interval-seconds: 60
+
+rewards:
+  top-killer:
+    board: kills
+    ranks:
+      1: "lb1"

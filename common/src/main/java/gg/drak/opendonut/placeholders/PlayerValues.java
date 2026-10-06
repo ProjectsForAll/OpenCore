@@ -1,0 +1,164 @@
+package gg.drak.opendonut.placeholders;
+
+import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.teams.Team;
+import gg.drak.opendonut.util.Durations;
+import gg.drak.opendonut.util.Numbers;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.Statistic;
+import org.bukkit.entity.Player;
+
+/**
+ * Formatted per-player values shared by the scoreboard, chat hover, menus and the
+ * {@code %opendonut_<value>%} placeholders (which work with or without PlaceholderAPI).
+ */
+public final class PlayerValues {
+    private static final Pattern TOKEN = Pattern.compile("%opendonut_([a-z0-9_]+)%");
+
+    private final OpenDonut plugin = OpenDonut.getInstance();
+    private final List<Resolver> resolvers = new CopyOnWriteArrayList<>();
+
+    /** Values a feature outside this class provides; asked, in order, for names this class doesn't know. */
+    @FunctionalInterface
+    public interface Resolver {
+        /** The value for the lower-cased placeholder {@code name}, or null when it isn't this resolver's. */
+        String resolve(OfflinePlayer player, String name);
+    }
+
+    public void addResolver(Resolver resolver) {
+        resolvers.add(resolver);
+    }
+
+    /** Replaces every {@code %opendonut_<value>%} token OpenDonut knows in {@code text}. */
+    public String apply(OfflinePlayer player, String text) {
+        if (text == null || !text.contains("%opendonut_")) {
+            return text;
+        }
+        Matcher matcher = TOKEN.matcher(text);
+        StringBuilder out = new StringBuilder(text.length());
+        while (matcher.find()) {
+            String value = resolve(player, matcher.group(1));
+            matcher.appendReplacement(out, Matcher.quoteReplacement(value == null ? matcher.group() : value));
+        }
+        return matcher.appendTail(out).toString();
+    }
+
+    /** The value for a placeholder name (the part after {@code opendonut_}), or null if unknown. */
+    public String resolve(OfflinePlayer player, String name) {
+        String key = name.toLowerCase(Locale.ROOT);
+        Player online = player == null ? null : player.getPlayer();
+        String value = switch (key) {
+            case "money" -> money(player);
+            case "money_raw" -> player == null ? "0" : raw(plugin.getEconomy().balance(player));
+            case "shards" -> shards(player);
+            case "shards_raw" -> player == null ? "0" : String.valueOf(plugin.getShards().balance(player.getUniqueId()));
+            case "play_credits" -> player == null ? "0" : plugin.getPlayCredits().format(plugin.getPlayCredits().balance(player.getUniqueId()));
+            case "play_credits_raw" -> player == null ? "0" : String.valueOf(plugin.getPlayCredits().balance(player.getUniqueId()));
+            case "vote_credits" -> player == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
+            case "vote_credits_raw" -> player == null ? "0" : String.valueOf(plugin.getVoteCredits().balance(player.getUniqueId()));
+            case "play_crate_tokens" -> player == null || plugin.getCrates().getPlayTokens() == null ? "0"
+                    : Numbers.compact(plugin.getCrates().getPlayTokens().get(player.getUniqueId()));
+            case "shard_crate_tokens" -> player == null || plugin.getCrates().getShardTokens() == null ? "0"
+                    : Numbers.compact(plugin.getCrates().getShardTokens().get(player.getUniqueId()));
+            case "credits" -> player == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));
+            case "credits_raw" -> player == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
+            case "kills" -> kills(player);
+            case "deaths" -> deaths(player);
+            case "mob_kills" -> player == null ? "0" : Numbers.grouped(stat(player, Statistic.MOB_KILLS));
+            case "playtime" -> playtime(player);
+            case "team", "team_name" -> team(player);
+            case "ping" -> online == null ? "0" : String.valueOf(online.getPing());
+            case "region" -> plugin.getConf().string("region-name", "NA East");
+            case "user_displayname", "displayname" -> online == null ? name(player) : plugin.getDisplay().displayNameRaw(online);
+            case "user_nickname", "nickname" -> online == null ? name(player) : plugin.getDisplay().nickname(online);
+            case "tag" -> online == null ? "" : plugin.getTags().activeDisplay(online);
+            case "tag_left" -> padded(online, true);
+            case "tag_right" -> padded(online, false);
+            case "afk" -> online != null && plugin.getAfk() != null && plugin.getAfk().isAfk(online)
+                    ? plugin.getMessages().raw("afk.placeholder") : "";
+            case "combat" -> online != null && plugin.getCombat() != null && plugin.getCombat().isTagged(online) ? "true" : "false";
+            case "combat_seconds" -> online == null || plugin.getCombat() == null ? "0"
+                    : String.valueOf(plugin.getCombat().secondsLeft(online));
+            case "homes" -> player == null ? "0" : String.valueOf(plugin.getHomes().homes(player.getUniqueId()).size());
+            case "homes_max" -> online == null ? "0" : limit(plugin.getHomes().limit(online));
+            case "blocks_broken" -> player == null || plugin.getStats() == null ? "0"
+                    : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_broken"));
+            case "blocks_placed" -> player == null || plugin.getStats() == null ? "0"
+                    : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_placed"));
+            default -> null;
+        };
+        if (value != null) {
+            return value;
+        }
+        for (Resolver resolver : resolvers) {
+            value = resolver.resolve(player, key);
+            if (value != null) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+    public String money(OfflinePlayer player) {
+        if (player == null || !plugin.getEconomy().available()) {
+            return "0";
+        }
+        return Numbers.compact(plugin.getEconomy().balance(player));
+    }
+
+    public String shards(OfflinePlayer player) {
+        return player == null ? "0" : plugin.getShards().format(plugin.getShards().balance(player.getUniqueId()));
+    }
+
+    public String kills(OfflinePlayer player) {
+        return player == null ? "0" : Numbers.grouped(stat(player, Statistic.PLAYER_KILLS));
+    }
+
+    public String deaths(OfflinePlayer player) {
+        return player == null ? "0" : Numbers.grouped(stat(player, Statistic.DEATHS));
+    }
+
+    public String playtime(OfflinePlayer player) {
+        return player == null ? "0s" : Durations.formatShort(stat(player, Statistic.PLAY_ONE_MINUTE) * 50L);
+    }
+
+    public String team(OfflinePlayer player) {
+        Team team = player == null || plugin.getTeams() == null ? null : plugin.getTeams().teamOf(player.getUniqueId());
+        return team == null ? plugin.getMessages().raw("teams.no-team") : team.getRawDisplayName();
+    }
+
+    /** A vanilla statistic; offline players are read from their stats file. */
+    public static long stat(OfflinePlayer player, Statistic statistic) {
+        try {
+            return player.getStatistic(statistic);
+        } catch (RuntimeException exception) {
+            return 0L;
+        }
+    }
+
+    private String padded(Player player, boolean left) {
+        String tag = player == null ? "" : plugin.getTags().activeDisplay(player);
+        if (tag.isEmpty()) {
+            return "";
+        }
+        return left ? " " + tag : tag + " ";
+    }
+
+    private static String name(OfflinePlayer player) {
+        return player == null || player.getName() == null ? "" : player.getName();
+    }
+
+    private static String limit(int value) {
+        return value == Integer.MAX_VALUE ? "∞" : String.valueOf(value);
+    }
+
+    /** {@code value} without a trailing {@code .0} when it is whole. */
+    public static String raw(double value) {
+        return value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
+    }
+}

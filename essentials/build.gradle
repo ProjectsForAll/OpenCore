@@ -1,0 +1,9 @@
+// The essentials edition: :common plus the systems recoded from 2.x (progression and stars,
+// collections, karma, bounties, pacifism, server toggles, community goals, buy orders).
+tasks.named('shadowJar') {
+    archiveBaseName.set('OpenDonut-Essentials')
+}
+
+tasks.named('jar', Jar) {
+    archiveBaseName.set('OpenDonut-Essentials')
+}
