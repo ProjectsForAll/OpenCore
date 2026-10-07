@@ -374,6 +374,10 @@ commands:
     description: Toggle god mode
     usage: /god (player)
     permission: donutsmpcore.staff.god
+  notarget:
+    description: Toggle whether mobs target a player
+    usage: /notarget (target)
+    permission: donutsmpcore.staff.notarget
   gmc:
     description: Creative mode
     usage: /gmc (player)

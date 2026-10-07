@@ -160,8 +160,9 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
   command, when they join, and every `check-interval-seconds` (5 by default), and with `action: BAN` also banned through the server ban list.
   Online holders of `warn-staff.permission` are told who was caught.
 - Self/other tools (`donutsmpcore.staff.others` for others): `/heal`, `/feed`, `/extinguish`,
-  `/air`, `/fly`, `/flyspeed`, `/god`, `/gmc` `/gms` `/gma` `/gmsp`. On an offline player the
-  change is queued and applied at their next join. God, staff flight and freeze persist.
+  `/air`, `/fly`, `/flyspeed`, `/god`, `/notarget`, `/gmc` `/gms` `/gma` `/gmsp`. On an offline player the
+  change is queued and applied at their next join. God, no-target, staff flight and freeze
+  persist. Mobs never target a player in god mode or with `/notarget` on.
 - Teleports: `/tp`, `/tphere`, `/tppos` (and `/tpo*`). An offline player is found where they
   logged out; moving an offline player queues it for their next join.
 - `/invsee` (live for online players; the saved inventory, with edits applied at next join,

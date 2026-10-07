@@ -8,8 +8,8 @@ import org.bukkit.GameMode;
 
 /**
  * The self-or-other staff toggles and restores: {@code /heal}, {@code /feed},
- * {@code /extinguish}, {@code /air}, {@code /fly}, {@code /flyspeed}, {@code /god} and
- * the game mode shortcuts. Each works on offline players by queueing the change.
+ * {@code /extinguish}, {@code /air}, {@code /fly}, {@code /flyspeed}, {@code /god},
+ * {@code /notarget} and the game mode shortcuts. Each works on offline players by queueing the change.
  */
 @UtilityClass
 class PlayerStateCommands {
@@ -131,6 +131,33 @@ class PlayerStateCommands {
                 staff.queue(target.offline().getUniqueId(), StaffModule.Pending.GOD, String.valueOf(enable));
             }
             report(ctx, target, enable ? "god-enabled" : "god-disabled");
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            return playerCompletion(ctx, 0);
+        }
+    }
+
+    /** {@code /notarget (target)}: whether mobs may target the player. */
+    static final class NoTarget extends StaffCommand {
+        NoTarget() {
+            super("notarget");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            Target target = target(ctx, 0, true);
+            if (target == null) {
+                return;
+            }
+            boolean enable = !staff.isNoTarget(target.offline().getUniqueId());
+            if (target.online() != null) {
+                staff.setNoTarget(target.online().getUniqueId(), enable);
+            } else {
+                staff.queue(target.offline().getUniqueId(), StaffModule.Pending.NOTARGET, String.valueOf(enable));
+            }
+            report(ctx, target, enable ? "notarget-enabled" : "notarget-disabled");
         }
 
         @Override

@@ -14,6 +14,7 @@ class StaffCommands {
         new PlayerStateCommands.Fly();
         new PlayerStateCommands.FlySpeed();
         new PlayerStateCommands.God();
+        new PlayerStateCommands.NoTarget();
         new PlayerStateCommands.Gamemode("gmc", GameMode.CREATIVE);
         new PlayerStateCommands.Gamemode("gms", GameMode.SURVIVAL);
         new PlayerStateCommands.Gamemode("gma", GameMode.ADVENTURE);

@@ -103,7 +103,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/air (player)` | - | `donutsmpcore.staff.air` | Restore air for yourself or another player |
 | `/fly (player)` | - | `donutsmpcore.staff.fly` | Toggle flight |
 | `/flyspeed <1-10> (player)` | - | `donutsmpcore.staff.flyspeed` | Set fly speed (1-10) |
-| `/god (player)` | - | `donutsmpcore.staff.god` | Toggle god mode |
+| `/god (player)` | - | `donutsmpcore.staff.god` | Toggle god mode (mobs also stop targeting the player) |
+| `/notarget (target)` | - | `donutsmpcore.staff.notarget` | Toggle whether mobs target the player |
 | `/gmc (player)` | - | `donutsmpcore.staff.gamemode` | Creative mode |
 | `/gms (player)` | - | `donutsmpcore.staff.gamemode` | Survival mode |
 | `/gma (player)` | - | `donutsmpcore.staff.gamemode` | Adventure mode |

@@ -19,30 +19,33 @@ import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 
 /**
  * Staff tools. Changes aimed at an offline player are stored as pending actions and
- * applied when they next join; god mode, staff flight and freeze are remembered across
- * sessions.
+ * applied when they next join; god mode, no-target, staff flight and freeze are remembered
+ * across sessions. Mobs never target a player in god mode or with no-target on.
  */
 public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Listener {
     public static final String OTHERS = "donutsmpcore.staff.others";
     public static final String FLY = "donutsmpcore.staff.fly";
 
     /** Changes that wait for an offline player's next join. */
-    enum Pending { HEAL, FEED, EXTINGUISH, AIR, FLY, FLYSPEED, GOD, GAMEMODE }
+    enum Pending { HEAL, FEED, EXTINGUISH, AIR, FLY, FLYSPEED, GOD, NOTARGET, GAMEMODE }
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Set<UUID> god = ConcurrentHashMap.newKeySet();
     private final Set<UUID> frozen = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> noTarget = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Map<Pending, String>> pending = new ConcurrentHashMap<>();
     /** {@code /wipe} choices other features add after the built-in ones, in the order added. */
     @Getter(AccessLevel.PACKAGE)
@@ -66,6 +69,8 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
                         + "god INT NOT NULL DEFAULT 0, fly INT NOT NULL DEFAULT 0, frozen INT NOT NULL DEFAULT 0)",
                 "CREATE TABLE IF NOT EXISTS " + pendingTable + " (uuid VARCHAR(36) NOT NULL, action VARCHAR(16) NOT NULL, "
                         + "value VARCHAR(64), PRIMARY KEY (uuid, action))");
+        // Tables created before no-target existed lack the column.
+        plugin.getDatabase().tryStatement("ALTER TABLE " + stateTable + " ADD COLUMN notarget INT NOT NULL DEFAULT 0");
         plugin.getLifecycle().register(this);
         plugin.registerListener(this);
         plugin.registerListener(new FreezeListener());
@@ -78,10 +83,11 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
 
     @Override
     public void load(UUID uuid, String name) {
-        plugin.getDatabase().queryOne("SELECT god, fly, frozen FROM " + stateTable + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().queryOne("SELECT god, fly, frozen, notarget FROM " + stateTable + " WHERE uuid = ?", row -> {
             setFlag(god, uuid, row.getInt(1) != 0);
             StaffFlight.set(uuid, row.getInt(2) != 0);
             setFlag(frozen, uuid, row.getInt(3) != 0);
+            setFlag(noTarget, uuid, row.getInt(4) != 0);
             return null;
         }, uuid);
         Map<Pending, String> actions = new EnumMap<>(Pending.class);
@@ -114,6 +120,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         UUID uuid = player.getUniqueId();
         god.remove(uuid);
         frozen.remove(uuid);
+        noTarget.remove(uuid);
         StaffFlight.set(uuid, false);
     }
 
@@ -129,8 +136,9 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         boolean g = god.contains(uuid);
         boolean f = StaffFlight.has(uuid);
         boolean z = frozen.contains(uuid);
-        plugin.getDatabase().run(() -> plugin.getDatabase().update(
-                plugin.getDatabase().upsert(stateTable, new String[]{"uuid"}, new String[]{"god", "fly", "frozen"}), uuid, g, f, z));
+        boolean n = noTarget.contains(uuid);
+        plugin.getDatabase().run(() -> plugin.getDatabase().update(plugin.getDatabase().upsert(stateTable,
+                new String[]{"uuid"}, new String[]{"god", "fly", "frozen", "notarget"}), uuid, g, f, z, n));
     }
 
     // ---- offline actions ---------------------------------------------------------------
@@ -152,6 +160,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
             case FLY -> setFlight(player, Boolean.parseBoolean(value));
             case FLYSPEED -> player.setFlySpeed(Math.max(0.1F, Math.min(1F, Float.parseFloat(value))));
             case GOD -> setGod(player.getUniqueId(), Boolean.parseBoolean(value));
+            case NOTARGET -> setNoTarget(player.getUniqueId(), Boolean.parseBoolean(value));
             case GAMEMODE -> {
                 try {
                     player.setGameMode(GameMode.valueOf(value));
@@ -187,6 +196,48 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     void setGod(UUID uuid, boolean enabled) {
         setFlag(god, uuid, enabled);
         saveState(uuid);
+        if (enabled) {
+            dropTargets(uuid);
+        }
+    }
+
+    // ---- no-target ---------------------------------------------------------------------
+
+    public boolean isNoTarget(UUID uuid) {
+        return noTarget.contains(uuid);
+    }
+
+    void setNoTarget(UUID uuid, boolean enabled) {
+        setFlag(noTarget, uuid, enabled);
+        saveState(uuid);
+        if (enabled) {
+            dropTargets(uuid);
+        }
+    }
+
+    /** Whether mobs leave this player alone: god mode or no-target. */
+    public boolean untargetable(UUID uuid) {
+        return god.contains(uuid) || noTarget.contains(uuid);
+    }
+
+    /** Makes mobs already chasing the player give up; the target event only stops new targets. */
+    private void dropTargets(UUID uuid) {
+        Player player = plugin.getServer().getPlayer(uuid);
+        if (player == null) {
+            return;
+        }
+        for (Mob mob : player.getWorld().getNearbyEntitiesByType(Mob.class, player.getLocation(), 128)) {
+            if (player.equals(mob.getTarget())) {
+                mob.setTarget(null);
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTarget(EntityTargetEvent event) {
+        if (event.getTarget() instanceof Player player && untargetable(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -268,10 +319,11 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         saveState(uuid);
     }
 
-    /** Clears god, flight, freeze and queued actions (used by {@code /wipe}). */
+    /** Clears god, no-target, flight, freeze and queued actions (used by {@code /wipe}). */
     public void wipe(UUID uuid) {
         god.remove(uuid);
         frozen.remove(uuid);
+        noTarget.remove(uuid);
         StaffFlight.set(uuid, false);
         pending.remove(uuid);
         plugin.getDatabase().run(() -> {
