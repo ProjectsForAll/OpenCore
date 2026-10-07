@@ -19,8 +19,7 @@ import org.bukkit.inventory.ItemStack;
 public class ProgressionMenus {
     public static final int BOARD_SIZE = 100;
     private static final int STARS_SLOT = 4;
-    private static final int SKILLS_SLOT = 48;
-    private static final int LEADERBOARDS_SLOT = 50;
+    private static final int LEADERBOARDS_SLOT = 49;
     private static final int HUB_STARS_SLOT = 3;
     private static final int HUB_TOTAL_SLOT = 5;
 
@@ -88,40 +87,8 @@ public class ProgressionMenus {
                                 "#AAAAAAWeighted XP: #38C1FC" + ProgressionModule.format(amount * weight))
                         .hideAttributes().build());
             }
-            set(SKILLS_SLOT, Items.of(Material.IRON_SWORD).name("#38C1FCѕᴋɪʟʟѕ")
-                    .lore("#AAAAAACosmetic skill levels.", "", "#FFFFFFClick to view").hideAttributes().build(),
-                    Click.of(() -> new Skills(getPlayer(), profile).open()));
             set(LEADERBOARDS_SLOT, Items.of(Material.GOLD_INGOT).name("#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ").lore("#FFFFFFClick to view").build(),
                     Click.of(() -> openHub(getPlayer())));
-            fillEmpty(Items.blackPane());
-        }
-    }
-
-    /** A player's skills, kept apart from the categories since skills do not feed stars. */
-    private static final class Skills extends Menu {
-        private final Profile profile;
-
-        Skills(Player viewer, Profile profile) {
-            super(viewer, "#38C1FCѕᴋɪʟʟѕ", 4);
-            this.profile = profile;
-        }
-
-        @Override
-        protected void draw() {
-            ProgressionModule module = module();
-            double perLevel = module.skillXpPerLevel();
-            int[] slots = PagedMenu.innerSlots(4);
-            int index = 0;
-            for (Skill skill : Skill.values()) {
-                double xp = profile.skillXp(skill);
-                double into = perLevel <= 0 ? 0 : (xp % perLevel) / perLevel;
-                set(slots[index++], Items.of(skill.getIcon()).name("#38C1FC" + skill.getDisplayName())
-                        .lore("#AAAAAASkill level: #00FC88" + module.skillLevel(profile, skill),
-                                "#AAAAAAXP: #FFFFFF" + ProgressionModule.format(xp),
-                                bar(into))
-                        .hideAttributes().build());
-            }
-            set(31, Items.back(), Click.of(() -> openProgress(getPlayer(), profile)));
             fillEmpty(Items.blackPane());
         }
     }
