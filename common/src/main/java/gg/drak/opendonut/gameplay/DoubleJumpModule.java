@@ -51,7 +51,7 @@ public final class DoubleJumpModule implements Module, Listener {
     }
 
     private boolean eligible(Player player) {
-        if (!plugin.getConf().feature("double-jump") || StaffFlight.has(player.getUniqueId())) {
+        if (!plugin.getConf().feature("double-jump") || StaffFlight.has(player.getUniqueId()) || ffaFlight(player)) {
             return false;
         }
         GameMode mode = player.getGameMode();
@@ -72,6 +72,11 @@ public final class DoubleJumpModule implements Module, Listener {
         return worlds.isEmpty() || worlds.contains(player.getWorld().getName());
     }
 
+    /** Whether an FFA region's flight rule owns the player's {@code allowFlight} flag. */
+    private boolean ffaFlight(Player player) {
+        return plugin.getFfa() != null && plugin.getFfa().controlsFlight(player);
+    }
+
     private static int maxJumps(Player player) {
         for (int n = MAX_LOOKUP; n >= 1; n--) {
             if (player.hasPermission("donutlobby.doublejump.max." + n)) {
@@ -84,7 +89,7 @@ public final class DoubleJumpModule implements Module, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (StaffFlight.has(player.getUniqueId()) || player.getGameMode() == GameMode.CREATIVE
+        if (StaffFlight.has(player.getUniqueId()) || ffaFlight(player) || player.getGameMode() == GameMode.CREATIVE
                 || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }

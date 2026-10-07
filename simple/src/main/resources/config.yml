@@ -72,6 +72,7 @@ features:
   inventory-backup-enabled: false
   bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
   hologram-transparent-background-enabled: false # holograms without the grey background box
+  ffa-enabled: true                 # /ffa arenas and the rules of FFA regions
 
 # Small command toggles. A disabled command answers with general.command-disabled.
 commands:
@@ -86,7 +87,13 @@ commands:
   store: true
   guide: true
 
-discord-link: "https://discord.gg/donutsmp"
+discord-link: "https://discord.gg/donutsmp"   # %opendonut_server_discord_link%
+
+# The server's name, for %opendonut_server_name% and %opendonut_server_name_display%.
+server:
+  name:
+    display: "#54C0F4&l%opendonut_server_name%"   # may use %opendonut_server_name%
+    normal: "OpenDonut"
 
 # ---------------------------------------------------------------------------
 # Economy (Vault provider). Leave off if another plugin (Essentials, CMI...)

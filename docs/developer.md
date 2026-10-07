@@ -56,8 +56,9 @@ during async pre-login (blocking database calls are fine there), `joined` runs o
 thread after join, and `unload` queues saves on quit. Because loads and writes share the one database thread, a quick rejoin always
 reads what the quit saved.
 
-Soft dependencies (Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, FancyHolograms)
-are only touched from small `*Hook` classes (for FancyHolograms, `hologram.FancyTextHologram`)
+Soft dependencies (Vault, PlaceholderAPI, LuckPerms, WorldGuard, WorldEdit, packetevents, FancyHolograms)
+are only touched from small `*Hook` classes (for FancyHolograms, `hologram.FancyTextHologram`;
+for WorldEdit, `ffa.WorldEditSelections`)
 that are loaded when the plugin is present. Holograms go through `hologram.TextHologram`, which
 picks FancyHolograms or a plain text display.
 
@@ -96,7 +97,8 @@ Add `softdepend: [OpenDonut]` to your `plugin.yml`.
 with or without PlaceholderAPI, and through PlaceholderAPI everywhere else:
 
 `money`, `money_raw`, `shards`, `shards_raw`, `credits`, `credits_raw`, `kills`, `deaths`,
-`mob_kills`, `playtime`, `team`, `ping`, `region`, `user_displayname`, `user_nickname`, `tag`,
+`mob_kills`, `playtime`, `team`, `ping`, `region`, `server_name`, `server_name_display`,
+`server_discord_link`, `user_displayname`, `user_nickname`, `tag`,
 `tag_left`, `tag_right`, `afk`, `combat`, `combat_seconds`, `homes`, `homes_max`,
 `blocks_broken`, `blocks_placed`.
 
@@ -105,4 +107,5 @@ with or without PlaceholderAPI, and through PlaceholderAPI everywhere else:
 All prefixed (`od_` by default): `balances`, `shards`, `credits`, `credit_shop_*`, `tags`,
 `tag_*`, `player_settings`, `homes`, `teams`, `team_members`, `player_locations`,
 `back_history`, `nicknames`, `player_stats`, `staff_state`, `staff_pending`, `inventories`,
-`enderchests`, `inventory_backups`, `bans`, `reports`, `streamers`.
+`enderchests`, `inventory_backups`, `bans`, `reports`, `streamers`, `server_settings`,
+`ffa_spawns`, `ffa_regions`, `ffa_region_settings`, `ffa_players`.

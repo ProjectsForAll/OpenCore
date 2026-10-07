@@ -27,6 +27,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/spawns` | - | - | Open the spawn menu |
 | `/mainspawn` | - | - | Teleport to the main spawn |
 | `/warp (name)` | warps | - | Warp to a preset location |
+| `/ffa` | - | - | Teleport to a random FFA arena spawn |
 | `/back (<player> (target)\|<n> <player> (target))` | - | `donutback.use.back` | Return to a previous location |
 | `/dback (<player> (target))` | - | `donutback.use.death` | Return to your last death location |
 | `/tpa <player>` | - | - | Ask to teleport to a player |
@@ -91,6 +92,10 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/setwarp <name> (permission)` | - | `donutcore.admin` | Create or move a warp at your location |
 | `/delwarp <name>` | - | `donutcore.admin` | Delete a warp |
 | `/rtpzone <create <id> (destination)\|delete <id>\|list\|info\|reload\|wand>` | - | `donutcore.admin` | Manage RTP zones |
+| `/ffa <set <id>\|remove <id>\|add\|go <id>\|list>` | - | `donutsmpcore.ffa.admin` | Manage FFA spawns (ids start at 1; `set` past the end appends, `remove` moves later spawns down) |
+| `/ffa region <wand\|pos1 (region-id)\|pos2 (region-id)>` | - | `donutsmpcore.ffa.admin` | Get the selection wand or set a selection corner at your feet (with a region id, move that region's corner) |
+| `/ffa region <create\|redefine\|delete\|select\|info> <region-id>` / `/ffa region list` | - | `donutsmpcore.ffa.admin` | Manage FFA regions; `select` makes the region your WorldEdit and wand selection |
+| `/ffa region edit <region-id> setting <setting> <value>` | - | `donutsmpcore.ffa.admin` | Change an FFA region setting |
 | `/cmihomes (player) \| /cmihomes import <player\|all>` | - | `donuthomes.cmi` | View or import homes from a legacy CMI database |
 | `/heal (player)` | - | `donutsmpcore.staff.heal` | Heal yourself or another player |
 | `/feed (player)` | - | `donutsmpcore.staff.feed` | Feed yourself or another player |
@@ -129,7 +134,9 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/unban <player\|banid>` | unoffend | `donutpunishments.unban` | Lift a ban by player or ban id |
 | `/seereports` | - | `donutsmpcore.seereports` | View open player reports |
 | `/opendonut <reload\|version>` | opendonut, dsc | `donutcore.admin` | OpenDonut admin |
-| `/serversettings` | ssettings, livesettings | `donutsmpcore.serversettings` | Toggle features live |
+| `/serversettings` | ssettings, livesettings | `donutsmpcore.serversettings` | Server settings and live feature toggles |
+| `/maintenance <on (kick message)\|off\|status>` | - | `donutsmpcore.maintenance` | Turn maintenance mode on or off |
+| `/maintenance users <add\|remove> <player-name\|player-uuid>` | - | `donutsmpcore.maintenance` | Edit the maintenance allow list |
 | `/streamer <add\|remove\|list> (player)` | streamers | `donutcc.live.streamer` | Manage registered streamers |
 | `/aliaseditor <list\|info\|add\|set\|remove\|toggle\|perm\|tab\|reload> ...` | - | `donutalias.admin` | Manage custom command aliases |
 
@@ -201,7 +208,10 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutpunishments.offend` | op | Ban players |
 | `donutpunishments.unban` | op | Unban players |
 | `donutinvs.restore` | false | Restore inventory backups |
-| `donutsmpcore.serversettings` | op | Toggle features live with /serversettings |
+| `donutsmpcore.serversettings` | op | Change server settings and toggle features live with /serversettings |
+| `donutsmpcore.ffa.admin` | op | Manage FFA spawns and regions with /ffa |
+| `donutsmpcore.maintenance` | op | Use /maintenance |
+| `donutsmpcore.maintenance.bypass` | op | Not kicked when maintenance mode is turned on |
 | `donutcc.live.go-live` | false | Announce yourself as live |
 | `donutcc.live.go-live.others` | op | Announce another streamer as live |
 | `donutcc.live.streamer` | op | Manage streamers |

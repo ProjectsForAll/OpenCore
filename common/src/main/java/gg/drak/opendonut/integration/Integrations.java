@@ -25,6 +25,11 @@ public class Integrations {
         return Bukkit.getPluginManager().isPluginEnabled("WorldGuard");
     }
 
+    public static boolean worldEdit() {
+        return Bukkit.getPluginManager().isPluginEnabled("WorldEdit")
+                || Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit");
+    }
+
     public static boolean fancyHolograms() {
         return Bukkit.getPluginManager().isPluginEnabled("FancyHolograms");
     }

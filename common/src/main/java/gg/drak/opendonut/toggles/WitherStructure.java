@@ -7,15 +7,15 @@ import org.bukkit.block.BlockFace;
 
 /** Detects a finished vanilla wither build: a T of four soul sand/soil topped by three skulls. */
 @UtilityClass
-class WitherStructure {
+public class WitherStructure {
     private static final BlockFace[] AXES = {BlockFace.NORTH, BlockFace.EAST};
 
-    static boolean isWitherPart(Material material) {
+    public static boolean isWitherPart(Material material) {
         return isSoul(material) || isSkull(material);
     }
 
     /** Whether some wither build within two blocks of {@code placed} is complete. */
-    static boolean isCompleteNear(Block placed) {
+    public static boolean isCompleteNear(Block placed) {
         for (int dx = -2; dx <= 2; dx++) {
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {

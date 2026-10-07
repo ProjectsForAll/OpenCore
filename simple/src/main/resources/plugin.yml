@@ -8,7 +8,7 @@ author: Drak
 description: DonutSMP-style survival core.
 
 depend: [BukkitOfUtils]
-softdepend: [OpenDonut-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms]
+softdepend: [OpenDonut-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms, WorldEdit, FastAsyncWorldEdit]
 
 # Commands must all be declared here: OpenDonut binds each one by name at startup.
 commands:
@@ -470,10 +470,17 @@ commands:
     aliases: [opendonut, dsc]
     permission: donutcore.admin
   serversettings:
-    description: Toggle features live
+    description: Server settings and live feature toggles
     usage: /serversettings
     aliases: [ssettings, livesettings]
     permission: donutsmpcore.serversettings
+  ffa:
+    description: Teleport to a random FFA arena spawn, or manage FFA spawns and regions
+    usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)
+  maintenance:
+    description: Turn maintenance mode on or off and manage who may still join
+    usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>
+    permission: donutsmpcore.maintenance
   donutguis:
     description: List menu layouts or reset them to the bundled copies
     usage: /donutguis (list|reset <all|<gui-id>>)
@@ -693,7 +700,16 @@ permissions:
     description: Restore inventory backups
     default: false
   donutsmpcore.serversettings:
-    description: Toggle features live with /serversettings
+    description: Change server settings and toggle features live with /serversettings
+    default: op
+  donutsmpcore.ffa.admin:
+    description: Manage FFA spawns and regions with /ffa
+    default: op
+  donutsmpcore.maintenance:
+    description: Use /maintenance
+    default: op
+  donutsmpcore.maintenance.bypass:
+    description: Not kicked when maintenance mode is turned on (joining still needs the allow list or operator status)
     default: op
   donutsmpcore.guis.admin:
     description: Reset menu layouts with /donutguis

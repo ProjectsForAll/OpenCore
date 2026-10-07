@@ -24,7 +24,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * The admin selection wand: left-click a block for corner one, right-click for corner
- * two. Spawn areas and RTP zones are defined from the resulting box.
+ * two. Spawn areas, RTP zones and FFA regions are defined from the resulting box.
  */
 public final class SelectionWand implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -59,13 +59,30 @@ public final class SelectionWand implements Module, Listener {
         return Cuboid.of(pair[0], pair[1]);
     }
 
+    /** Sets corner one ({@code index} 0) or two ({@code index} 1) of the player's selection. */
+    public void corner(Player player, int index, Location location) {
+        corners.computeIfAbsent(player.getUniqueId(), ignored -> new Location[2])[index] = location.toBlockLocation();
+    }
+
+    /** Sets both corners to the opposite corners of {@code area}; false when its world isn't loaded. */
+    public boolean select(Player player, Cuboid area) {
+        org.bukkit.World world = org.bukkit.Bukkit.getWorld(area.world());
+        if (world == null) {
+            return false;
+        }
+        corners.put(player.getUniqueId(), new Location[]{
+                new Location(world, area.minX(), area.minY(), area.minZ()),
+                new Location(world, area.maxX(), area.maxY(), area.maxZ())});
+        return true;
+    }
+
     @EventHandler(priority = EventPriority.LOW)
     public void onInteract(PlayerInteractEvent event) {
         if (event.getHand() != EquipmentSlot.HAND || event.getClickedBlock() == null || !isWand(event.getItem())) {
             return;
         }
         Player player = event.getPlayer();
-        if (!player.hasPermission("donutcore.admin")) {
+        if (!player.hasPermission("donutcore.admin") && !player.hasPermission("donutsmpcore.ffa.admin")) {
             return;
         }
         int index;

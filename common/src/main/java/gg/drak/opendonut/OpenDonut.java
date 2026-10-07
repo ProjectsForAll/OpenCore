@@ -23,6 +23,7 @@ import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.display.DisplayModule;
 import gg.drak.opendonut.economy.EconomyModule;
 import gg.drak.opendonut.enderchest.EnderChestModule;
+import gg.drak.opendonut.ffa.FfaModule;
 import gg.drak.opendonut.gameplay.AntiHealthIndicatorModule;
 import gg.drak.opendonut.gameplay.DoubleJumpModule;
 import gg.drak.opendonut.gameplay.GameplayModule;
@@ -41,6 +42,8 @@ import gg.drak.opendonut.recipes.RecipesModule;
 import gg.drak.opendonut.reports.ReportsModule;
 import gg.drak.opendonut.rtp.RtpModule;
 import gg.drak.opendonut.scoreboard.ScoreboardModule;
+import gg.drak.opendonut.server.MaintenanceModule;
+import gg.drak.opendonut.server.ServerSettingsModule;
 import gg.drak.opendonut.selection.SelectionWand;
 import gg.drak.opendonut.spawn.SpawnModule;
 import gg.drak.opendonut.staff.InventoryStore;
@@ -140,6 +143,12 @@ public abstract class OpenDonut extends BetterPlugin {
     private EnderChestModule enderChests;
     @Getter
     private InventoryBackupModule backups;
+    @Getter
+    private MaintenanceModule maintenance;
+    @Getter
+    private ServerSettingsModule serverSettings;
+    @Getter
+    private FfaModule ffa;
 
     @Override
     public void onBaseLoad() {
@@ -205,6 +214,8 @@ public abstract class OpenDonut extends BetterPlugin {
         add(new ItemToolsModule());
         add(new UtilityModule());
         add(new InfoMenusModule());
+        maintenance = add(new MaintenanceModule());
+        serverSettings = add(new ServerSettingsModule());
         add(new AdminModule());
         add(new StrictOpModule());
         add(new StreamingModule());
@@ -212,6 +223,7 @@ public abstract class OpenDonut extends BetterPlugin {
         add(new RecipesModule());
         add(new ShardedItemsModule());
         crates = add(new CratesModule());
+        ffa = add(new FfaModule());
         addEditionModules();
 
         for (Module module : modules) {

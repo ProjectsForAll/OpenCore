@@ -756,3 +756,46 @@ orders:
   prompt-item: "#00FC88Type the item you want to order, e.g. #FFFFFFdiamond#00FC88."
   prompt-amount: "#00FC88How many #FFFFFF%item% #00FC88do you want?"
   prompt-price: "#00FC88How much will you pay for each #FFFFFF%item%#00FC88?"
+
+ffa:
+  usage: "#FF5555Usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)"
+  region-usage: "#FF5555Usage: /ffa region <wand|pos1 (region-id)|pos2 (region-id)|create <region-id>|redefine <region-id>|delete <region-id>|select <region-id>|edit <region-id> setting <setting> <value>|info <region-id>|list>"
+  setting-usage: "#FF5555Usage: /ffa region edit <region-id> setting <setting> <value>. Settings: #FFFFFF%settings%"   # %settings%
+  setting-invalid: "#FF5555%setting% takes one of: #FFFFFF%values%"   # %setting% %values%
+  setting-set: "#00FC88%region%: #FFFFFF%setting% #00FC88is now #FFFFFF%value%#00FC88."   # %region% %setting% %value%
+  invalid-id: "#FF5555Spawn ids are whole numbers starting at 1."
+  none: "#FF5555No FFA spawns have been set yet."
+  teleported: "#00FC88Teleported to the FFA arena. Good luck!"
+  spawn-set: "#00FC88FFA spawn #FFFFFF%id% #00FC88set to your location."   # %id%
+  spawn-removed: "#00FC88Removed FFA spawn #FFFFFF%id%#00FC88; the spawns after it moved down one."   # %id%
+  spawn-unknown: "#FF5555There is no FFA spawn #FFFFFF%id%#FF5555."   # %id%
+  spawn-teleported: "#00FC88Teleported to FFA spawn #FFFFFF%id%#00FC88."   # %id%
+  spawn-entry: "#AAAAAA%id%. #FFFFFF%location%"   # %id% %location%
+  region-created: "#00FC88Created FFA region #FFFFFF%region%#00FC88: #FFFFFF%area%"   # %region% %area%
+  region-redefined: "#00FC88FFA region #FFFFFF%region% #00FC88now covers #FFFFFF%area%"   # %region% %area%
+  region-deleted: "#00FC88Deleted FFA region #FFFFFF%region%#00FC88."   # %region%
+  region-exists: "#FF5555FFA region #FFFFFF%region% #FF5555already exists; use /ffa region redefine."   # %region%
+  region-unknown: "#FF5555There is no FFA region #FFFFFF%region%#FF5555."   # %region%
+  region-other-world: "#FF5555FFA region #FFFFFF%region% #FF5555is in another world."   # %region%
+  region-selected: "#00FC88Selected FFA region #FFFFFF%region% #00FC88with the selection wand."   # %region%
+  region-selected-worldedit: "#00FC88Selected FFA region #FFFFFF%region% #00FC88as your WorldEdit and wand selection."   # %region%
+  world-not-loaded: "#FF5555That region's world isn't loaded."
+  region-none: "#FF5555No FFA regions have been made yet."
+  region-entry: "#FFFFFF%region% #AAAAAA%area%"   # %region% %area%
+  region-info: "#38C1FCFFA region #FFFFFF%region% #AAAAAA%area%"   # %region% %area%
+  region-setting-entry: "#AAAAAA- #FFFFFF%setting%#AAAAAA: #FFFFFF%value%#AAAAAA%default%"   # %setting% %value% %default%
+
+server-settings:
+  wither-blocked: "#FF5555Building withers is disabled on this server."
+  fire-blocked: "#FF5555You can't light fire this close to another player."
+
+maintenance:
+  usage: "#FF5555Usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>"
+  users-usage: "#FF5555Usage: /maintenance users <add|remove> <player-name|player-uuid>"
+  turned-on: "#00FC88Maintenance mode is #FFFFFFon#00FC88. Players not allowed in were kicked."
+  turned-off: "#00FC88Maintenance mode is #FFFFFFoff#00FC88."
+  status: "#38C1FCMaintenance is #FFFFFF%state%#38C1FC. Allowed: #FFFFFF%users%"   # %state% %users%
+  user-added: "#00FC88Added #FFFFFF%user% #00FC88to the maintenance allow list."   # %user%
+  user-already: "#FF5555%user% is already on the maintenance allow list."   # %user%
+  user-removed: "#00FC88Removed #FFFFFF%user% #00FC88from the maintenance allow list."   # %user%
+  user-unknown: "#FF5555%user% isn't on the maintenance allow list."   # %user%

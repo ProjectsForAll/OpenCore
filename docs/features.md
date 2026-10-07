@@ -175,7 +175,60 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
 - **Inventory backups** (`inventory-backup-enabled`, off by default): snapshots on join,
   leave, death and world change; `/donutinvs restore <player>` to preview, restore or copy.
 
+## FFA arenas
+
+`ffa-enabled`. `/ffa` sends a player to a random spawn from the list admins build with
+`/ffa add`, `/ffa set <id>` and `/ffa remove <id>`. Regions are boxes made from the selection
+wand (or a WorldEdit selection) with `/ffa region create <region-id>`, each with its own
+settings (`/ffa region edit <region-id> setting <setting> <value>`):
+
+| Setting | Values | Default | Effect |
+|---|---|---|---|
+| `drop-items-on-death` | true/false | false | false: items are lost on death instead of dropping |
+| `keep-inventory` | true/false | false | true: keep items and levels on death (overrides `drop-items-on-death`) |
+| `item-durability` | true/false | false | false: items don't lose durability |
+| `break-blocks`, `place-blocks` | allow/deny/unset | unset | Breaking and placing blocks (buckets included) |
+| `item-drop`, `item-pickup` | allow/deny/unset | deny | Dropping and picking up items |
+| `exp-drop`, `exp-pickup` | allow/deny/unset | unset | Experience orbs dropping on death and being picked up |
+| `elytra-flight` | allow/deny/unset | deny | Gliding with an elytra |
+| `flyable-flight` | allow/deny/unset | unset | Creative-style flight in survival or adventure |
+| `gamemode` | adventure/survival/creative/spectator/unset | adventure | The gamemode inside the region |
+
+A player's gamemode and flight are saved on entering and given back on leaving (also on quit,
+and on the next join after a crash). Spawns, regions, settings and saved gamemodes are stored
+in the database.
+
+## Allow, deny and unset
+
+Server settings and FFA region settings share these meanings: **deny** blocks the action,
+**allow** permits it even when a plugin that ran earlier blocked it, and **unset** leaves it
+to vanilla and other plugins.
+
 ## Admin
 
 `/opendonut reload|version`, `/serversettings`, `/aliaseditor` (custom commands in
 `aliases.yml`), `/imlive` and `/streamer` (`streaming-enabled`).
+
+`/serversettings` opens a hub: **feature toggles** (every switch under `features:` and
+`commands:` in `config.yml`) and **server settings**, stored in the database:
+
+| Setting | Default | Effect |
+|---|---|---|
+| `allow-trample` | deny | Players and mobs trampling farmland |
+| `wither-toggle` | unset | Building withers |
+| `tnt-block-damage` / `tnt-entity-damage` | unset | TNT breaking blocks / hurting players and mobs |
+| `crystal-block-damage` / `crystal-entity-damage` | unset | End crystals, likewise |
+| `bed-block-damage` / `bed-entity-damage` | unset | Beds exploding in the Nether or End, likewise |
+| `anchor-block-damage` / `anchor-entity-damage` | unset | Respawn anchors, likewise |
+| `light-fire-near-players` | unset | Lighting fire within 2 blocks of another player |
+| `whitelist` | the server's | The server whitelist (on/off) |
+| `maintenance` | off | Maintenance mode (on/off) |
+
+Denying only the block half of an explosion keeps its damage to players and mobs, and the
+other way round; denying both stops the explosion. In the essentials edition,
+`/withertoggle` and `/explosiontoggle` still block when one of these is set to allow.
+
+**Maintenance** (`maintenance.yml`): `/maintenance on (kick message)` kicks everyone not on
+`users.allow` (names or UUIDs; edit with `/maintenance users <add|remove> <player-name|player-uuid>`)
+who lacks `donutsmpcore.maintenance.bypass`; until `/maintenance off`, only listed players and
+operators can join. `message.kick` and `message.join` are the screens shown.

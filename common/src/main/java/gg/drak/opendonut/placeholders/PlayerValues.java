@@ -74,6 +74,10 @@ public final class PlayerValues {
             case "team", "team_name" -> team(player);
             case "ping" -> online == null ? "0" : String.valueOf(online.getPing());
             case "region" -> plugin.getConf().string("region-name", "NA East");
+            case "server_name" -> plugin.getConf().string("server.name.normal", "OpenDonut");
+            case "server_name_display" -> apply(player, plugin.getConf().string("server.name.display", "%opendonut_server_name%")
+                    .replace("%opendonut_server_name_display%", ""));
+            case "server_discord_link" -> plugin.getConf().string("discord-link", "");
             case "user_displayname", "displayname" -> online == null ? name(player) : plugin.getDisplay().displayNameRaw(online);
             case "user_nickname", "nickname" -> online == null ? name(player) : plugin.getDisplay().nickname(online);
             case "tag" -> online == null ? "" : plugin.getTags().activeDisplay(online);
