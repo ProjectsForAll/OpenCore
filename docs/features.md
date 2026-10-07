@@ -195,8 +195,9 @@ settings (`/ffa region edit <region-id> setting <setting> <value>`):
 | `gamemode` | adventure/survival/creative/spectator/unset | adventure | The gamemode inside the region |
 
 A player's gamemode and flight are saved on entering and given back on leaving (also on quit,
-and on the next join after a crash). Spawns, regions, settings and saved gamemodes are stored
-in the database.
+and on the next join after a crash). Players in creative or spectator are never switched, and
+someone switched into either inside a region keeps it on leaving. Spawns, regions, settings and
+saved gamemodes are stored in the database.
 
 ## Allow, deny and unset
 

@@ -48,6 +48,7 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
  * <p>Everything is stored in the database. A player's gamemode and flight are saved when
  * they enter a region that changes them and put back when they leave it, quit, or the
  * plugin disables; the saved row survives a crash, so the next join still restores it.
+ * Creative and spectator players are left as they are.
  * Where regions overlap, the one with the alphabetically first id applies.
  */
 public final class FfaModule implements Module, Listener {
@@ -287,10 +288,21 @@ public final class FfaModule implements Module, Listener {
         applyState(player, region);
     }
 
+    /**
+     * Creative and spectator players keep their gamemode and flight in every region, so
+     * staff can build arenas and spectate through walls without being switched.
+     */
+    private static boolean exempt(Player player) {
+        return player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR;
+    }
+
     /** Puts the player into the region's gamemode and flight rule, saving what they had first. */
     private void applyState(Player player, FfaRegion region) {
         if (!region.changesPlayerState()) {
             restore(player);
+            return;
+        }
+        if (exempt(player)) {
             return;
         }
         UUID uuid = player.getUniqueId();
@@ -322,16 +334,20 @@ public final class FfaModule implements Module, Listener {
         }
     }
 
-    /** Gives back the gamemode and flight saved when the player entered, if any. */
+    /**
+     * Gives back the gamemode and flight saved when the player entered, if any. A player
+     * staff switched to creative or spectator inside the region keeps that mode instead.
+     */
     private void restore(Player player) {
         SavedState state = saved.remove(player.getUniqueId());
         if (state == null) {
             return;
         }
-        player.setGameMode(state.gamemode());
-        player.setAllowFlight(state.allowFlight() || player.getGameMode() == GameMode.CREATIVE
-                || player.getGameMode() == GameMode.SPECTATOR);
-        player.setFlying(player.getAllowFlight() && state.flying());
+        if (!exempt(player)) {
+            player.setGameMode(state.gamemode());
+            player.setAllowFlight(state.allowFlight() || exempt(player));
+            player.setFlying(player.getAllowFlight() && state.flying());
+        }
         UUID uuid = player.getUniqueId();
         Database db = plugin.getDatabase();
         db.run(() -> db.update("DELETE FROM " + playerTable + " WHERE uuid = ?", uuid));
