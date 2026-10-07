@@ -27,10 +27,11 @@ public class StatsSync {
     }
 
     /**
-     * Runs {@code sync} once per database, a few seconds after startup so the 2.x import has
-     * finished, and records {@code marker} in the migrations table when it completes. Players
-     * on a server that switched from 2.x's vanilla-statistics mode have nothing saved until
-     * this runs, and boards rank only what is saved.
+     * Runs {@code sync} once per database, a few seconds after a startup with {@code wanted}
+     * true (so the 2.x import has finished), and records {@code marker} in the migrations
+     * table once it has read the stats folder. Players on a server that switched from 2.x's
+     * vanilla-statistics mode have nothing saved until this runs, and boards rank only what
+     * is saved.
      */
     public static void once(String marker, Supplier<Boolean> wanted, Supplier<CompletableFuture<Result>> sync) {
         OpenDonut plugin = OpenDonut.getInstance();
@@ -48,9 +49,13 @@ public class StatsSync {
                     return;
                 }
                 TaskManager.runTask(() -> sync.get().thenAccept(result -> {
+                    if (!result.folder()) {
+                        // Left unmarked so the next start tries again once the folder is found.
+                        plugin.logWarning(marker + ": no vanilla stats folder found in the main world; nothing synced");
+                        return;
+                    }
                     db.run(() -> db.update("INSERT INTO " + table + " (id, applied) VALUES (?, ?)", marker, System.currentTimeMillis()));
-                    plugin.logInfo(marker + ": synced " + result.synced() + " players from vanilla statistics"
-                            + (result.folder() ? "" : " (no stats folder found)"));
+                    plugin.logInfo(marker + ": synced " + result.synced() + " players from vanilla statistics");
                 }));
             });
         }, 100L);

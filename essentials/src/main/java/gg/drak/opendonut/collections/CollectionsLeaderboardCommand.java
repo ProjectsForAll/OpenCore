@@ -32,7 +32,7 @@ final class CollectionsLeaderboardCommand extends OdCommand {
         if (category != null) {
             if (argCount(ctx) >= 2) {
                 String second = arg(ctx, 1).toLowerCase(Locale.ROOT);
-                if (second.equals("total") || second.equals("all")) {
+                if ((second.equals("total") || second.equals("all")) && category.summable()) {
                     CollectionLeaderboardMenus.openCategoryTotal(player, category);
                     return;
                 }
@@ -65,7 +65,7 @@ final class CollectionsLeaderboardCommand extends OdCommand {
         }
         CollectionCategory category = argCount(ctx) == 2 ? CollectionCategory.byName(arg(ctx, 0)) : null;
         if (category != null) {
-            List<String> options = new ArrayList<>(List.of("total"));
+            List<String> options = new ArrayList<>(category.summable() ? List.of("total") : List.of());
             CollectionCatalog.in(category).forEach(definition -> options.add(definition.id()));
             return filter(options, arg(ctx, 1));
         }

@@ -228,7 +228,7 @@ to vanilla and other plugins.
 | `collections-sync-stats` | on | Essentials only: collections count players' vanilla statistics (on/off) |
 
 With a sync setting on, amounts are raised to what the server's vanilla statistics hold
-(on join, at each save, and once for every player the first time it is on), using 2.x's
+(on join, at each save, and for every player's stats file once, at the first start with it on), using 2.x's
 `use-vanilla-stats` mapping, so a sync never lowers anything. `/collectionsadmin sync <all|<player>>`
 and `/progressionadmin sync <all|<player>>` run it on demand after a confirmation menu.
 

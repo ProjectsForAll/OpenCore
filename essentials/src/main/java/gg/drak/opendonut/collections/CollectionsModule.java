@@ -562,9 +562,10 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         return board("category:" + category.id(), CollectionCatalog.in(category).stream().map(CollectionDefinition::id).toList());
     }
 
-    /** Top players by everything they have collected. */
+    /** Top players by every item they have collected, across the summable categories. */
     public CompletableFuture<List<Ranked>> topOverall() {
-        return board("overall", CollectionCatalog.getDefinitions().keySet());
+        return board("overall", CollectionCatalog.getDefinitions().values().stream()
+                .filter(definition -> definition.category().summable()).map(CollectionDefinition::id).toList());
     }
 
     private CompletableFuture<List<Ranked>> board(String key, Collection<String> ids) {

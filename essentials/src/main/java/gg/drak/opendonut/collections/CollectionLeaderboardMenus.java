@@ -90,9 +90,11 @@ public class CollectionLeaderboardMenus {
 
         @Override
         protected void drawChrome() {
-            set(4, Items.of(Material.GOLD_INGOT).name(category.getAccent() + "&lAll " + category.getDisplayName())
-                    .lore("#AAAAAACombined totals for this category.", "", "#bdc8c9Click: #bbff6aView leaderboard").build(),
-                    Click.of(() -> openCategoryTotal(getPlayer(), category)));
+            if (category.summable()) {
+                set(4, Items.of(Material.GOLD_INGOT).name(category.getAccent() + "&lAll " + category.getDisplayName())
+                        .lore("#AAAAAACombined totals for this category.", "", "#bdc8c9Click: #bbff6aView leaderboard").build(),
+                        Click.of(() -> openCategoryTotal(getPlayer(), category)));
+            }
             set(49, Items.back(), Click.of(() -> new Hub(getPlayer()).open()));
         }
 
