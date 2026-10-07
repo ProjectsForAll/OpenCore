@@ -58,6 +58,7 @@ features:
   leaderboard-ranks-enabled: true   # LuckPerms groups for top players (see leaderboards.yml)
   playtime-enabled: true
   collections-enabled: true         # collection menus + leaderboards, levels claimable for karma
+  slayer-enabled: true              # /slayer kills per mob + /slayerlb leaderboards, levels claimable for karma
   karma-enabled: true               # chat karma for wb/welcome/gg, shown in /stats
   afk-enabled: true                 # /afk + idle AFK
   enderchest-enabled: false         # 54-slot ender chests. Off by default for safety.
@@ -461,6 +462,22 @@ collections:
   # Changed amounts are written this often (and on quit).
   save-interval-seconds: 60
   # Completed levels are claimed by clicking them in the collection's menu.
+  tier-rewards:
+    enabled: true
+    # Karma for claiming levels 1 through 10.
+    karma-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    remind-on-join: true
+    # Reminds online players with unclaimed levels this often; 0 turns it off.
+    remind-interval-minutes: 60
+
+# Slayer: every mob a player kills counts toward that mob's track (/slayer, /slayerlb).
+# Kills in creative or spectator mode don't count.
+slayer:
+  # Mobs from monster spawners count too. Turn off to keep mob farms off the leaderboards.
+  count-spawner-mobs: true
+  # Changed counts are written this often (and on quit).
+  save-interval-seconds: 60
+  # Completed levels are claimed by clicking them in the mob's menu.
   tier-rewards:
     enabled: true
     # Karma for claiming levels 1 through 10.

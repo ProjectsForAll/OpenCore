@@ -151,6 +151,19 @@ commands:
     usage: /collectionsadmin sync <all|<player>>
     permission: donutsmpcore.collections.admin
     aliases: [coladmin, collectionadmin]
+  slayer:
+    description: Open the slayer menu (kills per mob)
+    usage: /slayer ((player)|open <mob>)
+    aliases: [slayers]
+  slayerlb:
+    description: Open slayer leaderboards (overall, category, or one mob)
+    usage: /slayerlb (overall|<category> (total|<mob>)|<mob>)
+    aliases: [slayerleaderboard, slayerleaderboards, slayertop]
+  slayeradmin:
+    description: Edit players' slayer kills or sync them with vanilla statistics
+    usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all> <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset <player> (mob))
+    permission: donutsmpcore.slayer.admin
+    aliases: [sladmin]
   wb:
     description: Toggle auto welcome-back messages for karma
     usage: /wb ((on|off) (player))
@@ -639,6 +652,15 @@ permissions:
     default: true
   donutsmpcore.collections.admin:
     description: Sync players' collections with /collectionsadmin
+    default: op
+  donutsmpcore.slayer:
+    description: Open the slayer menu
+    default: true
+  donutsmpcore.slayer.others:
+    description: View another player's slayer progress
+    default: true
+  donutsmpcore.slayer.admin:
+    description: Edit and sync players' slayer kills with /slayeradmin
     default: op
   donutsmpcore.karma.admin:
     description: Toggle auto wb/gg for other players

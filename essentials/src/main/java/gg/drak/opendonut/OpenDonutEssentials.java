@@ -10,13 +10,14 @@ import gg.drak.opendonut.orders.OrdersModule;
 import gg.drak.opendonut.pacifism.PacifismModule;
 import gg.drak.opendonut.progression.ProgressionModule;
 import gg.drak.opendonut.shards.AfkShardsModule;
+import gg.drak.opendonut.slayer.SlayerModule;
 import gg.drak.opendonut.toggles.ServerTogglesModule;
 import lombok.Getter;
 
 /**
  * OpenDonut's essentials edition: the shared survival core plus the systems recoded from
  * 2.x — progression and stars, karma, collections, bounties, pacifism, server toggles,
- * community goals, buy orders, and shards earned by being AFK.
+ * community goals, buy orders, and shards earned by being AFK — plus slayer (kills per mob).
  *
  * <p>Each of those modules plugs into the shared features (placeholders, chat, {@code /stats},
  * leaderboards, {@code /wipe}) through their registries when it enables.
@@ -28,6 +29,8 @@ public final class OpenDonutEssentials extends OpenDonut {
     private KarmaModule karma;
     @Getter
     private CollectionsModule collections;
+    @Getter
+    private SlayerModule slayer;
     @Getter
     private BountyModule bounties;
     @Getter
@@ -50,6 +53,7 @@ public final class OpenDonutEssentials extends OpenDonut {
         progression = add(new ProgressionModule());
         karma = add(new KarmaModule());
         collections = add(new CollectionsModule());
+        slayer = add(new SlayerModule());
         bounties = add(new BountyModule());
         pacifism = add(new PacifismModule());
         toggles = add(new ServerTogglesModule());

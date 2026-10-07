@@ -249,11 +249,13 @@ with that name and take the same flags. `/time add|remove <amount>` takes the sa
 | `maintenance` | off | Maintenance mode (on/off) |
 | `progression-sync-stats` | on | Essentials only: progression counts players' vanilla statistics (on/off) |
 | `collections-sync-stats` | on | Essentials only: collections count players' vanilla statistics (on/off) |
+| `slayer-sync-stats` | on | Essentials only: slayer counts players' vanilla kill statistics (on/off) |
 
 With a sync setting on, amounts are raised to what the server's vanilla statistics hold
 (on join, at each save, and for every player's stats file once, at the first start with it on), using 2.x's
-`use-vanilla-stats` mapping, so a sync never lowers anything. `/collectionsadmin sync <all|<player>>`
-and `/progressionadmin sync <all|<player>>` run it on demand after a confirmation menu.
+`use-vanilla-stats` mapping (slayer reads `minecraft:killed`), so a sync never lowers anything.
+`/collectionsadmin sync <all|<player>>`, `/slayeradmin sync <all|<player>>` and
+`/progressionadmin sync <all|<player>>` run it on demand after a confirmation menu.
 
 Denying only the block half of an explosion keeps its damage to players and mobs, and the
 other way round; denying both stops the explosion. In the essentials edition,

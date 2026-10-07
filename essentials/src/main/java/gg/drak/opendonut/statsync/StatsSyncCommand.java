@@ -20,7 +20,7 @@ import org.bukkit.entity.Player;
  * vanilla statistics. Players confirm in a menu first; the console runs it directly.
  * Messages are read from {@code <messages>.sync-*}.
  */
-public final class StatsSyncCommand extends OdCommand {
+public class StatsSyncCommand extends OdCommand {
     private final String permission;
     private final String messages;
     private final String label;

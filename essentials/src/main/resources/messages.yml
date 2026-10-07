@@ -706,6 +706,31 @@ collections:
   sync-done: "#00FC88Synced collections for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
   sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
 
+slayer:
+  # %level% %mob% %id% %karma%. Inside <click>, colour with MiniMessage tags: a legacy code would reset the click.
+  level-complete: "#FF5555You completed Slayer Level #FFFFFF%level% #FF5555for #FFED6A%mob%#FF5555. <click:run_command:'/slayer open %id%'><hover:show_text:'<#AAAAAA>Claim <#00FC88>%karma% karma'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  # %count% %id% (the first mob with a level waiting)
+  remind: "#FFED6AYou still have #FFFFFF%count% #FFED6Aslayer reward(s) waiting! <click:run_command:'/slayer open %id%'><hover:show_text:'<#FFFFFF>Open slayer to claim your karma rewards'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  claimed: "#00FC88Claimed Slayer Level #FFFFFF%level% #00FC88for #FFED6A%mob% #00FC88(+#FFFFFF%karma% karma#00FC88)"
+  already-claimed: "#AAAAAAThat reward was already claimed."
+  rewards-disabled: "#FF5555Slayer rewards are currently disabled."
+  karma-unavailable: "#FF5555Karma rewards are unavailable right now."
+  locked: "#FF5555You have not completed this level yet."
+  unknown: "#FF5555Unknown mob: #FFFFFF%mob%"
+  admin-usage: "#FF5555Usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all> <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset <player> (mob))"
+  admin-invalid-amount: "#FF5555Not a valid kill count: #FFFFFF%amount%"
+  # %player% %mob% %amount%
+  admin-set: "#00FC88Set #FFFFFF%player%#00FC88's #FFED6A%mob% #00FC88kills to #FFFFFF%amount%#00FC88."
+  admin-add: "#00FC88Added #FFFFFF%amount% #FFED6A%mob% #00FC88kills to #FFFFFF%player%#00FC88."
+  admin-remove: "#00FC88Removed #FFFFFF%amount% #FFED6A%mob% #00FC88kills from #FFFFFF%player%#00FC88."
+  # %player% %mob%
+  admin-reset: "#00FC88Reset #FFFFFF%player%#00FC88's slayer progress for #FFED6A%mob%#00FC88."
+  # %target% (a player name, or "all players")
+  sync-started: "#AAAAAASyncing slayer kills for #FFFFFF%target% #AAAAAAwith their vanilla statistics..."
+  # %count% players synced, %missing% with no stats file, %target%
+  sync-done: "#00FC88Synced slayer kills for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
+  sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
+
 community:
   usage: "#FFAA00/community (list|info <id>|leaderboard <id>)"
   usage-admin: "#FFAA00/community create <id> <MINING|KILLING|BOTH> #AAAAAA| #FFAA00setup <id> set (<mining|killing>) <target> <points> #AAAAAA| #FFAA00start <id> #AAAAAA| #FFAA00timed <id> <duration> #AAAAAA| #FFAA00finish <id> #AAAAAA| #FFAA00cancel <id> #AAAAAA| #FFAA00announce <id> <message>"

@@ -29,7 +29,9 @@ public enum ServerSetting {
     PROGRESSION_SYNC_STATS("progression-sync-stats", Material.NETHER_STAR, true,
             "Progression counts players' vanilla statistics"),
     COLLECTIONS_SYNC_STATS("collections-sync-stats", Material.BOOKSHELF, true,
-            "Collections count players' vanilla statistics");
+            "Collections count players' vanilla statistics"),
+    SLAYER_SYNC_STATS("slayer-sync-stats", Material.IRON_SWORD, true,
+            "Slayer counts players' vanilla kill statistics");
 
     private final String key;
     private final Material icon;

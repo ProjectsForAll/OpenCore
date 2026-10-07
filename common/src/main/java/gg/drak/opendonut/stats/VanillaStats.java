@@ -25,6 +25,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Statistic;
 import org.bukkit.World;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
 /**
@@ -86,6 +87,9 @@ public abstract class VanillaStats {
     public abstract long get(Custom custom);
 
     public abstract long get(Typed typed, Material material);
+
+    /** How many of {@code type} the player has killed ({@code minecraft:killed}). */
+    public abstract long killed(EntityType type);
 
     /** The statistic summed over every block or item {@code filter} accepts. */
     public abstract long sum(Typed typed, Predicate<Material> filter);
@@ -186,6 +190,15 @@ public abstract class VanillaStats {
         }
 
         @Override
+        public long killed(EntityType type) {
+            try {
+                return Math.max(0, player.getStatistic(Statistic.KILL_ENTITY, type));
+            } catch (RuntimeException exception) {
+                return 0L;
+            }
+        }
+
+        @Override
         public long sum(Typed typed, Predicate<Material> filter) {
             long total = 0;
             for (Material material : materials(typed)) {
@@ -200,6 +213,7 @@ public abstract class VanillaStats {
     private static final class Saved extends VanillaStats {
         private final Map<Custom, Long> custom = new EnumMap<>(Custom.class);
         private final Map<Typed, Map<Material, Long>> typed = new EnumMap<>(Typed.class);
+        private final Map<EntityType, Long> killed = new EnumMap<>(EntityType.class);
 
         static Saved parse(JsonElement root) {
             Saved saved = new Saved();
@@ -222,6 +236,19 @@ public abstract class VanillaStats {
                 }
                 saved.typed.put(entry, counts);
             }
+            // Keys are vanilla entity ids ("minecraft:zombie"), which match EntityType's constant names.
+            for (Map.Entry<String, JsonElement> value : section(stats, "minecraft:killed").entrySet()) {
+                String key = value.getKey();
+                String path = key.substring(key.indexOf(':') + 1).toUpperCase(Locale.ROOT);
+                if (!value.getValue().isJsonPrimitive()) {
+                    continue;
+                }
+                try {
+                    saved.killed.merge(EntityType.valueOf(path), Math.max(0, value.getValue().getAsLong()), Long::sum);
+                } catch (IllegalArgumentException ignored) {
+                    // An entity this server version does not know.
+                }
+            }
             return saved;
         }
 
@@ -238,6 +265,11 @@ public abstract class VanillaStats {
         @Override
         public long get(Typed typed, Material material) {
             return this.typed.getOrDefault(typed, Collections.emptyMap()).getOrDefault(material, 0L);
+        }
+
+        @Override
+        public long killed(EntityType type) {
+            return killed.getOrDefault(type, 0L);
         }
 
         @Override

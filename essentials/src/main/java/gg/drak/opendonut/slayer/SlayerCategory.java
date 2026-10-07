@@ -1,0 +1,39 @@
+package gg.drak.opendonut.slayer;
+
+import java.util.Locale;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+
+/** The mob groups shown in {@code /slayer}, in menu order. Every mob belongs to exactly one. */
+@Getter
+@RequiredArgsConstructor
+public enum SlayerCategory {
+    MONSTERS("Monsters", Material.ZOMBIE_HEAD, "#FF5555"),
+    NETHER("Nether", Material.NETHERRACK, "#FF8C3A"),
+    AQUATIC("Aquatic", Material.HEART_OF_THE_SEA, "#55FFFF"),
+    PASSIVE("Passive", Material.WHEAT, "#55FF55"),
+    PETS("Pets", Material.BONE, "#FFCC00"),
+    BOSSES("Bosses", Material.DRAGON_HEAD, "#D17BFF");
+
+    private final String displayName;
+    private final Material icon;
+    private final String accent;
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** Matches the enum name or the display name, any case; null when neither matches. */
+    public static SlayerCategory byName(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        for (SlayerCategory category : values()) {
+            if (category.name().equalsIgnoreCase(raw) || category.displayName.equalsIgnoreCase(raw)) {
+                return category;
+            }
+        }
+        return null;
+    }
+}
