@@ -50,3 +50,7 @@ ideas/
 .cursor/
 .tmp**/
 /server-specific/
+
+# Dev Files
+**.log
+**Screenshot**
