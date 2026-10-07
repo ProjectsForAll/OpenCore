@@ -49,6 +49,8 @@ public final class Items {
     /**
      * An online player's own profile when it has textures (premium accounts, skin
      * plugins), otherwise a profile given the textures {@link Skins} has cached, if any.
+     * Bedrock players without known textures get {@link Skins#DEFAULT_SKIN}, since Mojang
+     * cannot resolve a Floodgate UUID.
      */
     public static PlayerProfile profile(UUID uuid, String name) {
         Player online = Bukkit.getPlayer(uuid);
@@ -66,6 +68,8 @@ public final class Items {
         ProfileProperty textures = Skins.cached(uuid);
         if (textures != null) {
             profile.setProperty(textures);
+        } else if (Skins.bedrock(uuid)) {
+            profile.setProperty(Skins.DEFAULT_SKIN);
         }
         return profile;
     }

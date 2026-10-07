@@ -14,6 +14,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -24,6 +25,8 @@ import lombok.experimental.UtilityClass;
  * Skin textures for player heads, looked up from community profile mirrors
  * (<a href="https://playerdb.co">playerdb.co</a>, then
  * <a href="https://api.minetools.eu">minetools.eu</a>) instead of Mojang's session server.
+ * Bedrock players joining through Geyser/Floodgate have no Java account, so their skins
+ * come from the <a href="https://api.geysermc.org">GeyserMC global API</a>, keyed by XUID.
  *
  * <p>A head whose profile already carries a {@code textures} property is drawn as is, so
  * the server never resolves it against Mojang. Results are kept in memory: found textures
@@ -50,6 +53,15 @@ public class Skins {
             .connectTimeout(TIMEOUT)
             .followRedirects(HttpClient.Redirect.NORMAL)
             .build();
+
+    /**
+     * The default Steve skin, given to Bedrock heads whose skin is not known (yet). A head
+     * without textures gets resolved against Mojang, which has no profile for a Floodgate
+     * UUID and rate-limits the server for asking.
+     */
+    public static final ProfileProperty DEFAULT_SKIN = new ProfileProperty("textures", Base64.getEncoder()
+            .encodeToString(("{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/"
+                    + "31f477eb1a7beee631c2ca64d06f8f68fa93a3386d04452ab27f43acdf1b60cb\"}}}").getBytes(StandardCharsets.UTF_8)));
 
     private static final Map<UUID, Entry> cache = new ConcurrentHashMap<>();
     private static final Map<UUID, CompletableFuture<ProfileProperty>> pending = new ConcurrentHashMap<>();
@@ -87,7 +99,7 @@ public class Skins {
     /** Whether a lookup for this player would make a request now. */
     public static boolean wouldLookUp(UUID uuid, String name) {
         long now = System.currentTimeMillis();
-        if (uuid == null || now < unreachableUntil || !enabled()) {
+        if (uuid == null || !enabled() || (!bedrock(uuid) && now < unreachableUntil)) {
             return false;
         }
         if (offline(uuid) && !validName(name)) {
@@ -111,23 +123,31 @@ public class Skins {
         if (running != null) {
             return running;
         }
-        boolean byName = offline(uuid);
-        String key = byName ? encode(name) : uuid.toString().replace("-", "");
-        playerDb(key)
-                .thenCompose(reply -> reply.textures() != null ? CompletableFuture.completedFuture(reply)
-                        : minetools(key, byName).thenApply(next -> next.reached() || reply.reached()
-                                ? new Reply(next.textures(), true) : Reply.UNREACHABLE))
-                .whenComplete((reply, error) -> {
-                    Reply result = reply == null ? Reply.UNREACHABLE : reply;
-                    long now = System.currentTimeMillis();
-                    if (!result.reached()) {
-                        unreachableUntil = now + RETRY.toMillis();
-                    }
-                    long ttl = result.textures() != null ? TTL.toMillis() : RETRY.toMillis();
-                    cache.put(uuid, new Entry(result.textures(), now + ttl));
-                    pending.remove(uuid);
-                    future.complete(result.textures());
-                });
+        boolean bedrock = bedrock(uuid);
+        CompletableFuture<Reply> request;
+        if (bedrock) {
+            request = geyser(uuid.getLeastSignificantBits());
+        } else {
+            boolean byName = offline(uuid);
+            String key = byName ? encode(name) : uuid.toString().replace("-", "");
+            request = playerDb(key)
+                    .thenCompose(reply -> reply.textures() != null ? CompletableFuture.completedFuture(reply)
+                            : minetools(key, byName).thenApply(next -> next.reached() || reply.reached()
+                                    ? new Reply(next.textures(), true) : Reply.UNREACHABLE));
+        }
+        request.whenComplete((reply, error) -> {
+            Reply result = reply == null ? Reply.UNREACHABLE : reply;
+            long now = System.currentTimeMillis();
+            // An unreachable GeyserMC API says nothing about the Java mirrors; the
+            // per-player retry entry below already spaces out Bedrock requests.
+            if (!result.reached() && !bedrock) {
+                unreachableUntil = now + RETRY.toMillis();
+            }
+            long ttl = result.textures() != null ? TTL.toMillis() : RETRY.toMillis();
+            cache.put(uuid, new Entry(result.textures(), now + ttl));
+            pending.remove(uuid);
+            future.complete(result.textures());
+        });
         return future;
     }
 
@@ -141,6 +161,24 @@ public class Skins {
             JsonObject player = data != null && data.has("player") && data.get("player").isJsonObject()
                     ? data.getAsJsonObject("player") : null;
             return new Reply(player == null ? null : textures(player.getAsJsonArray("properties")), true);
+        });
+    }
+
+    /**
+     * Geyser uploads each Bedrock player's skin, converted and signed, to its global API
+     * under their XUID. An empty object means the player has no skin there.
+     */
+    private static CompletableFuture<Reply> geyser(long xuid) {
+        return get("https://api.geysermc.org/v2/skin/" + xuid).thenApply(reply -> {
+            if (reply == null) {
+                return Reply.UNREACHABLE;
+            }
+            if (!reply.has("value") || reply.get("value").isJsonNull()) {
+                return Reply.NOT_FOUND;
+            }
+            String signature = reply.has("signature") && !reply.get("signature").isJsonNull()
+                    ? reply.get("signature").getAsString() : null;
+            return new Reply(new ProfileProperty("textures", reply.get("value").getAsString(), signature), true);
         });
     }
 
@@ -210,9 +248,27 @@ public class Skins {
         return null;
     }
 
+    /**
+     * Floodgate gives Bedrock players the UUID {@code 00000000-0000-0000-xxxx-xxxxxxxxxxxx},
+     * whose low 64 bits are the player's XUID.
+     */
+    public static boolean bedrock(UUID uuid) {
+        return uuid != null && uuid.getMostSignificantBits() == 0 && uuid.getLeastSignificantBits() != 0;
+    }
+
+    /** Whether {@code profile} carries {@link #DEFAULT_SKIN} rather than the player's own skin. */
+    public static boolean placeholder(PlayerProfile profile) {
+        for (ProfileProperty property : profile.getProperties()) {
+            if (property.getName().equals("textures")) {
+                return property.getValue().equals(DEFAULT_SKIN.getValue());
+            }
+        }
+        return false;
+    }
+
     /** Offline-mode servers hand out version 3 UUIDs; Mojang accounts are version 4. */
     private static boolean offline(UUID uuid) {
-        return uuid.version() != 4;
+        return uuid.version() != 4 && !bedrock(uuid);
     }
 
     private static boolean validName(String name) {

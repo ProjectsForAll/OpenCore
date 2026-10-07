@@ -163,7 +163,7 @@ public abstract class Menu extends ScreenInstance {
             return;
         }
         PlayerProfile profile = meta.getPlayerProfile();
-        if (profile == null || profile.getId() == null || profile.hasTextures()
+        if (profile == null || profile.getId() == null || (profile.hasTextures() && !Skins.placeholder(profile))
                 || !Skins.wouldLookUp(profile.getId(), profile.getName())) {
             return;
         }

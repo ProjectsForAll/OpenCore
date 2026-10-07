@@ -98,7 +98,8 @@ server:
 
 # Skins on player heads in menus. Heads for offline players get their skin from
 # community mirrors (playerdb.co, then minetools.eu) instead of Mojang. Offline-mode
-# servers look players up by name. Without internet access, lookups stop for
+# servers look players up by name. Bedrock players (Geyser/Floodgate) get the skin
+# Geyser uploaded to api.geysermc.org, or Steve until it is known. Without internet access, lookups stop for
 # a while after the first failure and heads show the default skin. Set false to
 # never make these requests.
 skins:
