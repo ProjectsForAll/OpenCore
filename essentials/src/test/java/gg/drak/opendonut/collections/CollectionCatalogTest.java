@@ -2,15 +2,27 @@ package gg.drak.opendonut.collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
 
 class CollectionCatalogTest {
     @Test
-    void clayFishingAcceptsBothVanillaAndBlockItemForms() {
-        assertEquals("clay", CollectionCatalog.getFish().get(Material.CLAY_BALL));
-        assertEquals("clay", CollectionCatalog.getFish().get(Material.CLAY));
+    void clayIsAMiningCollectionFedByBreakingClayBlocks() {
+        assertEquals("clay", CollectionCatalog.getBlocks().get(Material.CLAY));
+        assertEquals(CollectionCategory.MINING, CollectionCatalog.get("clay").category());
+        assertNull(CollectionCatalog.getFish().get(Material.CLAY_BALL));
+        assertNull(CollectionCatalog.getFish().get(Material.CLAY));
+    }
+
+    @Test
+    void statCollectionsAreMiscellaneous() {
+        assertEquals(8, CollectionCatalog.getStats().size());
+        for (String id : CollectionCatalog.getStats().keySet()) {
+            assertEquals(CollectionCategory.MISCELLANEOUS, CollectionCatalog.get(id).category(), id);
+        }
+        assertEquals(CollectionCatalog.getStats().size(), CollectionCatalog.in(CollectionCategory.MISCELLANEOUS).size());
     }
 
     @Test

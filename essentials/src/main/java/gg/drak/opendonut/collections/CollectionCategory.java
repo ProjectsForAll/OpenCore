@@ -13,7 +13,8 @@ public enum CollectionCategory {
     MINING("Mining", Material.COBBLESTONE, "#C0C0C0"),
     COMBAT("Combat", Material.BONE, "#FF5555"),
     FORAGING("Foraging", Material.OAK_LOG, "#55FF55"),
-    FISHING("Fishing", Material.COD, "#55FFFF");
+    FISHING("Fishing", Material.COD, "#55FFFF"),
+    MISCELLANEOUS("Miscellaneous", Material.CLOCK, "#D17BFF");
 
     private final String displayName;
     private final Material icon;

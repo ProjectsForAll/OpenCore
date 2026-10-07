@@ -6,12 +6,19 @@ import gg.drak.opendonut.OpenDonutEssentials;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.server.ServerSetting;
+import gg.drak.opendonut.stats.VanillaStats;
+import gg.drak.opendonut.statsync.StatsSync;
+import gg.drak.opendonut.statsync.StatsSyncCommand;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +27,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.entity.Item;
@@ -41,9 +49,16 @@ import org.bukkit.inventory.ItemStack;
  * <p>Online players' amounts live in memory. Changed amounts are written every
  * {@code collections.save-interval-seconds} and on quit, so breaking blocks never costs a
  * database write each. Leaderboards write pending amounts first, then read the table.
+ *
+ * <p>The miscellaneous collections follow a vanilla statistic: what it gained since the
+ * player joined (or since the last save) is added. With {@code collections-sync-stats} on,
+ * every collection is also raised to what the player's vanilla statistics hold, on join and
+ * at each save, using 2.x's mapping: blocks mined, drops and catches picked up, buckets
+ * used. A sync never lowers an amount, so anything counted here beyond vanilla is kept.
  */
 public final class CollectionsModule implements Module, PlayerLifecycle.PlayerData, Listener {
     private static final long BOARD_CACHE_MILLIS = 60_000L;
+    public static final String ADMIN = "donutsmpcore.collections.admin";
     public static final int BOARD_SIZE = 100;
 
     private final OpenDonutEssentials plugin = OpenDonutEssentials.get();
@@ -73,6 +88,10 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         startTasks();
         new CollectionsCommand();
         new CollectionsLeaderboardCommand();
+        new StatsSyncCommand("collectionsadmin", "collections", ADMIN, "collections", "Collections",
+                this::sync, this::syncAll);
+        plugin.getServerSettings().offer(ServerSetting.COLLECTIONS_SYNC_STATS);
+        StatsSync.once("v3:collections-stats-sync", this::syncing, this::syncAll);
         plugin.getStaff().addWipePart(Material.BOOKSHELF, "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ", player -> wipe(player.getUniqueId()));
     }
 
@@ -89,7 +108,12 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     private void startTasks() {
         long save = Math.max(10, plugin.getConf().integer("collections.save-interval-seconds", 60)) * 20L;
-        saveTask = TaskManager.runTaskTimer(this::saveAll, save, save);
+        saveTask = TaskManager.runTaskTimer(() -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                refresh(player);
+            }
+            saveAll();
+        }, save, save);
         int minutes = plugin.getConf().integer("collections.tier-rewards.remind-interval-minutes", 60);
         if (minutes > 0) {
             long period = minutes * 60L * 20L;
@@ -121,6 +145,14 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     @Override
     public void joined(Player player) {
+        Progress progress = online.get(player.getUniqueId());
+        if (progress != null) {
+            VanillaStats stats = VanillaStats.of(player);
+            CollectionCatalog.getStats().forEach((id, feed) -> progress.getBaselines().put(id, feed.amount(stats)));
+            if (syncing()) {
+                raise(progress, fromVanilla(stats));
+            }
+        }
         if (plugin.getConf().bool("collections.tier-rewards.remind-on-join", true)) {
             TaskManager.runTaskLater(player, () -> {
                 if (player.isOnline()) {
@@ -132,6 +164,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     @Override
     public void unload(Player player) {
+        refresh(player);
         Progress progress = online.remove(player.getUniqueId());
         if (progress != null) {
             save(progress);
@@ -288,6 +321,143 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         }
     }
 
+    // ---- vanilla statistics --------------------------------------------------------------
+
+    /** Whether collections follow players' vanilla statistics ({@code collections-sync-stats}). */
+    public boolean syncing() {
+        return plugin.getServerSettings().enabled(ServerSetting.COLLECTIONS_SYNC_STATS);
+    }
+
+    /**
+     * Every collection's amount by a player's vanilla statistics: blocks mined, drops and
+     * catches picked up, buckets used, and each miscellaneous collection's statistic.
+     */
+    public static Map<String, Long> fromVanilla(VanillaStats stats) {
+        Map<String, Long> totals = new HashMap<>();
+        accumulate(totals, CollectionCatalog.getBlocks(), stats, VanillaStats.Typed.MINED);
+        accumulate(totals, CollectionCatalog.getDrops(), stats, VanillaStats.Typed.PICKED_UP);
+        accumulate(totals, CollectionCatalog.getFish(), stats, VanillaStats.Typed.PICKED_UP);
+        // Vanilla does not count bucket fills by liquid; using a lava or water bucket is the closest figure.
+        accumulate(totals, CollectionCatalog.getBuckets(), stats, VanillaStats.Typed.USED);
+        CollectionCatalog.getStats().forEach((id, feed) -> totals.put(id, feed.amount(stats)));
+        return totals;
+    }
+
+    private static void accumulate(Map<String, Long> totals, Map<Material, String> source, VanillaStats stats,
+                                   VanillaStats.Typed typed) {
+        source.forEach((material, id) -> totals.merge(id, stats.get(typed, material), Long::sum));
+    }
+
+    /** Raises amounts to {@code totals} where those are higher. Levels are not announced; reminders cover them. */
+    private static void raise(Progress progress, Map<String, Long> totals) {
+        totals.forEach((id, amount) -> {
+            if (amount > progress.amount(id)) {
+                progress.getAmounts().put(id, amount);
+                progress.getDirty().add(id);
+            }
+        });
+    }
+
+    /**
+     * Adds what the miscellaneous collections' statistics gained since the last look, then
+     * raises everything to the statistics when syncing. Main thread.
+     */
+    private void refresh(Player player) {
+        Progress progress = online.get(player.getUniqueId());
+        if (progress == null) {
+            return;
+        }
+        VanillaStats stats = VanillaStats.of(player);
+        boolean counting = plugin.getConf().feature("collections");
+        CollectionCatalog.getStats().forEach((id, feed) -> {
+            long now = feed.amount(stats);
+            Long before = progress.getBaselines().put(id, now);
+            if (counting && before != null && now > before) {
+                add(player, id, now - before);
+            }
+        });
+        if (syncing()) {
+            raise(progress, fromVanilla(stats));
+        }
+    }
+
+    /**
+     * Raises one player's collections to their vanilla statistics: live when online, else
+     * from their stats file.
+     */
+    public CompletableFuture<StatsSync.Result> sync(OfflinePlayer target) {
+        Player player = target.getPlayer();
+        Progress live = player == null ? null : online.get(player.getUniqueId());
+        if (live != null) {
+            syncLive(player, live);
+            boards.clear();
+            return CompletableFuture.completedFuture(StatsSync.Result.of(1, 0, true));
+        }
+        UUID uuid = target.getUniqueId();
+        String name = target.getName();
+        boolean folder = VanillaStats.folder() != null;
+        return plugin.getDatabase().supply(() -> {
+            boolean synced = syncSaved(uuid, name);
+            boards.clear();
+            return StatsSync.Result.of(synced ? 1 : 0, synced ? 0 : 1, folder);
+        });
+    }
+
+    /** Raises every online player's collections live, then everyone else's from their stats file. Main thread. */
+    public CompletableFuture<StatsSync.Result> syncAll() {
+        int live = 0;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Progress progress = online.get(player.getUniqueId());
+            if (progress != null) {
+                syncLive(player, progress);
+                live++;
+            }
+        }
+        Map<UUID, String> saved = new LinkedHashMap<>();
+        for (UUID uuid : VanillaStats.savedPlayers()) {
+            if (!online.containsKey(uuid)) {
+                saved.put(uuid, Bukkit.getOfflinePlayer(uuid).getName());
+            }
+        }
+        int synced = live;
+        boolean folder = VanillaStats.folder() != null;
+        return plugin.getDatabase().supply(() -> {
+            int done = 0;
+            for (Map.Entry<UUID, String> entry : saved.entrySet()) {
+                if (syncSaved(entry.getKey(), entry.getValue())) {
+                    done++;
+                }
+            }
+            boards.clear();
+            return StatsSync.Result.of(synced + done, saved.size() - done, folder);
+        });
+    }
+
+    private void syncLive(Player player, Progress progress) {
+        VanillaStats stats = VanillaStats.of(player);
+        CollectionCatalog.getStats().forEach((id, feed) -> progress.getBaselines().put(id, feed.amount(stats)));
+        raise(progress, fromVanilla(stats));
+        save(progress);
+    }
+
+    /** Raises an offline player's saved amounts to their stats file. Database thread; false without a file. */
+    private boolean syncSaved(UUID uuid, String name) {
+        Optional<VanillaStats> stats = VanillaStats.read(uuid);
+        if (stats.isEmpty()) {
+            return false;
+        }
+        Database db = plugin.getDatabase();
+        String known = name != null ? name
+                : db.queryOne("SELECT MAX(name) FROM " + amounts + " WHERE uuid = ?", row -> row.getString(1), uuid).orElse(null);
+        Progress progress = read(uuid, known);
+        raise(progress, fromVanilla(stats.get()));
+        String sql = db.upsert(amounts, new String[]{"uuid", "collection_id"}, new String[]{"name", "amount"});
+        for (String id : progress.getDirty()) {
+            db.update(sql, uuid, id, known, progress.amount(id));
+        }
+        return true;
+    }
+
     // ---- rewards -------------------------------------------------------------------------
 
     public boolean rewardsEnabled() {
@@ -438,6 +608,8 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         private final Map<String, Long> amounts = new ConcurrentHashMap<>();
         private final Set<String> claimed = ConcurrentHashMap.newKeySet();
         private final Set<String> dirty = ConcurrentHashMap.newKeySet();
+        /** Each miscellaneous collection's statistic when last counted, while online. */
+        private final Map<String, Long> baselines = new ConcurrentHashMap<>();
 
         public long amount(String id) {
             return amounts.getOrDefault(id, 0L);

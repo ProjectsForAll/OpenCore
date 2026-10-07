@@ -146,8 +146,16 @@ public final class EssentialsMigration extends LegacyMigration {
         return writes.size() + " players' karma";
     }
 
-    /** Collection amounts add onto v3's; claimed levels stay claimed. */
+    /**
+     * Collection amounts add onto v3's; claimed levels stay claimed. A 2.x server with
+     * {@code collections.use-vanilla-stats} kept no amounts of its own, only vanilla
+     * statistics, which {@code collections-sync-stats} reads.
+     */
     private String collections(String id) throws Exception {
+        if (source.getConfig().getBoolean("collections.use-vanilla-stats", false)) {
+            note("2.x read collections from vanilla statistics; v3 does the same while the "
+                    + "collections-sync-stats server setting is on (/collectionsadmin sync all to run it now)");
+        }
         List<Write> writes = new ArrayList<>();
         int amounts = 0;
         if (source.hasTable("donut_collections")) {
@@ -193,6 +201,10 @@ public final class EssentialsMigration extends LegacyMigration {
      * totals, and block counts arrive with the stats step, so those 2.x values are skipped.
      */
     private String progression(String id) throws Exception {
+        if (source.getConfig().getBoolean("progression.use-vanilla-stats", false)) {
+            note("2.x read progression from vanilla statistics; v3 does the same while the "
+                    + "progression-sync-stats server setting is on (/progressionadmin sync all to run it now)");
+        }
         Map<UUID, Map<String, Double>> totals = new LinkedHashMap<>();
         Set<String> skipped = new TreeSet<>();
         if (source.hasTable("donut_progression_stats")) {

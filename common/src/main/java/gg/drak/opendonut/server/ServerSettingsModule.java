@@ -5,8 +5,12 @@ import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.rules.Rule;
 import gg.drak.opendonut.toggles.WitherStructure;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -52,6 +56,9 @@ public final class ServerSettingsModule implements Module, Listener {
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<ServerSetting, Rule> rules = new EnumMap<>(ServerSetting.class);
+    private final Map<ServerSetting, Boolean> switches = new EnumMap<>(ServerSetting.class);
+    /** Stored switches this edition has a feature for; every other setting is always listed. */
+    private final Set<ServerSetting> offered = EnumSet.noneOf(ServerSetting.class);
     private String table;
 
     @Override
@@ -71,12 +78,18 @@ public final class ServerSettingsModule implements Module, Listener {
 
     private void load() {
         Map<ServerSetting, Rule> loaded = new EnumMap<>(ServerSetting.class);
+        Map<ServerSetting, Boolean> loadedSwitches = new EnumMap<>(ServerSetting.class);
         try {
             plugin.getDatabase().query("SELECT setting_key, setting_value FROM " + table, row -> {
                 for (ServerSetting setting : ServerSetting.values()) {
+                    if (!setting.key().equals(row.getString(1))) {
+                        continue;
+                    }
                     Rule rule = Rule.parse(row.getString(2));
-                    if (setting.isRule() && setting.key().equals(row.getString(1)) && rule != null) {
+                    if (setting.isRule() && rule != null) {
                         loaded.put(setting, rule);
+                    } else if (setting.isStored()) {
+                        loadedSwitches.put(setting, "on".equalsIgnoreCase(row.getString(2)));
                     }
                 }
                 return null;
@@ -87,6 +100,22 @@ public final class ServerSettingsModule implements Module, Listener {
         synchronized (rules) {
             rules.clear();
             rules.putAll(loaded);
+            switches.clear();
+            switches.putAll(loadedSwitches);
+        }
+    }
+
+    /** Lists a stored switch in {@code /serversettings}; editions call this for their features. */
+    public void offer(ServerSetting setting) {
+        synchronized (rules) {
+            offered.add(setting);
+        }
+    }
+
+    /** The settings {@code /serversettings} shows, in declaration order. */
+    public List<ServerSetting> listed() {
+        synchronized (rules) {
+            return Arrays.stream(ServerSetting.values()).filter(setting -> !setting.isStored() || offered.contains(setting)).toList();
         }
     }
 
@@ -110,7 +139,11 @@ public final class ServerSettingsModule implements Module, Listener {
         return switch (setting) {
             case WHITELIST -> Bukkit.hasWhitelist();
             case MAINTENANCE -> plugin.getMaintenance().isEnabled();
-            default -> false;
+            default -> {
+                synchronized (rules) {
+                    yield setting.isStored() && switches.getOrDefault(setting, setting.defaultOn());
+                }
+            }
         };
     }
 
@@ -120,6 +153,14 @@ public final class ServerSettingsModule implements Module, Listener {
             case WHITELIST -> Bukkit.setWhitelist(on);
             case MAINTENANCE -> plugin.getMaintenance().setEnabled(on, null);
             default -> {
+                if (setting.isStored()) {
+                    synchronized (rules) {
+                        switches.put(setting, on);
+                    }
+                    Database db = plugin.getDatabase();
+                    db.run(() -> db.update(db.upsert(table, new String[]{"setting_key"}, new String[]{"setting_value"}),
+                            setting.key(), on ? "on" : "off"));
+                }
             }
         }
     }

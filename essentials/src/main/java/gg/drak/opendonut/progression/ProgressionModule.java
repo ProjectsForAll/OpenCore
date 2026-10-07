@@ -7,16 +7,24 @@ import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.placeholders.PlayerValues;
+import gg.drak.opendonut.server.ServerSetting;
 import gg.drak.opendonut.stats.StatsModule;
+import gg.drak.opendonut.stats.VanillaStats;
+import gg.drak.opendonut.statsync.StatsSync;
+import gg.drak.opendonut.statsync.StatsSyncCommand;
 import gg.drak.opendonut.util.Numbers;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,10 +64,20 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * so boards rank offline players with one query, and the weighted total is computed in
  * that query so a weight change applies to everyone at once. Staff changes to a category
  * that is read from elsewhere are kept as an adjustment on top of the source.
+ *
+ * <p>With {@code progression-sync-stats} on, the categories OpenDonut counts or reads from
+ * {@code /stats} are floored at the player's vanilla statistics, using 2.x's mapping
+ * (blocks mined and placed, items crafted and picked up, games quit), so history from
+ * before OpenDonut counted is included. The floor is refreshed on join and at each save;
+ * staff adjustments still apply on top of it.
  */
 public final class ProgressionModule implements Module, PlayerLifecycle.PlayerData, Listener {
     public static final String ADMIN = "donutsmpcore.progression.admin";
     private static final String FEATURE = "progression";
+    /** Categories not read from vanilla that a sync floors at a vanilla statistic. */
+    private static final Set<ProgressionStat> FLOORED = EnumSet.of(ProgressionStat.BROKEN_BLOCKS,
+            ProgressionStat.PLACED_BLOCKS, ProgressionStat.ITEMS_CRAFTED, ProgressionStat.ITEMS_PICKED_UP,
+            ProgressionStat.LEAVES);
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Database db = OpenDonut.getInstance().getDatabase();
@@ -90,10 +108,13 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
         plugin.getLifecycle().registerFirst(this);
         plugin.registerListener(this);
         long interval = Math.max(30, plugin.getConf().integer("progression.save-interval-seconds", 300)) * 20L;
-        saveTask = TaskManager.runTaskTimer(this::snapshotOnline, interval, interval);
+        saveTask = TaskManager.runTaskTimer(this::refreshOnline, interval, interval);
         starTask = TaskManager.runTaskTimer(this::checkStars, 100L, 100L);
         new ProgressionCommand();
         new ProgressionBoardCommand();
+        new StatsSyncCommand("progressionadmin", FEATURE, ADMIN, "progression", "Progression", this::sync, this::syncAll);
+        plugin.getServerSettings().offer(ServerSetting.PROGRESSION_SYNC_STATS);
+        StatsSync.once("v3:progression-stats-sync", this::syncing, this::syncAll);
         registerHooks();
     }
 
@@ -151,22 +172,23 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
             columns.add(skill.column());
         }
         columns.add("last_star");
-        db.queryOne("SELECT " + String.join(", ", columns) + " FROM " + table + " WHERE uuid = ?", row -> {
-            int index = 1;
-            for (ProgressionStat stat : counted) {
-                data.counters.put(stat, row.getDouble(index++));
-            }
-            for (Skill skill : Skill.values()) {
-                data.skills.put(skill, row.getDouble(index++));
-            }
-            data.lastStar = row.getLong(index);
-            return null;
-        }, uuid);
         db.query("SELECT stat, amount FROM " + adjustTable + " WHERE uuid = ?", row -> {
             ProgressionStat stat = ProgressionStat.byKey(row.getString(1));
             if (stat != null) {
                 data.adjustments.put(stat, row.getDouble(2));
             }
+            return null;
+        }, uuid);
+        db.queryOne("SELECT " + String.join(", ", columns) + " FROM " + table + " WHERE uuid = ?", row -> {
+            int index = 1;
+            for (ProgressionStat stat : counted) {
+                // The column holds the shown amount, which includes any staff adjustment.
+                data.counters.put(stat, row.getDouble(index++) - data.adjustments.getOrDefault(stat, 0.0D));
+            }
+            for (Skill skill : Skill.values()) {
+                data.skills.put(skill, row.getDouble(index++));
+            }
+            data.lastStar = row.getLong(index);
             return null;
         }, uuid);
         tracked.put(uuid, data);
@@ -175,9 +197,11 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
     @Override
     public void joined(Player player) {
         Tracked data = tracked.get(player.getUniqueId());
-        if (data != null && data.lastStar < 0) {
-            // A first join starts from the stars earned so far, so it does not announce all of them.
-            data.lastStar = stars(profile(player));
+        if (data != null) {
+            refreshFloor(player, data);
+            // Nothing is earned while offline, so stars gained on join (a first join, or a
+            // sync raising the floor) start the count without an announcement.
+            data.lastStar = Math.max(data.lastStar, stars(profile(player)));
         }
     }
 
@@ -191,6 +215,8 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
         private final Map<ProgressionStat, Double> counters = new ConcurrentHashMap<>();
         private final Map<ProgressionStat, Double> adjustments = new ConcurrentHashMap<>();
         private final Map<Skill, Double> skills = new ConcurrentHashMap<>();
+        /** Each floored category's vanilla figure when last read. */
+        private final Map<ProgressionStat, Double> floor = new ConcurrentHashMap<>();
         private volatile long lastStar = -1;
     }
 
@@ -246,6 +272,12 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
     }
 
     private double source(Player player, Tracked data, ProgressionStat stat) {
+        double own = ownSource(player, data, stat);
+        Double floor = floored(stat) ? data.floor.get(stat) : null;
+        return floor == null ? own : Math.max(own, floor);
+    }
+
+    private double ownSource(Player player, Tracked data, ProgressionStat stat) {
         if (stat.counted()) {
             return data.counters.getOrDefault(stat, 0.0D);
         }
@@ -277,6 +309,160 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
             return null;
         }, uuid);
         return new Profile(uuid, name[0], amounts, skills);
+    }
+
+    // ---- vanilla statistics ------------------------------------------------------------
+
+    /** Whether progression is floored at players' vanilla statistics ({@code progression-sync-stats}). */
+    public boolean syncing() {
+        return plugin.getServerSettings().enabled(ServerSetting.PROGRESSION_SYNC_STATS);
+    }
+
+    private boolean floored(ProgressionStat stat) {
+        return FLOORED.contains(stat) && syncing();
+    }
+
+    /** Every category vanilla keeps a figure for, by 2.x's mapping. Chat messages and joins have none. */
+    public static Map<ProgressionStat, Double> fromVanilla(VanillaStats stats) {
+        Map<ProgressionStat, Double> values = new EnumMap<>(ProgressionStat.class);
+        values.put(ProgressionStat.BROKEN_BLOCKS, (double) stats.sum(VanillaStats.Typed.MINED));
+        values.put(ProgressionStat.PLACED_BLOCKS, (double) stats.sum(VanillaStats.Typed.USED, org.bukkit.Material::isBlock));
+        values.put(ProgressionStat.ITEMS_CRAFTED, (double) stats.sum(VanillaStats.Typed.CRAFTED));
+        values.put(ProgressionStat.ITEMS_PICKED_UP, (double) stats.sum(VanillaStats.Typed.PICKED_UP));
+        values.put(ProgressionStat.LEAVES, (double) stats.get(VanillaStats.Custom.LEAVE_GAME));
+        values.put(ProgressionStat.KILLS, (double) stats.get(VanillaStats.Custom.PLAYER_KILLS));
+        values.put(ProgressionStat.MOB_KILLS, (double) stats.get(VanillaStats.Custom.MOB_KILLS));
+        values.put(ProgressionStat.FISH_CAUGHT, (double) stats.get(VanillaStats.Custom.FISH_CAUGHT));
+        values.put(ProgressionStat.ITEMS_ENCHANTED, (double) stats.get(VanillaStats.Custom.ENCHANT_ITEM));
+        values.put(ProgressionStat.ITEMS_DROPPED, (double) stats.get(VanillaStats.Custom.DROP));
+        values.put(ProgressionStat.ELYTRA_FLIGHT, stats.get(VanillaStats.Custom.AVIATE_ONE_CM) / 100.0D);
+        values.put(ProgressionStat.WALKING,
+                (stats.get(VanillaStats.Custom.WALK_ONE_CM) + stats.get(VanillaStats.Custom.SPRINT_ONE_CM)) / 100.0D);
+        values.put(ProgressionStat.SWIMMING, stats.get(VanillaStats.Custom.SWIM_ONE_CM) / 100.0D);
+        return values;
+    }
+
+    /** Re-reads the floored categories' vanilla figures when syncing. Main thread. */
+    private void refreshFloor(Player player, Tracked data) {
+        if (!syncing()) {
+            return;
+        }
+        Map<ProgressionStat, Double> vanilla = fromVanilla(VanillaStats.of(player));
+        for (ProgressionStat stat : FLOORED) {
+            data.floor.put(stat, vanilla.get(stat));
+        }
+    }
+
+    /**
+     * Refreshes each online player's floor and writes their row, one player per tick so the
+     * statistic sums never pile into a single tick.
+     */
+    private void refreshOnline() {
+        long delay = 0;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            TaskManager.runTaskLater(player, () -> {
+                Tracked data = tracked.get(player.getUniqueId());
+                if (player.isOnline() && data != null) {
+                    refreshFloor(player, data);
+                    snapshot(player);
+                }
+            }, ++delay);
+        }
+    }
+
+    /**
+     * Raises one player's progression to their vanilla statistics: live when online, else
+     * their saved row from their stats file. Applies even with syncing off.
+     */
+    public CompletableFuture<StatsSync.Result> sync(OfflinePlayer target) {
+        Player player = target.getPlayer();
+        Tracked data = player == null ? null : tracked.get(player.getUniqueId());
+        if (data != null) {
+            syncLive(player, data);
+            return CompletableFuture.completedFuture(StatsSync.Result.of(1, 0, true));
+        }
+        UUID uuid = target.getUniqueId();
+        String name = target.getName();
+        boolean folder = VanillaStats.folder() != null;
+        return db.supply(() -> {
+            boolean synced = syncSaved(uuid, name);
+            return StatsSync.Result.of(synced ? 1 : 0, synced ? 0 : 1, folder);
+        });
+    }
+
+    /** Syncs every online player live, then everyone else's saved row from their stats file. Main thread. */
+    public CompletableFuture<StatsSync.Result> syncAll() {
+        int live = 0;
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Tracked data = tracked.get(player.getUniqueId());
+            if (data != null) {
+                syncLive(player, data);
+                live++;
+            }
+        }
+        Map<UUID, String> saved = new LinkedHashMap<>();
+        for (UUID uuid : VanillaStats.savedPlayers()) {
+            if (!tracked.containsKey(uuid)) {
+                saved.put(uuid, Bukkit.getOfflinePlayer(uuid).getName());
+            }
+        }
+        int synced = live;
+        boolean folder = VanillaStats.folder() != null;
+        return db.supply(() -> {
+            int done = 0;
+            for (Map.Entry<UUID, String> entry : saved.entrySet()) {
+                if (syncSaved(entry.getKey(), entry.getValue())) {
+                    done++;
+                }
+            }
+            return StatsSync.Result.of(synced + done, saved.size() - done, folder);
+        });
+    }
+
+    /**
+     * Raises the counted categories to vanilla and refreshes the floor. Stars this adds are
+     * not announced as a level up.
+     */
+    private void syncLive(Player player, Tracked data) {
+        Map<ProgressionStat, Double> vanilla = fromVanilla(VanillaStats.of(player));
+        for (ProgressionStat stat : FLOORED) {
+            if (stat.counted()) {
+                data.counters.merge(stat, vanilla.get(stat), Math::max);
+            }
+        }
+        refreshFloor(player, data);
+        if (data.lastStar >= 0) {
+            data.lastStar = Math.max(data.lastStar, stars(live(player, data)));
+        }
+        snapshot(player);
+    }
+
+    /** Raises an offline player's saved row to their stats file. Database thread; false without a file. */
+    private boolean syncSaved(UUID uuid, String name) {
+        Optional<VanillaStats> stats = VanillaStats.read(uuid);
+        if (stats.isEmpty()) {
+            return false;
+        }
+        Map<ProgressionStat, Double> vanilla = fromVanilla(stats.get());
+        Map<ProgressionStat, Double> current = new EnumMap<>(ProgressionStat.class);
+        String[] known = {name};
+        db.queryOne("SELECT * FROM " + table + " WHERE uuid = ?", row -> {
+            for (ProgressionStat stat : vanilla.keySet()) {
+                current.put(stat, row.getDouble(stat.key()));
+            }
+            if (known[0] == null) {
+                known[0] = row.getString("name");
+            }
+            return null;
+        }, uuid);
+        List<String> columns = new ArrayList<>(List.of("name"));
+        List<Object> params = new ArrayList<>(List.of(uuid, known[0] == null ? "" : known[0]));
+        vanilla.forEach((stat, value) -> {
+            columns.add(stat.key());
+            params.add(Math.max(value, current.getOrDefault(stat, 0.0D)));
+        });
+        db.update(db.upsert(table, new String[]{"uuid"}, columns.toArray(String[]::new)), params.toArray());
+        return true;
     }
 
     // ---- saving ------------------------------------------------------------------------
@@ -445,8 +631,8 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
 
     /**
      * Sets a category to {@code change(current)}, never below zero, and completes with the
-     * new amount. Categories read from vanilla or {@code /stats} keep the difference as an
-     * adjustment on top of their source.
+     * new amount. Categories read from vanilla or {@code /stats}, and those floored at
+     * vanilla by a sync, keep the difference as an adjustment on top of their source.
      */
     public CompletableFuture<Double> modify(OfflinePlayer target, ProgressionStat stat, DoubleUnaryOperator change) {
         Player online = target.getPlayer();
@@ -455,8 +641,8 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
             double base = source(online, data, stat);
             double adjustment = data.adjustments.getOrDefault(stat, 0.0D);
             double next = Math.max(0, change.applyAsDouble(Math.max(0, base + adjustment)));
-            if (stat.counted()) {
-                data.counters.put(stat, next);
+            if (stat.counted() && !floored(stat)) {
+                data.counters.put(stat, next - adjustment);
             } else {
                 data.adjustments.put(stat, next - base);
                 saveAdjustment(online.getUniqueId(), stat, next - base);
@@ -470,7 +656,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
             double current = db.queryOne("SELECT " + stat.key() + " FROM " + table + " WHERE uuid = ?",
                     row -> row.getDouble(1), uuid).orElse(0.0D);
             double next = Math.max(0, change.applyAsDouble(current));
-            if (!stat.counted()) {
+            if (!stat.counted() || floored(stat)) {
                 double adjustment = db.queryOne("SELECT amount FROM " + adjustTable + " WHERE uuid = ? AND stat = ?",
                         row -> row.getDouble(1), uuid, stat.key()).orElse(0.0D);
                 db.update(db.upsert(adjustTable, new String[]{"uuid", "stat"}, new String[]{"amount"}),
@@ -493,6 +679,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
             data.counters.clear();
             data.adjustments.clear();
             data.skills.clear();
+            data.floor.clear();
             data.lastStar = -1;
         }
         db.run(() -> {

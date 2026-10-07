@@ -19,7 +19,7 @@ import org.bukkit.entity.Player;
  */
 @UtilityClass
 public class CollectionMenus {
-    static final int[] CATEGORY_SLOTS = {20, 21, 22, 23, 24};
+    static final int[] CATEGORY_SLOTS = {19, 20, 21, 23, 24, 25};
     private static final int[] TIER_SLOTS = {28, 29, 30, 31, 32, 33, 34, 37, 38, 39};
     private static final String[] ROMAN = {"0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 

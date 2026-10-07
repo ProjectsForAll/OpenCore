@@ -12,7 +12,6 @@ import gg.drak.opendonut.server.ServerSetting;
 import gg.drak.opendonut.server.ServerSettingsModule;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -124,7 +123,7 @@ public final class AdminModule implements Module {
 
         @Override
         protected List<ServerSetting> entries() {
-            return Arrays.asList(ServerSetting.values());
+            return settings.listed();
         }
 
         @Override

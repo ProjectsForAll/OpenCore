@@ -462,6 +462,12 @@ progression:
   skills-header: "#38C1FC&lSkills for #FFFFFF%player%"
   skills-entry: "#AAAAAA- #FFFFFF%skill%#AAAAAA: #00FC88Level %level% #AAAAAA(#FFFFFF%xp% XP#AAAAAA)"
   console-player: "#FF5555Name a player when running this from the console."
+  admin-usage: "#FF5555Usage: /progressionadmin sync <all|<player>>"
+  # %target% (a player name, or "all players")
+  sync-started: "#AAAAAASyncing progression for #FFFFFF%target% #AAAAAAwith their vanilla statistics..."
+  # %count% players synced, %missing% with no stats file, %target%
+  sync-done: "#00FC88Synced progression for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
+  sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
 
 leaderboards:
   usage: "#FF5555Usage: /leaderboard (spawn <board> (id)|remove (id)|refresh|info|holotp <id>)"
@@ -686,6 +692,12 @@ collections:
   karma-unavailable: "#FF5555Karma rewards are unavailable right now."
   locked: "#FF5555You have not completed this level yet."
   unknown: "#FF5555Unknown collection: #FFFFFF%collection%"
+  admin-usage: "#FF5555Usage: /collectionsadmin sync <all|<player>>"
+  # %target% (a player name, or "all players")
+  sync-started: "#AAAAAASyncing collections for #FFFFFF%target% #AAAAAAwith their vanilla statistics..."
+  # %count% players synced, %missing% with no stats file, %target%
+  sync-done: "#00FC88Synced collections for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
+  sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
 
 community:
   usage: "#FFAA00/community (list|info <id>|leaderboard <id>)"

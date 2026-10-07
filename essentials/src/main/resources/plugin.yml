@@ -133,6 +133,11 @@ commands:
     description: Open the progression star and category leaderboards
     usage: /progressionleaderboard (stars|total|<category>)
     aliases: [progleaderboard, progboard, plb, progressionlb]
+  progressionadmin:
+    description: Sync players' progression with their vanilla statistics
+    usage: /progressionadmin sync <all|<player>>
+    permission: donutsmpcore.progression.admin
+    aliases: [progadmin]
   collections:
     description: Open the collections menu
     usage: /collections ((player)|open <collection>)
@@ -141,6 +146,11 @@ commands:
     description: Open collections leaderboards (overall, category, or one collection)
     usage: /collectionsleaderboard (overall|<category> (total|<collection>)|<collection>)
     aliases: [collectionleaderboard, colleaderboard, clb, collectionslb]
+  collectionsadmin:
+    description: Sync players' collections with their vanilla statistics
+    usage: /collectionsadmin sync <all|<player>>
+    permission: donutsmpcore.collections.admin
+    aliases: [coladmin, collectionadmin]
   wb:
     description: Toggle auto welcome-back messages for karma
     usage: /wb ((on|off) (player))
@@ -578,7 +588,7 @@ permissions:
     description: View another player's /stats
     default: true
   donutsmpcore.progression.admin:
-    description: Change players' progression XP with /progression exp set|add|remove
+    description: Change players' progression XP with /progression exp set|add|remove, and use /progressionadmin
     default: op
   donutsmpcore.collections:
     description: Open the collections menu
@@ -586,6 +596,9 @@ permissions:
   donutsmpcore.collections.others:
     description: View another player's collections
     default: true
+  donutsmpcore.collections.admin:
+    description: Sync players' collections with /collectionsadmin
+    default: op
   donutsmpcore.karma.admin:
     description: Toggle auto wb/gg for other players
     default: op

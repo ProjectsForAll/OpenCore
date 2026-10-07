@@ -1,0 +1,131 @@
+package gg.drak.opendonut.statsync;
+
+import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.gui.Items;
+import gg.drak.opendonut.gui.Menu;
+import host.plas.bou.commands.CommandContext;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+/**
+ * {@code /<name> sync <all|<player>>}: raises a player's (or everyone's) figures to their
+ * vanilla statistics. Players confirm in a menu first; the console runs it directly.
+ * Messages are read from {@code <messages>.sync-*}.
+ */
+public final class StatsSyncCommand extends OdCommand {
+    private final String permission;
+    private final String messages;
+    private final String label;
+    private final Function<OfflinePlayer, CompletableFuture<StatsSync.Result>> one;
+    private final Supplier<CompletableFuture<StatsSync.Result>> all;
+
+    /**
+     * @param label what is synced, as shown in the confirm menu ("Collections")
+     */
+    public StatsSyncCommand(String name, String feature, String permission, String messages, String label,
+                            Function<OfflinePlayer, CompletableFuture<StatsSync.Result>> one,
+                            Supplier<CompletableFuture<StatsSync.Result>> all) {
+        super(name, feature);
+        this.permission = permission;
+        this.messages = messages;
+        this.label = label;
+        this.one = one;
+        this.all = all;
+    }
+
+    @Override
+    protected void execute(CommandContext ctx) {
+        if (!permitted(ctx, permission)) {
+            return;
+        }
+        if (!arg(ctx, 0).equalsIgnoreCase("sync") || argCount(ctx) < 2) {
+            msg(ctx, messages + ".admin-usage");
+            return;
+        }
+        String who = arg(ctx, 1);
+        OfflinePlayer target = null;
+        if (!who.equalsIgnoreCase("all")) {
+            target = known(ctx, who).orElse(null);
+            if (target == null) {
+                return;
+            }
+        }
+        String name = target == null ? null : target.getName() == null ? who : target.getName();
+        OfflinePlayer chosen = target;
+        Runnable run = () -> start(ctx.getCommandSender(), chosen, name);
+        if (ctx.getCommandSender() instanceof Player player) {
+            new ConfirmMenu(player, name, run).open();
+        } else {
+            run.run();
+        }
+    }
+
+    private void start(CommandSender sender, OfflinePlayer target, String name) {
+        msg(sender, messages + ".sync-started", "target", name == null ? "all players" : name);
+        CompletableFuture<StatsSync.Result> sync = target == null ? all.get() : one.apply(target);
+        sync.whenComplete((result, error) -> {
+            if (error != null) {
+                plugin.logSevere("/" + getCommandName() + " sync failed", error);
+                msg(sender, "general.error");
+            } else if (!result.folder()) {
+                msg(sender, messages + ".sync-no-folder");
+            } else {
+                msg(sender, messages + ".sync-done", "count", result.synced(), "missing", result.missing(),
+                        "target", name == null ? "all players" : name);
+            }
+        });
+    }
+
+    @Override
+    protected List<String> complete(CommandContext ctx) {
+        if (!ctx.getCommandSender().hasPermission(permission)) {
+            return List.of();
+        }
+        if (argCount(ctx) == 1) {
+            return filter(List.of("sync"), arg(ctx, 0));
+        }
+        if (argCount(ctx) == 2 && arg(ctx, 0).equalsIgnoreCase("sync")) {
+            List<String> options = new ArrayList<>(List.of("all"));
+            options.addAll(onlineNames(arg(ctx, 1)));
+            return filter(options, arg(ctx, 1).toLowerCase(Locale.ROOT));
+        }
+        return List.of();
+    }
+
+    private final class ConfirmMenu extends Menu {
+        private final String target;
+        private final Runnable confirm;
+
+        ConfirmMenu(Player player, String target, Runnable confirm) {
+            super(player, "#FFD700ѕʏɴᴄ " + label.toLowerCase(Locale.ROOT) + "?", 3);
+            this.target = target;
+            this.confirm = confirm;
+        }
+
+        @Override
+        protected void draw() {
+            String who = target == null ? "every player" : target;
+            set(11, Items.of(Material.LIME_CONCRETE).name("#00FC88Confirm")
+                    .lore("#AAAAAARaise " + who + "'s " + label.toLowerCase(Locale.ROOT),
+                            "#AAAAAAto their vanilla statistics.", "", "#FFFFFFClick to sync").build(),
+                    Click.of(() -> {
+                        getPlayer().closeInventory();
+                        confirm.run();
+                    }));
+            set(13, Items.of(Material.WRITABLE_BOOK).name("#FFD700" + label + " sync")
+                    .lore("#AAAAAATarget: #FFFFFF" + who,
+                            "#AAAAAAAmounts only go up: anything already",
+                            "#AAAAAAhigher than the statistics is kept.").build());
+            set(15, Items.of(Material.RED_CONCRETE).name("#FF5555Cancel").build(),
+                    Click.of(() -> getPlayer().closeInventory()));
+        }
+    }
+}

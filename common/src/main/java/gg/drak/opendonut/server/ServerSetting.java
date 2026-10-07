@@ -4,9 +4,12 @@ import gg.drak.opendonut.rules.Rule;
 import org.bukkit.Material;
 
 /**
- * A server-wide setting in {@code /serversettings}. Rule settings are stored in the
- * {@code server_settings} table; {@link #WHITELIST} is the server's own whitelist and
- * {@link #MAINTENANCE} lives in {@code maintenance.yml}.
+ * A server-wide setting in {@code /serversettings}. Rule settings and stored switches are
+ * kept in the {@code server_settings} table; {@link #WHITELIST} is the server's own
+ * whitelist and {@link #MAINTENANCE} lives in {@code maintenance.yml}.
+ *
+ * <p>A stored switch belongs to a feature only some editions have, so it is listed only
+ * once that edition offers it through {@link ServerSettingsModule#offer(ServerSetting)}.
  */
 public enum ServerSetting {
     ALLOW_TRAMPLE("allow-trample", Material.FARMLAND, Rule.DENY, "Trampling farmland"),
@@ -22,19 +25,34 @@ public enum ServerSetting {
     LIGHT_FIRE_NEAR_PLAYERS("light-fire-near-players", Material.FLINT_AND_STEEL, Rule.UNSET,
             "Lighting fire within 2 blocks of another player"),
     WHITELIST("whitelist", Material.PAPER, null, "The server whitelist"),
-    MAINTENANCE("maintenance", Material.BARRIER, null, "Maintenance mode");
+    MAINTENANCE("maintenance", Material.BARRIER, null, "Maintenance mode"),
+    PROGRESSION_SYNC_STATS("progression-sync-stats", Material.NETHER_STAR, true,
+            "Progression counts players' vanilla statistics"),
+    COLLECTIONS_SYNC_STATS("collections-sync-stats", Material.BOOKSHELF, true,
+            "Collections count players' vanilla statistics");
 
     private final String key;
     private final Material icon;
     /** The default for an allow/deny/unset setting; null for an on/off one. */
     private final Rule defaultRule;
     private final String description;
+    /** The default of a stored switch; null for every other kind. */
+    private final Boolean defaultOn;
 
     ServerSetting(String key, Material icon, Rule defaultRule, String description) {
         this.key = key;
         this.icon = icon;
         this.defaultRule = defaultRule;
         this.description = description;
+        this.defaultOn = null;
+    }
+
+    ServerSetting(String key, Material icon, boolean defaultOn, String description) {
+        this.key = key;
+        this.icon = icon;
+        this.defaultRule = null;
+        this.description = description;
+        this.defaultOn = defaultOn;
     }
 
     public String key() {
@@ -55,5 +73,14 @@ public enum ServerSetting {
 
     public boolean isRule() {
         return defaultRule != null;
+    }
+
+    /** Whether this is an on/off switch kept in the {@code server_settings} table. */
+    public boolean isStored() {
+        return defaultOn != null;
+    }
+
+    public boolean defaultOn() {
+        return Boolean.TRUE.equals(defaultOn);
     }
 }

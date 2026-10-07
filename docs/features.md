@@ -224,6 +224,13 @@ to vanilla and other plugins.
 | `light-fire-near-players` | unset | Lighting fire within 2 blocks of another player |
 | `whitelist` | the server's | The server whitelist (on/off) |
 | `maintenance` | off | Maintenance mode (on/off) |
+| `progression-sync-stats` | on | Essentials only: progression counts players' vanilla statistics (on/off) |
+| `collections-sync-stats` | on | Essentials only: collections count players' vanilla statistics (on/off) |
+
+With a sync setting on, amounts are raised to what the server's vanilla statistics hold
+(on join, at each save, and once for every player the first time it is on), using 2.x's
+`use-vanilla-stats` mapping, so a sync never lowers anything. `/collectionsadmin sync <all|<player>>`
+and `/progressionadmin sync <all|<player>>` run it on demand after a confirmation menu.
 
 Denying only the block half of an explosion keeps its damage to players and mobs, and the
 other way round; denying both stops the explosion. In the essentials edition,

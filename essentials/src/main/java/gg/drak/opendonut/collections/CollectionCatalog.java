@@ -1,5 +1,6 @@
 package gg.drak.opendonut.collections;
 
+import gg.drak.opendonut.stats.VanillaStats;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -13,7 +14,8 @@ import org.bukkit.Material;
 
 /**
  * The built-in collections and what feeds each one: blocks broken, items dropped by mobs
- * a player kills, fish caught, and buckets filled.
+ * a player kills, fish caught, buckets filled, and for the miscellaneous ones a vanilla
+ * statistic (playtime, jumps, distances).
  */
 @UtilityClass
 public class CollectionCatalog {
@@ -31,6 +33,9 @@ public class CollectionCatalog {
     private static final Map<Material, String> fish = new HashMap<>();
     @Getter
     private static final Map<Material, String> buckets = new HashMap<>();
+    /** Collections counted from a vanilla statistic rather than from events, by id. */
+    @Getter
+    private static final Map<String, StatFeed> stats = new LinkedHashMap<>();
 
     static {
         for (CollectionCategory category : CollectionCategory.values()) {
@@ -81,6 +86,7 @@ public class CollectionCatalog {
         define("sand", c, Material.SAND, "Sand", blocks, Material.SAND, Material.RED_SAND);
         define("dirt", c, Material.DIRT, "Dirt", blocks, Material.DIRT, Material.GRASS_BLOCK, Material.DIRT_PATH,
                 Material.COARSE_DIRT, Material.ROOTED_DIRT, Material.PODZOL, Material.MYCELIUM);
+        define("clay", c, Material.CLAY_BALL, "Clay", blocks, Material.CLAY);
         define("lava_bucket", c, Material.LAVA_BUCKET, "Lava Bucket", buckets, Material.LAVA_BUCKET);
 
         c = CollectionCategory.COMBAT;
@@ -123,11 +129,41 @@ public class CollectionCatalog {
         define("pufferfish", c, Material.PUFFERFISH, "Pufferfish", fish, Material.PUFFERFISH);
         define("lily_pad", c, Material.LILY_PAD, "Lily Pad", fish, Material.LILY_PAD);
         define("ink_sac", c, Material.INK_SAC, "Ink Sac", fish, Material.INK_SAC);
-        // Vanilla fishing yields clay balls; custom loot tables often use the clay block item.
-        define("clay", c, Material.CLAY_BALL, "Clay", fish, Material.CLAY_BALL, Material.CLAY);
         define("prismarine_shard", c, Material.PRISMARINE_SHARD, "Prismarine Shard", fish, Material.PRISMARINE_SHARD);
         define("sponge", c, Material.SPONGE, "Sponge", fish, Material.SPONGE);
         define("water_bucket", c, Material.WATER_BUCKET, "Water Bucket", buckets, Material.WATER_BUCKET);
+
+        // Amounts are hours for playtime and blocks for distances.
+        long[] distance = {1_000L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L, 250_000L, 500_000L, 1_000_000L, 2_500_000L};
+        long[] shortDistance = {250L, 500L, 1_000L, 2_500L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L, 250_000L};
+        stat("playtime", Material.CLOCK, "Playtime (Hours)", VanillaStats.Custom.PLAY_TIME, 72_000L,
+                1L, 5L, 10L, 25L, 50L, 100L, 250L, 500L, 1_000L, 2_500L);
+        stat("jumps", Material.RABBIT_FOOT, "Jumps", VanillaStats.Custom.JUMP, 1L,
+                500L, 1_000L, 2_500L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L, 250_000L, 500_000L);
+        stat("walk_distance", Material.LEATHER_BOOTS, "Walk Distance", VanillaStats.Custom.WALK_ONE_CM, 100L, distance);
+        stat("sprint_distance", Material.SUGAR, "Sprint Distance", VanillaStats.Custom.SPRINT_ONE_CM, 100L, distance);
+        stat("swim_distance", Material.TURTLE_HELMET, "Swim Distance", VanillaStats.Custom.SWIM_ONE_CM, 100L, shortDistance);
+        stat("elytra_distance", Material.ELYTRA, "Elytra Distance", VanillaStats.Custom.AVIATE_ONE_CM, 100L, distance);
+        stat("fly_distance", Material.FEATHER, "Fly Distance", VanillaStats.Custom.FLY_ONE_CM, 100L, shortDistance);
+        stat("sneak_distance", Material.CHAINMAIL_BOOTS, "Sneak Distance", VanillaStats.Custom.CROUCH_ONE_CM, 100L,
+                100L, 250L, 500L, 1_000L, 2_500L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L);
+    }
+
+    /**
+     * A collection fed by a vanilla statistic: the statistic divided by {@code divisor}
+     * (ticks to hours, centimetres to blocks), rounded down.
+     */
+    public record StatFeed(VanillaStats.Custom statistic, long divisor) {
+        public long amount(VanillaStats source) {
+            return source.get(statistic) / divisor;
+        }
+    }
+
+    private static void stat(String id, Material icon, String name, VanillaStats.Custom statistic, long divisor, long... tiers) {
+        CollectionDefinition definition = new CollectionDefinition(id, CollectionCategory.MISCELLANEOUS, icon, name, tiers);
+        definitions.put(id, definition);
+        byCategory.get(CollectionCategory.MISCELLANEOUS).add(definition);
+        stats.put(id, new StatFeed(statistic, divisor));
     }
 
     private static void logs(String id, Material log, String name, Material... variants) {
