@@ -78,6 +78,7 @@ features:
   bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
   hologram-transparent-background-enabled: false # holograms without the grey background box
   ffa-enabled: true                 # /ffa arenas and the rules of FFA regions
+  time-enabled: true                # /time with smooth changes, and the %opendonut_time_...% placeholders
   orders-enabled: true              # /order buy orders (see orders: below)
   community-goals-enabled: true     # /community server-wide mining/killing contests
 
@@ -467,3 +468,35 @@ orders:
   default-limit: 10         # active orders per player; donutsmpcore.orders.limit.<n> raises it
   max-amount: 100000        # most items one order may ask for
   min-price-each: 1.0
+
+# /time. Changes move to the next time the clock shows the given time, playing out smoothly
+# in the sky. -s skips straight there; -f forces the exact tick counted from day 0
+# (/time set noon -f sets the world's full time to 6000).
+time:
+  defaults:
+    smooth: true          # -s turns this off for one command
+    same-day: false       # -f turns this on for one command
+  smooth:
+    speed: 200            # average ticks of world time per server tick while a change plays out
+  midnight:
+    24hr-hour: "00"       # the hour %opendonut_time_24hr_hours% shows at midnight, as opposed to "24"
+    12hr-hour: "12"       # the hour %opendonut_time_12hr_hours% shows at midnight, as opposed to "0"
+  # %opendonut_time_<name>% for the viewer's world. Formats may use other time placeholders
+  # and {hour12} {hour24} {minute} {second} {sign} {ticks} {daytime} {day}.
+  placeholders:
+    am: "AM"
+    pm: "PM"
+    sign: "{sign}"        # the am or pm placeholder: am before noon, pm from noon
+    12hr-hours: "{hour12}"  # 1 to 12
+    12hr-minutes: "{minute}"
+    12hr-seconds: "{second}"
+    12hr-formatted: "%opendonut_time_12hr_hours%:%opendonut_time_12hr_minutes% %opendonut_time_sign%"
+    12hr-full: "%opendonut_time_12hr_hours%:%opendonut_time_12hr_minutes%:%opendonut_time_12hr_seconds% %opendonut_time_sign%"
+    24hr-hours: "{hour24}"  # 00 to 23
+    24hr-minutes: "%opendonut_time_12hr_minutes%"
+    24hr-seconds: "%opendonut_time_12hr_seconds%"
+    24hr-formatted: "%opendonut_time_24hr_hours%:%opendonut_time_24hr_minutes% %opendonut_time_sign%"
+    24hr-full: "%opendonut_time_24hr_hours%:%opendonut_time_24hr_minutes%:%opendonut_time_24hr_seconds% %opendonut_time_sign%"
+    ticks: "{ticks}"      # the world's full time
+    daytime: "{daytime}"  # ticks into the current day, 0 to 23999
+    day: "{day}"          # days since tick 0

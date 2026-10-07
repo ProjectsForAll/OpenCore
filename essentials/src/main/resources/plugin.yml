@@ -370,6 +370,9 @@ commands:
     description: Set fly speed (1-10)
     usage: /flyspeed <1-10> (player)
     permission: donutsmpcore.staff.flyspeed
+  time:
+    description: Get or change the world's time, smoothly by default
+    usage: /time (get (days|12hr|24hr|ticks|full)|set <time> (-s|-f|-sf|-fs)|<add|remove> <amount> (-s|-f|-sf|-fs))
   god:
     description: Toggle god mode
     usage: /god (player)
@@ -561,6 +564,12 @@ commands:
 # Permissions. Nodes not listed here default to operators only.
 # ---------------------------------------------------------------------------------------
 permissions:
+  donutsmpcore.time:
+    description: See the world's time with /time get
+    default: true
+  donutsmpcore.time.set:
+    description: Change the world's time with /time set|add|remove
+    default: op
   donutcore.admin:
     description: OpenDonut admin commands
     default: false

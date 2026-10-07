@@ -36,6 +36,7 @@ import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
+import gg.drak.opendonut.time.TimeModule;
 import gg.drak.opendonut.profile.ProfileModule;
 import gg.drak.opendonut.punishments.PunishmentsModule;
 import gg.drak.opendonut.recipes.RecipesModule;
@@ -224,6 +225,7 @@ public abstract class OpenDonut extends BetterPlugin {
         add(new ShardedItemsModule());
         crates = add(new CratesModule());
         ffa = add(new FfaModule());
+        add(new TimeModule());
         addEditionModules();
 
         for (Module module : modules) {

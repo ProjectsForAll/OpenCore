@@ -638,3 +638,23 @@ maintenance:
   user-already: "#FF5555%user% is already on the maintenance allow list."   # %user%
   user-removed: "#00FC88Removed #FFFFFF%user% #00FC88from the maintenance allow list."   # %user%
   user-unknown: "#FF5555%user% isn't on the maintenance allow list."   # %user%
+
+time:
+  usage: "#FF5555Usage: /time <get|set|add|remove> ..."
+  get-usage: "#FF5555Usage: /time get (days|12hr|24hr|ticks|full)"
+  set-usage: "#FF5555Usage: /time set <noon|midnight|day|dawn|morning|sundown|dusk|<time><AM|PM>|<amount><t|d|s|m|h|S|M|H>> (-s|-f|-sf|-fs)"
+  add-usage: "#FF5555Usage: /time add <amount><t|d|s|m|h|S|M|H> (-s|-f|-sf|-fs)"
+  remove-usage: "#FF5555Usage: /time remove <amount><t|d|s|m|h|S|M|H> (-s|-f|-sf|-fs)"
+  invalid: "#FF5555Not a time: #FFFFFF%input%"
+  # %world% %input% %time% (the new time, 12-hour) %ticks% %days% %mode%
+  set: "#00FC88Time in #FFFFFF%world% #00FC88set to #FFD700%time% #AAAAAA(%ticks% ticks)%mode%"
+  add: "#00FC88Added #FFFFFF%input% #00FC88in #FFFFFF%world%#00FC88: now #FFD700%time% #AAAAAA(%ticks% ticks)%mode%"
+  remove: "#00FC88Removed #FFFFFF%input% #00FC88in #FFFFFF%world%#00FC88: now #FFD700%time% #AAAAAA(%ticks% ticks)%mode%"
+  mode-smooth: " #AAAAAA&o(smoothly)"
+  mode-skip: ""
+  # %world% %time% %time24% %days% %ticks% %daytime%
+  get-12hr: "&7This world's time is #FFD700%time%&7."
+  get-24hr: "&7This world's time is #FFD700%time%&7."
+  get-days: "&7This world is on day #FFD700%days%&7."
+  get-ticks: "&7This world's time is #FFD700%ticks% &7ticks (#FFD700%daytime%&7 into day #FFD700%days%&7)."
+  get-full: "&7This world's time is #FFD700%time% &7on day #FFD700%days% &7(%ticks% ticks)."

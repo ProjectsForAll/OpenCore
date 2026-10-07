@@ -206,6 +206,27 @@ Server settings and FFA region settings share these meanings: **deny** blocks th
 **allow** permits it even when a plugin that ran earlier blocked it, and **unset** leaves it
 to vanilla and other plugins.
 
+## Time
+
+`/time set <time>` moves the world to the next time the clock shows `<time>`, playing out
+smoothly in the sky (whole days jump at once; the rest animates at `time.smooth.speed`).
+`-s` skips straight there, `-f` sets the exact tick counted from day 0, and `-sf`/`-fs` do
+both; `time.defaults` sets what happens without flags.
+
+| `<time>` | Meaning |
+|---|---|
+| `dawn` `morning` `day` `noon` `sundown` `dusk` `midnight` | 5 AM, 6 AM, 7 AM, 12 PM, 6 PM, 7 PM, 12 AM (ticks 23000, 0, 1000, 6000, 12000, 13000, 18000) |
+| `3PM`, `3:30pm`, `15:30` | A clock time |
+| `<n>t` `<n>d` | Ticks, in-game days (24000 ticks) |
+| `<n>s` `<n>m` `<n>h` | Real seconds, minutes, hours (20, 1200, 72000 ticks each) |
+| `<n>S` `<n>M` `<n>H` | In-game seconds, minutes, hours (an in-game hour is 1000 ticks) |
+
+`/time add|remove <amount>` takes the same amounts. `/time get` shows the 12-hour time;
+`days`, `24hr`, `ticks` and `full` show the rest. Placeholders, each formatted under
+`time.placeholders` in `config.yml`: `%opendonut_time_am%`, `_pm`, `_sign`, `_12hr_hours`,
+`_12hr_minutes`, `_12hr_seconds`, `_12hr_formatted`, `_12hr_full`, the same for `24hr`, and
+`_ticks`, `_daytime`, `_day`.
+
 ## Admin
 
 `/opendonut reload|version`, `/serversettings`, `/aliaseditor` (custom commands in

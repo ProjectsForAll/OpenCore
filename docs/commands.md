@@ -64,6 +64,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/enchanting` | etable | `donutsmpcore.workbench` | Open an enchanting table |
 | `/nv` | nightvision | `donutsmpcore.nv` | Toggle night vision |
 | `/ping (player)` | - | - | Check your ping or another player's |
+| `/time get (days\|12hr\|24hr\|ticks\|full)` | - | `donutsmpcore.time` | Show the world's time |
 | `/discord` | dc | - | Show the Discord link |
 | `/help` | - | - | Server information |
 | `/rules` | - | - | Server rules |
@@ -105,6 +106,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/flyspeed <1-10> (player)` | - | `donutsmpcore.staff.flyspeed` | Set fly speed (1-10) |
 | `/god (player)` | - | `donutsmpcore.staff.god` | Toggle god mode (mobs also stop targeting the player) |
 | `/notarget (target)` | - | `donutsmpcore.staff.notarget` | Toggle whether mobs target the player |
+| `/time set <time> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Change the world's time, smoothly by default (see Time in features) |
+| `/time <add\|remove> <amount> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Move the world's time forward or back |
 | `/gmc (player)` | - | `donutsmpcore.staff.gamemode` | Creative mode |
 | `/gms (player)` | - | `donutsmpcore.staff.gamemode` | Survival mode |
 | `/gma (player)` | - | `donutsmpcore.staff.gamemode` | Adventure mode |
