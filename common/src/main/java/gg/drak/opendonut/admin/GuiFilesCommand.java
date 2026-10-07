@@ -19,14 +19,15 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
 /**
- * {@code /donutguis <list|reset <all|<gui-id>>>}: puts menu layouts back to the copies
- * bundled in the jar.
+ * {@code /donutguis (list|reload|reset <all|<gui-id>>)}: re-reads menu layouts from disk,
+ * or puts them back to the copies bundled in the jar.
  *
  * <p>Menu files never have new keys merged into them (a removed item has to stay removed),
  * so a server keeps an old layout until it's reset. A GUI id is the file's path under
  * {@code guis/} without {@code .yml}, such as {@code statsgui} or {@code tpa/tpagui}. The
  * replaced file is copied into {@code gui-backups/<time>/} first, and the reset layout
- * applies the next time the menu opens.
+ * applies the next time the menu opens. {@code reload} picks up hand edits the same way:
+ * menus read their layout when they open, so open menus keep the old one until reopened.
  */
 final class GuiFilesCommand extends OdCommand {
     private static final String PERMISSION = "donutsmpcore.guis.admin";
@@ -44,6 +45,10 @@ final class GuiFilesCommand extends OdCommand {
         String action = arg(ctx, 0).toLowerCase(Locale.ROOT);
         if (action.equals("list")) {
             msg(ctx, "guis.list", "guis", String.join(", ", bundled()));
+            return;
+        }
+        if (action.equals("reload")) {
+            msg(ctx, "guis.reloaded", "count", plugin.getFiles().reload(FOLDER));
             return;
         }
         if (!action.equals("reset") || argCount(ctx) < 2) {
@@ -109,7 +114,7 @@ final class GuiFilesCommand extends OdCommand {
             return List.of();
         }
         if (argCount(ctx) == 1) {
-            return filter(List.of("list", "reset"), arg(ctx, 0));
+            return filter(List.of("list", "reload", "reset"), arg(ctx, 0));
         }
         if (argCount(ctx) == 2 && arg(ctx, 0).equalsIgnoreCase("reset")) {
             List<String> options = new ArrayList<>(bundled());

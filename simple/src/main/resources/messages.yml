@@ -586,8 +586,9 @@ admin:
   toggled: "#00FC88%setting% is now #FFFFFF%state%#00FC88."
 
 guis:
-  usage: "#FF5555Usage: /donutguis (list|reset <all|<gui-id>>)"
+  usage: "#FF5555Usage: /donutguis (list|reload|reset <all|<gui-id>>)"
   list: "#38C1FCMenu layouts: #FFFFFF%guis%"                                   # %guis%
+  reloaded: "#00FC88Reloaded #FFFFFF%count% #00FC88menu layout(s) from disk. Open menus update when reopened."   # %count%
   unknown: "#FF5555No bundled menu layout called #FFFFFF%gui%#FF5555. See /donutguis list."   # %gui%
   failed: "#FF5555Could not reset #FFFFFF%gui%#FF5555; see the console."       # %gui%
   reset: "#00FC88Reset #FFFFFF%count% #00FC88menu layout(s): #FFFFFF%guis%#00FC88. Old files were copied to #FFFFFF%backup%#00FC88."   # %count% %guis% %backup%

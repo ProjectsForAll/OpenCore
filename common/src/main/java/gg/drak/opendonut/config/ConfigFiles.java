@@ -24,4 +24,16 @@ public final class ConfigFiles {
     public void reload() {
         files.values().forEach(YamlFile::reload);
     }
+
+    /** Re-reads every loaded file under {@code folder} (such as {@code guis/}) and returns how many there were. */
+    public int reload(String folder) {
+        int count = 0;
+        for (Map.Entry<String, YamlFile> entry : files.entrySet()) {
+            if (entry.getKey().startsWith(folder)) {
+                entry.getValue().reload();
+                count++;
+            }
+        }
+        return count;
+    }
 }
