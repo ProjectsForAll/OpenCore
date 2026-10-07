@@ -7,7 +7,7 @@
 # tpa_confirm_menus, tpa_requests, tpa_here_requests, tpa_auto_accept, team_invites,
 # team_chat, sound_notifications
 title: "ѕᴇᴛᴛɪɴɢѕ"
-rows: 4
+rows: 5
 status-enabled: "#00FC88Enabled"
 status-disabled: "#FF5555Disabled"
 

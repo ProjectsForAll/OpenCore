@@ -19,7 +19,7 @@ final class SettingsMenu extends Menu {
 
     SettingsMenu(Player player) {
         super(player, OpenDonut.getInstance().getFiles().get("guis/settings.yml").getString("title", "ѕᴇᴛᴛɪɴɢѕ"),
-                OpenDonut.getInstance().getFiles().get("guis/settings.yml").getInt("rows", 4));
+                OpenDonut.getInstance().getFiles().get("guis/settings.yml").getInt("rows", 5));
         this.layout = plugin.getFiles().get("guis/settings.yml");
     }
 
