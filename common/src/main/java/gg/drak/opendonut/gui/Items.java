@@ -1,6 +1,9 @@
 package gg.drak.opendonut.gui;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import gg.drak.opendonut.config.Messages;
+import gg.drak.opendonut.util.Skins;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,14 +35,39 @@ public final class Items {
         return new Items(base.clone());
     }
 
-    /** A player head for {@code uuid}; the server resolves the skin in the background. */
+    /**
+     * A player head for {@code uuid}, carrying skin textures whenever they are known so the
+     * server does not look them up with Mojang. Without them the head shows the default
+     * skin until {@link Menu} redraws it with the textures {@link Skins} fetches.
+     */
     public static Items head(UUID uuid, String name) {
         Items items = of(Material.PLAYER_HEAD);
-        items.item.editMeta(SkullMeta.class, meta -> {
-            Player online = Bukkit.getPlayer(uuid);
-            meta.setPlayerProfile(online != null ? online.getPlayerProfile() : Bukkit.createProfile(uuid, name));
-        });
+        items.item.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(profile(uuid, name)));
         return items;
+    }
+
+    /**
+     * An online player's own profile when it has textures (premium accounts, skin
+     * plugins), otherwise a profile given the textures {@link Skins} has cached, if any.
+     */
+    public static PlayerProfile profile(UUID uuid, String name) {
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) {
+            PlayerProfile own = online.getPlayerProfile();
+            if (own.hasTextures()) {
+                Skins.remember(own);
+                return own;
+            }
+            name = online.getName();
+        } else if (name == null) {
+            name = Bukkit.getOfflinePlayer(uuid).getName();
+        }
+        PlayerProfile profile = Bukkit.createProfile(uuid, name);
+        ProfileProperty textures = Skins.cached(uuid);
+        if (textures != null) {
+            profile.setProperty(textures);
+        }
+        return profile;
     }
 
     public static Items head(OfflinePlayer player) {

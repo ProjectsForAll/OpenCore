@@ -1,6 +1,8 @@
 package gg.drak.opendonut.gui;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.util.Skins;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.gui.CornerColor;
 import host.plas.bou.gui.GuiLayout;
@@ -8,16 +10,22 @@ import host.plas.bou.gui.GuiType;
 import host.plas.bou.gui.InventorySheet;
 import host.plas.bou.gui.screens.ScreenInstance;
 import host.plas.bou.scheduling.TaskManager;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import mc.obliviate.inventory.Icon;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 /**
  * A chest menu for one player, built on BOU's {@link ScreenInstance}.
@@ -34,6 +42,8 @@ import org.bukkit.inventory.ItemStack;
 public abstract class Menu extends ScreenInstance {
     private Component title;
     private String rawTitle;
+    /** Skin lookups started by heads placed in the current draw. */
+    private final List<CompletableFuture<?>> skinLookups = new ArrayList<>();
 
     protected Menu(Player player, String title, int rows) {
         super(player, new Type(title), InventorySheet.empty(Math.max(1, Math.min(6, rows)) * 9));
@@ -83,6 +93,7 @@ public abstract class Menu extends ScreenInstance {
         if (slot < 0 || slot >= size() || item == null) {
             return;
         }
+        trackSkin(item);
         Icon icon = new Icon(item);
         if (click != null) {
             icon.onClick(event -> {
@@ -129,6 +140,7 @@ public abstract class Menu extends ScreenInstance {
         drawShell();
         draw();
         super.open();
+        redrawWhenSkinsArrive();
     }
 
     /** Re-runs {@link #draw()} into the already-open inventory. */
@@ -142,6 +154,46 @@ public abstract class Menu extends ScreenInstance {
         draw();
         getItems().clear();
         build(getInventorySheet());
+        redrawWhenSkinsArrive();
+    }
+
+    /** Starts a skin lookup for a head drawn without textures. */
+    private void trackSkin(ItemStack item) {
+        if (item.getType() != Material.PLAYER_HEAD || !(item.getItemMeta() instanceof SkullMeta meta)) {
+            return;
+        }
+        PlayerProfile profile = meta.getPlayerProfile();
+        if (profile == null || profile.getId() == null || profile.hasTextures()
+                || !Skins.wouldLookUp(profile.getId(), profile.getName())) {
+            return;
+        }
+        skinLookups.add(Skins.lookup(profile.getId(), profile.getName()));
+    }
+
+    /**
+     * Redraws once this draw's skin lookups finish, if any found textures and the viewer
+     * still has this menu open. The redraw finds them cached, so it starts no new lookups.
+     */
+    private void redrawWhenSkinsArrive() {
+        if (skinLookups.isEmpty()) {
+            return;
+        }
+        CompletableFuture<?>[] lookups = skinLookups.toArray(CompletableFuture[]::new);
+        skinLookups.clear();
+        CompletableFuture.allOf(lookups).thenRun(() -> {
+            boolean found = false;
+            for (CompletableFuture<?> lookup : lookups) {
+                found |= lookup.getNow(null) != null;
+            }
+            if (found) {
+                TaskManager.runTask(getPlayer(), () -> {
+                    if (getPlayer().isOnline() && getInventory() != null
+                            && Objects.equals(getPlayer().getOpenInventory().getTopInventory(), getInventory())) {
+                        refresh();
+                    }
+                });
+            }
+        });
     }
 
     /** Changes the title; takes effect the next time the menu is opened. */
