@@ -26,11 +26,11 @@ final class ToggleCommand extends OdCommand {
         switch (arg(ctx, 0).toLowerCase(Locale.ROOT)) {
             case "on" -> {
                 toggle.set(true);
-                msg(ctx, messages + ".on");
+                msg(ctx, messages + ".turned-on");
             }
             case "off" -> {
                 toggle.set(false);
-                msg(ctx, messages + ".off");
+                msg(ctx, messages + ".turned-off");
             }
             case "status" -> msg(ctx, messages + ".status", "status", toggle.describe());
             case "temp" -> {

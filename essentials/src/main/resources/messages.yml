@@ -316,15 +316,15 @@ toggles:
   invalid-duration: "#FF5555Invalid duration. Use e.g. 30t, 10s, 5m, 2h, 1d."
   wither:
     usage: "#FF5555Usage: /withertoggle <on|off|status|temp> (duration)"
-    on: "#00FC88Wither toggle is now #FFFFFFON#00FC88 — wither spawning is disabled."
-    off: "#00FC88Wither toggle is now #FFFFFFOFF#00FC88 — wither spawning is allowed."
+    turned-on: "#00FC88Wither toggle is now #FFFFFFON#00FC88 — wither spawning is disabled."
+    turned-off: "#00FC88Wither toggle is now #FFFFFFOFF#00FC88 — wither spawning is allowed."
     temp: "#00FC88Wither toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 — wither spawning is disabled."
     status: "#AAAAAAWither toggle: #FFFFFF%status%#AAAAAA."
     blocked: "#FF5555Spawning withers is currently disabled. Ask an admin to enable it for you."
   explosion:
     usage: "#FF5555Usage: /explosiontoggle <on|off|status|temp> (duration)"
-    on: "#00FC88Explosion toggle is now #FFFFFFON#00FC88 — explosions are disabled."
-    off: "#00FC88Explosion toggle is now #FFFFFFOFF#00FC88 — explosions are allowed."
+    turned-on: "#00FC88Explosion toggle is now #FFFFFFON#00FC88 — explosions are disabled."
+    turned-off: "#00FC88Explosion toggle is now #FFFFFFOFF#00FC88 — explosions are allowed."
     temp: "#00FC88Explosion toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 — explosions are disabled."
     status: "#AAAAAAExplosion toggle: #FFFFFF%status%#AAAAAA."
 
