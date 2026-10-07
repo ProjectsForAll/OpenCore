@@ -29,18 +29,27 @@ import org.bukkit.entity.Player;
  * ({@code -s}, or {@code time.defaults.smooth: false}). A smooth change jumps whole days
  * at once and animates only the part of a day that remains, at up to
  * {@code time.smooth.speed} ticks of world time per server tick.
+ *
+ * <p>Each named time is also its own command: {@code /noon (-s|-f|-sf|-fs)} runs
+ * {@code /time set noon (-s|-f|-sf|-fs)}.
  */
 public final class TimeModule implements Module {
     public static final String VIEW = "donutsmpcore.time";
     public static final String CHANGE = "donutsmpcore.time.set";
     private static final Pattern TOKEN = Pattern.compile("%opendonut_(time_[a-z0-9_]+)%");
+    /** Named times that are also commands of their own. */
+    private static final List<String> SHORTCUTS = List.of("noon", "midnight", "day", "dawn", "morning", "sundown", "dusk");
+    private static final List<String> FLAGS = List.of("-s", "-f", "-sf");
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, MyScheduledTask> transitions = new ConcurrentHashMap<>();
 
     @Override
     public void enable() {
-        new TimeCommand();
+        TimeCommand time = new TimeCommand();
+        for (String name : SHORTCUTS) {
+            new ShortcutCommand(name, time);
+        }
         plugin.getValues().addResolver((player, key) -> key.startsWith("time_") ? placeholder(world(player), key, 0) : null);
     }
 
@@ -48,6 +57,10 @@ public final class TimeModule implements Module {
     public void disable() {
         transitions.values().forEach(MyScheduledTask::cancel);
         transitions.clear();
+    }
+
+    private static World world(CommandContext ctx) {
+        return ctx.getCommandSender() instanceof Player player ? player.getWorld() : Bukkit.getWorlds().getFirst();
     }
 
     private static World world(OfflinePlayer player) {
@@ -170,7 +183,7 @@ public final class TimeModule implements Module {
 
         @Override
         protected void execute(CommandContext ctx) {
-            World world = ctx.getCommandSender() instanceof Player player ? player.getWorld() : Bukkit.getWorlds().getFirst();
+            World world = world(ctx);
             String sub = arg(ctx, 0).toLowerCase(Locale.ROOT);
             switch (sub) {
                 case "", "get" -> {
@@ -180,7 +193,11 @@ public final class TimeModule implements Module {
                 }
                 case "set", "add", "remove" -> {
                     if (permitted(ctx, CHANGE)) {
-                        change(ctx, world, sub);
+                        List<String> args = new ArrayList<>();
+                        for (int i = 1; i < argCount(ctx); i++) {
+                            args.add(arg(ctx, i));
+                        }
+                        change(ctx, world, sub, args);
                     }
                 }
                 default -> msg(ctx, "time.usage");
@@ -205,12 +222,12 @@ public final class TimeModule implements Module {
                     "ticks", world.getFullTime(), "daytime", Math.floorMod(world.getFullTime(), TimeSpec.DAY));
         }
 
-        private void change(CommandContext ctx, World world, String action) {
+        /** {@code args} are what follows the action: the time or amount, then any flags. */
+        void change(CommandContext ctx, World world, String action, List<String> args) {
             List<String> values = new ArrayList<>();
             boolean smooth = plugin.getConf().bool("time.defaults.smooth", true);
             boolean force = plugin.getConf().bool("time.defaults.same-day", false);
-            for (int i = 1; i < argCount(ctx); i++) {
-                String arg = arg(ctx, i);
+            for (String arg : args) {
                 if (arg.length() > 1 && arg.startsWith("-") && arg.substring(1).chars().allMatch(c -> c == 's' || c == 'f')) {
                     smooth &= !arg.contains("s");
                     force |= arg.contains("f");
@@ -258,7 +275,36 @@ public final class TimeModule implements Module {
                         : List.of("1000t", "1d", "1H", "30M", "60s", "5m", "1h"));
                 return filter(options, arg(ctx, 1));
             }
-            return filter(List.of("-s", "-f", "-sf"), arg(ctx, argCount(ctx) - 1));
+            return filter(FLAGS, arg(ctx, argCount(ctx) - 1));
+        }
+    }
+
+    /** {@code /<name> (-s|-f|-sf|-fs)}: {@code /time set <name>} for one named time. */
+    private final class ShortcutCommand extends OdCommand {
+        private final String name;
+        private final TimeCommand time;
+
+        ShortcutCommand(String name, TimeCommand time) {
+            super(name, "time");
+            this.name = name;
+            this.time = time;
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            if (!permitted(ctx, CHANGE)) {
+                return;
+            }
+            List<String> args = new ArrayList<>(List.of(name));
+            for (int i = 0; i < argCount(ctx); i++) {
+                args.add(arg(ctx, i));
+            }
+            time.change(ctx, world(ctx), "set", args);
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            return ctx.getCommandSender().hasPermission(CHANGE) ? filter(FLAGS, arg(ctx, argCount(ctx) - 1)) : List.of();
         }
     }
 }

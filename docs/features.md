@@ -221,7 +221,8 @@ both; `time.defaults` sets what happens without flags.
 | `<n>s` `<n>m` `<n>h` | Real seconds, minutes, hours (20, 1200, 72000 ticks each) |
 | `<n>S` `<n>M` `<n>H` | In-game seconds, minutes, hours (an in-game hour is 1000 ticks) |
 
-`/time add|remove <amount>` takes the same amounts. `/time get` shows the 12-hour time;
+`/noon`, `/midnight`, `/day`, `/dawn`, `/morning`, `/sundown` and `/dusk` run `/time set`
+with that name and take the same flags. `/time add|remove <amount>` takes the same amounts. `/time get` shows the 12-hour time;
 `days`, `24hr`, `ticks` and `full` show the rest. Placeholders, each formatted under
 `time.placeholders` in `config.yml`: `%opendonut_time_am%`, `_pm`, `_sign`, `_12hr_hours`,
 `_12hr_minutes`, `_12hr_seconds`, `_12hr_formatted`, `_12hr_full`, the same for `24hr`, and

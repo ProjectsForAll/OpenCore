@@ -108,6 +108,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/notarget (target)` | - | `donutsmpcore.staff.notarget` | Toggle whether mobs target the player |
 | `/time set <time> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Change the world's time, smoothly by default (see Time in features) |
 | `/time <add\|remove> <amount> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Move the world's time forward or back |
+| `/noon` `/midnight` `/day` `/dawn` `/morning` `/sundown` `/dusk` `(-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | `/time set` that time |
 | `/gmc (player)` | - | `donutsmpcore.staff.gamemode` | Creative mode |
 | `/gms (player)` | - | `donutsmpcore.staff.gamemode` | Survival mode |
 | `/gma (player)` | - | `donutsmpcore.staff.gamemode` | Adventure mode |

@@ -373,6 +373,34 @@ commands:
   time:
     description: Get or change the world's time, smoothly by default
     usage: /time (get (days|12hr|24hr|ticks|full)|set <time> (-s|-f|-sf|-fs)|<add|remove> <amount> (-s|-f|-sf|-fs))
+  noon:
+    description: Set the time to noon (/time set noon)
+    usage: /noon (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
+  midnight:
+    description: Set the time to midnight (/time set midnight)
+    usage: /midnight (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
+  day:
+    description: Set the time to day (/time set day)
+    usage: /day (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
+  dawn:
+    description: Set the time to dawn (/time set dawn)
+    usage: /dawn (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
+  morning:
+    description: Set the time to morning (/time set morning)
+    usage: /morning (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
+  sundown:
+    description: Set the time to sundown (/time set sundown)
+    usage: /sundown (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
+  dusk:
+    description: Set the time to dusk (/time set dusk)
+    usage: /dusk (-s|-f|-sf|-fs)
+    permission: donutsmpcore.time.set
   god:
     description: Toggle god mode
     usage: /god (player)
