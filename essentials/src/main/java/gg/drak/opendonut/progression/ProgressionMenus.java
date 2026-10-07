@@ -21,6 +21,7 @@ public class ProgressionMenus {
     private static final int STARS_SLOT = 4;
     private static final int LEADERBOARDS_SLOT = 49;
     private static final int HUB_STARS_SLOT = 3;
+    private static final int HUB_OWN_SLOT = 4;
     private static final int HUB_TOTAL_SLOT = 5;
 
     public static void openProgress(Player viewer, Profile profile) {
@@ -103,6 +104,9 @@ public class ProgressionMenus {
             set(HUB_STARS_SLOT, Items.of(Material.NETHER_STAR).name("#FFD700ѕᴛᴀʀѕ")
                     .lore("#AAAAAAOverall star ranks.", "", "#FFFFFFClick to view").build(),
                     Click.of(() -> openBoard(getPlayer(), null, true)));
+            set(HUB_OWN_SLOT, Items.head(getPlayer()).name("#00FC88ᴠɪᴇᴡ ᴏᴡɴ ѕᴛᴀᴛѕ")
+                    .lore("#AAAAAAYour stars, categories and XP.", "", "#FFFFFFClick to view").build(),
+                    Click.of(() -> openProgress(getPlayer(), module().profile(getPlayer()))));
             set(HUB_TOTAL_SLOT, Items.of(Material.EXPERIENCE_BOTTLE).name("#38C1FCᴛᴏᴛᴀʟ ᴇxᴘᴇʀɪᴇɴᴄᴇ")
                     .lore("#AAAAAAWeighted total of every category.", "", "#FFFFFFClick to view").build(),
                     Click.of(() -> openBoard(getPlayer(), null, false)));
@@ -162,7 +166,9 @@ public class ProgressionMenus {
                 }
             }
             set(4, Items.head(getPlayer()).name("#00FC88ʏᴏᴜʀ ʀᴀɴᴋ")
-                    .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Not in the top " + BOARD_SIZE)).build());
+                    .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Not in the top " + BOARD_SIZE),
+                            "", "#FFFFFFClick to view own stats").build(),
+                    Click.of(() -> openProgress(getPlayer(), module().profile(getPlayer()))));
             set(49, Items.back(), Click.of(() -> openHub(getPlayer())));
         }
 

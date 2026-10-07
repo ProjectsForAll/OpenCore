@@ -88,6 +88,7 @@ public class CollectionCatalog {
                 Material.COARSE_DIRT, Material.ROOTED_DIRT, Material.PODZOL, Material.MYCELIUM);
         define("clay", c, Material.CLAY_BALL, "Clay", blocks, Material.CLAY);
         define("lava_bucket", c, Material.LAVA_BUCKET, "Lava Bucket", buckets, Material.LAVA_BUCKET);
+        define("water_bucket", c, Material.WATER_BUCKET, "Water Bucket", buckets, Material.WATER_BUCKET);
 
         c = CollectionCategory.COMBAT;
         define("rotten_flesh", c, Material.ROTTEN_FLESH, "Rotten Flesh", drops, Material.ROTTEN_FLESH);
@@ -100,6 +101,8 @@ public class CollectionCatalog {
         define("ghast_tear", c, Material.GHAST_TEAR, "Ghast Tear", drops, Material.GHAST_TEAR);
         define("slime_ball", c, Material.SLIME_BALL, "Slimeball", drops, Material.SLIME_BALL);
         define("magma_cream", c, Material.MAGMA_CREAM, "Magma Cream", drops, Material.MAGMA_CREAM);
+        define("wither_skeleton_skull", c, Material.WITHER_SKELETON_SKULL, "Wither Skeleton Skull", drops,
+                Material.WITHER_SKELETON_SKULL);
 
         c = CollectionCategory.FORAGING;
         logs("oak_log", Material.OAK_LOG, "Oak Log", Material.OAK_WOOD, Material.STRIPPED_OAK_LOG, Material.STRIPPED_OAK_WOOD);
@@ -131,7 +134,6 @@ public class CollectionCatalog {
         define("ink_sac", c, Material.INK_SAC, "Ink Sac", fish, Material.INK_SAC);
         define("prismarine_shard", c, Material.PRISMARINE_SHARD, "Prismarine Shard", fish, Material.PRISMARINE_SHARD);
         define("sponge", c, Material.SPONGE, "Sponge", fish, Material.SPONGE);
-        define("water_bucket", c, Material.WATER_BUCKET, "Water Bucket", buckets, Material.WATER_BUCKET);
 
         // Amounts are hours for playtime and blocks for distances.
         long[] distance = {1_000L, 5_000L, 10_000L, 25_000L, 50_000L, 100_000L, 250_000L, 500_000L, 1_000_000L, 2_500_000L};

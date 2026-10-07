@@ -50,7 +50,7 @@ public class CollectionMenus {
         private final CollectionsModule.Progress progress;
 
         Main(Player viewer, CollectionsModule.Progress progress) {
-            super(viewer, "#FFED6A&lCollections", 6);
+            super(viewer, "#FFED6A&lCollections", 5);
             this.progress = progress;
         }
 
@@ -77,15 +77,31 @@ public class CollectionMenus {
             for (int i = 0; i < categories.length && i < CATEGORY_SLOTS.length; i++) {
                 CollectionCategory category = categories[i];
                 Totals totals = Totals.of(progress, CollectionCatalog.in(category));
-                set(CATEGORY_SLOTS[i], Items.of(category.getIcon())
+                List<String> categoryLore = new ArrayList<>();
+                categoryLore.add("#AAAAAAProgress: #FFFFFF" + totals.tiers() + "/" + totals.levels()
+                        + " #AAAAAA(" + percent(totals.tiers(), totals.levels()) + "%)");
+                categoryLore.add("#AAAAAAMaxed: #FFFFFF" + totals.maxed() + "/" + totals.count());
+                if (own(getPlayer(), progress) && redeemable(category)) {
+                    categoryLore.add("");
+                    categoryLore.add("#00FC88You have collections you can redeem!");
+                }
+                categoryLore.add("");
+                categoryLore.add("#38C1FCClick to view " + category.getDisplayName() + " collections!");
+                Items icon = Items.of(category.getIcon())
                         .name(category.getAccent() + "&l" + category.getDisplayName())
-                        .lore("#AAAAAAProgress: #FFFFFF" + totals.tiers() + "/" + totals.levels()
-                                        + " #AAAAAA(" + percent(totals.tiers(), totals.levels()) + "%)",
-                                "#AAAAAAMaxed: #FFFFFF" + totals.maxed() + "/" + totals.count(),
-                                "", "#38C1FCClick to view " + category.getDisplayName() + " collections!")
-                        .hideAttributes().build(), Click.of(() -> new Category(getPlayer(), progress, category).open()));
+                        .lore(categoryLore).hideAttributes();
+                set(CATEGORY_SLOTS[i], icon.build(), Click.of(() -> new Category(getPlayer(), progress, category).open()));
             }
-            set(49, Items.close(), Click.of(() -> getPlayer().closeInventory()));
+            set(40, Items.close(), Click.of(() -> getPlayer().closeInventory()));
+        }
+
+        private boolean redeemable(CollectionCategory category) {
+            for (CollectionDefinition definition : CollectionCatalog.in(category)) {
+                if (module.unclaimed(progress, definition) > 0) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 
