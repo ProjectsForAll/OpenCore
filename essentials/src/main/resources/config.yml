@@ -187,8 +187,6 @@ tpa:
   teleport-countdown: 5
 
 homes:
-  # Homes shown in the /homes menu before the "All homes" button takes over.
-  menu-slots: 5
   max-name-length: 30
 
 back:
