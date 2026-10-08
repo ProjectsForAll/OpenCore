@@ -37,6 +37,13 @@ class LuckPermsHook {
         return user == null ? "" : user.getPrimaryGroup();
     }
 
+    /** Whether the loaded user is in {@code group}, directly or through inheritance. */
+    static boolean inGroup(UUID uuid, String group) {
+        User user = user(uuid);
+        return user != null && user.getInheritedGroups(user.getQueryOptions()).stream()
+                .anyMatch(inherited -> inherited.getName().equalsIgnoreCase(group));
+    }
+
     static void setGroup(UUID uuid, String group, boolean member) {
         LuckPermsProvider.get().getUserManager().modifyUser(uuid, user -> {
             InheritanceNode node = InheritanceNode.builder(group).build();

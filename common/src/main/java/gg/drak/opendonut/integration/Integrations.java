@@ -58,6 +58,14 @@ public class Integrations {
         return luckPerms() ? LuckPermsHook.primaryGroup(player.getUniqueId()) : "";
     }
 
+    /**
+     * Whether an online player is in a LuckPerms group, directly or through inheritance.
+     * Unlike checking {@code group.<name>}, ops and {@code *} holders are not counted as members.
+     */
+    public static boolean inGroup(UUID uuid, String group) {
+        return luckPerms() && LuckPermsHook.inGroup(uuid, group);
+    }
+
     /** Adds or removes a LuckPerms group for any player (offline players are loaded by LuckPerms). */
     public static void setGroup(UUID uuid, String group, boolean member) {
         if (luckPerms()) {

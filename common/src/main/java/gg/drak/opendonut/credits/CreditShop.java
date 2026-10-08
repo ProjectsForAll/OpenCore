@@ -33,8 +33,8 @@ final class CreditShop {
     private final Map<String, Rank> ranks = new ConcurrentHashMap<>();
     /**
      * Ranks just granted, by player, with the time they were granted. LuckPerms applies a
-     * group asynchronously, so for a few seconds the {@code group.<name>} permission does
-     * not show the grant yet and a second purchase would be charged for nothing.
+     * group asynchronously, so for a few seconds the player's groups do not show the
+     * grant yet and a second purchase would be charged for nothing.
      */
     private final Map<UUID, Map<String, Long>> pendingRanks = new ConcurrentHashMap<>();
     private String tagTable;
@@ -220,8 +220,9 @@ final class CreditShop {
 
     /**
      * Whether the player is in the rank's group or in the group of any rank of the same or
-     * a higher tier, since a rank below one already held would be wasted. Group membership
-     * is read from LuckPerms' {@code group.<name>} permission.
+     * a higher tier, since a rank below one already held would be wasted. Membership comes
+     * from LuckPerms' inherited groups rather than the {@code group.<name>} permission,
+     * which ops and {@code *} holders have for every group.
      */
     boolean ownsRank(Player player, Rank rank) {
         Map<String, Long> pending = pendingRanks.get(player.getUniqueId());
@@ -239,7 +240,7 @@ final class CreditShop {
             }
         }
         for (Rank other : ranks.values()) {
-            if (other.tier >= rank.tier && player.hasPermission("group." + other.id)) {
+            if (other.tier >= rank.tier && Integrations.inGroup(player.getUniqueId(), other.id)) {
                 return true;
             }
         }
