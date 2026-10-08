@@ -43,6 +43,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Free-for-all arenas: a list of spawn points {@code /ffa} sends players to at random, and
@@ -58,7 +59,8 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
  * other death keeps it. A kill is a death from damage a player caused, or a fall while
  * combat-tagged with another player, who then gets the kill. FFA kills go to the
  * {@code ffa_kills} stat instead of vanilla's player kills. Anyone at or below the void-y
- * ({@code /ffa region set-void-y}) while in a region, or under one, dies at once.
+ * ({@code /ffa region set-void-y}) while in a region, under one, or still falling after
+ * leaving one through its side, dies at once.
  */
 public final class FfaModule implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -66,6 +68,11 @@ public final class FfaModule implements Module, Listener {
     private final Map<String, FfaRegion> regions = new ConcurrentSkipListMap<>();
     /** The region each online player is standing in. */
     private final Map<UUID, String> inside = new ConcurrentHashMap<>();
+    /**
+     * The region a player walked or was knocked out of while airborne, until they land,
+     * teleport, respawn or quit. Their fall still counts as in that region.
+     */
+    private final Map<UUID, String> fellFrom = new ConcurrentHashMap<>();
     /** Gamemode and flight from before a player entered a region, until they leave it. */
     private final Map<UUID, SavedState> saved = new ConcurrentHashMap<>();
     private String spawnTable;
@@ -108,6 +115,7 @@ public final class FfaModule implements Module, Listener {
             leave(player);
         }
         inside.clear();
+        fellFrom.clear();
     }
 
     @Override
@@ -249,10 +257,11 @@ public final class FfaModule implements Module, Listener {
         if (y == null || to.getY() > y || exempt(player) || player.isDead()) {
             return false;
         }
-        if (!inside.containsKey(player.getUniqueId()) && columnAt(to) == null) {
+        UUID uuid = player.getUniqueId();
+        if (!inside.containsKey(uuid) && !fellFrom.containsKey(uuid) && columnAt(to) == null) {
             return false;
         }
-        player.damage(Double.MAX_VALUE, DamageSource.builder(DamageType.OUT_OF_WORLD).build());
+        player.damage(Float.MAX_VALUE, DamageSource.builder(DamageType.OUT_OF_WORLD).build());
         return true;
     }
 
@@ -420,29 +429,51 @@ public final class FfaModule implements Module, Listener {
 
     private void leave(Player player) {
         inside.remove(player.getUniqueId());
+        fellFrom.remove(player.getUniqueId());
         restore(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (event.hasChangedBlock() && !voidKill(event.getPlayer(), event.getTo())) {
-            update(event.getPlayer(), event.getTo());
+        Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
+        if (fellFrom.containsKey(uuid) && !airborne(event.getTo())) {
+            fellFrom.remove(uuid);
         }
+        if (!event.hasChangedBlock() || voidKill(player, event.getTo())) {
+            return;
+        }
+        String previous = inside.get(uuid);
+        update(player, event.getTo());
+        String now = inside.get(uuid);
+        if (now != null) {
+            fellFrom.remove(uuid);
+        } else if (previous != null && airborne(event.getTo())) {
+            fellFrom.put(uuid, previous);
+        }
+    }
+
+    /** Whether nothing solid is under {@code location}; read server-side, unlike the client's on-ground flag. */
+    private static boolean airborne(Location location) {
+        return location.clone().subtract(0, 0.05, 0).getBlock().isPassable();
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTeleport(PlayerTeleportEvent event) {
+        fellFrom.remove(event.getPlayer().getUniqueId());
         update(event.getPlayer(), event.getTo());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorldChange(PlayerChangedWorldEvent event) {
+        fellFrom.remove(event.getPlayer().getUniqueId());
         update(event.getPlayer(), event.getPlayer().getLocation());
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
+        fellFrom.remove(player.getUniqueId());
         // The respawn gamemode is applied after this event; settle the region a tick later.
         TaskManager.runTaskLater(player, () -> update(player, player.getLocation()), 1L);
     }
@@ -537,7 +568,7 @@ public final class FfaModule implements Module, Listener {
 
     /**
      * The region a dying player counts as in: the one they stand in, else the one they were
-     * last inside, else, for a void death, the one they fell out of the bottom of.
+     * last inside or fell out of the side of, else, for a void death, the one above them.
      */
     private FfaRegion deathRegion(Player player, DamageSource source) {
         FfaRegion region = regionAt(player.getLocation());
@@ -545,6 +576,9 @@ public final class FfaModule implements Module, Listener {
             return region;
         }
         String id = inside.get(player.getUniqueId());
+        if (id == null) {
+            id = fellFrom.get(player.getUniqueId());
+        }
         if (id != null && active()) {
             region = regions.get(id);
         }
@@ -574,6 +608,7 @@ public final class FfaModule implements Module, Listener {
     public void onPlayerDeath(PlayerDeathEvent event) {
         Player victim = event.getPlayer();
         FfaRegion region = deathRegion(victim, event.getDamageSource());
+        fellFrom.remove(victim.getUniqueId());
         if (region == null) {
             return;
         }
@@ -588,6 +623,14 @@ public final class FfaModule implements Module, Listener {
         }
         if (plugin.getStats() != null) {
             plugin.getStats().add(killer.getUniqueId(), "ffa_kills", 1);
+        }
+        if (event.getKeepInventory() && event.getDrops().isEmpty()) {
+            // With the keepInventory gamerule on, the drops list starts empty.
+            for (ItemStack item : victim.getInventory().getContents()) {
+                if (item != null && !item.isEmpty()) {
+                    event.getDrops().add(item);
+                }
+            }
         }
         event.setKeepInventory(false);
         event.setKeepLevel(false);

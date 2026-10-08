@@ -210,7 +210,9 @@ Deaths in a region:
   leaderboard), not `kills`.
 
 `/ffa region set-void-y <void-y>` sets one height for every region: a survival or adventure
-player at or below it while in a region, or anywhere in the column under one, dies at once.
+player at or below it while in a region, anywhere in the column under one, or still falling
+after being knocked out through a region's side, dies at once. A fall that started in a region
+still counts as in that region until the player lands.
 `/ffa region set-void-y unset` turns it off.
 
 ## Allow, deny and unset
