@@ -16,7 +16,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * {@code /creditseditor} — put tags on sale, set prices, and build command packages.
+ * {@code /creditseditor} — put tags on sale, set prices, add ranks (LuckPerms groups),
+ * and build command packages.
  * Prices, names and commands are typed in chat.
  */
 final class CreditsEditorCommand extends OdCommand {
@@ -53,6 +54,9 @@ final class CreditsEditorCommand extends OdCommand {
             set(11, Items.of(Material.NAME_TAG).name("#38C1FCᴛᴀɢ ᴏꜰꜰᴇʀѕ")
                     .lore("#AAAAAAPut tags on sale and set prices.", "", "#00FC88Click to open").build(),
                     Click.of(() -> new TagEditor(getPlayer()).open()));
+            set(13, Items.of(Material.DIAMOND).name("#55FFFFʀᴀɴᴋѕ")
+                    .lore("#AAAAAASell LuckPerms groups as ranks.", "", "#00FC88Click to open").build(),
+                    Click.of(() -> new RankList(getPlayer()).open()));
             set(15, Items.of(Material.CHEST).name("#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ")
                     .lore("#AAAAAABuild command packages.", "", "#00FC88Click to open").build(),
                     Click.of(() -> new PackageList(getPlayer()).open()));
@@ -109,6 +113,125 @@ final class CreditsEditorCommand extends OdCommand {
                 }
                 new TagEditor(getPlayer()).open();
             });
+        }
+    }
+
+    private final class RankList extends PagedMenu<CreditShop.Rank> {
+        RankList(Player player) {
+            super(player, "#55FFFFᴇᴅɪᴛᴏʀ » ʀᴀɴᴋѕ", 6);
+        }
+
+        @Override
+        protected List<CreditShop.Rank> entries() {
+            return credits.getShop().ranks(false);
+        }
+
+        @Override
+        protected int[] contentSlots() {
+            return innerSlots(6);
+        }
+
+        @Override
+        protected void drawChrome() {
+            set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
+            set(51, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ᴀᴅᴅ ʀᴀɴᴋ")
+                    .lore("#AAAAAAClick, then type the LuckPerms", "#AAAAAAgroup name in chat").build(), Click.of(this::create));
+        }
+
+        private void create() {
+            ChatPrompt.ask(getPlayer(), "#FFED6AType the LuckPerms group this rank grants", text -> {
+                String id = text.trim().toLowerCase(Locale.ROOT);
+                if (!id.matches("[a-z0-9_.-]+") || !credits.getShop().createRank(id, "&f" + id)) {
+                    msg(getPlayer(), "credits.editor-invalid-rank");
+                    new RankList(getPlayer()).open();
+                    return;
+                }
+                new RankEditor(getPlayer(), credits.getShop().rank(id)).open();
+            });
+        }
+
+        @Override
+        protected ItemStack render(CreditShop.Rank rank) {
+            return Items.of(rank.icon).name(rank.displayName)
+                    .lore("#AAAAAAGroup: &f" + rank.id,
+                            "#AAAAAATier: &f" + rank.tier,
+                            rank.enabled ? "#00FC88For sale" : "#FF5555Not for sale",
+                            "#AAAAAAPrice: #FFD700" + credits.format(rank.price), "", "#00FC88Click to edit")
+                    .build();
+        }
+
+        @Override
+        protected void onClick(CreditShop.Rank rank, InventoryClickEvent event) {
+            new RankEditor(getPlayer(), rank).open();
+        }
+    }
+
+    private final class RankEditor extends Menu {
+        private final CreditShop.Rank rank;
+
+        RankEditor(Player player, CreditShop.Rank rank) {
+            super(player, "#55FFFFʀᴀɴᴋ » " + rank.id, 3);
+            this.rank = rank;
+        }
+
+        @Override
+        protected void draw() {
+            fillEmpty(Items.blackPane());
+            set(10, Items.of(rank.icon).name(rank.displayName).lore("#AAAAAAHold an item and click", "#AAAAAAto use it as the icon").build(),
+                    Click.of(() -> {
+                        ItemStack hand = getPlayer().getInventory().getItemInMainHand();
+                        if (!hand.getType().isAir()) {
+                            rank.icon = hand.getType();
+                            credits.getShop().saveRank(rank);
+                            refresh();
+                        }
+                    }));
+            set(11, Items.of(Material.OAK_SIGN).name("#FFED6Aʀᴇɴᴀᴍᴇ").lore("#AAAAAACurrent: " + rank.displayName).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the rank display name (colours allowed)", text -> {
+                        rank.displayName = text;
+                        credits.getShop().saveRank(rank);
+                        new RankEditor(getPlayer(), rank).open();
+                    })));
+            set(12, Items.of(Material.GOLD_INGOT).name("#FFD700ᴘʀɪᴄᴇ: " + credits.format(rank.price))
+                    .lore("#AAAAAAClick to change").build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the price in credits", text -> {
+                        long price = parsePrice(text);
+                        if (price < 0) {
+                            msg(getPlayer(), "credits.invalid-amount");
+                        } else {
+                            rank.price = price;
+                            credits.getShop().saveRank(rank);
+                        }
+                        new RankEditor(getPlayer(), rank).open();
+                    })));
+            set(13, Items.of(Material.LADDER).name("#55FFFFᴛɪᴇʀ: " + rank.tier)
+                    .lore("#AAAAAAHigher tiers outrank lower ones:", "#AAAAAAa player with a higher rank", "#AAAAAAcannot be sold a lower one.",
+                            "", "#AAAAAAClick to change").build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the tier (a whole number, higher outranks lower)", text -> {
+                        long tier = parsePrice(text);
+                        if (tier < 0 || tier > Integer.MAX_VALUE) {
+                            msg(getPlayer(), "credits.invalid-amount");
+                        } else {
+                            rank.tier = (int) tier;
+                            credits.getShop().saveRank(rank);
+                        }
+                        new RankEditor(getPlayer(), rank).open();
+                    })));
+            set(14, Items.of(rank.enabled ? Material.LIME_DYE : Material.GRAY_DYE)
+                    .name(rank.enabled ? "#00FC88ꜰᴏʀ ѕᴀʟᴇ" : "#FF5555ɴᴏᴛ ꜰᴏʀ ѕᴀʟᴇ").lore("#AAAAAAClick to toggle").build(),
+                    Click.of(() -> {
+                        rank.enabled = !rank.enabled;
+                        credits.getShop().saveRank(rank);
+                        refresh();
+                    }));
+            set(16, Items.of(Material.BARRIER).name("#FF5555ᴅᴇʟᴇᴛᴇ ʀᴀɴᴋ").lore("#AAAAAAShift-right-click to delete").build(),
+                    event -> {
+                        if (event.getClick() == ClickType.SHIFT_RIGHT) {
+                            credits.getShop().deleteRank(rank);
+                            new RankList(getPlayer()).open();
+                        }
+                    });
+            set(22, Items.back(), Click.of(() -> new RankList(getPlayer()).open()));
         }
     }
 

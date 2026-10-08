@@ -187,6 +187,7 @@ vote-credits:
 
 credits:
   payment-request-timeout-seconds: 60
+  broadcast-gifts: true   # announce every /gift to the whole server
 
 # ---------------------------------------------------------------------------
 # Teleports

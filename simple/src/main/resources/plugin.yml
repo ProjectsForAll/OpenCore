@@ -49,6 +49,9 @@ commands:
   creditshop:
     description: Open the credits shop
     usage: /creditshop
+  gift:
+    description: Gift a rank or chat tag to another player with credits
+    usage: /gift <player>
   tags:
     description: Choose your chat tag
     usage: /tags
@@ -645,6 +648,9 @@ permissions:
     default: true
   donutcredits.pay:
     description: Pay and request credits
+    default: true
+  donutcredits.gift:
+    description: Gift ranks and chat tags to other players with /gift
     default: true
   donutcredits.admin:
     description: Manage credits and the credits shop

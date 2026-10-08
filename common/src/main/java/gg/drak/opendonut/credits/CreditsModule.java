@@ -11,7 +11,8 @@ import lombok.Getter;
 
 /**
  * Credits: an admin-granted currency (usually bought on the web store) spent in
- * {@code /creditshop} on chat tags and command packages.
+ * {@code /creditshop} on chat tags, ranks and command packages, or on ranks and tags
+ * gifted to other players with {@code /gift}.
  */
 public final class CreditsModule implements Module {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -23,6 +24,8 @@ public final class CreditsModule implements Module {
     private CreditShop shop;
     @Getter(AccessLevel.PACKAGE)
     private PaymentRequests requests;
+    @Getter(AccessLevel.PACKAGE)
+    private GiftStats gifts;
 
     @Override
     public void enable() {
@@ -33,9 +36,12 @@ public final class CreditsModule implements Module {
         shop.enable();
         requests = new PaymentRequests();
         plugin.registerListener(requests);
+        gifts = new GiftStats();
+        gifts.enable();
         new CreditsCommand();
         new CreditShopCommand();
         new CreditsEditorCommand();
+        new GiftCommand();
     }
 
     @Override

@@ -359,7 +359,17 @@ credits:
   editor-tag-enabled: "#00FC88Tag put on sale."
   editor-tag-disabled: "#FF5555Tag taken off sale."
   editor-invalid-package: "#FF5555That package id is invalid or already used."
+  editor-invalid-rank: "#FF5555That group name is invalid or already a rank."
   editor-command-deleted: "#00FC88Command deleted."
+
+gift:
+  usage: "#FF5555Usage: /gift <player>"
+  self: "#FF5555You can't gift yourself. Use #FFD700/creditshop #FF5555instead."
+  owned: "#FF5555%player% already has that."
+  recipient-offline: "#FF5555%player% is no longer online."
+  sent: "#FF77FFYou gifted %item% #FF77FFto #00A6FF%player% #FF77FFfor #FFD700%price% #FF77FFcredits."   # %player% %item% %price%
+  received: "#FF77FF#00A6FF%player% #FF77FFgifted you %item%#FF77FF!"   # %player% %item%
+  broadcast: "#00A6FF%sender% #FF77FFgifted %item% #FF77FFto #00A6FF%player%#FF77FF!"   # %sender% %player% %item%
 
 tags:
   selected: "#00FC88Active tag set to %tag%"

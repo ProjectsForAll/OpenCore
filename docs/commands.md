@@ -19,6 +19,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/playcredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.playcredits.admin` for add/set/remove | View play credits, or manage a player's play credits |
 | `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
 | `/creditshop` | - | - | Open the credits shop |
+| `/gift <player>` | - | `donutcredits.gift` | Gift a rank or chat tag to another player with credits |
 | `/tags` | - | - | Choose your chat tag |
 | `/homes (name\|number)` | home | - | Open your homes, or teleport with /home <name|number> |
 | `/sethome (name)` | - | - | Save a home in the next free slot, optionally with a name |
@@ -183,6 +184,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutsmpcore.shards.admin` | op | Give, take and set shards |
 | `donutcredits.use` | true | View credits and open /creditshop |
 | `donutcredits.pay` | true | Pay and request credits |
+| `donutcredits.gift` | true | Gift ranks and chat tags to other players with /gift |
 | `donutcredits.admin` | false | Manage credits and the credits shop |
 | `donuttags.admin` | false | Manage chat tags |
 | `donutback.use.back` | true | Use /back |

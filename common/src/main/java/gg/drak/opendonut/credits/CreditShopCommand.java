@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
-/** {@code /creditshop} — spend credits on chat tags and command packages. */
+/** {@code /creditshop} — spend credits on chat tags, ranks and command packages. */
 final class CreditShopCommand extends OdCommand {
     private final CreditsModule credits = OpenDonut.getInstance().getCredits();
 
@@ -54,6 +54,9 @@ final class CreditShopCommand extends OdCommand {
             set(11, Items.of(Material.NAME_TAG).name("#38C1FCᴛᴀɢѕ")
                     .lore("#AAAAAABuy chat tags with credits.", "", "#00FC88Click to browse").build(),
                     Click.of(() -> new Tags(getPlayer()).open()));
+            set(13, Items.of(Material.DIAMOND).name("#55FFFFʀᴀɴᴋѕ")
+                    .lore("#AAAAAABuy ranks with credits.", "", "#00FC88Click to browse").build(),
+                    Click.of(() -> new Ranks(getPlayer()).open()));
             set(15, Items.of(Material.CHEST).name("#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ")
                     .lore("#AAAAAABuy packages with credits.", "", "#00FC88Click to browse").build(),
                     Click.of(() -> new Packages(getPlayer()).open()));
@@ -93,8 +96,45 @@ final class CreditShopCommand extends OdCommand {
 
         @Override
         protected void onClick(CreditShop.TagOffer offer, InventoryClickEvent event) {
-            report(getPlayer(), credits.getShop().buyTag(getPlayer(), offer.tagId()),
+            report(getPlayer(), credits.getShop().buyTag(getPlayer(), getPlayer(), offer.tagId()),
                     credits.getTags().display(offer.tagId()), offer.price());
+            refresh();
+        }
+    }
+
+    private final class Ranks extends PagedMenu<CreditShop.Rank> {
+        Ranks(Player player) {
+            super(player, "#55FFFFᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ʀᴀɴᴋѕ", 6);
+        }
+
+        @Override
+        protected List<CreditShop.Rank> entries() {
+            return credits.getShop().ranks(true);
+        }
+
+        @Override
+        protected int[] contentSlots() {
+            return innerSlots(6);
+        }
+
+        @Override
+        protected void drawChrome() {
+            set(4, balance(getPlayer()));
+            set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
+        }
+
+        @Override
+        protected ItemStack render(CreditShop.Rank rank) {
+            boolean owned = credits.getShop().ownsRank(getPlayer(), rank);
+            return Items.of(owned ? Material.LIME_DYE : rank.icon).name(rank.displayName)
+                    .lore("#AAAAAAPrice: #FFD700" + credits.format(rank.price) + " credits", "",
+                            owned ? "#00FC88Owned" : "#00FC88Click to buy")
+                    .build();
+        }
+
+        @Override
+        protected void onClick(CreditShop.Rank rank, InventoryClickEvent event) {
+            report(getPlayer(), credits.getShop().buyRank(getPlayer(), getPlayer(), rank), rank.displayName, rank.price);
             refresh();
         }
     }

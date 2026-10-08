@@ -21,8 +21,16 @@ off feature reply with `general.command-disabled`.
   votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
   shape as `/playcredits`. Placeholders `%opendonut_vote_credits%` / `_raw`.
 - **Credits** (`credits-enabled`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
-  `/credits set|add|remove` (admin). Spent in `/creditshop` on chat tags and command packages,
-  which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).
+  `/credits set|add|remove` (admin). Spent in `/creditshop` on chat tags, ranks and command
+  packages, which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).
+  A rank is a LuckPerms group with a tier: a player in that group, or in the group of a
+  higher-tier rank, already owns it.
+- **Gifting** (part of `credits-enabled`): `/gift <player>` buys a rank or chat tag from the
+  credit shop for another online player, Hypixel-style, with a confirm screen before the
+  credits are taken. Gifts are announced server-wide unless `credits.broadcast-gifts` is
+  false. Each gift is logged (`credit_gifts` table); the sender's totals show in the `/gift`
+  menu, the `/stats` menu (`gifts` item), and the placeholders `%opendonut_gifts_total%`,
+  `_ranks`, `_tags`, `%opendonut_gifts_rank_<group>%` and `%opendonut_gifts_tag_<tag-id>%`.
 
 Players can refuse payments and hide payment alerts in `/settings`.
 
