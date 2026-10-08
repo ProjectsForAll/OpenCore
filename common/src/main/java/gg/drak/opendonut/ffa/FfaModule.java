@@ -19,6 +19,9 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Statistic;
+import org.bukkit.damage.DamageSource;
+import org.bukkit.damage.DamageType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -50,6 +53,12 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
  * plugin disables; the saved row survives a crash, so the next join still restores it.
  * Creative and spectator players are left as they are.
  * Where regions overlap, the one with the alphabetically first id applies.
+ *
+ * <p>Deaths in a region follow one rule: a player kill drops the victim's inventory, any
+ * other death keeps it. A kill is a death from damage a player caused, or a fall while
+ * combat-tagged with another player, who then gets the kill. FFA kills go to the
+ * {@code ffa_kills} stat instead of vanilla's player kills. Anyone at or below the void-y
+ * ({@code /ffa region set-void-y}) while in a region, or under one, dies at once.
  */
 public final class FfaModule implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -63,6 +72,9 @@ public final class FfaModule implements Module, Listener {
     private String regionTable;
     private String settingTable;
     private String playerTable;
+    private String optionTable;
+    /** Players at or below this height in or under a region die; null when unset. */
+    private volatile Integer voidY;
 
     record SavedState(GameMode gamemode, boolean allowFlight, boolean flying) {
     }
@@ -74,13 +86,16 @@ public final class FfaModule implements Module, Listener {
         regionTable = db.table("ffa_regions");
         settingTable = db.table("ffa_region_settings");
         playerTable = db.table("ffa_players");
+        optionTable = db.table("ffa_options");
         db.schema(
                 "CREATE TABLE IF NOT EXISTS " + spawnTable + " (position INTEGER NOT NULL PRIMARY KEY, location VARCHAR(255) NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS " + regionTable + " (region_id VARCHAR(64) NOT NULL PRIMARY KEY, area VARCHAR(255) NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS " + settingTable + " (region_id VARCHAR(64) NOT NULL, setting VARCHAR(64) NOT NULL, "
                         + "setting_value VARCHAR(32) NOT NULL, PRIMARY KEY (region_id, setting))",
                 "CREATE TABLE IF NOT EXISTS " + playerTable + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, gamemode VARCHAR(16) NOT NULL, "
-                        + "allow_flight INTEGER NOT NULL DEFAULT 0, flying INTEGER NOT NULL DEFAULT 0)");
+                        + "allow_flight INTEGER NOT NULL DEFAULT 0, flying INTEGER NOT NULL DEFAULT 0)",
+                "CREATE TABLE IF NOT EXISTS " + optionTable + " (option_key VARCHAR(64) NOT NULL PRIMARY KEY, "
+                        + "option_value VARCHAR(255) NOT NULL)");
         load();
         plugin.registerListener(this);
         new FfaCommand(this);
@@ -125,6 +140,8 @@ public final class FfaModule implements Module, Listener {
             });
             regions.clear();
             regions.putAll(loaded);
+            voidY = db.queryOne("SELECT option_value FROM " + optionTable + " WHERE option_key = ?",
+                    row -> Integer.valueOf(row.getString(1)), "void-y").orElse(null);
             saved.clear();
             db.query("SELECT uuid, gamemode, allow_flight, flying FROM " + playerTable, row -> {
                 saved.put(UUID.fromString(row.getString(1)), new SavedState(GameMode.valueOf(row.getString(2)),
@@ -189,6 +206,54 @@ public final class FfaModule implements Module, Listener {
             }
             db.transaction(writes);
         });
+    }
+
+    // ---- void -----------------------------------------------------------------------------
+
+    Integer voidY() {
+        return voidY;
+    }
+
+    /** Sets the void-y, or clears it when {@code y} is null. */
+    void setVoidY(Integer y) {
+        voidY = y;
+        Database db = plugin.getDatabase();
+        if (y == null) {
+            db.run(() -> db.update("DELETE FROM " + optionTable + " WHERE option_key = ?", "void-y"));
+        } else {
+            db.run(() -> db.update(db.upsert(optionTable, new String[]{"option_key"}, new String[]{"option_value"}),
+                    "void-y", String.valueOf(y)));
+        }
+    }
+
+    /** The region whose column (any height) holds {@code location}, or null. */
+    private FfaRegion columnAt(Location location) {
+        if (location == null || !active()) {
+            return null;
+        }
+        for (FfaRegion region : regions.values()) {
+            if (region.getArea().containsColumn(location)) {
+                return region;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Kills a player at or below the void-y who is in a region or under one. Out-of-world
+     * damage gets past armour, invulnerability and totems, and the death reads as a void
+     * death rather than as whatever hit the player last.
+     */
+    private boolean voidKill(Player player, Location to) {
+        Integer y = voidY;
+        if (y == null || to.getY() > y || exempt(player) || player.isDead()) {
+            return false;
+        }
+        if (!inside.containsKey(player.getUniqueId()) && columnAt(to) == null) {
+            return false;
+        }
+        player.damage(Double.MAX_VALUE, DamageSource.builder(DamageType.OUT_OF_WORLD).build());
+        return true;
     }
 
     // ---- regions -------------------------------------------------------------------------
@@ -360,7 +425,7 @@ public final class FfaModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if (event.hasChangedBlock()) {
+        if (event.hasChangedBlock() && !voidKill(event.getPlayer(), event.getTo())) {
             update(event.getPlayer(), event.getTo());
         }
     }
@@ -470,25 +535,82 @@ public final class FfaModule implements Module, Listener {
         }
     }
 
+    /**
+     * The region a dying player counts as in: the one they stand in, else the one they were
+     * last inside, else, for a void death, the one they fell out of the bottom of.
+     */
+    private FfaRegion deathRegion(Player player, DamageSource source) {
+        FfaRegion region = regionAt(player.getLocation());
+        if (region != null) {
+            return region;
+        }
+        String id = inside.get(player.getUniqueId());
+        if (id != null && active()) {
+            region = regions.get(id);
+        }
+        if (region == null && source.getDamageType() == DamageType.OUT_OF_WORLD) {
+            region = columnAt(player.getLocation());
+        }
+        return region;
+    }
+
+    /**
+     * The player credited with an FFA death, or null when it was not a player kill. Damage a
+     * player caused (projectiles included) is theirs; a fall is the combat opponent's. Other
+     * causes, the void among them, are not kills even though vanilla credits whoever hit the
+     * victim last.
+     */
+    private Player ffaKiller(Player victim, DamageSource source) {
+        if (source.getCausingEntity() instanceof Player killer && !killer.equals(victim)) {
+            return killer;
+        }
+        if (source.getDamageType() == DamageType.FALL && plugin.getCombat() != null) {
+            return plugin.getCombat().opponent(victim);
+        }
+        return null;
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerDeath(PlayerDeathEvent event) {
-        FfaRegion region = regionAt(event.getPlayer().getLocation());
+        Player victim = event.getPlayer();
+        FfaRegion region = deathRegion(victim, event.getDamageSource());
         if (region == null) {
             return;
         }
-        if (region.bool(RegionSetting.KEEP_INVENTORY)) {
+        uncountVanillaKill(victim.getKiller());
+        Player killer = ffaKiller(victim, event.getDamageSource());
+        if (killer == null) {
             event.setKeepInventory(true);
             event.getDrops().clear();
             event.setKeepLevel(true);
             event.setDroppedExp(0);
             return;
         }
-        if (!region.bool(RegionSetting.DROP_ITEMS_ON_DEATH)) {
-            // The inventory is still lost; it just doesn't land on the ground.
-            event.getDrops().clear();
+        if (plugin.getStats() != null) {
+            plugin.getStats().add(killer.getUniqueId(), "ffa_kills", 1);
         }
+        event.setKeepInventory(false);
+        event.setKeepLevel(false);
         if (region.rule(RegionSetting.EXP_DROP) == Rule.DENY) {
             event.setDroppedExp(0);
         }
+    }
+
+    /**
+     * Takes back the player kill vanilla awards {@code credited} for this death, so FFA kills
+     * stay out of the {@code kills} stat. Vanilla adds it after the death event, so the
+     * difference is taken a tick later.
+     */
+    private void uncountVanillaKill(Player credited) {
+        if (credited == null) {
+            return;
+        }
+        int before = credited.getStatistic(Statistic.PLAYER_KILLS);
+        TaskManager.runTaskLater(credited, () -> {
+            int gained = credited.getStatistic(Statistic.PLAYER_KILLS) - before;
+            if (gained > 0) {
+                credited.decrementStatistic(Statistic.PLAYER_KILLS, gained);
+            }
+        }, 1L);
     }
 }

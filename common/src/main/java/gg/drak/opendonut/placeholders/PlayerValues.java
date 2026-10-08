@@ -94,6 +94,8 @@ public final class PlayerValues {
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_broken"));
             case "blocks_placed" -> player == null || plugin.getStats() == null ? "0"
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_placed"));
+            case "ffa_kills" -> player == null || plugin.getStats() == null ? "0"
+                    : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "ffa_kills"));
             default -> null;
         };
         if (value != null) {

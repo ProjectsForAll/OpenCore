@@ -21,6 +21,7 @@ public enum Board {
     DEATHS("deaths", Material.SKELETON_SKULL, "#FC7703ᴅᴇᴀᴛʜѕ"),
     PLAYTIME("playtime", Material.CLOCK, "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"),
     MOB_KILLS("mob_kills", Material.ZOMBIE_HEAD, "#00FC88ᴍᴏʙ ᴋɪʟʟѕ"),
+    FFA_KILLS("ffa_kills", Material.IRON_SWORD, "#FF5555ꜰꜰᴀ ᴋɪʟʟѕ"),
     BLOCKS_BROKEN("blocks_broken", Material.DIAMOND_PICKAXE, "#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ"),
     BLOCKS_PLACED("blocks_placed", Material.GRASS_BLOCK, "#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ"),
     /** Ranked by total progression XP, shown as the star level it gives. */

@@ -100,7 +100,7 @@ with or without PlaceholderAPI, and through PlaceholderAPI everywhere else:
 `mob_kills`, `playtime`, `team`, `ping`, `region`, `server_name`, `server_name_display`,
 `server_discord_link`, `user_displayname`, `user_nickname`, `tag`,
 `tag_left`, `tag_right`, `afk`, `combat`, `combat_seconds`, `homes`, `homes_max`,
-`blocks_broken`, `blocks_placed`.
+`blocks_broken`, `blocks_placed`, `ffa_kills`.
 
 ## Database tables
 
@@ -108,4 +108,4 @@ All prefixed (`od_` by default): `balances`, `shards`, `credits`, `credit_shop_*
 `tag_*`, `player_settings`, `homes`, `teams`, `team_members`, `player_locations`,
 `back_history`, `nicknames`, `player_stats`, `staff_state`, `staff_pending`, `inventories`,
 `enderchests`, `inventory_backups`, `bans`, `reports`, `streamers`, `server_settings`,
-`ffa_spawns`, `ffa_regions`, `ffa_region_settings`, `ffa_players`.
+`ffa_spawns`, `ffa_regions`, `ffa_region_settings`, `ffa_players`, `ffa_options`.

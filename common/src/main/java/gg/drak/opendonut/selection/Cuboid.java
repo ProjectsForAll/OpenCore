@@ -24,6 +24,17 @@ public record Cuboid(String world, int minX, int minY, int minZ, int maxX, int m
         return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
     }
 
+    /** Whether {@code location} is above, inside or below the box, ignoring height. */
+    public boolean containsColumn(Location location) {
+        World w = location.getWorld();
+        if (w == null || !w.getName().equals(world)) {
+            return false;
+        }
+        int x = location.getBlockX();
+        int z = location.getBlockZ();
+        return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
+    }
+
     /** The centre of the top face, or null when the world is not loaded. */
     public Location topCenter() {
         World w = Bukkit.getWorld(world);

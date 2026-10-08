@@ -60,6 +60,7 @@ final class StatsCommand extends OdCommand {
         out.put("playtime", Durations.formatShort(playtime));
         out.put("blocks_placed", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_placed")));
         out.put("blocks_broken", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_broken")));
+        out.put("ffa_kills", Numbers.grouped(stats.counter(player.getUniqueId(), "ffa_kills")));
         out.put("mob_kills", Numbers.grouped(PlayerValues.stat(player, Statistic.MOB_KILLS)));
         out.put("afk_time", Durations.formatShort(afk));
         out.put("real_playtime", Durations.formatShort(Math.max(0, playtime - afk)));

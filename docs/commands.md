@@ -97,6 +97,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/ffa region <wand\|pos1 (region-id)\|pos2 (region-id)>` | - | `donutsmpcore.ffa.admin` | Get the selection wand or set a selection corner at your feet (with a region id, move that region's corner) |
 | `/ffa region <create\|redefine\|delete\|select\|info> <region-id>` / `/ffa region list` | - | `donutsmpcore.ffa.admin` | Manage FFA regions; `select` makes the region your WorldEdit and wand selection |
 | `/ffa region edit <region-id> setting <setting> <value>` | - | `donutsmpcore.ffa.admin` | Change an FFA region setting |
+| `/ffa region set-void-y <void-y>` | - | `donutsmpcore.ffa.admin` | Players at or below this y in or under any FFA region die instantly; `unset` turns it off |
 | `/cmihomes (player) \| /cmihomes import <player\|all>` | - | `donuthomes.cmi` | View or import homes from a legacy CMI database |
 | `/heal (player)` | - | `donutsmpcore.staff.heal` | Heal yourself or another player |
 | `/feed (player)` | - | `donutsmpcore.staff.feed` | Feed yourself or another player |

@@ -599,7 +599,7 @@ strict-op:
 
 ffa:
   usage: "#FF5555Usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)"
-  region-usage: "#FF5555Usage: /ffa region <wand|pos1 (region-id)|pos2 (region-id)|create <region-id>|redefine <region-id>|delete <region-id>|select <region-id>|edit <region-id> setting <setting> <value>|info <region-id>|list>"
+  region-usage: "#FF5555Usage: /ffa region <wand|pos1 (region-id)|pos2 (region-id)|create <region-id>|redefine <region-id>|delete <region-id>|select <region-id>|edit <region-id> setting <setting> <value>|info <region-id>|list|set-void-y <void-y>>"
   setting-usage: "#FF5555Usage: /ffa region edit <region-id> setting <setting> <value>. Settings: #FFFFFF%settings%"   # %settings%
   setting-invalid: "#FF5555%setting% takes one of: #FFFFFF%values%"   # %setting% %values%
   setting-set: "#00FC88%region%: #FFFFFF%setting% #00FC88is now #FFFFFF%value%#00FC88."   # %region% %setting% %value%
@@ -624,6 +624,9 @@ ffa:
   region-entry: "#FFFFFF%region% #AAAAAA%area%"   # %region% %area%
   region-info: "#38C1FCFFA region #FFFFFF%region% #AAAAAA%area%"   # %region% %area%
   region-setting-entry: "#AAAAAA- #FFFFFF%setting%#AAAAAA: #FFFFFF%value%#AAAAAA%default%"   # %setting% %value% %default%
+  void-y-usage: "#FF5555Usage: /ffa region set-void-y <void-y|unset>. Currently: #FFFFFF%current%"   # %current%
+  void-y-set: "#00FC88Players at or below #FFFFFFy=%y% #00FC88in or under an FFA region now die instantly."   # %y%
+  void-y-cleared: "#00FC88The FFA void-y is unset."
 
 server-settings:
   wither-blocked: "#FF5555Building withers is disabled on this server."

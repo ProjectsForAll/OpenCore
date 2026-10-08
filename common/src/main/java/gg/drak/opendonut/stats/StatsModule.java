@@ -26,15 +26,15 @@ import org.bukkit.event.block.BlockPlaceEvent;
 
 /**
  * Player statistics. OpenDonut counts what vanilla does not total up (blocks broken and
- * placed, time spent AFK) and keeps a per-player snapshot of vanilla figures (kills,
+ * placed, time spent AFK, kills in FFA regions) and keeps a per-player snapshot of vanilla figures (kills,
  * deaths, mob kills, playtime) and balances, so leaderboards can rank offline players
  * with one query. Snapshots are written on quit and every {@code stats.save-interval-seconds}.
  */
 public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Listener {
     /** Columns leaderboards may sort by. */
     public static final Set<String> COLUMNS = Set.of("kills", "deaths", "mob_kills", "playtime", "blocks_broken",
-            "blocks_placed", "afk_ms", "money", "shards");
-    private static final Set<String> COUNTERS = Set.of("blocks_broken", "blocks_placed", "afk_ms");
+            "blocks_placed", "afk_ms", "money", "shards", "ffa_kills");
+    private static final Set<String> COUNTERS = Set.of("blocks_broken", "blocks_placed", "afk_ms", "ffa_kills");
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Map<String, Long>> counters = new ConcurrentHashMap<>();
@@ -70,7 +70,8 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
                 + "mob_kills BIGINT NOT NULL DEFAULT 0, playtime BIGINT NOT NULL DEFAULT 0, "
                 + "blocks_broken BIGINT NOT NULL DEFAULT 0, blocks_placed BIGINT NOT NULL DEFAULT 0, "
                 + "afk_ms BIGINT NOT NULL DEFAULT 0, money DOUBLE NOT NULL DEFAULT 0, shards DOUBLE NOT NULL DEFAULT 0, "
-                + "last_seen BIGINT NOT NULL DEFAULT 0)");
+                + "last_seen BIGINT NOT NULL DEFAULT 0, ffa_kills BIGINT NOT NULL DEFAULT 0)");
+        plugin.getDatabase().tryStatement("ALTER TABLE " + table + " ADD COLUMN ffa_kills BIGINT NOT NULL DEFAULT 0");
         for (String column : COLUMNS) {
             plugin.getDatabase().tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
         }
@@ -98,10 +99,11 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     @Override
     public void load(UUID uuid, String name) {
         Map<String, Long> values = new ConcurrentHashMap<>();
-        plugin.getDatabase().queryOne("SELECT blocks_broken, blocks_placed, afk_ms FROM " + table + " WHERE uuid = ?", row -> {
+        plugin.getDatabase().queryOne("SELECT blocks_broken, blocks_placed, afk_ms, ffa_kills FROM " + table + " WHERE uuid = ?", row -> {
             values.put("blocks_broken", row.getLong(1));
             values.put("blocks_placed", row.getLong(2));
             values.put("afk_ms", row.getLong(3));
+            values.put("ffa_kills", row.getLong(4));
             return null;
         }, uuid);
         counters.put(uuid, values);
@@ -121,7 +123,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     }
 
     /**
-     * An OpenDonut counter ({@code blocks_broken}, {@code blocks_placed}, {@code afk_ms}).
+     * An OpenDonut counter ({@code blocks_broken}, {@code blocks_placed}, {@code afk_ms}, {@code ffa_kills}).
      * Offline players are read from the database.
      */
     public long counter(UUID uuid, String counter) {
@@ -170,13 +172,14 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
                 values.getOrDefault("blocks_broken", 0L),
                 values.getOrDefault("blocks_placed", 0L),
                 values.getOrDefault("afk_ms", 0L),
+                values.getOrDefault("ffa_kills", 0L),
                 plugin.getEconomy().available() ? plugin.getEconomy().balance(player) : 0D,
                 (double) plugin.getShards().balance(uuid),
                 System.currentTimeMillis()
         };
         plugin.getDatabase().run(() -> plugin.getDatabase().update(plugin.getDatabase().upsert(table, new String[]{"uuid"},
                 new String[]{"name", "kills", "deaths", "mob_kills", "playtime", "blocks_broken", "blocks_placed",
-                        "afk_ms", "money", "shards", "last_seen"}), params));
+                        "afk_ms", "ffa_kills", "money", "shards", "last_seen"}), params));
     }
 
     public record Ranked(UUID uuid, String name, double value) {

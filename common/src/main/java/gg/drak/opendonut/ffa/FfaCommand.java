@@ -22,13 +22,14 @@ import org.bukkit.entity.Player;
  *     <li>{@code /ffa region <wand|pos1 (region-id)|pos2 (region-id)>}: the selection</li>
  *     <li>{@code /ffa region <create|redefine|delete|select|info> <region-id>} and {@code /ffa region list}</li>
  *     <li>{@code /ffa region edit <region-id> setting <setting> <value>}</li>
+ *     <li>{@code /ffa region set-void-y <void-y>}: the height that kills players in or under a region ({@code unset} clears it)</li>
  * </ul>
  */
 final class FfaCommand extends OdCommand {
     static final String ADMIN = "donutsmpcore.ffa.admin";
     private static final List<String> ACTIONS = List.of("set", "remove", "add", "go", "list", "region");
     private static final List<String> REGION_ACTIONS = List.of("wand", "pos1", "pos2", "create", "redefine", "delete",
-            "select", "edit", "info", "list");
+            "select", "edit", "info", "list", "set-void-y");
 
     private final FfaModule ffa;
     private final SelectionWand wand = plugin.getWand();
@@ -173,6 +174,7 @@ final class FfaCommand extends OdCommand {
                 msg(player, worldEdit ? "ffa.region-selected-worldedit" : "ffa.region-selected", "region", id);
             }
             case "edit" -> edit(ctx, id);
+            case "set-void-y" -> setVoidY(ctx, arg(ctx, 2));
             case "info" -> {
                 FfaRegion region = ffa.region(id);
                 if (region == null) {
@@ -226,6 +228,22 @@ final class FfaCommand extends OdCommand {
         Cuboid updated = Cuboid.of(at, other);
         ffa.defineRegion(id, updated);
         msg(player, "ffa.region-redefined", "region", id, "area", updated.describe());
+    }
+
+    private void setVoidY(CommandContext ctx, String input) {
+        if (input.equalsIgnoreCase("unset")) {
+            ffa.setVoidY(null);
+            msg(ctx, "ffa.void-y-cleared");
+            return;
+        }
+        try {
+            int y = Integer.parseInt(input);
+            ffa.setVoidY(y);
+            msg(ctx, "ffa.void-y-set", "y", y);
+        } catch (NumberFormatException exception) {
+            Integer current = ffa.voidY();
+            msg(ctx, "ffa.void-y-usage", "current", current == null ? "unset" : current);
+        }
     }
 
     private void edit(CommandContext ctx, String id) {
@@ -303,6 +321,14 @@ final class FfaCommand extends OdCommand {
             return filter(REGION_ACTIONS, arg(ctx, 1));
         }
         if (count == 3) {
+            if (regionAction.equals("set-void-y")) {
+                Player player = ctx.getCommandSender() instanceof Player sender ? sender : null;
+                List<String> values = new ArrayList<>(List.of("unset"));
+                if (player != null) {
+                    values.add(0, String.valueOf(player.getLocation().getBlockY()));
+                }
+                return filter(values, arg(ctx, 2));
+            }
             return List.of("wand", "list", "create").contains(regionAction) ? List.of() : filter(ids, arg(ctx, 2));
         }
         if (!regionAction.equals("edit")) {

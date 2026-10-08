@@ -83,10 +83,11 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 - **AFK** (`afk-enabled`): `/afk`, auto-AFK after `afk.idle-seconds`, `[AFK]` in the tab list.
 - **Scoreboard** (`scoreboard-enabled`): `scoreboard.lines` with `%opendonut_*%` and
   PlaceholderAPI placeholders, built on Paper's own scoreboard API. Players can hide it.
-- **Stats** (`stats-enabled`): `/stats`. OpenDonut counts blocks broken/placed and AFK time;
-  kills, deaths, mob kills and playtime come from vanilla statistics.
+- **Stats** (`stats-enabled`): `/stats`. OpenDonut counts blocks broken/placed, AFK time and
+  FFA kills; kills, deaths, mob kills and playtime come from vanilla statistics.
+  Kills in FFA regions count only as `ffa_kills`, never as `kills`.
 - **Leaderboards** (`leaderboards-enabled`): `/leaderboards` (money, shards, kills, deaths,
-  playtime, mob kills, blocks), holograms via `/leaderboard spawn <board>`, and LuckPerms
+  playtime, mob kills, blocks, FFA kills), holograms via `/leaderboard spawn <board>`, and LuckPerms
   group rewards in `leaderboards.yml` (`leaderboard-ranks-enabled`).
 - **Profile / playtime**: `/profile`, `/playtime`, `/playtimetop`.
 
@@ -185,20 +186,32 @@ settings (`/ffa region edit <region-id> setting <setting> <value>`):
 
 | Setting | Values | Default | Effect |
 |---|---|---|---|
-| `drop-items-on-death` | true/false | false | false: items are lost on death instead of dropping |
-| `keep-inventory` | true/false | false | true: keep items and levels on death (overrides `drop-items-on-death`) |
 | `item-durability` | true/false | false | false: items don't lose durability |
 | `break-blocks`, `place-blocks` | allow/deny/unset | unset | Breaking and placing blocks (buckets included) |
 | `item-drop`, `item-pickup` | allow/deny/unset | deny | Dropping and picking up items |
-| `exp-drop`, `exp-pickup` | allow/deny/unset | unset | Experience orbs dropping on death and being picked up |
+| `exp-drop`, `exp-pickup` | allow/deny/unset | unset | Experience orbs dropping on a player kill and being picked up |
 | `elytra-flight` | allow/deny/unset | deny | Gliding with an elytra |
 | `flyable-flight` | allow/deny/unset | unset | Creative-style flight in survival or adventure |
 | `gamemode` | adventure/survival/creative/spectator/unset | adventure | The gamemode inside the region |
 
 A player's gamemode and flight are saved on entering and given back on leaving (also on quit,
 and on the next join after a crash). Players in creative or spectator are never switched, and
-someone switched into either inside a region keeps it on leaving. Spawns, regions, settings and
-saved gamemodes are stored in the database.
+someone switched into either inside a region keeps it on leaving. Spawns, regions, settings,
+the void-y and saved gamemodes are stored in the database.
+
+Deaths in a region:
+
+- **Player kill** — the victim drops their whole inventory. A death counts as a kill when a
+  player dealt the killing damage (arrows and other projectiles included), or when the victim
+  dies of fall damage while combat-tagged with another player, who gets the kill.
+- **Anything else** — mobs, lava, fall damage out of combat, the void — the victim keeps
+  their inventory and levels.
+- Kills count toward `ffa_kills` (stat, placeholder, `/stats` and the `ffa_kills`
+  leaderboard), not `kills`.
+
+`/ffa region set-void-y <void-y>` sets one height for every region: a survival or adventure
+player at or below it while in a region, or anywhere in the column under one, dies at once.
+`/ffa region set-void-y unset` turns it off.
 
 ## Allow, deny and unset
 

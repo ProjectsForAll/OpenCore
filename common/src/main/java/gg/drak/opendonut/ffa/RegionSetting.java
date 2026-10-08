@@ -11,8 +11,6 @@ import org.bukkit.GameMode;
  * A region stores only the settings changed from {@link #defaultValue()}.
  */
 enum RegionSetting {
-    DROP_ITEMS_ON_DEATH("drop-items-on-death", Kind.BOOLEAN, "f"),
-    KEEP_INVENTORY("keep-inventory", Kind.BOOLEAN, "f"),
     ITEM_DURABILITY("item-durability", Kind.BOOLEAN, "f"),
     BREAK_BLOCKS("break-blocks", Kind.RULE, "u"),
     PLACE_BLOCKS("place-blocks", Kind.RULE, "u"),
