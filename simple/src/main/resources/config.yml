@@ -284,15 +284,16 @@ scoreboard:
   update-interval-ticks: 20
   # %opendonut_*% placeholders work without PlaceholderAPI; other placeholders need it.
   lines:
-    - ""
-    - "#00FF00&l$ #FFFFFFMoney #00FF00%opendonut_money%"
-    - "#A503FC★ #FFFFFFShards #A503FC%opendonut_shards%"
-    - "#FF0000🗡 #FFFFFFKills #FF0000%opendonut_kills%"
-    - "#FC7703☠ #FFFFFFDeaths #FC7703%opendonut_deaths%"
-    - "#FFE600⌚ #FFFFFFPlaytime #FFE600%opendonut_playtime%"
-    - "#00A6FF🪓 #FFFFFFTeam #00A6FF%opendonut_team%"
-    - ""
-    - "#AAAAAA%opendonut_region% #AAAAAA(#00A6FF%opendonut_ping%ms#AAAAAA)"
+    - ''
+    - '#00FF00&l$ #FFFFFFMoney #00FF00%opendonut_money%'
+    - '#A503FC★ #FFFFFFShards #A503FC%opendonut_shards%'
+    - '#ffbb00⌛ #FFFFFFPlay Credits #ffbb00%opendonut_play_credits%'
+    - '#FF0000🗡 #FFFFFFKills #FF0000%opendonut_kills%'
+    - '#FC7703☠ #FFFFFFDeaths #FC7703%opendonut_deaths%'
+    - '#FFE600⌚ #FFFFFFPlaytime #FFE600%opendonut_playtime%'
+    - '#00A6FF🪓 #FFFFFFTeam #00A6FF%opendonut_team%'
+    - ''
+    - '#AAAAAA%opendonut_region% #AAAAAA(#00A6FF%opendonut_ping%ms#AAAAAA)'
 
 # Shown by %opendonut_region% (for example on the scoreboard and TPA menus).
 region-name: "NA East"
