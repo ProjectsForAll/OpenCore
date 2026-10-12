@@ -147,6 +147,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/maintenance users <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove> <player-name\|player-uuid>` | - | `donutsmpcore.maintenance` | Edit the maintenance allow list |
 | `/streamer <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove\|list> (player)` | streamers | `donutcc.live.streamer` | Manage registered streamers |
 | `/aliaseditor (list (page)\|info <alias>\|add <alias> <line>\|set <alias> <line#> <line>\|remove <alias> (line#)\|toggle <alias>\|perm <alias> <node\|default\|none>\|tab <alias> <suggestions\|none>\|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |
+| `/placeholders (<page>\|<search> (page))` | - | `opendonut.placeholders` | List every `%opendonut_*%` placeholder with your own value; click one to copy it |
 
 ## Permissions
 

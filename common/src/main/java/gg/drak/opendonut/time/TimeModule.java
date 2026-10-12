@@ -50,7 +50,7 @@ public final class TimeModule implements Module {
         for (String name : SHORTCUTS) {
             new ShortcutCommand(name, time);
         }
-        plugin.getValues().addResolver((player, key) -> key.startsWith("time_") ? placeholder(world(player), key, 0) : null);
+        plugin.getValues().addResolver(this::placeholderNames, (player, key) -> key.startsWith("time_") ? placeholder(world(player), key, 0) : null);
     }
 
     @Override
@@ -141,6 +141,28 @@ public final class TimeModule implements Module {
             matcher.appendReplacement(out, Matcher.quoteReplacement(value == null ? matcher.group() : value));
         }
         return matcher.appendTail(out).toString();
+    }
+
+    private static final List<String> DEFAULT_NAMES = List.of("am", "pm", "sign", "12hr_hours", "12hr_minutes",
+            "12hr_seconds", "12hr_formatted", "12hr_full", "24hr_hours", "24hr_minutes", "24hr_seconds",
+            "24hr_formatted", "24hr_full", "ticks", "daytime", "day");
+
+    /** The default {@code time_...} names plus any added under {@code time.placeholders}. */
+    private List<String> placeholderNames() {
+        List<String> names = new ArrayList<>();
+        for (String name : DEFAULT_NAMES) {
+            names.add("time_" + name);
+        }
+        var custom = plugin.getConf().yaml().getConfigurationSection("time.placeholders");
+        if (custom != null) {
+            for (String key : custom.getKeys(false)) {
+                String name = "time_" + key.replace('-', '_');
+                if (!names.contains(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        return names;
     }
 
     private static String defaultFormat(String name) {

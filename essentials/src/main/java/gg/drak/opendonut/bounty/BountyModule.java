@@ -46,7 +46,7 @@ public final class BountyModule implements Module, Listener {
         load();
         plugin.registerListener(this);
         new BountyCommand();
-        plugin.getValues().addResolver((player, key) -> switch (key) {
+        plugin.getValues().addResolver(() -> List.of("bounty", "bounty_raw"), (player, key) -> switch (key) {
             case "bounty" -> player == null ? "0" : Numbers.compact(amount(player.getUniqueId()));
             case "bounty_raw" -> player == null ? "0" : PlayerValues.raw(amount(player.getUniqueId()));
             default -> null;

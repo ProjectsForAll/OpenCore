@@ -5,9 +5,12 @@ import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.teams.Team;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Numbers;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.bukkit.OfflinePlayer;
@@ -22,7 +25,16 @@ public final class PlayerValues {
     private static final Pattern TOKEN = Pattern.compile("%opendonut_([a-z0-9_]+)%");
 
     private final OpenDonut plugin = OpenDonut.getInstance();
+    /** The names {@link #resolve} answers itself, in the order {@code /placeholders} lists them. */
+    private static final List<String> NAMES = List.of(
+            "money", "money_raw", "shards", "shards_raw", "gems", "gems_raw", "vote_credits", "vote_credits_raw",
+            "credits", "credits_raw", "gem_crate_tokens", "shard_crate_tokens", "kills", "deaths", "mob_kills",
+            "playtime", "blocks_broken", "blocks_placed", "ffa_kills", "team", "ping", "region", "server_name",
+            "server_name_display", "server_discord_link", "displayname", "nickname", "tag", "tag_left", "tag_right",
+            "afk", "combat", "combat_seconds", "homes", "homes_max");
+
     private final List<Resolver> resolvers = new CopyOnWriteArrayList<>();
+    private final List<Supplier<? extends Collection<String>>> resolverNames = new CopyOnWriteArrayList<>();
 
     /** Values a feature outside this class provides; asked, in order, for names this class doesn't know. */
     @FunctionalInterface
@@ -33,6 +45,29 @@ public final class PlayerValues {
 
     public void addResolver(Resolver resolver) {
         resolvers.add(resolver);
+    }
+
+    /** Like {@link #addResolver(Resolver)}, with the names {@code resolver} answers listed in {@code /placeholders}. */
+    public void addResolver(Supplier<? extends Collection<String>> names, Resolver resolver) {
+        resolverNames.add(names);
+        resolvers.add(resolver);
+    }
+
+    /** Every placeholder name OpenDonut can list (the part after {@code opendonut_}). */
+    public List<String> names() {
+        List<String> names = new ArrayList<>(NAMES);
+        var colors = plugin.getConf().yaml().getConfigurationSection("colors");
+        if (colors != null) {
+            colors.getKeys(false).forEach(key -> names.add("colors_" + key));
+        }
+        for (Supplier<? extends Collection<String>> supplier : resolverNames) {
+            for (String name : supplier.get()) {
+                if (!names.contains(name)) {
+                    names.add(name);
+                }
+            }
+        }
+        return names;
     }
 
     /** Replaces every {@code %opendonut_<value>%} token OpenDonut knows in {@code text}. */

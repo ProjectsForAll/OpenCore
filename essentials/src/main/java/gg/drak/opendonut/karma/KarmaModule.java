@@ -63,7 +63,7 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
         plugin.registerListener(this);
         new KarmaToggleCommand(Mode.WELCOME_BACK);
         new KarmaToggleCommand(Mode.GG);
-        plugin.getValues().addResolver((player, key) -> key.equals("karma") ? formatted(player) : null);
+        plugin.getValues().addResolver(() -> List.of("karma"), (player, key) -> key.equals("karma") ? formatted(player) : null);
         plugin.getStats().addMenuValue("karma", this::formatted);
         plugin.getStaff().addWipePart(Material.NETHER_STAR, "ᴋᴀʀᴍᴀ", player -> wipe(player.getUniqueId()));
     }

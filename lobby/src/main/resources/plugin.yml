@@ -375,6 +375,10 @@ commands:
     usage: /streamer <add|remove|list> (player)
     aliases: [streamers]
     permission: donutcc.live.streamer
+  placeholders:
+    description: List OpenDonut's placeholders with your own values
+    usage: /placeholders (<page>|<search> (page))
+    permission: opendonut.placeholders
   aliaseditor:
     description: Manage custom command aliases
     usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)
@@ -384,6 +388,9 @@ commands:
 # Permissions. Nodes not listed here default to operators only.
 # ---------------------------------------------------------------------------------------
 permissions:
+  opendonut.placeholders:
+    description: Use /placeholders
+    default: op
   donutsmpcore.time:
     description: See the world's time with /time get
     default: true

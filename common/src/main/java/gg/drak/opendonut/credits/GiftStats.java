@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.util.Numbers;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -41,7 +42,7 @@ final class GiftStats implements PlayerLifecycle.PlayerData {
         db.tryStatement("CREATE INDEX " + table + "_sender ON " + table + " (sender)");
         db.tryStatement("CREATE INDEX " + table + "_recipient ON " + table + " (recipient)");
         plugin.getLifecycle().register(this);
-        plugin.getValues().addResolver(this::placeholder);
+        plugin.getValues().addResolver(() -> List.of("gifts_total", "gifts_ranks", "gifts_tags"), this::placeholder);
         plugin.getStats().addMenuValue("gifts", player -> Numbers.grouped(counts(player.getUniqueId()).total()));
         plugin.getStats().addWipeListener(this::wipe);
     }

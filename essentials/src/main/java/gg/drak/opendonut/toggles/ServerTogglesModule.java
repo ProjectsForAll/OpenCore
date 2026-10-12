@@ -2,6 +2,7 @@ package gg.drak.opendonut.toggles;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
+import java.util.List;
 import lombok.Getter;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -41,7 +42,7 @@ public final class ServerTogglesModule implements Module, Listener {
         plugin.registerListener(this);
         new ToggleCommand("withertoggle", wither, "toggles.wither");
         new ToggleCommand("explosiontoggle", explosions, "toggles.explosion");
-        plugin.getValues().addResolver((player, key) -> switch (key) {
+        plugin.getValues().addResolver(() -> List.of("status_withertoggle", "status_explosiontoggle"), (player, key) -> switch (key) {
             case "status_withertoggle" -> wither.statusLabel();
             case "status_explosiontoggle" -> explosions.statusLabel();
             default -> null;

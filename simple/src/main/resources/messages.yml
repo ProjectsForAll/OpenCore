@@ -638,6 +638,15 @@ aliases:
     bad-name: "#FF5555Alias names may only use letters, numbers, _ and -."
     exists: "#FF5555/%alias% already exists."
 
+placeholders:
+  header: "#555555------------ #FFAA00Placeholders #AAAAAA(%count%, page %page%/%pages%) #555555------------"
+  line: "#FFAA00%placeholder% #555555» #FFFFFF%value%"     # %value% is your value; click a line to copy it
+  hover: "#FFFF55Click to copy. #AAAAAAAs written: #FFFFFF"
+  none: "#FF5555No placeholders match #FFFFFF%search%#FF5555."
+  prev: "#555555----<< #AAAAAAPrev "
+  next: "#AAAAAA Next #555555>>----"
+  page: "#555555%page%#AAAAAA/#555555%pages%"
+
 admin:
   usage: "#FF5555Usage: /opendonut <reload|version>"
   version: "#38C1FCOpenDonut #FFFFFF%version% #AAAAAA(database: %database%)"

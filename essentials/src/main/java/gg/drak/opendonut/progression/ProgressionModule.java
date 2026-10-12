@@ -122,7 +122,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
     private void registerHooks() {
         plugin.getChat().addToken("stars", this::chatPrefix);
         // star_exp_<category> is open-ended, so progression values are matched by prefix.
-        plugin.getValues().addResolver((player, key) -> key.startsWith("star") ? placeholder(player, key) : null);
+        plugin.getValues().addResolver(ProgressionModule::placeholderNames, (player, key) -> key.startsWith("star") ? placeholder(player, key) : null);
         plugin.getStats().addMenuValue("stars", player -> String.valueOf(stars(profile(player))));
         plugin.getStats().addWipeListener(this::wipe);
         plugin.getLeaderboards().addSource(Board.STARS, new LeaderboardsModule.Source() {
@@ -753,6 +753,14 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
             case "star_exp" -> format(totalXp(profile));
             default -> null;
         };
+    }
+
+    private static List<String> placeholderNames() {
+        List<String> names = new ArrayList<>(List.of("stars", "star_emoji", "star_level", "star_exp"));
+        for (ProgressionStat stat : ProgressionStat.values()) {
+            names.add("star_exp_" + stat.key());
+        }
+        return names;
     }
 
     public static String format(double value) {

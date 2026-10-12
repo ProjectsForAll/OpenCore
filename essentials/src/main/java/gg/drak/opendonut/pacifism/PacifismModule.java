@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -51,7 +52,7 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
         plugin.getLifecycle().register(this);
         plugin.registerListener(new PacifismListener());
         new TogglePvpCommand();
-        plugin.getValues().addResolver((player, key) -> key.equals("pvp")
+        plugin.getValues().addResolver(() -> List.of("pvp"), (player, key) -> key.equals("pvp")
                 ? player == null ? "true" : String.valueOf(isPvpEnabled(player.getUniqueId())) : null);
         plugin.getStaff().addWipePart(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ", player -> wipe(player.getUniqueId()));
     }
