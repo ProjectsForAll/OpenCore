@@ -59,6 +59,8 @@ homes:
   cmi-unavailable: "#FF5555No CMI database found at #FFFFFF%path%#FF5555."
   cmi-none: "#FF5555No CMI homes found for #FFFFFF%player%#FF5555."
   cmi-usage: "#FF5555Usage: /cmihomes import <player|all>"
+  cmi-importing: "#AAAAAAImporting CMI homes..."
+  donuthomes-usage: "#FF5555Usage: /donuthomes import cmi (<player>|all)"
   cmi-imported: "#00FC88Imported #FFFFFF%homes% #00FC88home(s) from #FFFFFF%players% #00FC88CMI player(s)."
 
 spawn:

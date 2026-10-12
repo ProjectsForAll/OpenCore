@@ -100,6 +100,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/ffa region edit <region-id> setting <setting> <value>` | - | `donutsmpcore.ffa.admin` | Change an FFA region setting |
 | `/ffa region set-void-y <void-y>` | - | `donutsmpcore.ffa.admin` | Players at or below this y in or under any FFA region die instantly; `unset` turns it off |
 | `/cmihomes (player) \| /cmihomes import <player\|all>` | - | `donuthomes.cmi` | View or import homes from a legacy CMI database |
+| `/donuthomes import cmi (<player>\|all)` | - | `donuthomes.cmi` | Import every player's CMI homes, or one player's |
 | `/heal (player)` | - | `donutsmpcore.staff.heal` | Heal yourself or another player |
 | `/feed (player)` | - | `donutsmpcore.staff.feed` | Feed yourself or another player |
 | `/extinguish (player)` | - | `donutsmpcore.staff.extinguish` | Extinguish yourself or another player |
@@ -191,7 +192,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutback.use.death` | true | Use /dback |
 | `donutback.others` | op | Use another player's back locations |
 | `donutback.teleportothers` | op | Send another player to a back location |
-| `donuthomes.cmi` | false | View and import legacy CMI homes |
+| `donuthomes.cmi` | false | View and import legacy CMI homes (`/cmihomes`, `/donuthomes`) |
 | `donuthomes.unlimited` | false | Unlimited homes |
 | `donuthomes.1` | true | Allow 1 home |
 | `donuthomes.2` | false | Allow 2 homes |

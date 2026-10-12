@@ -55,7 +55,8 @@ damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the comba
 - **Homes** (`homes-enabled`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
   `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner).
   Limits come from `donuthomes.<N>` / `donuthomes.unlimited`. `/cmihomes` views legacy CMI
-  homes; `/cmihomes import <player|all>` copies them into OpenDonut.
+  homes; `/cmihomes import <player|all>` or `/donuthomes import cmi (<player>|all)` copies
+  them into OpenDonut, skipping home names a player already has.
 - **TPA** (`tpa-enabled`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
   Players can turn off request types and the confirm menus in `/settings`.
 - **Spawn** (`spawn-enabled`): `/spawn` goes to the main spawn (or opens the menu when

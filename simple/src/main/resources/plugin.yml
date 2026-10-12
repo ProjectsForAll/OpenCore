@@ -317,6 +317,10 @@ commands:
     description: View or import homes from a legacy CMI database
     usage: /cmihomes (player) | /cmihomes import <player|all>
     permission: donuthomes.cmi
+  donuthomes:
+    description: Import homes from another plugin
+    usage: /donuthomes import cmi (<player>|all)
+    permission: donuthomes.cmi
   heal:
     description: Heal yourself or another player
     usage: /heal (player)

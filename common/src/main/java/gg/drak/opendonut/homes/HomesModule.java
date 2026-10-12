@@ -41,6 +41,7 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
         new SetHomeCommand();
         new DelHomeCommand();
         new CmiHomesCommand();
+        new DonutHomesCommand();
     }
 
     public record Home(int slot, String name, StoredLocation location) {
