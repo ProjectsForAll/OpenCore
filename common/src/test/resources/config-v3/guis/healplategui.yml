@@ -1,0 +1,51 @@
+# /healplate menu (3 rows): recharge the healplate armor you are wearing with shards.
+# The edge is a black border with corner-color corners (a BOU corner colour: WHITE, ORANGE,
+# MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, GRAY, LIGHT_GRAY, CYAN, PURPLE, BLUE, BROWN,
+# GREEN, RED, BLACK). Charges and the recharge cost are set under healplate: in config.yml.
+# <color> in an icon's text is that icon's color.
+# Worn pieces show in slots 10-13 (helmet, chestplate, leggings, boots); a slot stays empty
+# when that piece is not a healplate.
+title: "ʜᴇᴀʟᴘʟᴀᴛᴇ"
+corner-color: ORANGE
+
+# %credits% %play_credits% %shards% %money%
+info:
+  slot: 4
+  material: BOOK
+  color: "#FF7A59"
+  name: "<color>Info"
+  lore:
+    - "&7Credits: <color>%credits%"
+    - "&7Play Credits: <color>%play_credits%"
+    - "&7Shards: <color>%shards%"
+    - "&7Money: <color>%money%"
+
+# Added below each worn piece's own lore. %cost% (shards), %charges%, %max%
+piece:
+  color: "#FF7A59"
+  recharge-lore:
+    - ""
+    - "&7Recharge to full: <color>%cost% Shards"
+    - "&eClick to recharge!"
+  full-lore:
+    - ""
+    - "&aFully charged!"
+
+# %pieces% (worn pieces that need charging), %cost% (shards for all of them)
+recharge-all:
+  slot: 16
+  material: NETHER_STAR
+  color: "#FF7A59"
+  name: "<color>Recharge All"
+  lore:
+    - "&7Recharges every worn healplate"
+    - "&7piece that is not full."
+    - ""
+    - "&7Pieces: <color>%pieces%"
+    - "&7Cost: <color>%cost% Shards"
+    - ""
+    - "&eClick to recharge all!"
+
+# The close button is the standard barrier; only its slot is set here.
+close:
+  slot: 22

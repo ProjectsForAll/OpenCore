@@ -9,6 +9,7 @@ import gg.drak.opendonut.backup.InventoryBackupModule;
 import gg.drak.opendonut.chat.ChatModule;
 import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
+import gg.drak.opendonut.config.ConfigFixer;
 import gg.drak.opendonut.config.CoreConfig;
 import gg.drak.opendonut.config.LegacyConfigs;
 import gg.drak.opendonut.migration.LegacyMigration;
@@ -165,6 +166,7 @@ public abstract class OpenDonut extends BetterPlugin {
     public void onBaseEnabled() {
         instance = this;
         LegacyConfigs.moveAsideIfLegacy();
+        ConfigFixer.fix();
         conf = new CoreConfig();
         messages = new Messages();
         files = new ConfigFiles();

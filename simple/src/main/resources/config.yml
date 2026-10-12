@@ -4,9 +4,10 @@
 #  Colours: &a style codes, #RRGGBB or &#RRGGBB hex.
 # ============================================================================
 
-# Marks this as an OpenDonut 3 config. Do not change it: a config.yml without it is
-# treated as a 2.x install, and the old files are moved into legacy-v2/ on startup.
-config-version: 3
+# The format version of this file; older versions are upgraded on startup. Do not
+# change it: a config.yml without it is treated as a 2.x install, and the old files are
+# moved into legacy-v2/ on startup.
+config-version: 4
 
 # Storage. SQLite needs no setup; use MySQL/MariaDB for a dedicated database server.
 # Tables are created with table-prefix, so they never clash with tables left by

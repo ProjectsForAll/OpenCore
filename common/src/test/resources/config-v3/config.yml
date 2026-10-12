@@ -1,0 +1,550 @@
+# ============================================================================
+#  OpenDonut configuration
+#  Reload most settings with /opendonut reload.
+#  Colours: &a style codes, #RRGGBB or &#RRGGBB hex.
+# ============================================================================
+
+# Marks this as an OpenDonut 3 config. Do not change it: a config.yml without it is
+# treated as a 2.x install, and the old files are moved into legacy-v2/ on startup.
+config-version: 3
+
+# Storage. SQLite needs no setup; use MySQL/MariaDB for a dedicated database server.
+# Tables are created with table-prefix, so they never clash with tables left by
+# older OpenDonut versions in the same database.
+database:
+  type: sqlite          # sqlite | mysql
+  table-prefix: "od_"
+  sqlite-file: "opendonut.db"   # stored in plugins/OpenDonut/storage/
+  mysql:
+    host: localhost
+    port: 3306
+    database: opendonut
+    username: root
+    password: ""
+
+# Imports the data of an OpenDonut 2.x install (its database.db or MySQL database, and
+# bans.json) into this version at startup. Each part runs once; results are written to
+# migration-v2-report.txt. The 2.x data is only read and is backed up first.
+legacy-migration:
+  enabled: true
+
+# Feature toggles. Every toggle can also be flipped live in /serversettings.
+features:
+  economy-enabled: true
+  shards-enabled: true              # off: no shards are earned and /shards is disabled
+  bounty-enabled: true              # /bounty money bounties, paid to whoever kills the target
+  pacifism-enabled: true            # /togglepvp; see pacifism below
+  credits-enabled: true
+  play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
+  crates-enabled: true              # vote/play/shard crates (crates.yml)
+  sharded-items-enabled: true       # veinmining/replanting books, bore tools, healplate armor (from shard crates)
+  vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
+  tags-enabled: true
+  homes-enabled: true
+  tpa-enabled: true
+  spawn-enabled: true
+  warps-enabled: true
+  back-enabled: true
+  rtp-enabled: true
+  rtp-overworld-enabled: true
+  rtp-nether-enabled: true
+  rtp-end-enabled: true
+  rtp-zone-enabled: true
+  teams-enabled: true
+  stats-enabled: true
+  progression-enabled: true         # cosmetic stars and skills (no combat buffs or loot bonuses)
+  profile-enabled: true
+  leaderboards-enabled: true
+  leaderboard-ranks-enabled: true   # LuckPerms groups for top players (see leaderboards.yml)
+  playtime-enabled: true
+  collections-enabled: true         # collection menus + leaderboards, levels claimable for karma
+  slayer-enabled: true              # /slayer kills per mob + /slayerlb leaderboards, levels claimable for karma
+  karma-enabled: true               # chat karma for wb/welcome/gg, shown in /stats
+  afk-enabled: true                 # /afk + idle AFK
+  enderchest-enabled: false         # 54-slot ender chests. Off by default for safety.
+  workbenches-enabled: true         # /craft /anvil /stonecutter ...
+  chat-enabled: true                # custom chat format with hover. Turn off to let another chat plugin format chat.
+  msg-enabled: true
+  settings-enabled: true
+  scoreboard-enabled: true
+  combat-enabled: true
+  respawn-kit-enabled: true         # chainmail-on-respawn kit (players can opt out in /settings)
+  recipes-enabled: true
+  double-jump-enabled: true
+  aliases-enabled: true
+  streaming-enabled: true
+  reports-enabled: true
+  punishments-enabled: true
+  inventory-backup-enabled: false
+  bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
+  hologram-transparent-background-enabled: false # holograms without the grey background box
+  ffa-enabled: true                 # /ffa arenas and the rules of FFA regions
+  time-enabled: true                # /time with smooth changes, and the %opendonut_time_...% placeholders
+  orders-enabled: true              # /order buy orders (see orders: below)
+  community-goals-enabled: true     # /community server-wide mining/killing contests
+
+# Small command toggles. A disabled command answers with general.command-disabled.
+commands:
+  kill: true
+  discord: true
+  nightvision: true
+  media: true
+  ping: true
+  findplayer: true
+  help: true
+  rules: true
+  store: true
+  guide: true
+
+discord-link: "https://discord.gg/donutsmp"   # %opendonut_server_discord_link%
+
+# The server's name, for %opendonut_server_name% and %opendonut_server_name_display%.
+server:
+  name:
+    display: "#54C0F4&l%opendonut_server_name%"   # may use %opendonut_server_name%
+    normal: "OpenDonut"
+
+# Skins on player heads in menus. Heads for offline players get their skin from
+# community mirrors (playerdb.co, then minetools.eu) instead of Mojang. Offline-mode
+# servers look players up by name. Bedrock players (Geyser/Floodgate) get the skin
+# Geyser uploaded to api.geysermc.org, or Steve until it is known. Without internet access, lookups stop for
+# a while after the first failure and heads show the default skin. Set false to
+# never make these requests.
+skins:
+  lookup: true
+
+# ---------------------------------------------------------------------------
+# Economy (Vault provider). Leave off if another plugin (Essentials, CMI...)
+# already provides the Vault economy; /bal, /pay and the scoreboard then use it.
+# ---------------------------------------------------------------------------
+economy:
+  enabled: true
+  currency-name: "Dollar"
+  currency-name-plural: "Dollars"
+  starting-balance: 0.0
+  baltop-size: 10
+
+shards:
+  starting-balance: 0
+  # Shards are earned for time online: amount for every interval-seconds, AFK or not.
+  # Counted time adds up within a session and resets when the player leaves.
+  afk-reward:
+    enabled: true
+    interval-seconds: 600
+    amount: 1
+    # true: only time spent AFK counts towards shards.
+    afk-only: false
+
+# Pacifism: players turn their own PVP off with /togglepvp (/tpvp). Either side having PVP
+# off blocks the fight. Can't be toggled while combat-tagged unless forced (-f).
+pacifism:
+  # PVP state for players who have never toggled.
+  default-pvp-enabled: true
+  toggle:
+    block-in-combat: true
+    cooldown:
+      enabled: true
+      # Server ticks (20 = 1s). 600 = 30 seconds.
+      ticks: 600
+  # World filter. whitelist: false = listed worlds skip pacifism; true = only listed worlds use it.
+  worlds:
+    whitelist: false
+    list: []
+  explosions:
+    # Cancel TNT/crystal/bed/anchor/fireball blasts within this many blocks of a pacifist.
+    radius: 15
+  fire:
+    # Block flint-and-steel / fire-charge ignition within this many blocks of a pacifist.
+    radius: 3
+  wind-charge:
+    # Wind charges still burst (self-boosts work), but pacifists this close aren't knocked back.
+    radius: 4.5
+
+# Healplate armor. Each piece holds max-charges charges; every time the regeneration
+# triggers, each worn piece with charges left spends one. /healplate refills a piece to full
+# for recharge-cost shards, however many charges it has left.
+healplate:
+  max-charges: 100
+  recharge-cost: 50
+  regen-seconds: 3
+  cooldown-seconds: 15
+
+# Bore pickaxe and shovel: each 3x3 break spends one use; at 0 the tool becomes a plain
+# netherite pickaxe or shovel.
+bore:
+  uses: 256
+
+# Play credits: `amount` for every `x-millis` of playtime spent not AFK. Time towards
+# the next credit carries over between sessions.
+play-credits:
+  accrual:
+    amount: 1
+    x-millis: 600000
+  starting: 0
+
+# Vote credits: OpenDonut does not receive votes itself. Have your vote plugin run
+# "votecredits %player% add 1" as a reward.
+vote-credits:
+  starting: 0
+
+credits:
+  payment-request-timeout-seconds: 60
+  broadcast-gifts: true   # announce every /gift to the whole server
+
+# ---------------------------------------------------------------------------
+# Teleports
+# ---------------------------------------------------------------------------
+tpa:
+  request-timeout: 60
+  # Stand-still warmup (seconds) before home/warp/spawn/TPA/RTP teleports.
+  # 0 or below teleports immediately. donutsmpcore.teleport.bypass-warmup skips it.
+  teleport-countdown: 5
+
+homes:
+  max-name-length: 30
+
+back:
+  # How many previous locations are kept per player (/back 3 goes three back).
+  history-size: 5
+
+spawns:
+  first-join-spawn-enabled: false
+  first-join-spawn-id: "1"
+  first-join-teleport-delay: 20   # ticks
+  respawn-to-spawn-enabled: false
+  respect-bed-spawn: true
+
+rtp:
+  cooldown-seconds: 30            # donutsmpcore.rtp.bypass-cooldown skips it
+  max-attempts: 25
+
+first-join-rtp:
+  enabled: false
+  world: overworld                # a section name from donutrtpconfig.yml
+  delay-ticks: 40
+
+respawn-rtp:
+  enabled: false
+  world: overworld
+  respect-bed-spawn: true
+  pool-size: 8                    # pre-found spots kept ready so respawns land instantly
+  world-blacklist:
+    - spawn
+    - lobby
+    - hub
+
+rtp-zone:
+  countdown-seconds: 30
+  destination: overworld
+  hologram:
+    enabled: true
+    offset-y: 3.0
+    lines:
+      - "#FF1D1Dʀᴛᴘ ᴢᴏɴᴇ"
+      - "&fStand here to teleport"
+      - "&fWarning: &cno keep inventory"
+  titles:
+    countdown: "#FF1D1Dʀᴛᴘ ᴢᴏɴᴇ"
+    countdown-subtitle: "&fTeleporting in %countdown%"
+    teleported: "#FF1D1Dʀᴛᴘ ᴢᴏɴᴇ"
+    teleported-subtitle: "&fFight players and steal their loot"
+
+double-jump:
+  # When true, double jump only works inside WorldGuard regions with the
+  # double-jump-allowed flag set to allow:  /rg flag <region> double-jump-allowed allow
+  # When false it works everywhere in the worlds listed below.
+  require-worldguard-region: true
+  worlds: []                      # used when require-worldguard-region is false; empty = all
+  forward: 1.9
+  up: 0.7
+  cooldown-ms: 1500
+  sound: ENTITY_FIREWORK_ROCKET_LAUNCH
+
+# ---------------------------------------------------------------------------
+# Chat, display names and messages
+# ---------------------------------------------------------------------------
+chat:
+  # %prefix% %suffix% (LuckPerms), %player%, %displayname%, %stars% (progression
+  # star prefix), %tag%, %tag-left%, %tag-right%, %message%, plus any
+  # PlaceholderAPI placeholder when installed.
+  format: "%stars%%displayname%%tag-left% &8» &r%message%"
+  hover-enabled: true
+
+display-name:
+  # %prefix% / %suffix% come from LuckPerms; %nickname% is the /nick name or the username.
+  format: "%prefix%%nickname%%suffix%"
+
+nick:
+  max-length: 16
+
+connection-messages:
+  enabled: true
+  login: "&8[&a+&8] &r%displayname%"
+  logout: "&8[&c-&8] &r%displayname%"
+
+team-colors:
+  member: "&a"
+  enemy: "&c"
+  no-team: "&7"
+
+teams:
+  max-members: 50
+  name-min-length: 3
+  name-max-length: 16
+  invite-timeout-seconds: 120
+
+# ---------------------------------------------------------------------------
+# Combat tag
+# ---------------------------------------------------------------------------
+combat:
+  duration-seconds: 10
+  kill-on-combat-log: true
+  block-commands: true
+  block-teleports: true
+  allowed-commands:
+    - "/msg"
+    - "/r"
+    - "/reply"
+    - "/tell"
+    - "/back"
+    - "/dback"
+
+afk:
+  # Idle time before a player is marked AFK automatically.
+  idle-seconds: 300
+
+scoreboard:
+  title: "#007DFC&lD#0088FC&lo#0092FC&ln#009DFC&lu#00A8FC&lt#00B3FC&l S#00BDFC&lM#00C8FC&lP"
+  update-interval-ticks: 20
+  # %opendonut_*% placeholders work without PlaceholderAPI; other placeholders need it.
+  lines:
+    - ''
+    - '#00FF00&l$ #FFFFFFMoney #00FF00%opendonut_money%'
+    - '#A503FC★ #FFFFFFShards #A503FC%opendonut_shards%'
+    - '#ffbb00⌛ #FFFFFFPlay Credits #ffbb00%opendonut_play_credits%'
+    - '#FF0000🗡 #FFFFFFKills #FF0000%opendonut_kills%'
+    - '#FC7703☠ #FFFFFFDeaths #FC7703%opendonut_deaths%'
+    - '#FFE600⌚ #FFFFFFPlaytime #FFE600%opendonut_playtime%'
+    - '#00A6FF🪓 #FFFFFFTeam #00A6FF%opendonut_team%'
+    - ''
+    - '#AAAAAA%opendonut_region% #AAAAAA(#00A6FF%opendonut_ping%ms#AAAAAA)'
+
+# Shown by %opendonut_region% (for example on the scoreboard and TPA menus).
+region-name: "NA East"
+
+enderchest:
+  title: "Ender Chest"
+
+# Radius around a player with "disable mob spawns" on in /settings.
+mob-spawn-filter:
+  radius: 64
+
+anti-health-indicator:
+  # Needs the packetevents plugin; ignored without it.
+  enabled: true
+  fake-health: 20.0
+
+# Leaderboard, crate and RTP zone holograms are drawn by FancyHolograms when it is
+# installed, and by the server's own text displays otherwise. Their background follows
+# features.hologram-transparent-background-enabled.
+holograms:
+  view-distance: 48               # blocks; only used by FancyHolograms (crates use crates.yml hologram.range)
+
+leaderboard-hologram:
+  refresh-seconds: 60
+  size: 10
+
+stats:
+  # How often online players' counters are written to the database.
+  save-interval-seconds: 300
+  # A separate database for player stats only (the od_player_stats table), so several servers
+  # can share them: point every server at the same MySQL/MariaDB database. Off = stats live in
+  # the main database above.
+  database:
+    enabled: false
+    # true: this server writes its players' stats there. false: it only reads them, so /stats,
+    # leaderboards and the kills/deaths/playtime/money placeholders show the recording servers'
+    # figures (as of their last save) and nothing played here is counted. Lobbies use false.
+    record: true
+    type: mysql         # mysql | sqlite (sqlite is only for testing: it cannot be shared)
+    table-prefix: "od_"
+    sqlite-file: "stats.db"
+    mysql:
+      host: localhost
+      port: 3306
+      database: opendonut
+      username: root
+      password: ""
+
+# Cosmetic star progression and skills (no combat buffs or loot bonuses).
+# Per-category XP weights live in progression.yml. Stars come from total weighted XP:
+# star n -> n+1 costs min(max-needed, n * formula-multiplier + formula-base).
+progression:
+  formula-multiplier: 250
+  formula-base: 500
+  max-needed: 5000
+  # Prefix chat with the star level through %stars% in chat.format.
+  chat-stars-enabled: true
+  skill-xp-per-level: 1000
+  # How often online players' progression is written to the database.
+  save-interval-seconds: 300
+
+# ---------------------------------------------------------------------------
+# Staff & moderation
+# ---------------------------------------------------------------------------
+punishments:
+  ban-id-format: "DS-{id}"
+  appeal-url: "https://discord.gg/donutsmp"
+  default-ban-days: 14
+  banned-message-permanent:
+    - "&cYou are permanently banned!"
+    - ""
+    - "&7Banned for: &f%reason%"
+    - ""
+    - "&7Ban ID: &f%banid%"
+    - "&7You may be able to appeal this ban on"
+    - "&f%appeal%"
+  banned-message:
+    - "&cYou have been banned!"
+    - "&7Reason: &f%reason%"
+    - ""
+    - "&7Time left: &f%timeleft%"
+    - ""
+    - "&7Ban ID: &f%banid%"
+    - "&7Appeal at: &f%appeal%"
+  webhook:
+    enabled: false
+    url: ""
+    color: "#2399FF"
+    footer: "DonutSMP Punishments"
+
+reports:
+  cooldown-seconds: 60
+
+# Per-world inventory and XP snapshots; staff restore with /donutinvs restore <player>.
+inventory-backup:
+  max-snapshots-per-player: 100
+  world-blacklist:
+    - spawn
+    - lobby
+    - hub
+  save-on-join: true
+  save-on-leave: true
+  save-on-death: true
+  save-on-world-change: true
+
+# Only these players (names or UUIDs, any case) may be server operators. Any other
+# operator, online or offline, is caught right after an /op command, on join, and
+# every check-interval-seconds.
+strict-op:
+  enabled: true
+  check-interval-seconds: 5
+  only-allow:
+  - Drakified
+  - Ellafied
+  - swiftality
+  on-non:
+    # Actions
+    # DROP = remove them from operator
+    # BAN = ban them from the server
+    action: DROP
+    warn-staff:
+      enabled: true
+      permission: "opendonut.roles.staff.admin"
+
+# Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
+cmi-homes:
+  database-path: "plugins/CMI/cmi.sqlite.db"
+
+streaming:
+  announce-cooldown-seconds: 600
+
+# Chat karma: saying one of these (matched against the whole trimmed message) soon after a
+# player joins or dies earns karma. /wb and /gg let players have it said for them.
+karma:
+  welcome-back-amount: 5
+  welcome-amount: 100
+  gg-amount: 1
+  join-window-seconds: 60
+  death-window-seconds: 60
+  # A returning player can be welcomed back for karma once per this many seconds.
+  welcome-back-cooldown-seconds: 600
+  patterns:
+    welcome-back: '(?i)^\s*(w+e*l*c*o*m*e*\s*b+a+c+k+|wb|weba|w\.?b\.?)[!?.]*\s*$'
+    welcome: '(?i)^\s*(welcome|welc|welome|welcom)[!?.]*\s*$'
+    gg: '(?i)^\s*g+\s*g+[!?.]*\s*$'
+
+# Collections: blocks broken, mob drops, fish and bucket fills count toward collections.
+collections:
+  track-block-break: true
+  track-mob-kills: true
+  track-fishing: true
+  # Blocks a player placed don't count when broken again (crops count once fully grown).
+  count-placed-blocks: false
+  # Changed amounts are written this often (and on quit).
+  save-interval-seconds: 60
+  # Completed levels are claimed by clicking them in the collection's menu.
+  tier-rewards:
+    enabled: true
+    # Karma for claiming levels 1 through 10.
+    karma-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    remind-on-join: true
+    # Reminds online players with unclaimed levels this often; 0 turns it off.
+    remind-interval-minutes: 60
+
+# Slayer: every mob a player kills counts toward that mob's track (/slayer, /slayerlb).
+# Kills in creative or spectator mode don't count.
+slayer:
+  # Mobs from monster spawners count too. Turn off to keep mob farms off the leaderboards.
+  count-spawner-mobs: true
+  # Changed counts are written this often (and on quit).
+  save-interval-seconds: 60
+  # Completed levels are claimed by clicking them in the mob's menu.
+  tier-rewards:
+    enabled: true
+    # Karma for claiming levels 1 through 10.
+    karma-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    remind-on-join: true
+    # Reminds online players with unclaimed levels this often; 0 turns it off.
+    remind-interval-minutes: 60
+
+# Buy orders (/order). Posting an order takes amount x price from the poster at once;
+# deliverers are paid from that as they hand items in, and whatever is left is refunded
+# when the order is cancelled or expires. Delivered items stay collectable either way.
+orders:
+  expiration: "7d"          # s, m, h, d, w; e.g. 12h, 1d12h
+  default-limit: 10         # active orders per player; donutsmpcore.orders.limit.<n> raises it
+  max-amount: 100000        # most items one order may ask for
+  min-price-each: 1.0
+
+# /time. Changes move to the next time the clock shows the given time, playing out smoothly
+# in the sky. -s skips straight there; -f forces the exact tick counted from day 0
+# (/time set noon -f sets the world's full time to 6000).
+time:
+  defaults:
+    smooth: true          # -s turns this off for one command
+    same-day: false       # -f turns this on for one command
+  smooth:
+    speed: 200            # average ticks of world time per server tick while a change plays out
+  midnight:
+    24hr-hour: "00"       # the hour %opendonut_time_24hr_hours% shows at midnight, as opposed to "24"
+    12hr-hour: "12"       # the hour %opendonut_time_12hr_hours% shows at midnight, as opposed to "0"
+  # %opendonut_time_<name>% for the viewer's world. Formats may use other time placeholders
+  # and {hour12} {hour24} {minute} {second} {sign} {ticks} {daytime} {day}.
+  placeholders:
+    am: "AM"
+    pm: "PM"
+    sign: "{sign}"        # the am or pm placeholder: am before noon, pm from noon
+    12hr-hours: "{hour12}"  # 1 to 12
+    12hr-minutes: "{minute}"
+    12hr-seconds: "{second}"
+    12hr-formatted: "%opendonut_time_12hr_hours%:%opendonut_time_12hr_minutes% %opendonut_time_sign%"
+    12hr-full: "%opendonut_time_12hr_hours%:%opendonut_time_12hr_minutes%:%opendonut_time_12hr_seconds% %opendonut_time_sign%"
+    24hr-hours: "{hour24}"  # 00 to 23
+    24hr-minutes: "%opendonut_time_12hr_minutes%"
+    24hr-seconds: "%opendonut_time_12hr_seconds%"
+    24hr-formatted: "%opendonut_time_24hr_hours%:%opendonut_time_24hr_minutes% %opendonut_time_sign%"
+    24hr-full: "%opendonut_time_24hr_hours%:%opendonut_time_24hr_minutes%:%opendonut_time_24hr_seconds% %opendonut_time_sign%"
+    ticks: "{ticks}"      # the world's full time
+    daytime: "{daytime}"  # ticks into the current day, 0 to 23999
+    day: "{day}"          # days since tick 0
