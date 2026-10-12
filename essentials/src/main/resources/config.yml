@@ -319,15 +319,27 @@ scoreboard:
   # %opendonut_*% placeholders work without PlaceholderAPI; other placeholders need it.
   lines:
     - ''
-    - '#00FF00&l$ #FFFFFFMoney #00FF00%opendonut_money%'
-    - '#A503FC★ #FFFFFFShards #A503FC%opendonut_shards%'
-    - '#8FDCFF◆ #FFFFFFGems #8FDCFF%opendonut_gems%'
-    - '#FF0000🗡 #FFFFFFKills #FF0000%opendonut_kills%'
-    - '#FC7703☠ #FFFFFFDeaths #FC7703%opendonut_deaths%'
-    - '#FFE600⌚ #FFFFFFPlaytime #FFE600%opendonut_playtime%'
-    - '#00A6FF🪓 #FFFFFFTeam #00A6FF%opendonut_team%'
+    - '%opendonut_colors_money%&l$ #FFFFFFMoney %opendonut_colors_money%%opendonut_money%'
+    - '%opendonut_colors_shards%★ #FFFFFFShards %opendonut_colors_shards%%opendonut_shards%'
+    - '%opendonut_colors_gems%◆ #FFFFFFGems %opendonut_colors_gems%%opendonut_gems%'
+    - '%opendonut_colors_kills%🗡 #FFFFFFKills %opendonut_colors_kills%%opendonut_kills%'
+    - '%opendonut_colors_deaths%☠ #FFFFFFDeaths %opendonut_colors_deaths%%opendonut_deaths%'
+    - '%opendonut_colors_playtime%⌚ #FFFFFFPlaytime %opendonut_colors_playtime%%opendonut_playtime%'
+    - '%opendonut_colors_team%🪓 #FFFFFFTeam %opendonut_colors_team%%opendonut_team%'
     - ''
     - '#AAAAAA%opendonut_region% #AAAAAA(#00A6FF%opendonut_ping%ms#AAAAAA)'
+
+# Colours given by %opendonut_colors_<name>%, used by the scoreboard lines above and
+# usable in any text that fills %opendonut_*% placeholders: #RRGGBB, &#RRGGBB or &a.
+colors:
+  money: "#00FF00"
+  shards: "#A503FC"
+  gems: "#8FDCFF"
+  credits: "#FFD700"
+  kills: "#FF0000"
+  deaths: "#FC7703"
+  playtime: "#FFE600"
+  team: "#00A6FF"
 
 # Shown by %opendonut_region% (for example on the scoreboard and TPA menus).
 region-name: "NA East"

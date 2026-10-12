@@ -53,6 +53,9 @@ public final class PlayerValues {
     public String resolve(OfflinePlayer player, String name) {
         String key = name.toLowerCase(Locale.ROOT);
         Player online = player == null ? null : player.getPlayer();
+        if (key.startsWith("colors_")) {
+            return plugin.getConf().yaml().getString("colors." + key.substring("colors_".length()));
+        }
         String value = switch (key) {
             case "money" -> money(player);
             case "money_raw" -> player == null ? "0" : plugin.getEconomy() != null ? raw(plugin.getEconomy().balance(player))
