@@ -334,26 +334,9 @@ leaderboard-hologram:
   size: 10
 
 stats:
-  # How often online players' counters are written to the database.
+  # How often online players' counters are written to the database. Stats live in the
+  # main database above; a lobby reads them from there.
   save-interval-seconds: 300
-  # A separate database for player stats only (the od_player_stats table), so several servers
-  # can share them: point every server at the same MySQL/MariaDB database. Off = stats live in
-  # the main database above.
-  database:
-    enabled: false
-    # true: this server writes its players' stats there. false: it only reads them, so /stats,
-    # leaderboards and the kills/deaths/playtime/money placeholders show the recording servers'
-    # figures (as of their last save) and nothing played here is counted. Lobbies use false.
-    record: true
-    type: mysql         # mysql | sqlite (sqlite is only for testing: it cannot be shared)
-    table-prefix: "od_"
-    sqlite-file: "stats.db"
-    mysql:
-      host: localhost
-      port: 3306
-      database: opendonut
-      username: root
-      password: ""
 
 # ---------------------------------------------------------------------------
 # Staff & moderation

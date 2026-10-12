@@ -174,11 +174,11 @@ stats:
   # How often online players' figures are re-read from the stats database (or, without
   # one, how often their counters are written to the lobby's database).
   save-interval-seconds: 300
-  # The survival servers' shared stats database (their od_player_stats table). With it,
+  # The survival servers' database (their od_player_stats table). With it,
   # /stats, the leaderboards and the money/kills/deaths/playtime placeholders show each
   # player's survival figures as of the survival server's last save, and nothing played in
-  # the lobby is counted. Point it at the same MySQL/MariaDB database (and table-prefix)
-  # the survival servers record to: their main database, or their own stats.database.
+  # the lobby is counted. Point it at the survival servers' main MySQL/MariaDB database,
+  # with the same table-prefix.
   database:
     enabled: false
     # false: only read the survival servers' figures. Leave this false on a lobby.

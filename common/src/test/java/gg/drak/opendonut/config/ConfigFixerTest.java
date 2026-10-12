@@ -63,6 +63,8 @@ class ConfigFixerTest {
         assertEquals(600, config.getLong("gems.afk-reward.interval-seconds"));
         assertEquals(0, config.getLong("gems.starting-balance"));
         assertEquals("#8FDCFF", config.getString("colors.gems"));
+        assertFalse(config.contains("stats.database"));
+        assertEquals(300, config.getInt("stats.save-interval-seconds"));
         List<String> lines = config.getStringList("scoreboard.lines");
         assertTrue(lines.contains("%opendonut_colors_money%&l$ #FFFFFFMoney %opendonut_colors_money%%opendonut_money%"), lines.toString());
         assertTrue(lines.contains("%opendonut_colors_gems%◆ #FFFFFFGems %opendonut_colors_gems%%opendonut_gems%"), lines.toString());

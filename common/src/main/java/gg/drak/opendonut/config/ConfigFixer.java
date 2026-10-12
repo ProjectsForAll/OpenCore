@@ -30,7 +30,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * playtime ({@code play-credits.accrual}), and colour scoreboard lines with fixed hex
  * codes. Version 4 pays shards for non-AFK playtime ({@code shards.playtime-reward}) and gems
  * for AFK time ({@code gems.afk-reward}), and colours the scoreboard with
- * {@code %opendonut_colors_<name>%}.
+ * {@code %opendonut_colors_<name>%}. It reads {@code stats.database} only on lobbies; survival
+ * editions keep stats in the main database.
  *
  * <p>Keys, enum values and placeholder tokens are always rewritten. Text an admin can
  * change is only replaced while it still equals the version 3 default, so custom wording
@@ -186,6 +187,10 @@ public class ConfigFixer {
             yaml.set("shards.playtime-reward.interval-seconds", Math.max(1L, millis / 1000L));
         }
         yaml.set("play-credits", null);
+        // An enabled one is left for the stats module to warn about, so its settings are not lost.
+        if (defaults != null && !defaults.contains("stats.database") && !yaml.getBoolean("stats.database.enabled", false)) {
+            yaml.set("stats.database", null);
+        }
 
         List<String> lines = yaml.getStringList("scoreboard.lines");
         if (!lines.isEmpty()) {
