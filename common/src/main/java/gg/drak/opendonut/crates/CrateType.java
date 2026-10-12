@@ -5,19 +5,19 @@ import gg.drak.opendonut.economy.BalanceStore;
 import java.util.Locale;
 
 /**
- * What a crate charges in: vote credits for vote crates, and playtime or sharded crate
- * tokens (bought in {@code /crates} with play credits or shards) for play and shard crates.
+ * What a crate charges in: vote credits for vote crates, and gem or sharded crate tokens
+ * (bought in {@code /crates} with gems or shards) for gem and shard crates.
  */
 public enum CrateType {
     VOTE,
-    PLAY,
+    GEM,
     SHARD;
 
     public BalanceStore store() {
         OpenDonut plugin = OpenDonut.getInstance();
         return switch (this) {
             case VOTE -> plugin.getVoteCredits().getStore();
-            case PLAY -> plugin.getCrates().getPlayTokens();
+            case GEM -> plugin.getCrates().getGemTokens();
             case SHARD -> plugin.getCrates().getShardTokens();
         };
     }
@@ -30,8 +30,13 @@ public enum CrateType {
         if (name == null) {
             return null;
         }
+        String key = name.trim().toUpperCase(Locale.ROOT);
+        // PLAY is config-version 3's name for GEM; vote and store plugins may still send it.
+        if (key.equals("PLAY")) {
+            return GEM;
+        }
         try {
-            return valueOf(name.trim().toUpperCase(Locale.ROOT));
+            return valueOf(key);
         } catch (IllegalArgumentException exception) {
             return null;
         }

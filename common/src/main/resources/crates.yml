@@ -1,24 +1,24 @@
 # ============================================================================
-#  Crates. Place one with /setcrate <vote|play|shard> <crate-name>, remove with /delcrate.
+#  Crates. Place one with /setcrate <vote|gem|shard> <crate-name>, remove with /delcrate.
 #  Reload with /opendonut reload.
 # ============================================================================
 
 # What one purchase from a crate of each type costs, in that type's currency:
-# VOTE -> vote credits, PLAY -> playtime crate tokens, SHARD -> sharded crate tokens.
+# VOTE -> vote credits, GEM -> gem crate tokens, SHARD -> sharded crate tokens.
 types:
   VOTE:
     price: 1
     currency: "Vote Credits"
-  PLAY:
+  GEM:
     price: 1
-    currency: "Playtime Crate Tokens"
+    currency: "Gem Crate Tokens"
   SHARD:
     price: 1
     currency: "Sharded Crate Tokens"
 
-# What one token costs in /crates: PLAY tokens in play credits, SHARD tokens in shards.
+# What one token costs in /crates: GEM tokens in gems, SHARD tokens in shards.
 tokens:
-  PLAY:
+  GEM:
     price: 50
   SHARD:
     price: 50
@@ -63,7 +63,7 @@ hologram:
 
 # crates.<id>:
 #   enabled, hologram     true/false
-#   type                  VOTE, PLAY or SHARD
+#   type                  VOTE, GEM or SHARD
 #   color                 replaces <color> in this crate's text
 #   display-name          menu title and %crate% in the hologram
 #   items.<key>:          <key> is only an identifier
@@ -121,7 +121,7 @@ crates:
   featured:
     enabled: true
     hologram: true
-    type: PLAY
+    type: GEM
     color: "#FFD24A"
     display-name: "<color>Featured Crate"
     items:
@@ -164,7 +164,7 @@ crates:
   simple:
     enabled: true
     hologram: true
-    type: PLAY
+    type: GEM
     color: "#FFE08A"
     display-name: "<color>Simple Crate"
     items:

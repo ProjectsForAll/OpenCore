@@ -45,7 +45,7 @@ final class HealplateMenu extends Menu {
     @Override
     protected void draw() {
         set(layout.getInt("info.slot", 4), iconItem("info", Material.BOOK, "credits", value("credits"),
-                "play_credits", value("play_credits"), "shards", value("shards"), "money", value("money")));
+                "gems", value("gems"), "shards", value("shards"), "money", value("money")));
         for (int index = 0; index < PIECES.size(); index++) {
             EquipmentSlot slot = PIECES.get(index);
             ItemStack worn = getPlayer().getInventory().getItem(slot);

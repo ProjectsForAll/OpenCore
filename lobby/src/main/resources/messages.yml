@@ -208,14 +208,14 @@ economy:
   baltop-entry: "#AAAAAA#%rank% #FFFFFF%player% #AAAAAA- #00FF00%amount%"            # %rank% %player% %amount%
   baltop-empty: "#AAAAAANobody here yet."
 
-play-credits:
-  balance: "#AAAAAAYou have #FFD24A%amount% #AAAAAAplay credits."
-  balance-other: "#FFFFFF%player% #AAAAAAhas #FFD24A%amount% #AAAAAAplay credits."
-  usage: "#FF5555Usage: /playcredits (<target> (get|<add|set|remove> <amount>))"
+gems:
+  balance: "#AAAAAAYou have #8FDCFF%amount% #AAAAAAgems."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #8FDCFF%amount% #AAAAAAgems."
+  usage: "#FF5555Usage: /gems (<target> (get|<add|set|remove> <amount>))"
   invalid-amount: "#FF5555Invalid amount."
-  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's play credits. New balance: #FFD24A%amount%"
-  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's play credits."
-  earned: "#AAAAAAYou earned #FFD24A%amount% play credit(s) #AAAAAAfor playing."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's gems. New balance: #8FDCFF%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's gems."
+  earned: "#AAAAAAYou earned #8FDCFF%amount% gem(s) #AAAAAAfor playing."
 
 vote-credits:
   balance: "#AAAAAAYou have #38C1FC%amount% #AAAAAAvote credits."
@@ -226,7 +226,7 @@ vote-credits:
   admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's vote credits."
 
 crates:
-  usage-set: "#FF5555Usage: /setcrate <vote|play|shard> <crate-name>"
+  usage-set: "#FF5555Usage: /setcrate <vote|gem|shard> <crate-name>"
   unknown: "#FF5555There is no %type% crate called #FFFFFF%crate%#FF5555."
   select-block: "#00FC88Break or click a block to make it a #FFFFFF%crate% #00FC88crate."
   select-delete: "#00FC88Break or click a crate block to remove it."
@@ -237,8 +237,8 @@ crates:
   disabled: "#FF5555This crate is disabled."
   bought: "#00FC88You bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% %currency%#00FC88."
   token-bought: "#00FC88Token bought! You now have #FFFFFF%tokens% %currency%#00FC88."
-  token-usage: "#FF5555Usage: /cratetoken <play|shard> <add|remove|get> (<amount> (player)|<player> (amount))"
-  token-unknown-type: "#FF5555Unknown crate token type #FFFFFF%type%#FF5555. Options: #FFFFFFplay, shard"   # %type%
+  token-usage: "#FF5555Usage: /cratetoken <gem|shard> <add|remove|get> (<amount> (player)|<player> (amount))"
+  token-unknown-type: "#FF5555Unknown crate token type #FFFFFF%type%#FF5555. Options: #FFFFFFgem, shard"   # %type%
   token-invalid-amount: "#FF5555Give a whole number of tokens above 0."
   token-balance: "#FFFFFF%player% #AAAAAAhas #FFFFFF%tokens% %currency%#AAAAAA."                 # %player% %tokens% %currency%
   token-updated: "#00FC88Updated #FFFFFF%player%#00FC88. They now have #FFFFFF%tokens% %currency%#00FC88."   # %player% %tokens% %currency%

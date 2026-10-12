@@ -2,8 +2,8 @@
 # (a BOU corner colour: WHITE, ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, GRAY, LIGHT_GRAY,
 # CYAN, PURPLE, BLUE, BROWN, GREEN, RED, BLACK).
 # <color> in an icon's text is that icon's color.
-# info: %credits% %play_credits% %shards% %money%
-# play / shard: %price% (cost of one token), %amount% (the player's play credits / shards), %tokens% (tokens owned)
+# info: %credits% %gems% %shards% %money%
+# gem / shard: %price% (cost of one token), %amount% (the player's gems / shards), %tokens% (tokens owned)
 title: "ᴄʀᴀᴛᴇѕ"
 corner-color: LIME
 
@@ -14,26 +14,26 @@ info:
   name: "<color>Your Info"
   lore:
     - "&7Credits: <color>%credits%"
-    - "&7Play Credits: <color>%play_credits%"
+    - "&7Gems: <color>%gems%"
     - "&7Shards: <color>%shards%"
     - "&7Money: <color>%money%"
 
-play:
+gem:
   slot: 11
-  material: CLOCK
-  color: "#FFD24A"
-  name: "<color>Buy Playtime Crate Token"
+  material: DIAMOND
+  color: "#8FDCFF"
+  name: "<color>Buy Gem Crate Token"
   lore:
     - "&7Allows you to get an item from a"
-    - "<color>Playtime Crate&7. You can"
+    - "<color>Gem Crate&7. You can"
     - "&7select the item yourself!"
     - ""
-    - "<color>Playtime Crate &7Types:"
+    - "<color>Gem Crate &7Types:"
     - "&7- &bFeatured"
     - "&7- &bSimple"
     - ""
-    - "&7Cost: <color>%price% <color>Play Credits"
-    - "&7You have: <color>%amount% <color>Play Credits"
+    - "&7Cost: <color>%price% <color>Gems"
+    - "&7You have: <color>%amount% <color>Gems"
 
 shard:
   slot: 15

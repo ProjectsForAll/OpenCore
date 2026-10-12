@@ -30,15 +30,16 @@ commands:
     description: View shards or send them to a player
     usage: /shards (player) | /shards pay <player> <amount>
   crates:
-    description: Buy playtime and sharded crate tokens
+    description: Buy gem and sharded crate tokens
     usage: /crates
   cratetoken:
-    description: Show, add or remove a player's playtime or sharded crate tokens
-    usage: /cratetoken <play|shard> <add|remove|get> (<amount> (player)|<player> (amount))
+    description: Show, add or remove a player's gem or sharded crate tokens
+    usage: /cratetoken <gem|shard> <add|remove|get> (<amount> (player)|<player> (amount))
     permission: opendonut.crates.admin
-  playcredits:
-    description: View play credits, or manage a player's play credits
-    usage: /playcredits (<target> (get|<add|set|remove> <amount>))
+  gems:
+    description: View gems, or manage a player's gems
+    usage: /gems (<target> (get|<add|set|remove> <amount>))
+    aliases: [gem]
   votecredits:
     description: View vote credits, or manage a player's vote credits
     usage: /votecredits (<target> (get|<add|set|remove> <amount>))
@@ -328,7 +329,7 @@ commands:
     permission: opendonut.customenchant.admin
   setcrate:
     description: Make the next block you break or click a crate
-    usage: /setcrate <vote|play|shard> <crate-name>
+    usage: /setcrate <vote|gem|shard> <crate-name>
     permission: opendonut.crates.admin
   delcrate:
     description: Remove the crate at the next block you break or click
@@ -735,8 +736,8 @@ permissions:
   opendonut.crates.admin:
     description: Place and remove crates, and manage crate tokens
     default: op
-  opendonut.playcredits.admin:
-    description: Add, set and remove play credits
+  opendonut.gems.admin:
+    description: Add, set and remove gems
     default: op
   opendonut.votecredits.admin:
     description: Add, set and remove vote credits (the console has it, for vote plugin rewards)

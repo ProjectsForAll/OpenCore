@@ -60,12 +60,13 @@ public final class PlayerValues {
             case "shards" -> shards(player);
             case "shards_raw" -> player == null ? "0" : plugin.getShards() != null
                     ? String.valueOf(plugin.getShards().balance(player.getUniqueId())) : raw(mirrored(player, "shards"));
-            case "play_credits" -> player == null || plugin.getPlayCredits() == null ? "0" : plugin.getPlayCredits().format(plugin.getPlayCredits().balance(player.getUniqueId()));
-            case "play_credits_raw" -> player == null || plugin.getPlayCredits() == null ? "0" : String.valueOf(plugin.getPlayCredits().balance(player.getUniqueId()));
+            // play_credits and play_crate_tokens are config-version 3's names, still read by other plugins' configs.
+            case "gems", "play_credits" -> player == null || plugin.getGems() == null ? "0" : plugin.getGems().format(plugin.getGems().balance(player.getUniqueId()));
+            case "gems_raw", "play_credits_raw" -> player == null || plugin.getGems() == null ? "0" : String.valueOf(plugin.getGems().balance(player.getUniqueId()));
             case "vote_credits" -> player == null || plugin.getVoteCredits() == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
             case "vote_credits_raw" -> player == null || plugin.getVoteCredits() == null ? "0" : String.valueOf(plugin.getVoteCredits().balance(player.getUniqueId()));
-            case "play_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getPlayTokens() == null ? "0"
-                    : Numbers.compact(plugin.getCrates().getPlayTokens().get(player.getUniqueId()));
+            case "gem_crate_tokens", "play_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getGemTokens() == null ? "0"
+                    : Numbers.compact(plugin.getCrates().getGemTokens().get(player.getUniqueId()));
             case "shard_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getShardTokens() == null ? "0"
                     : Numbers.compact(plugin.getCrates().getShardTokens().get(player.getUniqueId()));
             case "credits" -> player == null || plugin.getCredits() == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));

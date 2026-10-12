@@ -8,7 +8,7 @@
 title: "ʜᴇᴀʟᴘʟᴀᴛᴇ"
 corner-color: ORANGE
 
-# %credits% %play_credits% %shards% %money%
+# %credits% %gems% %shards% %money%
 info:
   slot: 4
   material: BOOK
@@ -16,7 +16,7 @@ info:
   name: "<color>Info"
   lore:
     - "&7Credits: <color>%credits%"
-    - "&7Play Credits: <color>%play_credits%"
+    - "&7Gems: <color>%gems%"
     - "&7Shards: <color>%shards%"
     - "&7Money: <color>%money%"
 

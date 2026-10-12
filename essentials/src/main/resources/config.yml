@@ -35,8 +35,8 @@ features:
   bounty-enabled: true              # /bounty money bounties, paid to whoever kills the target
   pacifism-enabled: true            # /togglepvp; see pacifism below
   credits-enabled: true
-  play-credits-enabled: true        # earned by non-AFK playtime, spent in play crates
-  crates-enabled: true              # vote/play/shard crates (crates.yml)
+  gems-enabled: true                # earned by non-AFK playtime, spent on gem crate tokens
+  crates-enabled: true              # vote/gem/shard crates (crates.yml)
   sharded-items-enabled: true       # veinmining/replanting books, bore tools, healplate armor (from shard crates)
   vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
   tags-enabled: true
@@ -174,9 +174,9 @@ healplate:
 bore:
   uses: 256
 
-# Play credits: `amount` for every `x-millis` of playtime spent not AFK. Time towards
-# the next credit carries over between sessions.
-play-credits:
+# Gems: `amount` for every `x-millis` of playtime spent not AFK. Time towards
+# the next gem carries over between sessions.
+gems:
   accrual:
     amount: 1
     x-millis: 600000
@@ -321,7 +321,7 @@ scoreboard:
     - ''
     - '#00FF00&l$ #FFFFFFMoney #00FF00%opendonut_money%'
     - '#A503FC★ #FFFFFFShards #A503FC%opendonut_shards%'
-    - '#ffbb00⌛ #FFFFFFPlay Credits #ffbb00%opendonut_play_credits%'
+    - '#8FDCFF◆ #FFFFFFGems #8FDCFF%opendonut_gems%'
     - '#FF0000🗡 #FFFFFFKills #FF0000%opendonut_kills%'
     - '#FC7703☠ #FFFFFFDeaths #FC7703%opendonut_deaths%'
     - '#FFE600⌚ #FFFFFFPlaytime #FFE600%opendonut_playtime%'

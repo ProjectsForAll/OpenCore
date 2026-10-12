@@ -8,7 +8,7 @@ import java.util.List;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /setcrate <vote|play|shard> <crate-name>} — the next block the player breaks or
+ * {@code /setcrate <vote|gem|shard> <crate-name>} — the next block the player breaks or
  * clicks becomes that crate. A crate can be placed on any number of blocks.
  */
 final class SetCrateCommand extends OdCommand {

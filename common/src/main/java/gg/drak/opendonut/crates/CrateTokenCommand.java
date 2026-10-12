@@ -10,12 +10,12 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /cratetoken <play|shard> <add|remove|get> (<amount> (player)|<player> (amount))}:
- * shows or changes a player's playtime or sharded crate tokens. The player defaults to the
+ * {@code /cratetoken <gem|shard> <add|remove|get> (<amount> (player)|<player> (amount))}:
+ * shows or changes a player's gem or sharded crate tokens. The player defaults to the
  * sender, and the amount and player may come in either order.
  */
 final class CrateTokenCommand extends OdCommand {
-    private static final List<String> TYPES = List.of("play", "shard");
+    private static final List<String> TYPES = List.of("gem", "shard");
 
     CrateTokenCommand() {
         super("cratetoken", "crates");

@@ -134,6 +134,32 @@ public final class Database {
         }
     }
 
+    /**
+     * Renames table {@code from} to {@code to} (both unprefixed) when only {@code from} exists,
+     * so a renamed feature keeps its data; does nothing once the rename has happened.
+     */
+    public void renameTable(String from, String to) {
+        String source = table(from);
+        String target = table(to);
+        try (Connection connection = connection()) {
+            if (!tableExists(connection, source) || tableExists(connection, target)) {
+                return;
+            }
+            try (Statement stmt = connection.createStatement()) {
+                stmt.execute("ALTER TABLE " + source + " RENAME TO " + target);
+            }
+            plugin.logInfo("Renamed table " + source + " to " + target + ".");
+        } catch (SQLException exception) {
+            plugin.logSevere("Could not rename table " + source + " to " + target, exception);
+        }
+    }
+
+    private static boolean tableExists(Connection connection, String table) throws SQLException {
+        try (ResultSet tables = connection.getMetaData().getTables(connection.getCatalog(), null, table, new String[]{"TABLE"})) {
+            return tables.next();
+        }
+    }
+
     public int update(String sql, Object... params) {
         try (Connection connection = connection(); PreparedStatement statement = connection.prepareStatement(sql)) {
             bind(statement, params);

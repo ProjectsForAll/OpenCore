@@ -15,15 +15,15 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
- * Play credits: a whole-number currency earned by time played while not AFK
- * ({@code play-credits.accrual.amount} every {@code play-credits.accrual.x-millis}) and spent
- * in play crates. It cannot be paid between players.
+ * Gems: a whole-number currency earned by time played while not AFK
+ * ({@code gems.accrual.amount} every {@code gems.accrual.x-millis}) and spent on gem crate
+ * tokens. It cannot be paid between players.
  *
- * <p>Time towards the next credit carries over between sessions
+ * <p>Time towards the next gem carries over between sessions
  * ({@code play_credit_progress}), so short sessions still add up.
  */
-public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerData {
-    public static final String ADMIN = "opendonut.playcredits.admin";
+public final class GemsModule implements Module, PlayerLifecycle.PlayerData {
+    public static final String ADMIN = "opendonut.gems.admin";
     private static final long TICK_MILLIS = 5_000L;
 
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -38,18 +38,20 @@ public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerDa
 
     @Override
     public void enable() {
-        store = new BalanceStore("play_credits", plugin.getConf().integer("play-credits.starting", 0), true);
+        // Gems were called play credits in config-version 3, and their balances kept that table name.
+        plugin.getDatabase().renameTable("play_credits", "gems");
+        store = new BalanceStore("gems", plugin.getConf().integer("gems.starting", 0), true);
         store.createTable();
         progressTable = plugin.getDatabase().table("play_credit_progress");
         plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + progressTable + " ("
                 + "uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
                 + "millis BIGINT NOT NULL DEFAULT 0)");
-        // Registered before the store, so a credit earned in the final count on quit
+        // Registered before the store, so a gem earned in the final count on quit
         // still lands in the cached balance instead of a blocking database write.
         plugin.getLifecycle().register(this);
         plugin.getLifecycle().register(store);
         task = TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
-        new CurrencyCommand("playcredits", "play-credits", this::getStore, "play-credits", ADMIN);
+        new CurrencyCommand("gems", "gems", this::getStore, "gems", ADMIN);
     }
 
     @Override
@@ -109,11 +111,11 @@ public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerDa
         if (last == null || !progress.containsKey(uuid)) {
             return;
         }
-        if (!plugin.getConf().feature("play-credits") || (plugin.getAfk() != null && plugin.getAfk().isAfk(player))) {
+        if (!plugin.getConf().feature("gems") || (plugin.getAfk() != null && plugin.getAfk().isAfk(player))) {
             return;
         }
-        long interval = Math.max(1_000L, plugin.getConf().number("play-credits.accrual.x-millis", 600_000L));
-        long amount = Math.max(0L, plugin.getConf().number("play-credits.accrual.amount", 1L));
+        long interval = Math.max(1_000L, plugin.getConf().number("gems.accrual.x-millis", 600_000L));
+        long amount = Math.max(0L, plugin.getConf().number("gems.accrual.amount", 1L));
         // A long server stall counts as at most two ticks, so lag never pays out a burst.
         long elapsed = Math.max(0L, Math.min(now - last, TICK_MILLIS * 2));
         long total = progress.merge(uuid, elapsed, Long::sum);
@@ -124,7 +126,7 @@ public final class PlayCreditsModule implements Module, PlayerLifecycle.PlayerDa
         progress.put(uuid, total % interval);
         saveProgress(uuid);
         if (amount > 0 && store.deposit(uuid, earned * amount)) {
-            plugin.getMessages().send(player, "play-credits.earned", "amount", format(earned * amount));
+            plugin.getMessages().send(player, "gems.earned", "amount", format(earned * amount));
         }
     }
 

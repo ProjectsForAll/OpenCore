@@ -35,9 +35,9 @@ final class TokenShopMenu extends Menu {
     @Override
     protected void draw() {
         Player player = getPlayer();
-        icon("info", 4, Material.BOOK, "credits", value("credits"), "play_credits", value("play_credits"),
+        icon("info", 4, Material.BOOK, "credits", value("credits"), "gems", value("gems"),
                 "shards", value("shards"), "money", value("money"));
-        buyButton(CrateType.PLAY, "play", 11, Material.CLOCK, player);
+        buyButton(CrateType.GEM, "gem", 11, Material.DIAMOND, player);
         buyButton(CrateType.SHARD, "shard", 15, Material.AMETHYST_SHARD, player);
         set(layout.getInt("close.slot", 22), Items.close(), Click.of(() -> getPlayer().closeInventory()));
     }
