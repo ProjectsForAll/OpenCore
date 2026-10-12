@@ -303,7 +303,7 @@ public abstract class OpenDonut extends BetterPlugin {
      * homes, {@code /back}, RTP, teams, AFK, combat tag, FFA, item tools and the like. Their
      * getters return null in an edition without them, so shared code null-checks them.
      */
-    protected boolean survival() {
+    public boolean survival() {
         return true;
     }
 

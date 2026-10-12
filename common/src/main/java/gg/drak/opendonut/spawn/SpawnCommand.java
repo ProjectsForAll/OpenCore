@@ -8,7 +8,8 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /spawn (spawn-id)} — teleport to the main spawn, or to a numbered spawn by id.
- * Without a main spawn set, the bare command opens the spawn menu instead.
+ * Without a main spawn set, the bare command opens the spawn menu instead. With only the main
+ * spawn, it always goes there.
  */
 final class SpawnCommand extends OdCommand {
     private final SpawnModule spawns = OpenDonut.getInstance().getSpawns();
@@ -21,6 +22,14 @@ final class SpawnCommand extends OdCommand {
     protected void execute(CommandContext ctx) {
         Player player = player(ctx);
         if (player == null) {
+            return;
+        }
+        if (!spawns.isMultiSpawn()) {
+            if (spawns.getMainSpawn() == null) {
+                msg(player, "spawn.no-spawns");
+                return;
+            }
+            spawns.teleportToMainSpawn(player);
             return;
         }
         if (argCount(ctx) >= 1) {
@@ -45,6 +54,6 @@ final class SpawnCommand extends OdCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        return argCount(ctx) == 1 ? filter(spawns.spawns().stream().map(Spawn::getId).toList(), arg(ctx, 0)) : List.of();
+        return argCount(ctx) == 1 && spawns.isMultiSpawn() ? filter(spawns.spawns().stream().map(Spawn::getId).toList(), arg(ctx, 0)) : List.of();
     }
 }

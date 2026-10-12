@@ -25,9 +25,15 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 /**
  * Spawn points ({@code data/spawns.yml}), {@code /spawn}, {@code /setspawn}, first-join and respawn spawning,
  * plus the single main spawn ({@code /mainspawn}, {@code /setmainspawn}) that can receive every player on join.
+ *
+ * <p>Editions without the survival systems have only the main spawn: {@code /spawn}, joins and
+ * respawns all go there, and it receives every join unless {@code /mainspawnjoin} turns that off.
  */
 public final class SpawnModule implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
+    /** Whether numbered spawns ({@code /spawns}, {@code /setspawn}) exist alongside the main spawn. */
+    @Getter
+    private final boolean multiSpawn = plugin.survival();
     private final Map<String, Spawn> spawns = new ConcurrentHashMap<>();
     private YamlFile data;
     @Getter
@@ -42,8 +48,10 @@ public final class SpawnModule implements Module, Listener {
         load();
         plugin.registerListener(this);
         new SpawnCommand();
-        new SpawnsCommand();
-        new SetSpawnCommand();
+        if (multiSpawn) {
+            new SpawnsCommand();
+            new SetSpawnCommand();
+        }
         new MainSpawnCommand();
         new SetMainSpawnCommand();
         new MainSpawnJoinCommand();
@@ -62,7 +70,7 @@ public final class SpawnModule implements Module, Listener {
 
     private void load() {
         mainSpawn = StoredLocation.parse(data.getYaml().getString("main-spawn.location"));
-        mainSpawnOnJoin = data.getYaml().getBoolean("main-spawn.every-join", false);
+        mainSpawnOnJoin = data.getYaml().getBoolean("main-spawn.every-join", !multiSpawn);
         spawns.clear();
         ConfigurationSection section = data.getYaml().getConfigurationSection("spawns");
         if (section == null) {
@@ -105,8 +113,11 @@ public final class SpawnModule implements Module, Listener {
                 .orElse(null);
     }
 
-    /** The configured default spawn, else the quietest one. */
+    /** The configured default spawn, else the quietest one. Null when only the main spawn exists. */
     public Spawn defaultSpawn() {
+        if (!multiSpawn) {
+            return null;
+        }
         Spawn configured = spawn(plugin.getConf().string("spawns.first-join-spawn-id", "1"));
         return configured != null && configured.toLocation() != null ? configured : quietest();
     }
@@ -161,8 +172,20 @@ public final class SpawnModule implements Module, Listener {
     }
 
     /**
+     * Where first joins and respawns go: the default spawn, or the main spawn when it is the
+     * only one. Null when there is nowhere to send them.
+     */
+    private Supplier<Location> arrival() {
+        if (!multiSpawn) {
+            return mainSpawn == null ? null : this::mainSpawnLocation;
+        }
+        Spawn spawn = defaultSpawn();
+        return spawn == null ? null : spawn::toLocation;
+    }
+
+    /**
      * With the main spawn's every-join toggle on, every join lands there, first joins included;
-     * otherwise only first joins are sent, to the default spawn, when that is enabled.
+     * otherwise only first joins are sent, to the {@link #arrival()} spawn, when that is enabled.
      */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
@@ -174,11 +197,10 @@ public final class SpawnModule implements Module, Listener {
         if (mainSpawnOnJoin && mainSpawn != null) {
             destination = this::mainSpawnLocation;
         } else if (!player.hasPlayedBefore() && plugin.getConf().bool("spawns.first-join-spawn-enabled", false)) {
-            Spawn spawn = defaultSpawn();
-            if (spawn == null) {
+            destination = arrival();
+            if (destination == null) {
                 return;
             }
-            destination = spawn::toLocation;
         } else {
             return;
         }
@@ -199,8 +221,8 @@ public final class SpawnModule implements Module, Listener {
         if (plugin.getConf().bool("spawns.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {
             return;
         }
-        Spawn spawn = defaultSpawn();
-        Location location = spawn == null ? null : spawn.toLocation();
+        Supplier<Location> destination = arrival();
+        Location location = destination == null ? null : destination.get();
         if (location != null) {
             event.setRespawnLocation(location);
         }
