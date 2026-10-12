@@ -11,9 +11,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
- * Pays shards for time spent AFK, the only way players earn them:
- * {@code shards.afk-reward.amount} for every {@code shards.afk-reward.interval-seconds} of
- * AFK time. AFK time adds up across AFK spells within a session and is dropped on quit.
+ * Pays shards for time spent AFK: {@code shards.afk-reward.amount} for every
+ * {@code shards.afk-reward.interval-seconds} of AFK time. With
+ * {@code shards.afk-reward.include-playtime}, time spent playing counts too. Counted time
+ * adds up within a session and is dropped on quit.
  */
 final class AfkShardReward implements PlayerLifecycle.PlayerData {
     private static final long TICK_MILLIS = 5_000L;
@@ -65,8 +66,12 @@ final class AfkShardReward implements PlayerLifecycle.PlayerData {
     private void count(Player player, long now) {
         UUID uuid = player.getUniqueId();
         Long last = lastCounted.put(uuid, now);
-        if (last == null || !progress.containsKey(uuid) || !enabled()
-                || plugin.getAfk() == null || !plugin.getAfk().isAfk(player)) {
+        if (last == null || !progress.containsKey(uuid) || !enabled()) {
+            return;
+        }
+        boolean includePlaytime = plugin.getConf().bool("shards.afk-reward.include-playtime", false);
+        boolean afk = plugin.getAfk() != null && plugin.getAfk().isAfk(player);
+        if (!afk && !includePlaytime) {
             return;
         }
         long interval = Math.max(1, plugin.getConf().number("shards.afk-reward.interval-seconds", 600)) * 1000L;
@@ -80,7 +85,8 @@ final class AfkShardReward implements PlayerLifecycle.PlayerData {
         long earned = total / interval * amount;
         progress.put(uuid, total % interval);
         if (earned > 0 && shards.give(uuid, earned)) {
-            plugin.getMessages().send(player, "shards.afk-earned", "amount", shards.format(earned));
+            plugin.getMessages().send(player, includePlaytime ? "shards.playtime-earned" : "shards.afk-earned",
+                    "amount", shards.format(earned));
         }
     }
 

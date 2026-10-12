@@ -278,6 +278,7 @@ shards:
   admin-success: "#00FC88Updated #00A6FF%player%#00FC88's shards. New balance: &d%amount%"
   admin-failed: "#FF5555Could not update #00A6FF%player%#FF5555's shards."
   afk-earned: "#AAAAAAYou earned &d%amount% shards #AAAAAAfor being AFK."
+  playtime-earned: "#AAAAAAYou earned &d%amount% shards #AAAAAAfor playing."   # with shards.afk-reward.include-playtime
 
 bounty:
   usage: "#FF5555Usage: /bounty (<player>|add <player> <amount>)"
