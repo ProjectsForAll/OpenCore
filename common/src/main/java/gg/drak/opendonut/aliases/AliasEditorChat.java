@@ -100,9 +100,14 @@ final class AliasEditorChat {
         player.sendMessage(button("confirm-delete", hover("confirm-hover"), command, "target", target));
     }
 
-    /** A button that pastes {@code current} into the chat box, shown with a line edit prompt. */
+    /**
+     * A button that pastes {@code current} into the chat box, shown with a line edit prompt.
+     * A leading {@code /} is left off: sent with it, the line would run as a command instead
+     * of answering the prompt, and alias lines run the same with or without it.
+     */
     void paste(Player player, String current) {
-        player.sendMessage(component("paste").clickEvent(ClickEvent.suggestCommand(current)).hoverEvent(hover("paste-hover")));
+        String text = current.startsWith("/") ? current.substring(1) : current;
+        player.sendMessage(component("paste").clickEvent(ClickEvent.suggestCommand(text)).hoverEvent(hover("paste-hover")));
     }
 
     private Component aliasHover(String name) {
