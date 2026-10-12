@@ -22,8 +22,7 @@ inventory backups, 54-slot ender chests, aliases, and more.
    - `OpenDonut-Simple` — the survival core listed above.
    - `OpenDonut-Essentials` — the same core plus the systems recoded from 2.x: progression
      and stars, collections, karma, bounties, pacifism (`/togglepvp`), wither/explosion
-     toggles, community goals, buy orders (`/order`), and shards earned by being AFK — plus
-     slayer (`/slayer`, kills per mob with leaderboards).
+     toggles, community goals and buy orders (`/order`) — plus slayer (`/slayer`, kills per mob with leaderboards).
 
    Both editions are the plugin `OpenDonut` with the same data folder and tables, so a
    server can switch between them. `OpenDonut-Libs` is optional; neither edition needs it.

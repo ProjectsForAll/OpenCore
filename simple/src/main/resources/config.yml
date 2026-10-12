@@ -118,6 +118,14 @@ economy:
 
 shards:
   starting-balance: 0
+  # Shards are earned by being AFK: amount for every interval-seconds of AFK time.
+  # AFK time adds up across AFK spells within a session and resets when the player leaves.
+  afk-reward:
+    enabled: true
+    interval-seconds: 600
+    amount: 1
+    # true: time spent playing (not AFK) counts towards shards as well, at the same rate.
+    include-playtime: false
 
 # Healplate armor. Each piece holds max-charges charges; every time the regeneration
 # triggers, each worn piece with charges left spends one. /healplate refills a piece to full
