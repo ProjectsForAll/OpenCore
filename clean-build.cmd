@@ -13,7 +13,7 @@ if exist "gradlew.bat" (
 ping -n 3 127.0.0.1 >nul
 
 set "FAILED="
-for %%D in (build common\build simple\build essentials\build libs\build) do call :remove "%%~D"
+for %%D in (build common\build simple\build essentials\build lobby\build libs\build) do call :remove "%%~D"
 
 if defined FAILED (
    echo.

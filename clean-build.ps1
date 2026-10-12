@@ -5,7 +5,7 @@
 $ErrorActionPreference = 'Continue'
 
 $ProjectRoot = $PSScriptRoot
-$BuildDirs = @('build', 'common/build', 'simple/build', 'essentials/build', 'libs/build') |
+$BuildDirs = @('build', 'common/build', 'simple/build', 'essentials/build', 'lobby/build', 'libs/build') |
    ForEach-Object { Join-Path $ProjectRoot $_ }
 $Gradlew = Join-Path $ProjectRoot 'gradlew.bat'
 
