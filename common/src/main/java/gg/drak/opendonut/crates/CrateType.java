@@ -5,8 +5,8 @@ import gg.drak.opendonut.economy.BalanceStore;
 import java.util.Locale;
 
 /**
- * What a crate charges in: vote credits for vote crates, and gem or sharded crate tokens
- * (bought in {@code /crates} with gems or shards) for gem and shard crates.
+ * What a crate charges in: vote credits for vote crates, gems for gem crates and shards for
+ * shard crates. Each reward sets its own price in that currency.
  */
 public enum CrateType {
     VOTE,
@@ -17,8 +17,8 @@ public enum CrateType {
         OpenDonut plugin = OpenDonut.getInstance();
         return switch (this) {
             case VOTE -> plugin.getVoteCredits().getStore();
-            case GEM -> plugin.getCrates().getGemTokens();
-            case SHARD -> plugin.getCrates().getShardTokens();
+            case GEM -> plugin.getGems().getStore();
+            case SHARD -> plugin.getShards().getStore();
         };
     }
 

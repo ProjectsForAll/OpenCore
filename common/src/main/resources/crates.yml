@@ -3,39 +3,33 @@
 #  Reload with /opendonut reload.
 # ============================================================================
 
-# What one purchase from a crate of each type costs, in that type's currency:
-# VOTE -> vote credits, GEM -> gem crate tokens, SHARD -> sharded crate tokens.
+# The currency each crate type charges: VOTE -> vote credits, GEM -> gems, SHARD -> shards.
+# price is what a reward costs when it does not set its own price.
 types:
   VOTE:
     price: 1
     currency: "Vote Credits"
   GEM:
-    price: 1
-    currency: "Gem Crate Tokens"
-  SHARD:
-    price: 1
-    currency: "Sharded Crate Tokens"
-
-# What one token costs in /crates: GEM tokens in gems, SHARD tokens in shards.
-tokens:
-  GEM:
     price: 50
+    currency: "Gems"
   SHARD:
     price: 50
+    currency: "Shards"
 
-# Added under every reward in a crate menu. %price%, %currency%, %balance%, <color>.
+# Added under every reward in a crate menu. %price% (that reward's price), %currency%, %balance%, <color>.
 purchase-lore:
   - ""
   - "#AAAAAACost: <color>%price% %currency%"
   - "#00FC88Click to buy!"
 
-# The book in the middle of the top row of every crate menu. %price%, %currency%, %balance%, <color>.
+# The book in the middle of the top row of every crate menu. %price% (the type's default
+# price), %currency%, %balance%, <color>.
 info-book:
   material: BOOK
   name: "#38C1FCHow This Crate Works"
   lore:
-    - "#FFFFFFClick any item to buy it for"
-    - "<color>%price% %currency%#FFFFFF."
+    - "#FFFFFFClick any item to buy it. Its"
+    - "#FFFFFFcost in <color>%currency% #FFFFFFis shown under it."
     - ""
     - "#FFD700Rolled amounts"
     - "#FFFFFFThe amount of each item is rolled"
@@ -54,12 +48,12 @@ hologram:
   range: 24             # blocks
   refresh-ticks: 20
   # %crate% is the crate's display-name, %amount% the player's balance in the crate's
-  # currency, <color> the crate's color. %opendonut_...% and PlaceholderAPI work too.
+  # currency, %currency% that currency's name, <color> the crate's color.
+  # %opendonut_...% and PlaceholderAPI work too.
   lines:
     - "%crate%"
-    - "&7You have &a%amount% #FFA500Crate Tokens"
-    - "&7for this crate type! Get more"
-    - "&7with &din-game &7money: &b/crates"
+    - "&7You have &a%amount% #FFA500%currency%"
+    - "&7Click to browse this crate's rewards!"
 
 # crates.<id>:
 #   enabled, hologram     true/false
@@ -67,11 +61,12 @@ hologram:
 #   color                 replaces <color> in this crate's text
 #   display-name          menu title and %crate% in the hologram
 #   items.<key>:          <key> is only an identifier
-#     material            item type, or
+#     material            item type (rewards whose item this server version lacks are skipped), or
 #     custom              a sharded item: veinmining_book, replanting_book, bore_pickaxe, bore_shovel,
 #                         healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
 #     level               for veinmining_book / replanting_book: the level it applies (1000 uses per level, max 10)
 #     count: {min, max}   the rolled amount range
+#     price               what it costs in the crate type's currency (default: types.<TYPE>.price)
 #     display-name        "null" keeps the item's own name
 #     lore                [] keeps the item's own lore
 crates:
@@ -87,6 +82,7 @@ crates:
         count:
           min: 2
           max: 4
+        price: 1
         display-name: "null"
         lore: []
       1:
@@ -94,6 +90,7 @@ crates:
         count:
           min: 8
           max: 16
+        price: 1
         display-name: "null"
         lore: []
       2:
@@ -101,6 +98,7 @@ crates:
         count:
           min: 2
           max: 4
+        price: 1
         display-name: "null"
         lore: []
       3:
@@ -108,6 +106,7 @@ crates:
         count:
           min: 16
           max: 32
+        price: 1
         display-name: "null"
         lore: []
       4:
@@ -115,6 +114,7 @@ crates:
         count:
           min: 1
           max: 2
+        price: 1
         display-name: "null"
         lore: []
 
@@ -126,38 +126,195 @@ crates:
     display-name: "<color>Featured Crate"
     items:
       0:
-        material: "NETHERITE_INGOT"
+        material: "POPLAR_SAPLING"
         count:
-          min: 1
-          max: 2
+          min: 2
+          max: 4
+        price: 50
         display-name: "null"
         lore: []
       1:
-        material: "ENCHANTED_GOLDEN_APPLE"
+        material: "POPLAR_LOG"
         count:
-          min: 1
-          max: 2
+          min: 16
+          max: 32
+        price: 50
         display-name: "null"
         lore: []
       2:
-        material: "TOTEM_OF_UNDYING"
+        material: "ORANGE_POPLAR_LEAVES"
         count:
-          min: 1
-          max: 1
+          min: 16
+          max: 32
+        price: 50
         display-name: "null"
         lore: []
       3:
-        material: "SHULKER_BOX"
+        material: "RED_POPLAR_LEAVES"
         count:
-          min: 1
-          max: 1
+          min: 16
+          max: 32
+        price: 50
         display-name: "null"
         lore: []
       4:
-        material: "DIAMOND_BLOCK"
+        material: "YELLOW_POPLAR_LEAVES"
+        count:
+          min: 16
+          max: 32
+        price: 50
+        display-name: "null"
+        lore: []
+      5:
+        material: "SHELF_MUSHROOM"
+        count:
+          min: 4
+          max: 8
+        price: 50
+        display-name: "null"
+        lore: []
+      6:
+        material: "RED_SHRUB"
+        count:
+          min: 4
+          max: 8
+        price: 50
+        display-name: "null"
+        lore: []
+      7:
+        material: "STRAW_BED"
         count:
           min: 1
-          max: 3
+          max: 1
+        price: 50
+        display-name: "null"
+        lore: []
+      8:
+        material: "WHITE_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      9:
+        material: "LIGHT_GRAY_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      10:
+        material: "GRAY_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      11:
+        material: "BLACK_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      12:
+        material: "BROWN_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      13:
+        material: "RED_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      14:
+        material: "ORANGE_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      15:
+        material: "YELLOW_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      16:
+        material: "LIME_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      17:
+        material: "GREEN_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      18:
+        material: "CYAN_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      19:
+        material: "LIGHT_BLUE_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      20:
+        material: "BLUE_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      21:
+        material: "PURPLE_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      22:
+        material: "MAGENTA_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      23:
+        material: "PINK_CUSHION"
+        count:
+          min: 1
+          max: 2
+        price: 50
         display-name: "null"
         lore: []
 
@@ -173,6 +330,7 @@ crates:
         count:
           min: 16
           max: 32
+        price: 50
         display-name: "null"
         lore: []
       1:
@@ -180,6 +338,7 @@ crates:
         count:
           min: 8
           max: 16
+        price: 50
         display-name: "null"
         lore: []
       2:
@@ -187,6 +346,7 @@ crates:
         count:
           min: 1
           max: 3
+        price: 50
         display-name: "null"
         lore: []
       3:
@@ -194,6 +354,7 @@ crates:
         count:
           min: 4
           max: 8
+        price: 50
         display-name: "null"
         lore: []
       4:
@@ -201,6 +362,55 @@ crates:
         count:
           min: 16
           max: 32
+        price: 50
+        display-name: "null"
+        lore: []
+      5:
+        material: "NETHERITE_INGOT"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      6:
+        material: "ENCHANTED_GOLDEN_APPLE"
+        count:
+          min: 1
+          max: 2
+        price: 50
+        display-name: "null"
+        lore: []
+      7:
+        material: "TOTEM_OF_UNDYING"
+        count:
+          min: 1
+          max: 1
+        price: 50
+        display-name: "null"
+        lore: []
+      8:
+        material: "SHULKER_BOX"
+        count:
+          min: 1
+          max: 1
+        price: 50
+        display-name: "null"
+        lore: []
+      9:
+        material: "DIAMOND_BLOCK"
+        count:
+          min: 1
+          max: 3
+        price: 50
+        display-name: "null"
+        lore: []
+      10:
+        material: "NETHERITE_UPGRADE_SMITHING_TEMPLATE"
+        count:
+          min: 1
+          max: 1
+        price: 50
         display-name: "null"
         lore: []
 
@@ -216,6 +426,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 10
         display-name: "null"
         lore: []
       replanting:
@@ -223,6 +434,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 10
         display-name: "null"
         lore: []
       bore-pickaxe:
@@ -230,6 +442,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 100
         display-name: "null"
         lore: []
       bore-shovel:
@@ -237,6 +450,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 100
         display-name: "null"
         lore: []
 
@@ -252,6 +466,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 100
         display-name: "null"
         lore: []
       chestplate:
@@ -259,6 +474,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 100
         display-name: "null"
         lore: []
       leggings:
@@ -266,6 +482,7 @@ crates:
         count:
           min: 1
           max: 1
+        price: 100
         display-name: "null"
         lore: []
       boots:
@@ -273,5 +490,6 @@ crates:
         count:
           min: 1
           max: 1
+        price: 100
         display-name: "null"
         lore: []

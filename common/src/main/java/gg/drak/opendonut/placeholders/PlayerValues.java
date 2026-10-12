@@ -28,7 +28,7 @@ public final class PlayerValues {
     /** The names {@link #resolve} answers itself, in the order {@code /placeholders} lists them. */
     private static final List<String> NAMES = List.of(
             "money", "money_raw", "shards", "shards_raw", "gems", "gems_raw", "vote_credits", "vote_credits_raw",
-            "credits", "credits_raw", "gem_crate_tokens", "shard_crate_tokens", "kills", "deaths", "mob_kills",
+            "credits", "credits_raw", "kills", "deaths", "mob_kills",
             "playtime", "blocks_broken", "blocks_placed", "ffa_kills", "team", "ping", "region", "server_name",
             "server_name_display", "server_discord_link", "displayname", "nickname", "tag", "tag_left", "tag_right",
             "afk", "combat", "combat_seconds", "homes", "homes_max");
@@ -103,10 +103,8 @@ public final class PlayerValues {
             case "gems_raw", "play_credits_raw" -> player == null || plugin.getGems() == null ? "0" : String.valueOf(plugin.getGems().balance(player.getUniqueId()));
             case "vote_credits" -> player == null || plugin.getVoteCredits() == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
             case "vote_credits_raw" -> player == null || plugin.getVoteCredits() == null ? "0" : String.valueOf(plugin.getVoteCredits().balance(player.getUniqueId()));
-            case "gem_crate_tokens", "play_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getGemTokens() == null ? "0"
-                    : Numbers.compact(plugin.getCrates().getGemTokens().get(player.getUniqueId()));
-            case "shard_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getShardTokens() == null ? "0"
-                    : Numbers.compact(plugin.getCrates().getShardTokens().get(player.getUniqueId()));
+            // Crates charge gems and shards directly; other plugins' configs may still show token counts.
+            case "gem_crate_tokens", "play_crate_tokens", "shard_crate_tokens" -> "0";
             case "credits" -> player == null || plugin.getCredits() == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));
             case "credits_raw" -> player == null || plugin.getCredits() == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
             case "kills" -> kills(player);

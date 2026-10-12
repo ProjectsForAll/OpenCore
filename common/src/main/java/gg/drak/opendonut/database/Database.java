@@ -154,6 +154,16 @@ public final class Database {
         }
     }
 
+    /** Whether table {@code name} (unprefixed) exists. */
+    public boolean hasTable(String name) {
+        try (Connection connection = connection()) {
+            return tableExists(connection, table(name));
+        } catch (SQLException exception) {
+            plugin.logSevere("Could not look up table " + table(name), exception);
+            return false;
+        }
+    }
+
     private static boolean tableExists(Connection connection, String table) throws SQLException {
         try (ResultSet tables = connection.getMetaData().getTables(connection.getCatalog(), null, table, new String[]{"TABLE"})) {
             return tables.next();

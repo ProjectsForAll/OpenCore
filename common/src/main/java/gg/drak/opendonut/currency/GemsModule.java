@@ -8,8 +8,8 @@ import java.util.UUID;
 import lombok.Getter;
 
 /**
- * Gems: a whole-number currency earned by time spent AFK ({@link AfkGemReward}) and spent on
- * gem crate tokens. It cannot be paid between players.
+ * Gems: a whole-number currency earned by time spent AFK ({@link AfkGemReward}) and spent in
+ * gem crates. It cannot be paid between players.
  */
 public final class GemsModule implements Module {
     public static final String ADMIN = "opendonut.gems.admin";

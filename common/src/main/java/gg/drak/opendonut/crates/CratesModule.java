@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.util.Numbers;
 import gg.drak.opendonut.util.StoredLocation;
@@ -14,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -37,10 +37,9 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Crates: blocks that open a shop of rewards bought with vote credits or crate tokens,
- * one fixed price per purchase ({@code crates.yml}). Playtime and sharded crate tokens are
- * per-player balances bought in {@code /crates} with gems or shards. Each player sees their own
- * rolled amount for every reward; the amounts are saved ({@code crate_rolls}) and only
+ * Crates: blocks that open a shop of rewards bought with vote credits, gems or shards, at a
+ * price set per reward ({@code crates.yml}). Each player sees their own rolled amount for every
+ * reward; the amounts are saved ({@code crate_rolls}) and only
  * rolled again, for the whole crate, after that player buys from it.
  *
  * <p>Crate blocks are kept in {@code data/crates.yml}. A crate can sit on any number of
@@ -57,10 +56,6 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     private final Map<UUID, Map<String, Map<String, Integer>>> rolls = new ConcurrentHashMap<>();
     /** Players choosing a block for /setcrate (the crate id) or /delcrate (an empty string). */
     private final Map<UUID, String> pending = new ConcurrentHashMap<>();
-    @Getter
-    private BalanceStore gemTokens;
-    @Getter
-    private BalanceStore shardTokens;
     private YamlFile data;
     private CrateHolograms holograms;
     private String rollTable;
@@ -74,14 +69,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
                 + "item VARCHAR(64) NOT NULL, "
                 + "amount INT NOT NULL, "
                 + "PRIMARY KEY (uuid, crate, item))");
-        // Gem crate tokens were play crate tokens in config-version 3, under that table name.
-        plugin.getDatabase().renameTable("play_crate_tokens", "gem_crate_tokens");
-        gemTokens = new BalanceStore("gem_crate_tokens", 0, true);
-        gemTokens.createTable();
-        shardTokens = new BalanceStore("shard_crate_tokens", 0, true);
-        shardTokens.createTable();
-        plugin.getLifecycle().register(gemTokens);
-        plugin.getLifecycle().register(shardTokens);
+        retireTokens();
         data = new YamlFile("data/crates.yml", false);
         loadCrates();
         loadPositions();
@@ -91,8 +79,6 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         holograms.start();
         new SetCrateCommand();
         new DelCrateCommand();
-        new CratesCommand();
-        new CrateTokenCommand();
     }
 
     @Override
@@ -123,7 +109,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         }
         for (String id : section.getKeys(false)) {
             ConfigurationSection crateSection = section.getConfigurationSection(id);
-            Crate crate = crateSection == null ? null : Crate.parse(id, crateSection);
+            Crate crate = crateSection == null ? null : Crate.parse(id, crateSection, this::price);
             if (crate == null) {
                 plugin.logWarning("crates.yml: crate '" + id + "' has no valid type (VOTE, GEM or SHARD); skipped.");
                 continue;
@@ -153,6 +139,81 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         data.save();
     }
 
+    // ---- retired crate tokens ------------------------------------------------------------
+
+    /** {@code hologram.lines} as shipped while crates charged crate tokens. */
+    private static final List<String> TOKEN_HOLOGRAM_LINES = List.of(
+            "%crate%",
+            "&7You have &a%amount% #FFA500Crate Tokens",
+            "&7for this crate type! Get more",
+            "&7with &din-game &7money: &b/crates");
+
+    /**
+     * Gem and shard crates once charged crate tokens, bought for {@code tokens.<TYPE>.price}
+     * gems or shards each and spent one per purchase. Tokens still held are paid back in gems
+     * or shards at that price, and their table is kept as {@code <table>_refunded}. A
+     * {@code crates.yml} that still has {@code tokens:} gets each type's default price
+     * multiplied by its token price, so unpriced rewards cost what they did before.
+     */
+    private void retireTokens() {
+        // Gem crate tokens were play crate tokens in config-version 3, under that table name.
+        plugin.getDatabase().renameTable("play_crate_tokens", "gem_crate_tokens");
+        refundTokens("gem_crate_tokens", CrateType.GEM);
+        refundTokens("shard_crate_tokens", CrateType.SHARD);
+        convertTokenPrices();
+    }
+
+    private long tokenPrice(CrateType type) {
+        return Math.max(0, config().getLong("tokens." + type.name() + ".price", 50));
+    }
+
+    private void refundTokens(String name, CrateType type) {
+        Database database = plugin.getDatabase();
+        if (!database.hasTable(name)) {
+            return;
+        }
+        String table = database.table(name);
+        long each = tokenPrice(type);
+        BalanceStore currency = type.store();
+        List<Map.Entry<UUID, Double>> held = database.query("SELECT uuid, balance FROM " + table + " WHERE balance > 0",
+                row -> Map.entry(UUID.fromString(row.getString(1)), row.getDouble(2)));
+        for (Map.Entry<UUID, Double> entry : held) {
+            double refund = Math.floor(entry.getValue()) * each;
+            if (refund > 0) {
+                currency.deposit(entry.getKey(), refund);
+            }
+            database.update("UPDATE " + table + " SET balance = 0 WHERE uuid = ?", entry.getKey());
+        }
+        database.renameTable(name, name + "_refunded");
+        if (!held.isEmpty()) {
+            plugin.logInfo("Refunded the " + type.id() + " crate tokens of " + held.size() + " player(s) at "
+                    + each + " " + currency(type) + " each.");
+        }
+    }
+
+    private void convertTokenPrices() {
+        YamlFile file = plugin.getFiles().file("crates.yml");
+        YamlConfiguration yaml = file.getYaml();
+        if (!yaml.contains("tokens", true)) {
+            return;
+        }
+        for (CrateType type : List.of(CrateType.GEM, CrateType.SHARD)) {
+            String path = "types." + type.name() + ".";
+            yaml.set(path + "price", Math.max(0, yaml.getLong(path + "price", 1)) * tokenPrice(type));
+            String currency = yaml.getString(path + "currency", "");
+            if (currency.equals("Gem Crate Tokens") || currency.equals("Sharded Crate Tokens")) {
+                yaml.set(path + "currency", null);
+            }
+        }
+        if (yaml.getStringList("hologram.lines").equals(TOKEN_HOLOGRAM_LINES)) {
+            yaml.set("hologram.lines", null);
+        }
+        yaml.set("tokens", null);
+        file.save();
+        plugin.logWarning("crates.yml: crates now charge gems and shards directly. Rewards without a price"
+                + " cost types.<TYPE>.price, set to what a purchase cost in tokens.");
+    }
+
     // ---- lookups -------------------------------------------------------------------------
 
     List<Crate> crates() {
@@ -175,18 +236,9 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         return positions.containsKey(key(block));
     }
 
+    /** What a reward without its own {@code price} costs in a crate of this type. */
     long price(CrateType type) {
         return Math.max(0, config().getLong("types." + type.name() + ".price", 1));
-    }
-
-    /** What one token of a gem or shard crate costs, in {@link #tokenCurrency}. */
-    long tokenPrice(CrateType type) {
-        return Math.max(0, config().getLong("tokens." + type.name() + ".price", 50));
-    }
-
-    /** The currency tokens are bought with: gems for gem crates, shards for shard crates. */
-    BalanceStore tokenCurrency(CrateType type) {
-        return type == CrateType.SHARD ? plugin.getShards().getStore() : plugin.getGems().getStore();
     }
 
     String currency(CrateType type) {
@@ -279,10 +331,10 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         new CrateMenu(player, crate).open();
     }
 
-    /** Charges the crate's price and gives the reward at the player's rolled amount; false when they cannot pay. */
+    /** Charges the reward's price and gives it at the player's rolled amount; false when they cannot pay. */
     boolean buy(Player player, Crate crate, CrateItem item) {
         int amount = rolls(player, crate).getOrDefault(item.key(), item.min());
-        long price = price(crate.type());
+        long price = item.price();
         if (price > 0 && !crate.type().store().withdraw(player.getUniqueId(), price)) {
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1F, 1F);
             return false;
@@ -293,19 +345,6 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1F);
         plugin.getMessages().send(player, "crates.bought", "amount", amount, "item", Text.plain(reward.effectiveName()),
                 "price", Numbers.compact(price), "currency", currency(crate.type()));
-        return true;
-    }
-
-    /** Buys one gem or shard crate token; false (with a villager "no") when the player cannot pay. */
-    boolean buyToken(Player player, CrateType type) {
-        long price = tokenPrice(type);
-        if (type == CrateType.VOTE || (price > 0 && !tokenCurrency(type).withdraw(player.getUniqueId(), price))) {
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1F, 1F);
-            return false;
-        }
-        type.store().deposit(player.getUniqueId(), 1);
-        player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1F);
-        plugin.getMessages().send(player, "crates.token-bought", "tokens", balance(player, type), "currency", currency(type));
         return true;
     }
 

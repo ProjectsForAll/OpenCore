@@ -103,16 +103,18 @@ final class CrateHolograms {
         hologram.text(text);
     }
 
-    /** {@code hologram.lines} with {@code %crate%}, {@code %amount%} and {@code <color>} filled in for the player. */
+    /** {@code hologram.lines} with {@code %crate%}, {@code %amount%}, {@code %currency%} and {@code <color>} filled in for the player. */
     private Component text(Player player, Crate crate) {
         List<String> lines = crates.config().getStringList("hologram.lines");
         String amount = crates.balance(player, crate.type());
+        String currency = crates.currency(crate.type());
         Component text = Component.empty();
         for (int i = 0; i < lines.size(); i++) {
             if (i > 0) {
                 text = text.append(Component.newline());
             }
-            String line = lines.get(i).replace("%crate%", crate.displayName()).replace("%amount%", amount);
+            String line = lines.get(i).replace("%crate%", crate.displayName()).replace("%amount%", amount)
+                    .replace("%currency%", currency);
             text = text.append(Text.component(resolve(player, crate.colored(line))));
         }
         return text;

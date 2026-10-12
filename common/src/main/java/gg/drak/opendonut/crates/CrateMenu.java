@@ -15,8 +15,8 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * A crate's shop: each reward at the player's rolled amount inside the shell, and the
- * info book in the middle of the top row. Clicking a reward buys it.
+ * A crate's shop: each reward at the player's rolled amount and its own price inside the
+ * shell, and the info book in the middle of the top row. Clicking a reward buys it.
  */
 final class CrateMenu extends Menu {
     private static final int MAX_REWARDS = 28;
@@ -39,7 +39,6 @@ final class CrateMenu extends Menu {
     protected void draw() {
         Player player = getPlayer();
         Map<String, Integer> amounts = crates.rolls(player, crate);
-        Object[] placeholders = placeholders(player);
         List<String> purchaseLore = crates.config().getStringList("purchase-lore");
         List<CrateItem> items = crate.items();
         int[] slots = GuiLayout.listContentSlots(size());
@@ -57,7 +56,7 @@ final class CrateMenu extends Menu {
             for (String line : purchaseLore) {
                 extra.add(crate.colored(line));
             }
-            ItemStack shown = Items.of(display).addLore(Items.apply(extra, placeholders)).build();
+            ItemStack shown = Items.of(display).addLore(Items.apply(extra, placeholders(player, item.price()))).build();
             set(slot, shown, event -> {
                 // A double-click arrives after its own single clicks; buying on it would charge again.
                 if (event.getClick() == ClickType.DOUBLE_CLICK) {
@@ -68,12 +67,12 @@ final class CrateMenu extends Menu {
                 }
             });
         }
-        set(4, book(placeholders));
+        set(4, book(placeholders(player, crates.price(crate.type()))));
     }
 
-    private Object[] placeholders(Player player) {
+    private Object[] placeholders(Player player, long price) {
         return new Object[]{
-                "price", Numbers.compact(crates.price(crate.type())),
+                "price", Numbers.compact(price),
                 "currency", crates.currency(crate.type()),
                 "balance", crates.balance(player, crate.type())};
     }

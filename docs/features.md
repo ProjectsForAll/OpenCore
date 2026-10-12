@@ -15,7 +15,7 @@ off feature reply with `general.command-disabled`.
   between sessions). `/shards`, `/shards pay`, and `give|take|set|reset` with
   `donutsmpcore.shards.admin`.
 - **Gems** (`gems-enabled`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
-  by default) and spent on gem crate tokens in `/crates`. Cannot be paid to other players.
+  by default) and spent in gem crates. Cannot be paid to other players.
   `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opendonut.gems.admin`.
   Placeholders `%opendonut_gems%` / `_raw`.
 - **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenDonut does not receive
@@ -111,18 +111,21 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 (`workbenches-enabled`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
-Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards. Vote crates cost
-1 vote credit per purchase; gem crates (Featured, Simple) cost 1 gem crate token and shard
-crates (Tool, Armor) 1 sharded crate token. Tokens are per-player balances bought in `/crates`
-(`guis/cratesgui.yml`) for 50 gems or 50 shards each (`tokens:` in `crates.yml`);
-placeholders `%opendonut_gem_crate_tokens%` and `%opendonut_shard_crate_tokens%`. Each
+Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards, each with its
+own `price` in the crate type's currency: vote credits for vote crates, gems for gem crates
+(Featured: 26.3 items such as poplar saplings, cushions and shelf mushrooms; Simple) and
+shards for shard crates (Tool: Veinmining and Replanting books 10, Bore tools 100; Armor:
+Healplate pieces 100). A reward without a `price` costs `types.<TYPE>.price`. Rewards whose
+item the server version lacks are skipped with a warning. Crate tokens are retired: tokens
+still held are refunded at their old price (`tokens.<TYPE>.price`, 50 by default) on startup,
+and `%opendonut_gem_crate_tokens%` / `%opendonut_shard_crate_tokens%` read 0. Each
 reward's amount is rolled per player (between `count.min` and `count.max`), saved, and rolled
 again for the whole crate after that player buys from it. Clicking a reward buys it; without
 enough currency a villager "no" plays. The book in the middle of the top row explains this. Place a crate with
 `/setcrate <vote|gem|shard> <crate-name>` then break or click a block (a crate can sit on many
 blocks); `/delcrate` removes one the same way. Crate blocks cannot be broken, blown up or
 pushed. Each nearby player sees their own hologram: the crate's name and their balance for
-that crate type (`hologram.lines` in `crates.yml`).
+that crate's currency (`hologram.lines` in `crates.yml`).
 
 Holograms (leaderboards, crates, RTP zones) are drawn by FancyHolograms when it is installed
 (built against 2.10.0, runs on later 2.x such as 2.12.0) and by the server's own text displays

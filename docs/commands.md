@@ -14,7 +14,6 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/baltop (page)` | - | - | View the richest players |
 | `/shards (player) \| /shards pay <player> <amount>` | - | - | View shards or send them to a player |
 | `/credits (get <player>\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | - | View, send or request credits |
-| `/crates` | - | - | Buy playtime and sharded crate tokens |
 | `/healplate` | - | - | Recharge the healplate armor you are wearing with shards |
 | `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opendonut.gems.admin` for add/set/remove | View gems, or manage a player's gems |
 | `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
@@ -86,7 +85,6 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/setspawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
 | `/customenchant <custom-enchantment> <get\|apply\|remove> (level)` | - | `opendonut.customenchant.admin` | Get a custom enchant book, or apply/remove one on the held tool (level defaults to 1) |
 | `/setcrate <vote\|gem\|shard> <crate-name>` | - | `opendonut.crates.admin` | Make the next block you break or click a crate |
-| `/cratetoken <gem\|shard> <add\|remove\|get> (<amount> (player)\|<player> (amount))` | - | `opendonut.crates.admin` | Show, add or remove crate tokens for a player (defaults to yourself) |
 | `/delcrate` | - | `opendonut.crates.admin` | Remove the crate at the next block you break or click |
 | `/setmainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
 | `/mainspawnjoin` | - | `donutcore.admin` | Toggle sending players to the main spawn on every join |

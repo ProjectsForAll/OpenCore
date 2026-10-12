@@ -29,13 +29,6 @@ commands:
   shards:
     description: View shards or send them to a player
     usage: /shards (player) | /shards pay <player> <amount>
-  crates:
-    description: Buy gem and sharded crate tokens
-    usage: /crates
-  cratetoken:
-    description: Show, add or remove a player's gem or sharded crate tokens
-    usage: /cratetoken <gem|shard> <add|remove|get> (<amount> (player)|<player> (amount))
-    permission: opendonut.crates.admin
   gems:
     description: View gems, or manage a player's gems
     usage: /gems (<target> (get|<add|set|remove> <amount>))
@@ -647,7 +640,7 @@ permissions:
     description: Use /customenchant
     default: op
   opendonut.crates.admin:
-    description: Place and remove crates, and manage crate tokens
+    description: Place and remove crates
     default: op
   opendonut.gems.admin:
     description: Add, set and remove gems
