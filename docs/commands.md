@@ -1,14 +1,14 @@
-# Commands & | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |issions
+# Commands & permissions
 
 Generated from `plugin.yml`. Argument notation: `<x>` is required, `(x)` is optional, `(<a>|<b>)` is an optional slot with alternatives.
 
-Commands that belong to a feature answer "This command is currently disabled." while that feature's | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | is off (see `/serversettings`).
+Commands that belong to a feature answer "This command is currently disabled." while that feature's toggle is off (see `/serversettings`).
 
 ## Player commands
 
 | Command | Aliases | Permission | Description |
 |---|---|---|---|
-| `/| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |tings` | - | - | Open your personal settings |
+| `/settings` | - | - | Open your personal settings |
 | `/balance (player)` | bal, money | - | Check a balance |
 | `/pay <player> <amount>` | - | - | Pay another player |
 | `/baltop (page)` | - | - | View the richest players |
@@ -16,18 +16,18 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/credits (get <player>\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | - | View, send or request credits |
 | `/crates` | - | - | Buy playtime and sharded crate tokens |
 | `/healplate` | - | - | Recharge the healplate armor you are wearing with shards |
-| `/gems (<target> (get\|<| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|set\|remove> <amount>))` | `gem` | `opendonut.gems.admin` for add/set/remove | View gems, or manage a player's gems |
-| `/votecredits (<target> (get\|<| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
+| `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opendonut.gems.admin` for add/set/remove | View gems, or manage a player's gems |
+| `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
 | `/creditshop` | - | - | Open the credits shop |
 | `/gift <player>` | - | `donutcredits.gift` | Gift a rank or chat tag to another player with credits |
 | `/tags` | - | - | Choose your chat tag |
 | `/homes (name\|number)` | home | - | Open your homes, or teleport with /home <name|number> |
-| `/| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |home (name)` | - | - | Save a home in the next free slot, optionally with a name |
+| `/sethome (name)` | - | - | Save a home in the next free slot, optionally with a name |
 | `/delhome <number\|name>` | - | - | Delete a home by number or name |
 | `/spawn (spawn-id)` | - | - | Teleport to the main spawn, or to a spawn by id |
 | `/spawns` | - | - | Open the spawn menu |
 | `/mainspawn` | - | - | Teleport to the main spawn |
-| `/warp (name)` | warps | - | Warp to a pre| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | location |
+| `/warp (name)` | warps | - | Warp to a preset location |
 | `/ffa` | - | - | Teleport to a random FFA arena spawn |
 | `/back (<player> (target)\|<n> <player> (target))` | - | `donutback.use.back` | Return to a previous location |
 | `/dback (<player> (target))` | - | `donutback.use.death` | Return to your last death location |
@@ -44,7 +44,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/afk` | - | `donutsmpcore.afk` | Toggle AFK |
 | `/stats (player)` | statistics, stat | - | View player statistics |
 | `/leaderboards (board)` | - | - | Open the leaderboards |
-| `/leaderboard (spawn\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|refresh\|info\|holotp)` | - | - | Open the leaderboards, or manage leaderboard holograms (admin) |
+| `/leaderboard (spawn\|remove\|refresh\|info\|holotp)` | - | - | Open the leaderboards, or manage leaderboard holograms (admin) |
 | `/profile (player)` | playerprofile | - | View a player's profile |
 | `/playtime (player)` | pt, playtimes | `donutsmpcore.playtime` | View playtime |
 | `/playtimetop` | pttop, topplaytime, playtimelb | `donutsmpcore.playtime` | The playtime leaderboard |
@@ -52,54 +52,54 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/reports <player> <reason>` | report | - | Report a player to staff |
 | `/repair (hand\|all) (player)` | - | `donutsmpcore.repair.use` | Repair the held item, or everything |
 | `/rename <name> \| /rename clear` | itemname, renameitem | `donutitems.rename` | Rename the held item |
-| `/enchant <enchantment> (level\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |)` | enchantment, enchantitem | `donutitems.enchant` | Enchant the held item (also takes the custom enchants `veinmining` and `replanting`) |
+| `/enchant <enchantment> (level\|remove)` | enchantment, enchantitem | `donutitems.enchant` | Enchant the held item (also takes the custom enchants `veinmining` and `replanting`) |
 | `/trashcan` | trash | `donutsmpcore.trash.use` | Throw items away |
 | `/workbench <type>` | workbenches | `donutsmpcore.workbench` | Open a virtual workstation |
-| `/craft` | - | `donutsmpcore.workbench` | Open a crafting | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |le |
+| `/craft` | - | `donutsmpcore.workbench` | Open a crafting table |
 | `/anvil` | - | `donutsmpcore.workbench` | Open an anvil |
 | `/stonecutter` | - | `donutsmpcore.workbench` | Open a stonecutter |
-| `/smith` | smithing | `donutsmpcore.workbench` | Open a smithing | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |le |
+| `/smith` | smithing | `donutsmpcore.workbench` | Open a smithing table |
 | `/grindstone` | - | `donutsmpcore.workbench` | Open a grindstone |
 | `/loom` | - | `donutsmpcore.workbench` | Open a loom |
-| `/cartography` | - | `donutsmpcore.workbench` | Open a cartography | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |le |
-| `/enchanting` | e| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |le | `donutsmpcore.workbench` | Open an enchanting table |
+| `/cartography` | - | `donutsmpcore.workbench` | Open a cartography table |
+| `/enchanting` | etable | `donutsmpcore.workbench` | Open an enchanting table |
 | `/nv` | nightvision | `donutsmpcore.nv` | Toggle night vision |
 | `/ping (player)` | - | - | Check your ping or another player's |
 | `/time get (days\|12hr\|24hr\|ticks\|full)` | - | `donutsmpcore.time` | Show the world's time |
 | `/discord` | dc | - | Show the Discord link |
-| `/help` | - | - | Server | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |rmation |
+| `/help` | - | - | Server information |
 | `/rules` | - | - | Server rules |
-| `/media` | - | - | Media rank | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |rmation |
+| `/media` | - | - | Media rank information |
 | `/guide` | - | - | Server guide |
 | `/store` | - | - | Server store |
 | `/recipes (workstation\|refresh)` | recipe | `donutsmpcore.recipes` | Browse server recipes |
 | `/imlive <link> (streamer)` | live, golive | - | Announce that you are live |
-| `/nick <display> (player) \| /nick re| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | (player)` | - | `donutsmpcore.nick.use` | Set a nickname |
+| `/nick <display> (player) \| /nick reset (player)` | - | `donutsmpcore.nick.use` | Set a nickname |
 
 ## Staff & admin commands
 
 | Command | Aliases | Permission | Description |
 |---|---|---|---|
-| `/eco <give\|take\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|reset> <player> (amount)` | economy | `donutcore.admin` | Economy admin |
+| `/eco <give\|take\|set\|reset> <player> (amount)` | economy | `donutcore.admin` | Economy admin |
 | `/creditseditor` | - | `donutcredits.admin` | Edit the credits shop |
-| `/tag <create\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove\|grant\|revoke\|list\|group> ...` | - | `donuttags.admin` | Manage chat tags |
-| `/| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |spawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
-| `/customenchant <custom-enchantment> <get\|apply\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |> (level)` | - | `opendonut.customenchant.admin` | Get a custom enchant book, or apply/remove one on the held tool (level defaults to 1) |
-| `/| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |crate <vote\|gem\|shard> <crate-name>` | - | `opendonut.crates.admin` | Make the next block you break or click a crate |
-| `/cratetoken <gem\|shard> <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove\|get> (<amount> (player)\|<player> (amount))` | - | `opendonut.crates.admin` | Show, add or remove crate tokens for a player (defaults to yourself) |
+| `/tag <create\|set\|remove\|grant\|revoke\|list\|group> ...` | - | `donuttags.admin` | Manage chat tags |
+| `/setspawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
+| `/customenchant <custom-enchantment> <get\|apply\|remove> (level)` | - | `opendonut.customenchant.admin` | Get a custom enchant book, or apply/remove one on the held tool (level defaults to 1) |
+| `/setcrate <vote\|gem\|shard> <crate-name>` | - | `opendonut.crates.admin` | Make the next block you break or click a crate |
+| `/cratetoken <gem\|shard> <add\|remove\|get> (<amount> (player)\|<player> (amount))` | - | `opendonut.crates.admin` | Show, add or remove crate tokens for a player (defaults to yourself) |
 | `/delcrate` | - | `opendonut.crates.admin` | Remove the crate at the next block you break or click |
-| `/| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |mainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
+| `/setmainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
 | `/mainspawnjoin` | - | `donutcore.admin` | Toggle sending players to the main spawn on every join |
 | `/donutcorewand` | - | `donutcore.admin` | Get the selection wand |
-| `/| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |warp <name> (permission)` | - | `donutcore.admin` | Create or move a warp at your location |
+| `/setwarp <name> (permission)` | - | `donutcore.admin` | Create or move a warp at your location |
 | `/delwarp <name>` | - | `donutcore.admin` | Delete a warp |
-| `/rtpzone <create <id> (destination)\|delete <id>\|list\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|reload\|wand>` | - | `donutcore.admin` | Manage RTP zones |
-| `/ffa <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | <id>\|remove <id>\|add\|go <id>\|list>` | - | `donutsmpcore.ffa.admin` | Manage FFA spawns (ids start at 1; `set` past the end appends, `remove` moves later spawns down) |
-| `/ffa region <wand\|pos1 (region-id)\|pos2 (region-id)>` | - | `donutsmpcore.ffa.admin` | Get the selection wand or | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | a selection corner at your feet (with a region id, move that region's corner) |
-| `/ffa region <create\|redefine\|delete\|select\|| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |> <region-id>` / `/ffa region list` | - | `donutsmpcore.ffa.admin` | Manage FFA regions; `select` makes the region your WorldEdit and wand selection |
-| `/ffa region edit <region-id> | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |ting <setting> <value>` | - | `donutsmpcore.ffa.admin` | Change an FFA region setting |
-| `/ffa region | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |-void-y <void-y>` | - | `donutsmpcore.ffa.admin` | Players at or below this y in or under any FFA region die instantly; `unset` turns it off |
-| `/cmihomes (player) \| /cmihomes import <player\|all>` | - | `donuthomes.cmi` | View or import homes from a legacy CMI da| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |ase |
+| `/rtpzone <create <id> (destination)\|delete <id>\|list\|info\|reload\|wand>` | - | `donutcore.admin` | Manage RTP zones |
+| `/ffa <set <id>\|remove <id>\|add\|go <id>\|list>` | - | `donutsmpcore.ffa.admin` | Manage FFA spawns (ids start at 1; `set` past the end appends, `remove` moves later spawns down) |
+| `/ffa region <wand\|pos1 (region-id)\|pos2 (region-id)>` | - | `donutsmpcore.ffa.admin` | Get the selection wand or set a selection corner at your feet (with a region id, move that region's corner) |
+| `/ffa region <create\|redefine\|delete\|select\|info> <region-id>` / `/ffa region list` | - | `donutsmpcore.ffa.admin` | Manage FFA regions; `select` makes the region your WorldEdit and wand selection |
+| `/ffa region edit <region-id> setting <setting> <value>` | - | `donutsmpcore.ffa.admin` | Change an FFA region setting |
+| `/ffa region set-void-y <void-y>` | - | `donutsmpcore.ffa.admin` | Players at or below this y in or under any FFA region die instantly; `unset` turns it off |
+| `/cmihomes (player) \| /cmihomes import <player\|all>` | - | `donuthomes.cmi` | View or import homes from a legacy CMI database |
 | `/donuthomes import cmi (<player>\|all)` | - | `donuthomes.cmi` | Import every player's CMI homes, or one player's |
 | `/heal (player)` | - | `donutsmpcore.staff.heal` | Heal yourself or another player |
 | `/feed (player)` | - | `donutsmpcore.staff.feed` | Feed yourself or another player |
@@ -109,9 +109,9 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/flyspeed <1-10> (player)` | - | `donutsmpcore.staff.flyspeed` | Set fly speed (1-10) |
 | `/god (player)` | - | `donutsmpcore.staff.god` | Toggle god mode (mobs also stop targeting the player) |
 | `/notarget (target)` | - | `donutsmpcore.staff.notarget` | Toggle whether mobs target the player |
-| `/time | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | <time> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Change the world's time, smoothly by default (see Time in features) |
-| `/time <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove> <amount> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Move the world's time forward or back |
-| `/noon` `/midnight` `/day` `/dawn` `/morning` `/sundown` `/dusk` `(-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |` | `/time set` that time |
+| `/time set <time> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Change the world's time, smoothly by default (see Time in features) |
+| `/time <add\|remove> <amount> (-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | Move the world's time forward or back |
+| `/noon` `/midnight` `/day` `/dawn` `/morning` `/sundown` `/dusk` `(-s\|-f\|-sf\|-fs)` | - | `donutsmpcore.time.set` | `/time set` that time |
 | `/gmc (player)` | - | `donutsmpcore.staff.gamemode` | Creative mode |
 | `/gms (player)` | - | `donutsmpcore.staff.gamemode` | Survival mode |
 | `/gma (player)` | - | `donutsmpcore.staff.gamemode` | Adventure mode |
@@ -135,23 +135,23 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/near (distance)` | - | `donutsmpcore.staff.near` | List nearby players |
 | `/findplayer <player>` | fp, locate, locateplayer | `donutsmpcore.staff.findplayer` | Find where a player is |
 | `/kill <player>` | - | `donutsmpcore.kill` | Kill a player (after confirming) |
-| `/wipe <player>` | - | `donutsmpcore.admin.wipe` | Re| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | a player's data |
+| `/wipe <player>` | - | `donutsmpcore.admin.wipe` | Reset a player's data |
 | `/invsee <player>` | inv, cinv, oi | `donutsmpcore.staff.invsee` | View and edit a player's inventory |
 | `/donutinvs restore <player>` | - | `donutinvs.restore` | Restore inventory backups |
 | `/offend <player> <reason> (time)` | - | `donutpunishments.offend` | Ban a player |
 | `/unban <player\|banid>` | unoffend | `donutpunishments.unban` | Lift a ban by player or ban id |
 | `/seereports` | - | `donutsmpcore.seereports` | View open player reports |
 | `/opendonut <reload\|version>` | opendonut, dsc | `donutcore.admin` | OpenDonut admin |
-| `/server| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |tings` | ssettings, livesettings | `donutsmpcore.serversettings` | Server settings and live feature toggles |
+| `/serversettings` | ssettings, livesettings | `donutsmpcore.serversettings` | Server settings and live feature toggles |
 | `/maintenance <on (kick message)\|off\|status>` | - | `donutsmpcore.maintenance` | Turn maintenance mode on or off |
-| `/maintenance users <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove> <player-name\|player-uuid>` | - | `donutsmpcore.maintenance` | Edit the maintenance allow list |
-| `/streamer <| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |\|remove\|list> (player)` | streamers | `donutcc.live.streamer` | Manage registered streamers |
+| `/maintenance users <add\|remove> <player-name\|player-uuid>` | - | `donutsmpcore.maintenance` | Edit the maintenance allow list |
+| `/streamer <add\|remove\|list> (player)` | streamers | `donutcc.live.streamer` | Manage registered streamers |
 | `/aliaseditor (list (page)\|info <alias>\|add <alias> <line>\|set <alias> <line#> <line>\|remove <alias> (line#)\|toggle <alias>\|perm <alias> <node\|default\|none>\|tab <alias> <suggestions\|none>\|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |
 | `/placeholders (<page>\|<search> (page))` | - | `opendonut.placeholders` | List every `%opendonut_*%` placeholder with your own value; click one to copy it |
 
 ## Permissions
 
-Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` grants N homes; the highest granted N up to 100 wins. `donuttags.tag.<id>` and `donuttags.group.<group>` unlock chat tags. `donutlobby.doublejump.max.<N>` | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |s double jumps per air time. `donutitems.rename.color.<name>` / `donutitems.rename.style.<name>` unlock rename formatting; `donutitems.enchant.<name>` set to false blocks one enchantment.
+Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` grants N homes; the highest granted N up to 100 wins. `donuttags.tag.<id>` and `donuttags.group.<group>` unlock chat tags. `donutlobby.doublejump.max.<N>` sets double jumps per air time. `donutitems.rename.color.<name>` / `donutitems.rename.style.<name>` unlock rename formatting; `donutitems.enchant.<name>` set to false blocks one enchantment.
 
 | Permission | Default | Description |
 |---|---|---|
@@ -183,7 +183,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutsmpcore.nick.use` | false | Set your own nickname |
 | `donutsmpcore.nick.others` | false | Set another player's nickname |
 | `donutsmpcore.nick.color` | false | Use colour codes in nicknames |
-| `donutsmpcore.shards.admin` | op | Give, take and | `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor | shards |
+| `donutsmpcore.shards.admin` | op | Give, take and set shards |
 | `donutcredits.use` | true | View credits and open /creditshop |
 | `donutcredits.pay` | true | Pay and request credits |
 | `donutcredits.gift` | true | Gift ranks and chat tags to other players with /gift |
@@ -218,7 +218,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutpunishments.offend` | op | Ban players |
 | `donutpunishments.unban` | op | Unban players |
 | `donutinvs.restore` | false | Restore inventory backups |
-| `donutsmpcore.server| `/aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |tings` | op | Change server settings and toggle features live with /serversettings |
+| `donutsmpcore.serversettings` | op | Change server settings and toggle features live with /serversettings |
 | `donutsmpcore.ffa.admin` | op | Manage FFA spawns and regions with /ffa |
 | `donutsmpcore.maintenance` | op | Use /maintenance |
 | `donutsmpcore.maintenance.bypass` | op | Not kicked when maintenance mode is turned on |
