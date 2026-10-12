@@ -10,16 +10,17 @@ off feature reply with `general.command-disabled`.
   stores balances and registers as the Vault economy. Set it to `false` if another plugin
   (Essentials, CMI...) owns the economy; `/bal`, `/pay` and the scoreboard then use that
   provider, and `/baltop` is unavailable. `/eco give|take|set|reset` for admins.
-- **Shards** (`shards-enabled`): a whole-number second currency. `/shards`, `/shards pay`,
-  and `give|take|set|reset` with `donutsmpcore.shards.admin`.
-- **Play credits** (`play-credits-enabled`): earned by playtime spent not AFK
-  (`play-credits.accrual`: 1 every 10 minutes by default; partial time carries over between
-  sessions) and spent on playtime crate tokens in `/crates`. Cannot be paid to other players. `/playcredits (target)`,
-  `/playcredits <target> get`, and `add|set|remove` with `opendonut.playcredits.admin`.
-  Placeholders `%opendonut_play_credits%` / `_raw`.
+- **Shards** (`shards-enabled`): a whole-number second currency, earned by playtime spent
+  not AFK (`shards.playtime-reward`: 1 every 10 minutes by default; partial time carries over
+  between sessions). `/shards`, `/shards pay`, and `give|take|set|reset` with
+  `donutsmpcore.shards.admin`.
+- **Gems** (`gems-enabled`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
+  by default) and spent on gem crate tokens in `/crates`. Cannot be paid to other players.
+  `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opendonut.gems.admin`.
+  Placeholders `%opendonut_gems%` / `_raw`.
 - **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenDonut does not receive
   votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
-  shape as `/playcredits`. Placeholders `%opendonut_vote_credits%` / `_raw`.
+  shape as `/gems`. Placeholders `%opendonut_vote_credits%` / `_raw`.
 - **Credits** (`credits-enabled`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
   `/credits set|add|remove` (admin). Spent in `/creditshop` on chat tags, ranks and command
   packages, which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).
@@ -92,6 +93,8 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 - **AFK** (`afk-enabled`): `/afk`, auto-AFK after `afk.idle-seconds`, `[AFK]` in the tab list.
 - **Scoreboard** (`scoreboard-enabled`): `scoreboard.lines` with `%opendonut_*%` and
   PlaceholderAPI placeholders, built on Paper's own scoreboard API. Players can hide it.
+  The default lines take their colours from `colors:` through `%opendonut_colors_money%`,
+  `_shards`, `_gems`, `_credits`, `_kills`, `_deaths`, `_playtime` and `_team`.
 - **Stats** (`stats-enabled`): `/stats`. OpenDonut counts blocks broken/placed, AFK time and
   FFA kills; kills, deaths, mob kills and playtime come from vanilla statistics.
   Kills in FFA regions count only as `ffa_kills`, never as `kills`.
@@ -109,14 +112,14 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
 Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards. Vote crates cost
-1 vote credit per purchase; play crates (Featured, Simple) cost 1 playtime crate token and shard
+1 vote credit per purchase; gem crates (Featured, Simple) cost 1 gem crate token and shard
 crates (Tool, Armor) 1 sharded crate token. Tokens are per-player balances bought in `/crates`
-(`guis/cratesgui.yml`) for 50 play credits or 50 shards each (`tokens:` in `crates.yml`);
-placeholders `%opendonut_play_crate_tokens%` and `%opendonut_shard_crate_tokens%`. Each
+(`guis/cratesgui.yml`) for 50 gems or 50 shards each (`tokens:` in `crates.yml`);
+placeholders `%opendonut_gem_crate_tokens%` and `%opendonut_shard_crate_tokens%`. Each
 reward's amount is rolled per player (between `count.min` and `count.max`), saved, and rolled
 again for the whole crate after that player buys from it. Clicking a reward buys it; without
 enough currency a villager "no" plays. The book in the middle of the top row explains this. Place a crate with
-`/setcrate <vote|play|shard> <crate-name>` then break or click a block (a crate can sit on many
+`/setcrate <vote|gem|shard> <crate-name>` then break or click a block (a crate can sit on many
 blocks); `/delcrate` removes one the same way. Crate blocks cannot be broken, blown up or
 pushed. Each nearby player sees their own hologram: the crate's name and their balance for
 that crate type (`hologram.lines` in `crates.yml`).
