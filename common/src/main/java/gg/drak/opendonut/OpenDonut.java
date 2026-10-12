@@ -56,7 +56,7 @@ import gg.drak.opendonut.tpa.TpaModule;
 import gg.drak.opendonut.utility.UtilityModule;
 import gg.drak.opendonut.warps.WarpModule;
 import gg.drak.opendonut.sharded.ShardedItemsModule;
-import gg.drak.opendonut.shards.AfkShardsModule;
+import gg.drak.opendonut.shards.PlaytimeShardsModule;
 import gg.drak.opendonut.shards.ShardsModule;
 import gg.drak.opendonut.tags.TagModule;
 import gg.drak.opendonut.settings.PlayerSettings;
@@ -198,7 +198,7 @@ public abstract class OpenDonut extends BetterPlugin {
         values = new PlayerValues();
         display = add(new DisplayModule());
         afk = addSurvival(AfkModule::new);
-        addSurvival(AfkShardsModule::new);
+        addSurvival(PlaytimeShardsModule::new);
         combat = addSurvival(CombatModule::new);
         add(new MsgModule());
         chat = add(new ChatModule());

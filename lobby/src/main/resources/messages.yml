@@ -215,7 +215,7 @@ gems:
   invalid-amount: "#FF5555Invalid amount."
   admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's gems. New balance: #8FDCFF%amount%"
   admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's gems."
-  earned: "#AAAAAAYou earned #8FDCFF%amount% gem(s) #AAAAAAfor playing."
+  earned: "#AAAAAAYou earned #8FDCFF%amount% gem(s) #AAAAAAfor being AFK."
 
 vote-credits:
   balance: "#AAAAAAYou have #38C1FC%amount% #AAAAAAvote credits."
@@ -279,7 +279,6 @@ shards:
   pay-received: "&aYou received &d%amount% shards &afrom &f%player%"
   admin-success: "#00FC88Updated #00A6FF%player%#00FC88's shards. New balance: &d%amount%"
   admin-failed: "#FF5555Could not update #00A6FF%player%#FF5555's shards."
-  afk-earned: "#AAAAAAYou earned &d%amount% shards #AAAAAAfor being AFK."   # with shards.afk-reward.afk-only
   playtime-earned: "#AAAAAAYou earned &d%amount% shards #AAAAAAfor playing."
 
 credits:

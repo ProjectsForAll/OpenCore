@@ -1,4 +1,4 @@
-package gg.drak.opendonut.shards;
+package gg.drak.opendonut.currency;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -11,21 +11,24 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
- * Pays shards for time spent online: {@code shards.afk-reward.amount} for every
- * {@code shards.afk-reward.interval-seconds}, AFK or not. With
- * {@code shards.afk-reward.afk-only}, only AFK time counts. Counted time adds up within a
- * session and is dropped on quit.
+ * Pays gems for time spent AFK: {@code gems.afk-reward.amount} for every
+ * {@code gems.afk-reward.interval-seconds}. Counted time adds up within a session and is
+ * dropped on quit.
  */
-final class AfkShardReward implements PlayerLifecycle.PlayerData {
+final class AfkGemReward implements PlayerLifecycle.PlayerData {
     private static final long TICK_MILLIS = 5_000L;
 
     private final OpenDonut plugin = OpenDonut.getInstance();
-    private final ShardsModule shards = OpenDonut.getInstance().getShards();
+    private final GemsModule gems;
     /** AFK milliseconds not yet paid out, per online player. */
     private final Map<UUID, Long> progress = new ConcurrentHashMap<>();
     /** When each online player's time was last counted. */
     private final Map<UUID, Long> lastCounted = new ConcurrentHashMap<>();
     private MyScheduledTask task;
+
+    AfkGemReward(GemsModule gems) {
+        this.gems = gems;
+    }
 
     void start() {
         task = TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
@@ -69,12 +72,11 @@ final class AfkShardReward implements PlayerLifecycle.PlayerData {
         if (last == null || !progress.containsKey(uuid) || !enabled()) {
             return;
         }
-        boolean afkOnly = plugin.getConf().bool("shards.afk-reward.afk-only", false);
-        if (afkOnly && (plugin.getAfk() == null || !plugin.getAfk().isAfk(player))) {
+        if (plugin.getAfk() == null || !plugin.getAfk().isAfk(player)) {
             return;
         }
-        long interval = Math.max(1, plugin.getConf().number("shards.afk-reward.interval-seconds", 600)) * 1000L;
-        long amount = Math.max(0, plugin.getConf().number("shards.afk-reward.amount", 1));
+        long interval = Math.max(1, plugin.getConf().number("gems.afk-reward.interval-seconds", 600)) * 1000L;
+        long amount = Math.max(0, plugin.getConf().number("gems.afk-reward.amount", 1));
         // A long server stall counts as at most two ticks, so lag never pays out a burst.
         long elapsed = Math.max(0L, Math.min(now - last, TICK_MILLIS * 2));
         long total = progress.merge(uuid, elapsed, Long::sum);
@@ -83,13 +85,12 @@ final class AfkShardReward implements PlayerLifecycle.PlayerData {
         }
         long earned = total / interval * amount;
         progress.put(uuid, total % interval);
-        if (earned > 0 && shards.give(uuid, earned)) {
-            plugin.getMessages().send(player, afkOnly ? "shards.afk-earned" : "shards.playtime-earned",
-                    "amount", shards.format(earned));
+        if (earned > 0 && gems.give(uuid, earned)) {
+            plugin.getMessages().send(player, "gems.earned", "amount", gems.format(earned));
         }
     }
 
     private boolean enabled() {
-        return plugin.getConf().feature("shards") && plugin.getConf().bool("shards.afk-reward.enabled", true);
+        return plugin.getConf().feature("gems") && plugin.getConf().bool("gems.afk-reward.enabled", true);
     }
 }

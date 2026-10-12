@@ -33,7 +33,7 @@ features:
   economy-enabled: true
   shards-enabled: true
   credits-enabled: true
-  gems-enabled: true                # earned by non-AFK playtime, spent on gem crate tokens
+  gems-enabled: true                # earned by AFK time, spent on gem crate tokens
   crates-enabled: true              # vote/gem/shard crates (crates.yml)
   sharded-items-enabled: true       # veinmining/replanting books, bore tools, healplate armor (from shard crates)
   vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
@@ -118,14 +118,12 @@ economy:
 
 shards:
   starting-balance: 0
-  # Shards are earned for time online: amount for every interval-seconds, AFK or not.
-  # Counted time adds up within a session and resets when the player leaves.
-  afk-reward:
+  # Shards are earned for playtime spent not AFK: amount for every interval-seconds.
+  # Time towards the next payout carries over between sessions.
+  playtime-reward:
     enabled: true
     interval-seconds: 600
     amount: 1
-    # true: only time spent AFK counts towards shards.
-    afk-only: false
 
 # Healplate armor. Each piece holds max-charges charges; every time the regeneration
 # triggers, each worn piece with charges left spends one. /healplate refills a piece to full
@@ -141,13 +139,15 @@ healplate:
 bore:
   uses: 256
 
-# Gems: `amount` for every `x-millis` of playtime spent not AFK. Time towards
-# the next gem carries over between sessions.
+# Gems are earned for time spent AFK and spent on gem crate tokens in /crates.
 gems:
-  accrual:
+  starting-balance: 0
+  # amount for every interval-seconds spent AFK. Counted time adds up within a session
+  # and resets when the player leaves.
+  afk-reward:
+    enabled: true
+    interval-seconds: 600
     amount: 1
-    x-millis: 600000
-  starting: 0
 
 # Vote credits: OpenDonut does not receive votes itself. Have your vote plugin run
 # "votecredits %player% add 1" as a reward.
