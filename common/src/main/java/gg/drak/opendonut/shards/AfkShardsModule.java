@@ -3,7 +3,7 @@ package gg.drak.opendonut.shards;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 
-/** Players earn shards by being AFK, and optionally by playing ({@link AfkShardReward}); staff can also grant them. */
+/** Players earn shards for time spent online, or only AFK time ({@link AfkShardReward}); staff can also grant them. */
 public final class AfkShardsModule implements Module {
     private final OpenDonut plugin = OpenDonut.getInstance();
     private AfkShardReward afkReward;
