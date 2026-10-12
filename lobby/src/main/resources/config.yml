@@ -172,8 +172,9 @@ stats:
     enabled: false
     # false: only read the survival servers' figures. Leave this false on a lobby.
     record: false
-    type: mysql         # mysql | sqlite
+    type: mysql         # mysql | sqlite (sqlite is only for testing: it cannot be shared)
     table-prefix: "od_"
+    sqlite-file: "stats.db"
     mysql:
       host: localhost
       port: 3306

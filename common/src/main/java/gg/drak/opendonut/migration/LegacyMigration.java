@@ -9,6 +9,7 @@ import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.database.Database.Write;
 import gg.drak.opendonut.selection.Cuboid;
 import gg.drak.opendonut.settings.Setting;
+import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.ItemCodec;
 import gg.drak.opendonut.util.StoredLocation;
@@ -423,7 +424,7 @@ public class LegacyMigration {
                 source.each("SELECT uuid, " + pair[1] + " FROM " + pair[0], row -> remember(uuid(row.getString(1)), row.getString(2)));
             }
         }
-        db.query("SELECT uuid, name FROM " + db.table("player_stats") + " WHERE name IS NOT NULL",
+        plugin.getStats().getStore().query("SELECT uuid, name FROM " + plugin.getStats().getTable() + " WHERE name IS NOT NULL",
                 row -> {
                     remember(uuid(row.getString(1)), row.getString(2));
                     return null;
@@ -1163,8 +1164,15 @@ public class LegacyMigration {
                 }
             });
         }
-        String table = db.table("player_stats");
-        Set<String> existing = new HashSet<>(db.query("SELECT uuid FROM " + table, row -> row.getString(1)));
+        StatsModule statsModule = plugin.getStats();
+        if (statsModule.isMirroring()) {
+            // The shared stats table belongs to the servers that record it.
+            commit(id, List.of());
+            return "skipped: this server only reads the shared stats database";
+        }
+        Database store = statsModule.getStore();
+        String table = statsModule.getTable();
+        Set<String> existing = new HashSet<>(store.query("SELECT uuid FROM " + table, row -> row.getString(1)));
         List<Write> writes = new ArrayList<>();
         for (Map.Entry<UUID, long[]> entry : totals.entrySet()) {
             long[] counts = entry.getValue();
@@ -1176,7 +1184,13 @@ public class LegacyMigration {
                         entry.getKey(), truncate(names.get(entry.getKey()), 16), counts[0], counts[1], counts[2]));
             }
         }
-        commit(id, writes);
+        if (store == db) {
+            commit(id, writes);
+        } else {
+            // A separate stats database cannot share a transaction with the main one's marker.
+            store.transaction(writes);
+            commit(id, List.of());
+        }
         return writes.size() + " players' AFK time and block counts";
     }
 

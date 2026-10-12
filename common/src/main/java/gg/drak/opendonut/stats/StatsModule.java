@@ -12,10 +12,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
@@ -54,10 +56,13 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     /** Other features' statistics that a stats wipe also resets. */
     private final List<Consumer<UUID>> wipeListeners = new CopyOnWriteArrayList<>();
     /** Where the stats table lives: the separate stats database, or the main one. */
+    @Getter
     private Database store;
     /** The separate stats database, when one is configured; this module owns and closes it. */
     private Database shared;
     private boolean recording = true;
+    /** The stats table, with {@link #store}'s prefix. */
+    @Getter
     private String table;
     private MyScheduledTask task;
 
@@ -146,7 +151,14 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     @Override
     public void load(UUID uuid, String name) {
         if (!recording) {
-            mirrored.put(uuid, readRow(uuid));
+            Map<String, Double> row = Map.of();
+            try {
+                row = readRow(uuid);
+            } catch (Database.DataException exception) {
+                // The player still joins; their figures read 0 until the next refresh reaches the database.
+                plugin.logWarning("Could not read " + name + "'s stats from the stats database: " + exception.getMessage());
+            }
+            mirrored.put(uuid, row);
             return;
         }
         Map<String, Long> values = new ConcurrentHashMap<>();
@@ -198,7 +210,8 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
 
     /**
      * The player's {@code column} (one of {@link #COLUMNS}) as the stats table holds it: cached
-     * for online players while mirroring, otherwise read from the database, blocking.
+     * for online players while mirroring, otherwise read from the database, blocking. The main
+     * thread never waits on the database: there an uncached player reads 0.
      */
     public double recorded(UUID uuid, String column) {
         if (!COLUMNS.contains(column)) {
@@ -206,7 +219,14 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         }
         Map<String, Double> row = mirrored.get(uuid);
         if (row == null) {
-            row = store.supply(() -> readRow(uuid)).join();
+            if (Bukkit.isPrimaryThread()) {
+                return 0D;
+            }
+            try {
+                row = store.supply(() -> readRow(uuid)).join();
+            } catch (CompletionException exception) {
+                return 0D;
+            }
         }
         return row.getOrDefault(column, 0D);
     }
@@ -236,9 +256,14 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     private void refreshMirrored() {
         List<UUID> online = Bukkit.getOnlinePlayers().stream().map(Player::getUniqueId).toList();
         store.run(() -> {
-            for (UUID uuid : online) {
-                Map<String, Double> row = readRow(uuid);
-                mirrored.computeIfPresent(uuid, (key, old) -> row);
+            try {
+                for (UUID uuid : online) {
+                    Map<String, Double> row = readRow(uuid);
+                    mirrored.computeIfPresent(uuid, (key, old) -> row);
+                }
+            } catch (Database.DataException exception) {
+                // Players keep the figures already read; the next refresh tries again.
+                plugin.logWarning("Could not refresh stats from the stats database: " + exception.getMessage());
             }
         });
     }

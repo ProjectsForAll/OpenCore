@@ -365,8 +365,9 @@ stats:
     # leaderboards and the kills/deaths/playtime/money placeholders show the recording servers'
     # figures (as of their last save) and nothing played here is counted. Lobbies use false.
     record: true
-    type: mysql         # mysql | sqlite
+    type: mysql         # mysql | sqlite (sqlite is only for testing: it cannot be shared)
     table-prefix: "od_"
+    sqlite-file: "stats.db"
     mysql:
       host: localhost
       port: 3306
