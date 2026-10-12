@@ -581,7 +581,7 @@ commands:
     permission: donutcc.live.streamer
   aliaseditor:
     description: Manage custom command aliases
-    usage: /aliaseditor <list|info|add|set|remove|toggle|perm|tab|reload> ...
+    usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)
     permission: donutalias.admin
   bounty:
     description: View, place or check bounties

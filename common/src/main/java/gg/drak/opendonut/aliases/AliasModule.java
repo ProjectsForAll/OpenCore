@@ -5,6 +5,7 @@ import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.integration.Integrations;
+import gg.drak.opendonut.util.ChatPrompt;
 import gg.drak.opendonut.util.Completions;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.commands.CommandContext;
@@ -13,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -102,7 +104,7 @@ public final class AliasModule implements Module {
         Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
     }
 
-    private String permissionOf(String name) {
+    String permissionOf(String name) {
         String permission = aliases().getString(name + ".permission", "");
         if (permission.equalsIgnoreCase("default")) {
             return "donutalias.use." + name;
@@ -182,13 +184,35 @@ public final class AliasModule implements Module {
         }
     }
 
+    Set<String> names() {
+        return aliases().getKeys(false);
+    }
+
+    List<String> lines(String name) {
+        return aliases().getStringList(name + ".commands");
+    }
+
+    List<String> tabs(String name) {
+        return aliases().getStringList(name + ".tab-complete");
+    }
+
+    boolean enabled(String name) {
+        return aliases().getBoolean(name + ".enabled", true);
+    }
+
     /**
-     * {@code /aliaseditor} — {@code list}, {@code info <alias>}, {@code add <alias> <line...>},
+     * {@code /aliaseditor} — {@code list (page)}, {@code info <alias>}, {@code add <alias> <line...>},
      * {@code set <alias> <line#> <line...>}, {@code remove <alias> (line#)},
      * {@code toggle <alias>}, {@code perm <alias> <node|default|none>},
-     * {@code tab <alias> <suggestions...|none>}, {@code reload}.
+     * {@code tab <alias> <suggestions...|none>}, {@code reload}. A player without arguments
+     * gets the clickable editor ({@link AliasEditorChat}); its buttons use the remaining
+     * subcommands, which are left out of tab completion.
      */
     private final class EditorCommand extends OdCommand {
+        private static final List<String> TYPED = List.of("list", "info", "add", "set", "remove", "toggle", "perm", "tab", "reload");
+
+        private final AliasEditorChat chat = new AliasEditorChat(AliasModule.this);
+
         EditorCommand() {
             super("aliaseditor");
         }
@@ -197,7 +221,7 @@ public final class AliasModule implements Module {
         protected void execute(CommandContext ctx) {
             String action = arg(ctx, 0).toLowerCase(Locale.ROOT);
             String name = arg(ctx, 1).toLowerCase(Locale.ROOT);
-            String path = name;
+            Player viewer = ctx.getCommandSender() instanceof Player player ? player : null;
             switch (action) {
                 case "reload" -> {
                     reload();
@@ -205,9 +229,19 @@ public final class AliasModule implements Module {
                     return;
                 }
                 case "list", "" -> {
-                    List<String> names = new ArrayList<>(aliases().getKeys(false));
-                    Collections.sort(names);
-                    msg(ctx, "aliases.list", "aliases", names.isEmpty() ? "-" : String.join(", ", names));
+                    if (viewer != null) {
+                        chat.showList(viewer, Math.max(1, ctx.getIntArg(1).orElse(1)));
+                        return;
+                    }
+                    List<String> sorted = new ArrayList<>(names());
+                    Collections.sort(sorted);
+                    msg(ctx, "aliases.list", "aliases", sorted.isEmpty() ? "-" : String.join(", ", sorted));
+                    return;
+                }
+                case "new" -> {
+                    if (viewer != null) {
+                        ChatPrompt.ask(viewer, plugin.getMessages().raw("aliases.editor.prompt-name"), typed -> create(viewer, typed));
+                    }
                     return;
                 }
                 default -> {
@@ -217,17 +251,27 @@ public final class AliasModule implements Module {
                     }
                 }
             }
-            List<String> lines = new ArrayList<>(aliases().getStringList(path + ".commands"));
+            if (!action.equals("add") && !aliases().contains(name)) {
+                msg(ctx, "aliases.unknown", "alias", name);
+                return;
+            }
+            List<String> lines = new ArrayList<>(lines(name));
+            List<String> tabs = new ArrayList<>(tabs(name));
             switch (action) {
                 case "info" -> {
-                    if (!aliases().contains(path)) {
-                        msg(ctx, "aliases.unknown", "alias", name);
+                    if (viewer != null) {
+                        chat.showAlias(viewer, name);
                         return;
                     }
-                    msg(ctx, "aliases.info", "alias", name, "enabled", aliases().getBoolean(path + ".enabled", true),
+                    msg(ctx, "aliases.info", "alias", name, "enabled", enabled(name),
                             "permission", permissionOf(name).isBlank() ? "-" : permissionOf(name));
                     for (int i = 0; i < lines.size(); i++) {
                         msg(ctx, "aliases.info-line", "number", i + 1, "line", lines.get(i));
+                    }
+                }
+                case "tabs" -> {
+                    if (viewer != null) {
+                        chat.showTabs(viewer, name);
                     }
                 }
                 case "add" -> {
@@ -236,11 +280,43 @@ public final class AliasModule implements Module {
                         return;
                     }
                     lines.add(joinFrom(ctx, 2));
-                    aliases().set(path + ".commands", lines);
-                    if (!aliases().contains(path + ".enabled")) {
-                        aliases().set(path + ".enabled", true);
+                    aliases().set(name + ".commands", lines);
+                    if (!aliases().contains(name + ".enabled")) {
+                        aliases().set(name + ".enabled", true);
                     }
-                    saveAndApply(ctx, "aliases.updated", name);
+                    saveAndApply(ctx, name, false);
+                }
+                case "addline" -> {
+                    if (viewer != null) {
+                        ChatPrompt.ask(viewer, plugin.getMessages().raw("aliases.editor.prompt-line", "alias", name), typed -> {
+                            List<String> updated = new ArrayList<>(lines(name));
+                            updated.add(typed);
+                            aliases().set(name + ".commands", updated);
+                            saveAndApply(viewer, name, false);
+                        });
+                    }
+                }
+                case "editline" -> {
+                    int index = ctx.getIntArg(2).orElse(0) - 1;
+                    if (viewer == null || index < 0 || index >= lines.size()) {
+                        msg(ctx, "aliases.bad-line");
+                        return;
+                    }
+                    ChatPrompt.ask(viewer, plugin.getMessages().raw("aliases.editor.prompt-edit", "alias", name, "number", index + 1), typed -> {
+                        List<String> updated = new ArrayList<>(lines(name));
+                        if (index >= updated.size()) {
+                            msg(viewer, "aliases.bad-line");
+                            return;
+                        }
+                        if (typed.equalsIgnoreCase("remove")) {
+                            updated.remove(index);
+                        } else {
+                            updated.set(index, typed);
+                        }
+                        aliases().set(name + ".commands", updated);
+                        saveAndApply(viewer, name, false);
+                    });
+                    chat.paste(viewer, lines.get(index));
                 }
                 case "set" -> {
                     int index = ctx.getIntArg(2).orElse(0) - 1;
@@ -249,8 +325,32 @@ public final class AliasModule implements Module {
                         return;
                     }
                     lines.set(index, joinFrom(ctx, 3));
-                    aliases().set(path + ".commands", lines);
-                    saveAndApply(ctx, "aliases.updated", name);
+                    aliases().set(name + ".commands", lines);
+                    saveAndApply(ctx, name, false);
+                }
+                case "moveup", "movedown" -> {
+                    int index = ctx.getIntArg(2).orElse(0) - 1;
+                    int other = action.equals("moveup") ? index - 1 : index + 1;
+                    if (index < 0 || index >= lines.size()) {
+                        msg(ctx, "aliases.bad-line");
+                        return;
+                    }
+                    if (other >= 0 && other < lines.size()) {
+                        Collections.swap(lines, index, other);
+                        aliases().set(name + ".commands", lines);
+                    }
+                    saveAndApply(ctx, name, false);
+                }
+                case "confirmdelete" -> {
+                    if (viewer == null) {
+                        return;
+                    }
+                    if (argCount(ctx) >= 3) {
+                        int number = ctx.getIntArg(2).orElse(0);
+                        chat.confirm(viewer, String.valueOf(number), "/aliaseditor remove " + name + " " + number);
+                    } else {
+                        chat.confirm(viewer, "/" + name, "/aliaseditor remove " + name);
+                    }
                 }
                 case "remove" -> {
                     if (argCount(ctx) >= 3) {
@@ -260,44 +360,110 @@ public final class AliasModule implements Module {
                             return;
                         }
                         lines.remove(index);
-                        aliases().set(path + ".commands", lines);
+                        aliases().set(name + ".commands", lines);
+                        saveAndApply(ctx, name, false);
                     } else {
-                        aliases().set(path, null);
+                        aliases().set(name, null);
+                        file.save();
+                        registerAll();
+                        msg(ctx, "aliases.removed", "alias", name);
+                        if (viewer != null) {
+                            chat.showList(viewer, 1);
+                        }
                     }
-                    saveAndApply(ctx, "aliases.updated", name);
                 }
                 case "toggle" -> {
-                    aliases().set(path + ".enabled", !aliases().getBoolean(path + ".enabled", true));
-                    saveAndApply(ctx, "aliases.updated", name);
+                    aliases().set(name + ".enabled", !enabled(name));
+                    saveAndApply(ctx, name, false);
+                }
+                case "toggleperm" -> {
+                    aliases().set(name + ".permission", permissionOf(name).isBlank() ? "default" : "");
+                    saveAndApply(ctx, name, false);
                 }
                 case "perm" -> {
                     String node = arg(ctx, 2);
-                    aliases().set(path + ".permission", node.equalsIgnoreCase("none") ? "" : node);
-                    saveAndApply(ctx, "aliases.updated", name);
+                    aliases().set(name + ".permission", node.equalsIgnoreCase("none") ? "" : node);
+                    saveAndApply(ctx, name, false);
                 }
                 case "tab" -> {
                     List<String> suggestions = argCount(ctx) < 3 || arg(ctx, 2).equalsIgnoreCase("none")
                             ? List.of() : List.of(joinFrom(ctx, 2).split(" "));
-                    aliases().set(path + ".tab-complete", suggestions);
-                    saveAndApply(ctx, "aliases.updated", name);
+                    aliases().set(name + ".tab-complete", suggestions);
+                    saveAndApply(ctx, name, true);
+                }
+                case "addtab" -> {
+                    if (viewer != null) {
+                        ChatPrompt.ask(viewer, plugin.getMessages().raw("aliases.editor.prompt-tab", "alias", name), typed -> {
+                            List<String> updated = new ArrayList<>(tabs(name));
+                            updated.addAll(List.of(typed.split(" ")));
+                            aliases().set(name + ".tab-complete", updated);
+                            saveAndApply(viewer, name, true);
+                        });
+                    }
+                }
+                case "confirmdeletetab" -> {
+                    int index = ctx.getIntArg(2).orElse(0) - 1;
+                    if (viewer != null && index >= 0 && index < tabs.size()) {
+                        chat.confirm(viewer, tabs.get(index), "/aliaseditor removetab " + name + " " + (index + 1));
+                    }
+                }
+                case "removetab" -> {
+                    int index = ctx.getIntArg(2).orElse(0) - 1;
+                    if (index < 0 || index >= tabs.size()) {
+                        msg(ctx, "aliases.bad-line");
+                        return;
+                    }
+                    tabs.remove(index);
+                    aliases().set(name + ".tab-complete", tabs);
+                    saveAndApply(ctx, name, true);
                 }
                 default -> msg(ctx, "aliases.usage");
             }
         }
 
-        private void saveAndApply(CommandContext ctx, String path, String name) {
+        /** Creates the alias {@code typed} names, with no commands yet, and opens it. */
+        private void create(Player player, String typed) {
+            String name = typed.toLowerCase(Locale.ROOT);
+            if (name.startsWith("/")) {
+                name = name.substring(1);
+            }
+            if (!name.matches("[a-z0-9_-]+")) {
+                msg(player, "aliases.editor.bad-name");
+                return;
+            }
+            if (aliases().contains(name)) {
+                msg(player, "aliases.editor.exists", "alias", name);
+                return;
+            }
+            aliases().set(name + ".enabled", true);
+            aliases().set(name + ".commands", List.of());
+            saveAndApply(player, name, false);
+        }
+
+        private void saveAndApply(CommandContext ctx, String name, boolean tabsView) {
+            saveAndApply(ctx.getCommandSender(), name, tabsView);
+        }
+
+        /** Saves and re-registers, then shows a player the view they were in, or tells anyone else. */
+        private void saveAndApply(CommandSender sender, String name, boolean tabsView) {
             file.save();
             registerAll();
-            msg(ctx, path, "alias", name);
+            if (!(sender instanceof Player player)) {
+                msg(sender, "aliases.updated", "alias", name);
+            } else if (tabsView) {
+                chat.showTabs(player, name);
+            } else {
+                chat.showAlias(player, name);
+            }
         }
 
         @Override
         protected List<String> complete(CommandContext ctx) {
             if (argCount(ctx) == 1) {
-                return filter(List.of("list", "info", "add", "set", "remove", "toggle", "perm", "tab", "reload"), arg(ctx, 0));
+                return filter(TYPED, arg(ctx, 0));
             }
             if (argCount(ctx) == 2) {
-                return filter(new ArrayList<>(aliases().getKeys(false)), arg(ctx, 1));
+                return filter(new ArrayList<>(names()), arg(ctx, 1));
             }
             return List.of();
         }
