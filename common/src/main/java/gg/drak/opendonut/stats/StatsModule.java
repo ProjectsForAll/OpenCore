@@ -173,8 +173,8 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
                 values.getOrDefault("blocks_placed", 0L),
                 values.getOrDefault("afk_ms", 0L),
                 values.getOrDefault("ffa_kills", 0L),
-                plugin.getEconomy().available() ? plugin.getEconomy().balance(player) : 0D,
-                (double) plugin.getShards().balance(uuid),
+                plugin.getEconomy() != null && plugin.getEconomy().available() ? plugin.getEconomy().balance(player) : 0D,
+                plugin.getShards() == null ? 0D : (double) plugin.getShards().balance(uuid),
                 System.currentTimeMillis()
         };
         plugin.getDatabase().run(() -> plugin.getDatabase().update(plugin.getDatabase().upsert(table, new String[]{"uuid"},

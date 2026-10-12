@@ -54,19 +54,19 @@ public final class PlayerValues {
         Player online = player == null ? null : player.getPlayer();
         String value = switch (key) {
             case "money" -> money(player);
-            case "money_raw" -> player == null ? "0" : raw(plugin.getEconomy().balance(player));
+            case "money_raw" -> player == null || plugin.getEconomy() == null ? "0" : raw(plugin.getEconomy().balance(player));
             case "shards" -> shards(player);
-            case "shards_raw" -> player == null ? "0" : String.valueOf(plugin.getShards().balance(player.getUniqueId()));
-            case "play_credits" -> player == null ? "0" : plugin.getPlayCredits().format(plugin.getPlayCredits().balance(player.getUniqueId()));
-            case "play_credits_raw" -> player == null ? "0" : String.valueOf(plugin.getPlayCredits().balance(player.getUniqueId()));
-            case "vote_credits" -> player == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
-            case "vote_credits_raw" -> player == null ? "0" : String.valueOf(plugin.getVoteCredits().balance(player.getUniqueId()));
-            case "play_crate_tokens" -> player == null || plugin.getCrates().getPlayTokens() == null ? "0"
+            case "shards_raw" -> player == null || plugin.getShards() == null ? "0" : String.valueOf(plugin.getShards().balance(player.getUniqueId()));
+            case "play_credits" -> player == null || plugin.getPlayCredits() == null ? "0" : plugin.getPlayCredits().format(plugin.getPlayCredits().balance(player.getUniqueId()));
+            case "play_credits_raw" -> player == null || plugin.getPlayCredits() == null ? "0" : String.valueOf(plugin.getPlayCredits().balance(player.getUniqueId()));
+            case "vote_credits" -> player == null || plugin.getVoteCredits() == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
+            case "vote_credits_raw" -> player == null || plugin.getVoteCredits() == null ? "0" : String.valueOf(plugin.getVoteCredits().balance(player.getUniqueId()));
+            case "play_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getPlayTokens() == null ? "0"
                     : Numbers.compact(plugin.getCrates().getPlayTokens().get(player.getUniqueId()));
-            case "shard_crate_tokens" -> player == null || plugin.getCrates().getShardTokens() == null ? "0"
+            case "shard_crate_tokens" -> player == null || plugin.getCrates() == null || plugin.getCrates().getShardTokens() == null ? "0"
                     : Numbers.compact(plugin.getCrates().getShardTokens().get(player.getUniqueId()));
-            case "credits" -> player == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));
-            case "credits_raw" -> player == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
+            case "credits" -> player == null || plugin.getCredits() == null ? "0" : plugin.getCredits().format(plugin.getCredits().balance(player.getUniqueId()));
+            case "credits_raw" -> player == null || plugin.getCredits() == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
             case "kills" -> kills(player);
             case "deaths" -> deaths(player);
             case "mob_kills" -> player == null ? "0" : Numbers.grouped(stat(player, Statistic.MOB_KILLS));
@@ -80,7 +80,7 @@ public final class PlayerValues {
             case "server_discord_link" -> plugin.getConf().string("discord-link", "");
             case "user_displayname", "displayname" -> online == null ? name(player) : plugin.getDisplay().displayNameRaw(online);
             case "user_nickname", "nickname" -> online == null ? name(player) : plugin.getDisplay().nickname(online);
-            case "tag" -> online == null ? "" : plugin.getTags().activeDisplay(online);
+            case "tag" -> online == null || plugin.getTags() == null ? "" : plugin.getTags().activeDisplay(online);
             case "tag_left" -> padded(online, true);
             case "tag_right" -> padded(online, false);
             case "afk" -> online != null && plugin.getAfk() != null && plugin.getAfk().isAfk(online)
@@ -88,8 +88,8 @@ public final class PlayerValues {
             case "combat" -> online != null && plugin.getCombat() != null && plugin.getCombat().isTagged(online) ? "true" : "false";
             case "combat_seconds" -> online == null || plugin.getCombat() == null ? "0"
                     : String.valueOf(plugin.getCombat().secondsLeft(online));
-            case "homes" -> player == null ? "0" : String.valueOf(plugin.getHomes().homes(player.getUniqueId()).size());
-            case "homes_max" -> online == null ? "0" : limit(plugin.getHomes().limit(online));
+            case "homes" -> player == null || plugin.getHomes() == null ? "0" : String.valueOf(plugin.getHomes().homes(player.getUniqueId()).size());
+            case "homes_max" -> online == null || plugin.getHomes() == null ? "0" : limit(plugin.getHomes().limit(online));
             case "blocks_broken" -> player == null || plugin.getStats() == null ? "0"
                     : Numbers.grouped(plugin.getStats().counter(player.getUniqueId(), "blocks_broken"));
             case "blocks_placed" -> player == null || plugin.getStats() == null ? "0"
@@ -111,14 +111,14 @@ public final class PlayerValues {
     }
 
     public String money(OfflinePlayer player) {
-        if (player == null || !plugin.getEconomy().available()) {
+        if (player == null || plugin.getEconomy() == null || !plugin.getEconomy().available()) {
             return "0";
         }
         return Numbers.compact(plugin.getEconomy().balance(player));
     }
 
     public String shards(OfflinePlayer player) {
-        return player == null ? "0" : plugin.getShards().format(plugin.getShards().balance(player.getUniqueId()));
+        return player == null || plugin.getShards() == null ? "0" : plugin.getShards().format(plugin.getShards().balance(player.getUniqueId()));
     }
 
     public String kills(OfflinePlayer player) {
@@ -148,7 +148,7 @@ public final class PlayerValues {
     }
 
     private String padded(Player player, boolean left) {
-        String tag = player == null ? "" : plugin.getTags().activeDisplay(player);
+        String tag = player == null || plugin.getTags() == null ? "" : plugin.getTags().activeDisplay(player);
         if (tag.isEmpty()) {
             return "";
         }

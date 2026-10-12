@@ -68,6 +68,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 /**
  * OpenDonut: the DonutSMP-style survival core.
@@ -75,7 +76,8 @@ import java.util.List;
  * <p>Core services (config, messages, database, player data lifecycle, teleports) are
  * created first; every feature is a {@link Module} enabled in order after them. Each
  * edition is a subclass that adds its own modules after the shared ones through
- * {@link #addEditionModules()}.
+ * {@link #addEditionModules()}, and may leave out the survival systems through
+ * {@link #survival()}.
  */
 public abstract class OpenDonut extends BetterPlugin {
     @Getter @Setter
@@ -178,43 +180,43 @@ public abstract class OpenDonut extends BetterPlugin {
         registerListener(new ChatPrompt());
 
         playerSettings = add(new PlayerSettings());
-        economy = add(new EconomyModule());
-        shards = add(new ShardsModule());
-        playCredits = add(new PlayCreditsModule());
-        voteCredits = add(new VoteCreditsModule());
+        economy = addSurvival(EconomyModule::new);
+        shards = addSurvival(ShardsModule::new);
+        playCredits = addSurvival(PlayCreditsModule::new);
+        voteCredits = addSurvival(VoteCreditsModule::new);
         tags = add(new TagModule());
-        credits = add(new CreditsModule());
+        credits = addSurvival(CreditsModule::new);
         locations = add(new LocationService());
-        add(new BackModule());
-        wand = add(new SelectionWand());
+        addSurvival(BackModule::new);
+        wand = addSurvival(SelectionWand::new);
         spawns = add(new SpawnModule());
         add(new WarpModule());
         add(new TpaModule());
-        rtp = add(new RtpModule());
-        teams = add(new TeamModule());
-        homes = add(new HomesModule());
+        rtp = addSurvival(RtpModule::new);
+        teams = addSurvival(TeamModule::new);
+        homes = addSurvival(HomesModule::new);
         values = new PlayerValues();
         display = add(new DisplayModule());
-        afk = add(new AfkModule());
-        add(new AfkShardsModule());
-        combat = add(new CombatModule());
+        afk = addSurvival(AfkModule::new);
+        addSurvival(AfkShardsModule::new);
+        combat = addSurvival(CombatModule::new);
         add(new MsgModule());
         chat = add(new ChatModule());
         stats = add(new StatsModule());
         leaderboards = add(new LeaderboardsModule());
-        add(new ProfileModule());
+        addSurvival(ProfileModule::new);
         add(new PlaceholdersModule());
         add(new ScoreboardModule());
         add(new GameplayModule());
         add(new DoubleJumpModule());
-        add(new AntiHealthIndicatorModule());
+        addSurvival(AntiHealthIndicatorModule::new);
         inventories = add(new InventoryStore());
         staff = add(new StaffModule());
-        enderChests = add(new EnderChestModule());
-        backups = add(new InventoryBackupModule());
+        enderChests = addSurvival(EnderChestModule::new);
+        backups = addSurvival(InventoryBackupModule::new);
         add(new PunishmentsModule());
         add(new ReportsModule());
-        add(new ItemToolsModule());
+        addSurvival(ItemToolsModule::new);
         add(new UtilityModule());
         add(new InfoMenusModule());
         maintenance = add(new MaintenanceModule());
@@ -223,10 +225,10 @@ public abstract class OpenDonut extends BetterPlugin {
         add(new StrictOpModule());
         add(new StreamingModule());
         add(new AliasModule());
-        add(new RecipesModule());
-        add(new ShardedItemsModule());
-        crates = add(new CratesModule());
-        ffa = add(new FfaModule());
+        addSurvival(RecipesModule::new);
+        addSurvival(ShardedItemsModule::new);
+        crates = addSurvival(CratesModule::new);
+        ffa = addSurvival(FfaModule::new);
         add(new TimeModule());
         addEditionModules();
 
@@ -296,8 +298,22 @@ public abstract class OpenDonut extends BetterPlugin {
         return new LegacyMigration();
     }
 
+    /**
+     * Whether this edition runs the survival systems: economies and currencies, crates,
+     * homes, {@code /back}, RTP, teams, AFK, combat tag, FFA, item tools and the like. Their
+     * getters return null in an edition without them, so shared code null-checks them.
+     */
+    protected boolean survival() {
+        return true;
+    }
+
     protected <M extends Module> M add(M module) {
         modules.add(module);
         return module;
+    }
+
+    /** Adds the module {@code factory} makes when this edition is a {@link #survival()} one, else returns null. */
+    private <M extends Module> M addSurvival(Supplier<M> factory) {
+        return survival() ? add(factory.get()) : null;
     }
 }

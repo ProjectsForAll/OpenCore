@@ -133,14 +133,14 @@ public final class LeaderboardsModule implements Module {
     }
 
     private List<StatsModule.Ranked> load(Board board) {
-        if (board == Board.MONEY && plugin.getEconomy().rankable()) {
+        if (board == Board.MONEY && plugin.getEconomy() != null && plugin.getEconomy().rankable()) {
             List<StatsModule.Ranked> out = new ArrayList<>();
             for (BalanceStore.Entry entry : plugin.getEconomy().top(SIZE, 0)) {
                 out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));
             }
             return out;
         }
-        if (board == Board.SHARDS) {
+        if (board == Board.SHARDS && plugin.getShards() != null) {
             List<StatsModule.Ranked> out = new ArrayList<>();
             for (BalanceStore.Entry entry : plugin.getShards().getStore().top(SIZE, 0)) {
                 out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));

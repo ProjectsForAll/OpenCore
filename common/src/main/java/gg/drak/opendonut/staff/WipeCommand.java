@@ -47,23 +47,42 @@ public final class WipeCommand extends OdCommand {
         return argCount(ctx) == 1 ? onlineNames(arg(ctx, 0)) : List.of();
     }
 
-    /** The built-in choices, followed by those other features added through the staff module. */
+    /**
+     * The built-in choices for the features this edition runs, followed by those other
+     * features added through the staff module.
+     */
     private List<Part> parts() {
-        List<Part> parts = new ArrayList<>(List.of(
-                new Part(Material.EMERALD, "ᴍᴏɴᴇʏ", target -> plugin.getEconomy().reset(target.getUniqueId())),
-                new Part(Material.AMETHYST_SHARD, "ѕʜᴀʀᴅѕ", target -> plugin.getShards().getStore().reset(target.getUniqueId())),
-                new Part(Material.SUNFLOWER, "ᴄʀᴇᴅɪᴛѕ", target -> plugin.getCredits().getStore().set(target.getUniqueId(), 0)),
-                new Part(Material.RED_BED, "ʜᴏᴍᴇѕ", target -> plugin.getHomes().wipe(target.getUniqueId())),
-                new Part(Material.WHITE_BANNER, "ᴛᴇᴀᴍ", target -> plugin.getTeams().wipe(target.getUniqueId())),
-                new Part(Material.CHEST, "ɪɴᴠᴇɴᴛᴏʀʏ", this::wipeInventory),
-                new Part(Material.ENDER_CHEST, "ᴇxᴛʀᴀ ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ", this::wipeEnderChest),
-                new Part(Material.BOOK, "ѕᴛᴀᴛѕ", target -> plugin.getStats().wipe(target.getUniqueId())),
-                new Part(Material.NAME_TAG, "ᴛᴀɢѕ", target -> plugin.getTags().wipe(target.getUniqueId())),
-                new Part(Material.OAK_SIGN, "ɴɪᴄᴋɴᴀᴍᴇ", target -> plugin.getDisplay().wipe(target.getUniqueId())),
-                new Part(Material.COMPARATOR, "ѕᴇᴛᴛɪɴɢѕ", target -> plugin.getPlayerSettings().wipe(target.getUniqueId())),
-                new Part(Material.COMPASS, "ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ", target -> plugin.getLocations().wipe(target.getUniqueId())),
-                new Part(Material.GOLDEN_HELMET, "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ", target -> plugin.getStaff().wipe(target.getUniqueId())),
-                new Part(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ", target -> plugin.getBackups().wipe(target.getUniqueId()))));
+        List<Part> parts = new ArrayList<>();
+        if (plugin.getEconomy() != null) {
+            parts.add(new Part(Material.EMERALD, "ᴍᴏɴᴇʏ", target -> plugin.getEconomy().reset(target.getUniqueId())));
+        }
+        if (plugin.getShards() != null) {
+            parts.add(new Part(Material.AMETHYST_SHARD, "ѕʜᴀʀᴅѕ", target -> plugin.getShards().getStore().reset(target.getUniqueId())));
+        }
+        if (plugin.getCredits() != null) {
+            parts.add(new Part(Material.SUNFLOWER, "ᴄʀᴇᴅɪᴛѕ", target -> plugin.getCredits().getStore().set(target.getUniqueId(), 0)));
+        }
+        if (plugin.getHomes() != null) {
+            parts.add(new Part(Material.RED_BED, "ʜᴏᴍᴇѕ", target -> plugin.getHomes().wipe(target.getUniqueId())));
+        }
+        if (plugin.getTeams() != null) {
+            parts.add(new Part(Material.WHITE_BANNER, "ᴛᴇᴀᴍ", target -> plugin.getTeams().wipe(target.getUniqueId())));
+        }
+        parts.add(new Part(Material.CHEST, "ɪɴᴠᴇɴᴛᴏʀʏ", this::wipeInventory));
+        if (plugin.getEnderChests() != null) {
+            parts.add(new Part(Material.ENDER_CHEST, "ᴇxᴛʀᴀ ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ", this::wipeEnderChest));
+        }
+        parts.add(new Part(Material.BOOK, "ѕᴛᴀᴛѕ", target -> plugin.getStats().wipe(target.getUniqueId())));
+        if (plugin.getTags() != null) {
+            parts.add(new Part(Material.NAME_TAG, "ᴛᴀɢѕ", target -> plugin.getTags().wipe(target.getUniqueId())));
+        }
+        parts.add(new Part(Material.OAK_SIGN, "ɴɪᴄᴋɴᴀᴍᴇ", target -> plugin.getDisplay().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.COMPARATOR, "ѕᴇᴛᴛɪɴɢѕ", target -> plugin.getPlayerSettings().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.COMPASS, "ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ", target -> plugin.getLocations().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.GOLDEN_HELMET, "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ", target -> plugin.getStaff().wipe(target.getUniqueId())));
+        if (plugin.getBackups() != null) {
+            parts.add(new Part(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ", target -> plugin.getBackups().wipe(target.getUniqueId())));
+        }
         parts.addAll(plugin.getStaff().getExtraWipeParts());
         return parts;
     }
