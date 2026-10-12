@@ -3,9 +3,11 @@ package gg.drak.opendonut.stats;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -17,6 +19,7 @@ import java.util.function.Function;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Statistic;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -29,19 +32,32 @@ import org.bukkit.event.block.BlockPlaceEvent;
  * placed, time spent AFK, kills in FFA regions) and keeps a per-player snapshot of vanilla figures (kills,
  * deaths, mob kills, playtime) and balances, so leaderboards can rank offline players
  * with one query. Snapshots are written on quit and every {@code stats.save-interval-seconds}.
+ *
+ * <p>The snapshots live in the main database unless {@code stats.database} names a separate
+ * one, which several servers can share. A server with {@code stats.database.record} off only
+ * reads it: it {@linkplain #isMirroring() mirrors} the figures the recording servers wrote, so
+ * a lobby shows its players' survival stats and leaderboards without its own play counting.
  */
 public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Listener {
     /** Columns leaderboards may sort by. */
     public static final Set<String> COLUMNS = Set.of("kills", "deaths", "mob_kills", "playtime", "blocks_broken",
             "blocks_placed", "afk_ms", "money", "shards", "ffa_kills");
     private static final Set<String> COUNTERS = Set.of("blocks_broken", "blocks_placed", "afk_ms", "ffa_kills");
+    private static final String ROW = String.join(", ", COLUMNS);
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Map<String, Long>> counters = new ConcurrentHashMap<>();
+    /** Online players' rows as the stats database holds them, while mirroring. */
+    private final Map<UUID, Map<String, Double>> mirrored = new ConcurrentHashMap<>();
     /** Values other features add to the {@code /stats} menu, by {@code statsgui.yml} item key. */
     private final Map<String, Function<OfflinePlayer, String>> menuValues = new ConcurrentHashMap<>();
     /** Other features' statistics that a stats wipe also resets. */
     private final List<Consumer<UUID>> wipeListeners = new CopyOnWriteArrayList<>();
+    /** Where the stats table lives: the separate stats database, or the main one. */
+    private Database store;
+    /** The separate stats database, when one is configured; this module owns and closes it. */
+    private Database shared;
+    private boolean recording = true;
     private String table;
     private MyScheduledTask task;
 
@@ -62,18 +78,32 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         wipeListeners.add(listener);
     }
 
+    /**
+     * Whether this server reads its figures from other servers' records instead of counting
+     * its own players' play: {@code stats.database} is enabled with {@code record} off.
+     */
+    public boolean isMirroring() {
+        return !recording;
+    }
+
     @Override
     public void enable() {
-        table = plugin.getDatabase().table("player_stats");
-        plugin.getDatabase().schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
-                + "name VARCHAR(16), kills BIGINT NOT NULL DEFAULT 0, deaths BIGINT NOT NULL DEFAULT 0, "
-                + "mob_kills BIGINT NOT NULL DEFAULT 0, playtime BIGINT NOT NULL DEFAULT 0, "
-                + "blocks_broken BIGINT NOT NULL DEFAULT 0, blocks_placed BIGINT NOT NULL DEFAULT 0, "
-                + "afk_ms BIGINT NOT NULL DEFAULT 0, money DOUBLE NOT NULL DEFAULT 0, shards DOUBLE NOT NULL DEFAULT 0, "
-                + "last_seen BIGINT NOT NULL DEFAULT 0, ffa_kills BIGINT NOT NULL DEFAULT 0)");
-        plugin.getDatabase().tryStatement("ALTER TABLE " + table + " ADD COLUMN ffa_kills BIGINT NOT NULL DEFAULT 0");
-        for (String column : COLUMNS) {
-            plugin.getDatabase().tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
+        ConfigurationSection separate = plugin.getConf().yaml().getConfigurationSection("stats.database");
+        if (separate != null && separate.getBoolean("enabled", false)) {
+            shared = new Database(separate, "OpenDonut-Stats-Database");
+            if (!shared.isUsable()) {
+                plugin.logSevere("The stats database is not reachable. Check stats.database in config.yml; "
+                        + "/stats and leaderboards will be empty until it is fixed.");
+            }
+            store = shared;
+            recording = separate.getBoolean("record", true);
+        } else {
+            store = plugin.getDatabase();
+            recording = true;
+        }
+        table = store.table("player_stats");
+        if (recording) {
+            createTable();
         }
         // First in line on quit, so the snapshot reads balances while they are still cached.
         plugin.getLifecycle().registerFirst(this);
@@ -82,8 +112,21 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
             plugin.getAfk().onAfkEnded((uuid, millis) -> add(uuid, "afk_ms", millis));
         }
         long interval = Math.max(30, plugin.getConf().integer("stats.save-interval-seconds", 300)) * 20L;
-        task = TaskManager.runTaskTimer(this::snapshotOnline, interval, interval);
+        task = TaskManager.runTaskTimer(recording ? this::snapshotOnline : this::refreshMirrored, interval, interval);
         new StatsCommand();
+    }
+
+    private void createTable() {
+        store.schema("CREATE TABLE IF NOT EXISTS " + table + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, "
+                + "name VARCHAR(16), kills BIGINT NOT NULL DEFAULT 0, deaths BIGINT NOT NULL DEFAULT 0, "
+                + "mob_kills BIGINT NOT NULL DEFAULT 0, playtime BIGINT NOT NULL DEFAULT 0, "
+                + "blocks_broken BIGINT NOT NULL DEFAULT 0, blocks_placed BIGINT NOT NULL DEFAULT 0, "
+                + "afk_ms BIGINT NOT NULL DEFAULT 0, money DOUBLE NOT NULL DEFAULT 0, shards DOUBLE NOT NULL DEFAULT 0, "
+                + "last_seen BIGINT NOT NULL DEFAULT 0, ffa_kills BIGINT NOT NULL DEFAULT 0)");
+        store.tryStatement("ALTER TABLE " + table + " ADD COLUMN ffa_kills BIGINT NOT NULL DEFAULT 0");
+        for (String column : COLUMNS) {
+            store.tryStatement("CREATE INDEX " + table + "_" + column + " ON " + table + " (" + column + ")");
+        }
     }
 
     @Override
@@ -94,12 +137,20 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
             task.cancel();
             task = null;
         }
+        if (shared != null) {
+            shared.shutdown();
+            shared = null;
+        }
     }
 
     @Override
     public void load(UUID uuid, String name) {
+        if (!recording) {
+            mirrored.put(uuid, readRow(uuid));
+            return;
+        }
         Map<String, Long> values = new ConcurrentHashMap<>();
-        plugin.getDatabase().queryOne("SELECT blocks_broken, blocks_placed, afk_ms, ffa_kills FROM " + table + " WHERE uuid = ?", row -> {
+        store.queryOne("SELECT blocks_broken, blocks_placed, afk_ms, ffa_kills FROM " + table + " WHERE uuid = ?", row -> {
             values.put("blocks_broken", row.getLong(1));
             values.put("blocks_placed", row.getLong(2));
             values.put("afk_ms", row.getLong(3));
@@ -111,6 +162,10 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
 
     @Override
     public void unload(Player player) {
+        if (!recording) {
+            mirrored.remove(player.getUniqueId());
+            return;
+        }
         snapshot(player);
         counters.remove(player.getUniqueId());
     }
@@ -127,15 +182,33 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
      * Offline players are read from the database.
      */
     public long counter(UUID uuid, String counter) {
+        if (!COUNTERS.contains(counter)) {
+            return 0L;
+        }
+        if (!recording) {
+            return (long) recorded(uuid, counter);
+        }
         Map<String, Long> values = counters.get(uuid);
         if (values != null) {
             return values.getOrDefault(counter, 0L);
         }
-        if (!COUNTERS.contains(counter)) {
-            return 0L;
-        }
-        return plugin.getDatabase().supply(() -> plugin.getDatabase().queryOne(
+        return store.supply(() -> store.queryOne(
                 "SELECT " + counter + " FROM " + table + " WHERE uuid = ?", row -> row.getLong(1), uuid).orElse(0L)).join();
+    }
+
+    /**
+     * The player's {@code column} (one of {@link #COLUMNS}) as the stats table holds it: cached
+     * for online players while mirroring, otherwise read from the database, blocking.
+     */
+    public double recorded(UUID uuid, String column) {
+        if (!COLUMNS.contains(column)) {
+            return 0D;
+        }
+        Map<String, Double> row = mirrored.get(uuid);
+        if (row == null) {
+            row = store.supply(() -> readRow(uuid)).join();
+        }
+        return row.getOrDefault(column, 0D);
     }
 
     /** Time spent AFK, including the current AFK spell. */
@@ -159,8 +232,34 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         }
     }
 
-    /** Writes the player's current figures to the database. Main thread. */
+    /** Re-reads online players' mirrored rows, picking up what the recording servers wrote since. */
+    private void refreshMirrored() {
+        List<UUID> online = Bukkit.getOnlinePlayers().stream().map(Player::getUniqueId).toList();
+        store.run(() -> {
+            for (UUID uuid : online) {
+                Map<String, Double> row = readRow(uuid);
+                mirrored.computeIfPresent(uuid, (key, old) -> row);
+            }
+        });
+    }
+
+    /** The player's row; every column is 0 when they have none. Blocks on the database. */
+    private Map<String, Double> readRow(UUID uuid) {
+        Map<String, Double> out = new HashMap<>();
+        store.queryOne("SELECT " + ROW + " FROM " + table + " WHERE uuid = ?", row -> {
+            for (String column : COLUMNS) {
+                out.put(column, row.getDouble(column));
+            }
+            return null;
+        }, uuid);
+        return out;
+    }
+
+    /** Writes the player's current figures to the database. Main thread. Does nothing while mirroring. */
     public void snapshot(Player player) {
+        if (!recording) {
+            return;
+        }
         UUID uuid = player.getUniqueId();
         Map<String, Long> values = counters.getOrDefault(uuid, Map.of());
         Object[] params = {
@@ -177,7 +276,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
                 plugin.getShards() == null ? 0D : (double) plugin.getShards().balance(uuid),
                 System.currentTimeMillis()
         };
-        plugin.getDatabase().run(() -> plugin.getDatabase().update(plugin.getDatabase().upsert(table, new String[]{"uuid"},
+        store.run(() -> store.update(store.upsert(table, new String[]{"uuid"},
                 new String[]{"name", "kills", "deaths", "mob_kills", "playtime", "blocks_broken", "blocks_placed",
                         "afk_ms", "ffa_kills", "money", "shards", "last_seen"}), params));
     }
@@ -190,18 +289,23 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         if (!COLUMNS.contains(column)) {
             return List.of();
         }
-        return plugin.getDatabase().query("SELECT uuid, name, " + column + " FROM " + table
+        return store.query("SELECT uuid, name, " + column + " FROM " + table
                         + " WHERE " + column + " > 0 ORDER BY " + column + " DESC LIMIT ?",
                 row -> new Ranked(UUID.fromString(row.getString(1)), row.getString(2), row.getDouble(3)), limit);
     }
 
-    /** Resets a player's OpenDonut counters (used by {@code /wipe}). */
+    /**
+     * Resets a player's OpenDonut counters (used by {@code /wipe}). A mirroring server leaves the
+     * shared row alone: it belongs to the servers that record it.
+     */
     public void wipe(UUID uuid) {
-        Map<String, Long> values = counters.get(uuid);
-        if (values != null) {
-            values.clear();
+        if (recording) {
+            Map<String, Long> values = counters.get(uuid);
+            if (values != null) {
+                values.clear();
+            }
+            store.run(() -> store.update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
         }
-        plugin.getDatabase().run(() -> plugin.getDatabase().update("DELETE FROM " + table + " WHERE uuid = ?", uuid));
         for (Consumer<UUID> listener : wipeListeners) {
             listener.accept(uuid);
         }

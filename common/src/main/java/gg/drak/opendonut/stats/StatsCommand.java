@@ -50,7 +50,7 @@ final class StatsCommand extends OdCommand {
     /** Every value the menu can show, keyed by the item keys used in {@code statsgui.yml}. Off-thread. */
     private Map<String, String> values(OfflinePlayer player) {
         PlayerValues values = plugin.getValues();
-        long playtime = PlayerValues.stat(player, Statistic.PLAY_ONE_MINUTE) * 50L;
+        long playtime = values.figure(player, Statistic.PLAY_ONE_MINUTE, "playtime") * 50L;
         long afk = stats.afkMillis(player);
         Map<String, String> out = new HashMap<>();
         out.put("money", values.money(player));
@@ -61,7 +61,7 @@ final class StatsCommand extends OdCommand {
         out.put("blocks_placed", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_placed")));
         out.put("blocks_broken", Numbers.grouped(stats.counter(player.getUniqueId(), "blocks_broken")));
         out.put("ffa_kills", Numbers.grouped(stats.counter(player.getUniqueId(), "ffa_kills")));
-        out.put("mob_kills", Numbers.grouped(PlayerValues.stat(player, Statistic.MOB_KILLS)));
+        out.put("mob_kills", Numbers.grouped(values.figure(player, Statistic.MOB_KILLS, "mob_kills")));
         out.put("afk_time", Durations.formatShort(afk));
         out.put("real_playtime", Durations.formatShort(Math.max(0, playtime - afk)));
         for (Map.Entry<String, Function<OfflinePlayer, String>> extra : stats.menuValues().entrySet()) {

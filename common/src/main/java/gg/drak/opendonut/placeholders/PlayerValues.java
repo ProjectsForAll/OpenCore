@@ -1,6 +1,7 @@
 package gg.drak.opendonut.placeholders;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.stats.StatsModule;
 import gg.drak.opendonut.teams.Team;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Numbers;
@@ -54,9 +55,11 @@ public final class PlayerValues {
         Player online = player == null ? null : player.getPlayer();
         String value = switch (key) {
             case "money" -> money(player);
-            case "money_raw" -> player == null || plugin.getEconomy() == null ? "0" : raw(plugin.getEconomy().balance(player));
+            case "money_raw" -> player == null ? "0" : plugin.getEconomy() != null ? raw(plugin.getEconomy().balance(player))
+                    : raw(mirrored(player, "money"));
             case "shards" -> shards(player);
-            case "shards_raw" -> player == null || plugin.getShards() == null ? "0" : String.valueOf(plugin.getShards().balance(player.getUniqueId()));
+            case "shards_raw" -> player == null ? "0" : plugin.getShards() != null
+                    ? String.valueOf(plugin.getShards().balance(player.getUniqueId())) : raw(mirrored(player, "shards"));
             case "play_credits" -> player == null || plugin.getPlayCredits() == null ? "0" : plugin.getPlayCredits().format(plugin.getPlayCredits().balance(player.getUniqueId()));
             case "play_credits_raw" -> player == null || plugin.getPlayCredits() == null ? "0" : String.valueOf(plugin.getPlayCredits().balance(player.getUniqueId()));
             case "vote_credits" -> player == null || plugin.getVoteCredits() == null ? "0" : plugin.getVoteCredits().format(plugin.getVoteCredits().balance(player.getUniqueId()));
@@ -69,7 +72,7 @@ public final class PlayerValues {
             case "credits_raw" -> player == null || plugin.getCredits() == null ? "0" : String.valueOf(plugin.getCredits().balance(player.getUniqueId()));
             case "kills" -> kills(player);
             case "deaths" -> deaths(player);
-            case "mob_kills" -> player == null ? "0" : Numbers.grouped(stat(player, Statistic.MOB_KILLS));
+            case "mob_kills" -> player == null ? "0" : Numbers.grouped(figure(player, Statistic.MOB_KILLS, "mob_kills"));
             case "playtime" -> playtime(player);
             case "team", "team_name" -> team(player);
             case "ping" -> online == null ? "0" : String.valueOf(online.getPing());
@@ -111,31 +114,60 @@ public final class PlayerValues {
     }
 
     public String money(OfflinePlayer player) {
-        if (player == null || plugin.getEconomy() == null || !plugin.getEconomy().available()) {
+        if (player == null) {
             return "0";
         }
-        return Numbers.compact(plugin.getEconomy().balance(player));
+        if (plugin.getEconomy() == null) {
+            return Numbers.compact(mirrored(player, "money"));
+        }
+        return plugin.getEconomy().available() ? Numbers.compact(plugin.getEconomy().balance(player)) : "0";
     }
 
     public String shards(OfflinePlayer player) {
-        return player == null || plugin.getShards() == null ? "0" : plugin.getShards().format(plugin.getShards().balance(player.getUniqueId()));
+        if (player == null) {
+            return "0";
+        }
+        return plugin.getShards() == null ? Numbers.compact(mirrored(player, "shards"))
+                : plugin.getShards().format(plugin.getShards().balance(player.getUniqueId()));
     }
 
     public String kills(OfflinePlayer player) {
-        return player == null ? "0" : Numbers.grouped(stat(player, Statistic.PLAYER_KILLS));
+        return player == null ? "0" : Numbers.grouped(figure(player, Statistic.PLAYER_KILLS, "kills"));
     }
 
     public String deaths(OfflinePlayer player) {
-        return player == null ? "0" : Numbers.grouped(stat(player, Statistic.DEATHS));
+        return player == null ? "0" : Numbers.grouped(figure(player, Statistic.DEATHS, "deaths"));
     }
 
     public String playtime(OfflinePlayer player) {
-        return player == null ? "0s" : Durations.formatShort(stat(player, Statistic.PLAY_ONE_MINUTE) * 50L);
+        return player == null ? "0s" : Durations.formatShort(figure(player, Statistic.PLAY_ONE_MINUTE, "playtime") * 50L);
     }
 
     public String team(OfflinePlayer player) {
         Team team = player == null || plugin.getTeams() == null ? null : plugin.getTeams().teamOf(player.getUniqueId());
         return team == null ? plugin.getMessages().raw("teams.no-team") : team.getRawDisplayName();
+    }
+
+    /**
+     * A vanilla statistic as the stats table records it in {@code column}: read from the stats
+     * database while this server mirrors other servers' figures, else live from the player
+     * (offline players from their stats file).
+     */
+    public long figure(OfflinePlayer player, Statistic statistic, String column) {
+        StatsModule stats = plugin.getStats();
+        if (stats != null && stats.isMirroring()) {
+            return (long) stats.recorded(player.getUniqueId(), column);
+        }
+        return stat(player, statistic);
+    }
+
+    /**
+     * A balance column ({@code money}, {@code shards}) from the stats database while this server
+     * mirrors other servers' figures, for an edition without that currency; else 0.
+     */
+    private double mirrored(OfflinePlayer player, String column) {
+        StatsModule stats = plugin.getStats();
+        return stats != null && stats.isMirroring() ? stats.recorded(player.getUniqueId(), column) : 0D;
     }
 
     /** A vanilla statistic; offline players are read from their stats file. */

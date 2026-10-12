@@ -42,14 +42,22 @@ public final class Database {
     private final boolean mysql;
     private final String prefix;
     private volatile Thread databaseThread;
-    private final ExecutorService executor = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "OpenDonut-Database");
-        thread.setDaemon(true);
-        databaseThread = thread;
-        return thread;
-    });
+    private final ExecutorService executor;
 
     public Database(ConfigurationSection config) {
+        this(config, "OpenDonut-Database");
+    }
+
+    /**
+     * @param threadName the name of the thread that runs this database's queued work
+     */
+    public Database(ConfigurationSection config, String threadName) {
+        this.executor = Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, threadName);
+            thread.setDaemon(true);
+            databaseThread = thread;
+            return thread;
+        });
         String type = config.getString("type", "sqlite").toLowerCase(Locale.ROOT);
         this.mysql = type.equals("mysql") || type.equals("mariadb");
         this.prefix = config.getString("table-prefix", "od_");
