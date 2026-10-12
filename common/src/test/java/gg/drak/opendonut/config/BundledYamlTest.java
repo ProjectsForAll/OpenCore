@@ -28,7 +28,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 class BundledYamlTest {
     /** The repository root; tests run from this subproject's directory. */
     private static final Path ROOT = Path.of("..");
-    private static final List<String> PROJECTS = List.of("common", "simple", "essentials", "libs");
+    private static final List<String> PROJECTS = List.of("common", "simple", "essentials", "lobby", "libs");
 
     @TestFactory
     Stream<DynamicTest> everyBundledYamlParses() throws IOException {

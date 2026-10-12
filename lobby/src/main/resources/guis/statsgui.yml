@@ -1,0 +1,75 @@
+# /stats menu. Each item key is a value OpenDonut fills into %value%:
+# money, shards, kills, deaths, playtime, blocks_placed, blocks_broken, mob_kills,
+# afk_time, real_playtime, ffa_kills.  %player% is the player shown. With stats.database
+# set up in config.yml these are the survival servers' figures.
+title: "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ"
+size: 36
+head-slot: 4
+
+items:
+  money:
+    material: EMERALD
+    slot: 10
+    name: '#00FC88ᴍᴏɴᴇʏ'
+    lore:
+      - '#FFFFFF%value%'
+  shards:
+    material: AMETHYST_SHARD
+    slot: 11
+    name: '#00FC88ѕʜᴀʀᴅѕ'
+    lore:
+      - '#FFFFFF%value%'
+  kills:
+    material: DIAMOND_SWORD
+    slot: 12
+    name: '#00FC88ᴋɪʟʟѕ'
+    lore:
+      - '#FFFFFF%value%'
+  deaths:
+    material: SKELETON_SKULL
+    slot: 13
+    name: '#00FC88ᴅᴇᴀᴛʜѕ'
+    lore:
+      - '#FFFFFF%value%'
+  playtime:
+    material: CLOCK
+    slot: 14
+    name: '#00FC88ᴘʟᴀʏᴛɪᴍᴇ'
+    lore:
+      - '#FFFFFF%value%'
+  blocks_placed:
+    material: STONE
+    slot: 15
+    name: '#00FC88ʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ'
+    lore:
+      - '#FFFFFF%value%'
+  blocks_broken:
+    material: COBBLESTONE
+    slot: 16
+    name: '#00FC88ʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ'
+    lore:
+      - '#FFFFFF%value%'
+  ffa_kills:
+    material: IRON_SWORD
+    slot: 20
+    name: '#00FC88ꜰꜰᴀ ᴋɪʟʟѕ'
+    lore:
+      - '#FFFFFF%value%'
+  mob_kills:
+    material: ZOMBIE_HEAD
+    slot: 21
+    name: '#00FC88ᴍᴏʙѕ ᴋɪʟʟᴇᴅ'
+    lore:
+      - '#FFFFFF%value%'
+  afk_time:
+    material: RED_BED
+    slot: 22
+    name: '#00FC88ᴀꜰᴋ ᴛɪᴍᴇ'
+    lore:
+      - '#FFFFFF%value%'
+  real_playtime:
+    material: CLOCK
+    slot: 23
+    name: '#00FC88ʀᴇᴀʟ ᴘʟᴀʏᴛɪᴍᴇ'
+    lore:
+      - '#FFFFFF%value%'

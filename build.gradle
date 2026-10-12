@@ -90,8 +90,8 @@ subprojects {
     }
 }
 
-// The OpenDonut code itself: the shared core and the two editions built on it.
-configure([project(':common'), project(':simple'), project(':essentials')]) {
+// The OpenDonut code itself: the shared core and the editions built on it.
+configure([project(':common'), project(':simple'), project(':essentials'), project(':lobby')]) {
     apply plugin: 'io.freefair.lombok'
 
     dependencies {
@@ -134,7 +134,7 @@ configure([project(':common'), project(':simple'), project(':essentials')]) {
 
 // Each edition's deployable plugin is its shadow jar, which shades in :common and
 // nothing else: BOU, Paper and optional integrations are all provided by the server.
-configure([project(':simple'), project(':essentials')]) {
+configure([project(':simple'), project(':essentials'), project(':lobby')]) {
     apply plugin: 'com.gradleup.shadow'
 
     dependencies {
@@ -161,6 +161,7 @@ tasks.register('assembleDist') {
     def jarTasks = [
             project(':simple').tasks.named('shadowJar', Jar),
             project(':essentials').tasks.named('shadowJar', Jar),
+            project(':lobby').tasks.named('shadowJar', Jar),
             project(':libs').tasks.named('libsJar', Jar)
     ]
 

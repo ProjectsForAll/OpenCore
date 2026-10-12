@@ -1,0 +1,14 @@
+// The lobby edition: :common without the survival systems, for a hub server.
+tasks.named('shadowJar') {
+    archiveBaseName.set('OpenDonut-Lobby')
+
+    // The lobby bundles its own guide, store and help menus in place of :common's survival ones.
+    // The edition's own resources are copied before :common's, so the first copy wins.
+    filesMatching(['guide.yml', 'store.yml', 'guis/helpgui.yml']) {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveBaseName.set('OpenDonut-Lobby')
+}
