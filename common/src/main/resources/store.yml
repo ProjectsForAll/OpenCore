@@ -2,7 +2,7 @@
 # Item actions: none | close | back | open-menu | open-url | open-rules | command | message
 title: "#FFD700Store"
 size: 27
-store-url: "https://example.com/store"
+store-url: "https://store.tsmp.lol"
 url-click-text: "#38C1FCClick here to open the web store"
 url-hover-text: "#AAAAAAOpens in your browser"
 
@@ -35,7 +35,7 @@ items:
       - ""
       - "#00FC88Click for the store link"
     action: open-url
-    url: "https://example.com/store/credits"
+    url: "https://store.tsmp.lol/credits"
   creditshop:
     material: NAME_TAG
     slot: 15
@@ -62,7 +62,7 @@ menus:
           - ""
           - "#00FC88Click for the store link"
         action: open-url
-        url: "https://example.com/store/ranks"
+        url: "https://store.tsmp.lol/ranks"
       mvp:
         material: DIAMOND_HELMET
         slot: 14
@@ -73,7 +73,7 @@ menus:
           - ""
           - "#00FC88Click for the store link"
         action: open-url
-        url: "https://example.com/store/ranks"
+        url: "https://store.tsmp.lol/ranks"
       back:
         material: OAK_DOOR
         slot: 22
