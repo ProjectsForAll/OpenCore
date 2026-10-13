@@ -46,8 +46,9 @@ final class AliasScript {
 
     /** Cooldown key to the time it ends, in epoch millis. */
     private static final Map<String, Long> COOLDOWNS = new ConcurrentHashMap<>();
-    private static final Map<String, MyScheduledTask> NAMED = new ConcurrentHashMap<>();
-    private static final Set<MyScheduledTask> PENDING = ConcurrentHashMap.newKeySet();
+    /** Delay name to the pending delays started with it; names are shared by every player. */
+    private static final Map<String, Set<Pending>> NAMED = new ConcurrentHashMap<>();
+    private static final Set<Pending> PENDING = ConcurrentHashMap.newKeySet();
     /** {@code <sender>:<alias>} to the number of delays it has pending. */
     private static final Map<String, Integer> BUSY = new ConcurrentHashMap<>();
 
@@ -59,6 +60,18 @@ final class AliasScript {
     private final Map<String, Boolean> statements = new HashMap<>();
 
     private enum Outcome { PASS, SKIP, STOP }
+
+    /** A scheduled delay, with the name it can be stopped by and the busy entry it holds. */
+    private static final class Pending {
+        private final String name;
+        private final String busyKey;
+        private MyScheduledTask task;
+
+        private Pending(String name, String busyKey) {
+            this.name = name;
+            this.busyKey = busyKey;
+        }
+    }
 
     private AliasScript(List<String> lines, CommandSender sender, String[] args, String source) {
         this.lines = lines;
@@ -79,10 +92,24 @@ final class AliasScript {
 
     /** Cancels every pending delay. */
     static void cancelAll() {
-        PENDING.forEach(MyScheduledTask::cancel);
-        PENDING.clear();
-        NAMED.clear();
-        BUSY.clear();
+        List.copyOf(PENDING).forEach(pending -> release(pending, true));
+    }
+
+    /** Forgets {@code pending}, cancelling its task when {@code cancel}, and frees its busy entry. Safe to call twice. */
+    private static void release(Pending pending, boolean cancel) {
+        if (!PENDING.remove(pending)) {
+            return;
+        }
+        if (cancel && pending.task != null) {
+            pending.task.cancel();
+        }
+        if (!pending.name.isEmpty()) {
+            NAMED.computeIfPresent(pending.name, (name, set) -> {
+                set.remove(pending);
+                return set.isEmpty() ? null : set;
+            });
+        }
+        BUSY.computeIfPresent(pending.busyKey, (key, count) -> count <= 1 ? null : count - 1);
     }
 
     private void runFrom(int start) {
@@ -129,7 +156,7 @@ final class AliasScript {
 
     /** Checks every condition on {@code line}, then charges costs and starts cooldowns if all passed. */
     private Outcome check(AliasLine line, Player target, String raw) {
-        List<Token> charged = new ArrayList<>();
+        List<Map.Entry<Token, String>> charged = new ArrayList<>();
         for (Token token : line.tokens()) {
             if (!token.isCondition()) {
                 continue;
@@ -143,11 +170,11 @@ final class AliasScript {
                 return token.cancel() ? Outcome.STOP : Outcome.SKIP;
             }
             if (!token.invert()) {
-                charged.add(token);
+                charged.add(Map.entry(token, value));
             }
         }
-        for (Token token : charged) {
-            charge(token, fill(token.value(), target, true), target, raw);
+        for (Map.Entry<Token, String> entry : charged) {
+            charge(entry.getKey(), entry.getValue(), target, raw);
         }
         return Outcome.PASS;
     }
@@ -258,10 +285,9 @@ final class AliasScript {
         }
         Token stop = line.find("stopdelay");
         if (stop != null) {
-            MyScheduledTask task = NAMED.remove(fill(stop.value(), target, false).trim().toLowerCase(Locale.ROOT));
-            if (task != null) {
-                task.cancel();
-                PENDING.remove(task);
+            Set<Pending> named = NAMED.get(fill(stop.value(), target, false).trim().toLowerCase(Locale.ROOT));
+            if (named != null) {
+                List.copyOf(named).forEach(pending -> release(pending, true));
             }
         }
         boolean rawColors = line.has("ch");
@@ -327,8 +353,8 @@ final class AliasScript {
 
     /**
      * Schedules lines {@code next} onward. {@code spec} is {@code <amount> (name)}: seconds,
-     * fractions allowed, or milliseconds for {@code delayMs!}. A named delay can be cancelled
-     * with {@code stopdelay:<name>!}, and replaces a pending delay of the same name.
+     * fractions allowed, or milliseconds for {@code delayMs!}. {@code stopdelay:<name>!}
+     * cancels every pending delay with that name, whoever started it.
      */
     private void delay(String spec, boolean millis, int next) {
         String[] parts = fill(spec, null, false).trim().split("\\s+", 2);
@@ -343,29 +369,21 @@ final class AliasScript {
             runFrom(next);
             return;
         }
-        String name = parts.length > 1 ? parts[1].trim().toLowerCase(Locale.ROOT) : "";
-        String busyKey = busyKey(sender, source);
-        BUSY.merge(busyKey, 1, Integer::sum);
-        MyScheduledTask[] holder = new MyScheduledTask[1];
-        holder[0] = TaskManager.runTaskLater(() -> {
-            PENDING.remove(holder[0]);
-            if (!name.isEmpty()) {
-                NAMED.remove(name, holder[0]);
+        Pending pending = new Pending(parts.length > 1 ? parts[1].trim().toLowerCase(Locale.ROOT) : "", busyKey(sender, source));
+        PENDING.add(pending);
+        BUSY.merge(pending.busyKey, 1, Integer::sum);
+        if (!pending.name.isEmpty()) {
+            NAMED.computeIfAbsent(pending.name, name -> ConcurrentHashMap.newKeySet()).add(pending);
+        }
+        pending.task = TaskManager.runTaskLater(() -> {
+            if (!PENDING.contains(pending)) {
+                return;
             }
-            BUSY.computeIfPresent(busyKey, (key, count) -> count <= 1 ? null : count - 1);
+            release(pending, false);
             if (!(sender instanceof Player player) || player.isOnline()) {
                 runFrom(next);
             }
         }, ticks);
-        PENDING.add(holder[0]);
-        if (!name.isEmpty()) {
-            MyScheduledTask previous = NAMED.put(name, holder[0]);
-            if (previous != null) {
-                previous.cancel();
-                PENDING.remove(previous);
-                BUSY.computeIfPresent(busyKey, (key, count) -> count <= 1 ? null : count - 1);
-            }
-        }
     }
 
     private static String busyKey(CommandSender sender, String source) {
