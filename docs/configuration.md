@@ -8,7 +8,7 @@ All files live in `plugins/OpenDonut/`. `/opendonut reload` re-reads them.
 | `messages.yml` | Every player-facing message. `""` switches a message off; a list sends several lines. New keys are written in on startup. |
 | `donutrtpconfig.yml` | RTP destinations (world, radii, shape, height range, biome filter). |
 | `leaderboards.yml` | LuckPerms group rewards for leaderboard positions. |
-| `aliases.yml` | Custom command aliases (also edited with `/aliaseditor`). |
+| `aliases.yml` | Custom command aliases (also edited with `/aliaseditor`). Lines use CMI's [specialized commands](https://www.zrips.net/cmi/commands/specialized/) (`asConsole!`, `perm:<node>!`, `delay! <seconds>`, ...) plus `delayMs! <millis>`. |
 | `guide.yml`, `store.yml` | The `/guide` and `/store` menus. |
 | `guis/*.yml` | Layouts for `/settings`, `/homes`, `/spawn`, `/rtp`, `/stats`, `/team`, the TPA menus, `/help`, `/rules`, `/media`. Items removed from these files stay removed. Every menu is drawn inside BOU's shell (black border, coloured corners picked from the title's colour), so keep buttons off the corner slots. |
 | `crates.yml` | Crate currencies and default prices per type, the menu info book and purchase lore, hologram settings and lines, and every crate's rewards. Crates or rewards removed from it stay removed. |

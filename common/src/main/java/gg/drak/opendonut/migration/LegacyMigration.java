@@ -1382,9 +1382,7 @@ public class LegacyMigration {
             List<String> lines = new ArrayList<>();
             for (String line : commands.getOrDefault(name, List.of())) {
                 String translated = aliasLine(line);
-                if (translated == null) {
-                    note("alias '" + name + "': line '" + line + "' uses 2.x alias syntax v3 does not support; left out");
-                } else {
+                if (translated != null) {
                     lines.add(translated);
                 }
             }
@@ -1409,30 +1407,15 @@ public class LegacyMigration {
     }
 
     /**
-     * A 2.x alias line in v3 syntax, or null when it uses something v3 lacks. 2.x lines
-     * could start with an action such as {@code asConsole!} or {@code msg!}; v3 knows
-     * {@code console:} and {@code msg:}, and runs anything else as the player.
+     * A 2.x alias line in v3 syntax, or null for a blank line. Both use CMI's specialized
+     * commands ({@code asConsole!}, {@code if:<name>!}, {@code delay! <seconds>}, ...), so
+     * lines carry over as written; only a leading {@code /} on a plain command is dropped.
      */
     private static String aliasLine(String line) {
         if (line == null || line.isBlank()) {
             return null;
         }
         String trimmed = line.trim();
-        String first = trimmed.split("\\s+", 2)[0];
-        String rest = trimmed.length() > first.length() ? trimmed.substring(first.length()).trim() : "";
-        if (first.contains("!")) {
-            String action = first.substring(0, first.indexOf('!')).toLowerCase(Locale.ROOT);
-            String tail = (first.substring(first.indexOf('!') + 1) + " " + rest).trim();
-            return switch (action) {
-                case "asconsole" -> "console:" + tail;
-                case "msg" -> "msg:" + tail;
-                case "asplayer", "ph", "ch" -> tail;
-                default -> null;
-            };
-        }
-        if (trimmed.startsWith("if:") || trimmed.startsWith("statement:") || trimmed.startsWith("stopdelay:")) {
-            return null;
-        }
         return trimmed.startsWith("/") ? trimmed.substring(1) : trimmed;
     }
 }

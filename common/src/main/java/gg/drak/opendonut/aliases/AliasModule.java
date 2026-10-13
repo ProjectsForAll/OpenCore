@@ -4,10 +4,8 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.ChatPrompt;
 import gg.drak.opendonut.util.Completions;
-import gg.drak.opendonut.util.Text;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,9 +13,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
@@ -29,8 +24,10 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Custom command aliases from {@code aliases.yml}, managed with {@code /aliaseditor}.
  *
- * <p>Each alias runs its {@code commands} in order. A line starting with {@code console:}
- * runs as the console, {@code msg:} sends a message to the user, anything else runs as
+ * <p>Each alias runs its {@code commands} in order through {@link AliasScript}, which
+ * understands CMI's specialized commands ({@code asConsole!}, {@code perm:<node>!},
+ * {@code delay! <seconds>}, ...). A line with no action runs as the user;
+ * {@code console:} and {@code msg:} are short forms of {@code asConsole!} and a message to
  * the user. Lines may use {@code [playerName]}, {@code [currentX|Y|Z|World]},
  * {@code [randomPlayer]}, {@code $1} (first argument), {@code $2-} (second argument
  * onward) and PlaceholderAPI placeholders. {@code permission} is empty for everyone,
@@ -38,7 +35,6 @@ import org.jetbrains.annotations.NotNull;
  */
 public final class AliasModule implements Module {
     private static final String FALLBACK = "opendonutalias";
-    private static final Pattern ARG = Pattern.compile("\\$(\\d+)(-?)");
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final List<Command> registered = new ArrayList<>();
@@ -53,6 +49,7 @@ public final class AliasModule implements Module {
 
     @Override
     public void disable() {
+        AliasScript.cancelAll();
         unregisterAll();
     }
 
@@ -112,37 +109,6 @@ public final class AliasModule implements Module {
         return permission;
     }
 
-    private String fill(String line, CommandSender sender, String[] args) {
-        String out = line;
-        if (sender instanceof Player player) {
-            out = out.replace("[playerName]", player.getName()).replace("[playername]", player.getName())
-                    .replace("[currentX]", String.valueOf(player.getLocation().getBlockX()))
-                    .replace("[currentY]", String.valueOf(player.getLocation().getBlockY()))
-                    .replace("[currentZ]", String.valueOf(player.getLocation().getBlockZ()))
-                    .replace("[currentWorld]", player.getWorld().getName());
-        } else {
-            out = out.replace("[playerName]", "Console").replace("[playername]", "Console");
-        }
-        List<Player> online = new ArrayList<>(Bukkit.getOnlinePlayers());
-        if (out.contains("[randomPlayer]") && !online.isEmpty()) {
-            out = out.replace("[randomPlayer]", online.get(ThreadLocalRandom.current().nextInt(online.size())).getName());
-        }
-        Matcher matcher = ARG.matcher(out);
-        StringBuilder builder = new StringBuilder();
-        while (matcher.find()) {
-            int index = Integer.parseInt(matcher.group(1)) - 1;
-            String replacement;
-            if (!matcher.group(2).isEmpty()) {
-                replacement = index < args.length && index >= 0 ? String.join(" ", List.of(args).subList(index, args.length)) : "";
-            } else {
-                replacement = index >= 0 && index < args.length ? args[index] : "";
-            }
-            matcher.appendReplacement(builder, Matcher.quoteReplacement(replacement));
-        }
-        out = matcher.appendTail(builder).toString();
-        return sender instanceof Player player ? Integrations.placeholders(player, out) : out;
-    }
-
     /** One alias, registered straight into the server's command map. */
     private final class AliasCommand extends Command {
         AliasCommand(String name) {
@@ -157,16 +123,11 @@ public final class AliasModule implements Module {
                 plugin.getMessages().send(sender, "general.no-permission");
                 return true;
             }
-            for (String line : aliases().getStringList(getName() + ".commands")) {
-                String filled = fill(line, sender, args);
-                if (filled.regionMatches(true, 0, "console:", 0, 8)) {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), strip(filled.substring(8)));
-                } else if (filled.regionMatches(true, 0, "msg:", 0, 4)) {
-                    sender.sendMessage(Text.component(filled.substring(4).trim()));
-                } else {
-                    Bukkit.dispatchCommand(sender, strip(filled));
-                }
+            if (AliasScript.busy(sender, getName())) {
+                plugin.getMessages().send(sender, "aliases.busy", "alias", getName());
+                return true;
             }
+            AliasScript.run(aliases().getStringList(getName() + ".commands"), sender, args, getName());
             return true;
         }
 
@@ -176,11 +137,6 @@ public final class AliasModule implements Module {
                 return Collections.emptyList();
             }
             return Completions.filter(aliases().getStringList(getName() + ".tab-complete"), args[0]);
-        }
-
-        private String strip(String command) {
-            String trimmed = command.trim();
-            return trimmed.startsWith("/") ? trimmed.substring(1) : trimmed;
         }
     }
 

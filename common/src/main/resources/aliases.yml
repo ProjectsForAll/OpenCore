@@ -1,5 +1,21 @@
 # Custom command aliases (edit in-game with /aliaseditor, then /aliaseditor reload
-# after hand edits). Lines starting with console: run as the console, msg: sends text.
+# after hand edits). Each line runs as the player unless it says otherwise.
+#
+# Lines use CMI's specialized commands (https://www.zrips.net/cmi/commands/specialized/):
+#   Actions:    asConsole! asPlayer! asFakeOp! allPlayers! ([allPlayers] = each name)
+#               msg! <player> <text>   broadcast! actionbar! title! subtitle! kickall!
+#               closeinv!  ph! (leave placeholders)  ch! (leave color codes)
+#   Conditions: perm:<node>! moneycost:<n>! hasmoney:<n>! expcost:<n>! hasexp:<n>!
+#               item:<material;amount>! exactitem: hasitem: hasexactitem:
+#               ifonline:<name>! ifoffline: ifempty:<area(-N)>! ifinworld:<a|b>!
+#               ifingamemode: ifhashealth: ifhashunger: ifhasair:
+#               check:<a><==|!=|>|>=|<|<=><b>! contains:<a>=><b>!
+#               cooldown:<sec>! ucooldown:<sec>! gcooldown:<sec>!
+#   Modifiers (before the !): ? tell the player  # stop all lines  @ invert  ~ stop after
+#   Delays:     delay! <seconds> (name)   delayMs! <millis> (name)   stopdelay:<name>!
+#   Statements: statement:<name>! <conditions...>   then   if:<name>! or if:<name>@!
+#   Console:    ptarget:<player>! makes conditions and placeholders use that player.
+# console: and msg: are short forms of asConsole! and a message to the player.
 # Variables: [playerName] [currentX] [currentY] [currentZ] [currentWorld] [randomPlayer]
 #            $1 (first argument), $2- (second argument onward), PlaceholderAPI placeholders.
 # permission: "" = everyone, "default" = donutalias.use.<alias>, or any node.

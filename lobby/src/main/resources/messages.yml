@@ -586,6 +586,18 @@ aliases:
   bad-line: "#FF5555That line number doesn't exist."
   reloaded: "#00FC88Aliases reloaded (%count% active)."
   removed: "#00FC88Alias #38C1FC/%alias% #00FC88removed."
+  # Shown by an alias line's ? modifier when its condition fails; %value% is the
+  # condition's value. Conditions without their own message use default.
+  conditions:
+    default: "#FF5555You don't meet the requirements for that."
+    permission: "#FF5555You don't have permission for that."
+    money: "#FF5555You need #FFFFFF$%value% #FF5555for that."
+    exp: "#FF5555You need #FFFFFF%value% experience #FF5555for that."
+    item: "#FF5555You need #FFFFFF%value% #FF5555for that."
+    world: "#FF5555You can't do that in this world."
+    empty: "#FF5555You need more free inventory space for that."
+    cooldown: "#FF5555Wait #FFFFFF%seconds%s #FF5555before doing that again."
+  busy: "#FF5555Wait for #38C1FC/%alias% #FF5555to finish first."
   # The clickable /aliaseditor chat editor.
   editor:
     header: "#555555------------------ #FFAA00%title% #555555------------------"
@@ -625,7 +637,7 @@ aliases:
     paste: "#AAAAAA[Click to paste the current line]"
     paste-hover: "#FFFF55Click to paste it into chat"
     prompt-name: "#FFFF55Type the new alias's name (letters, numbers, _ and -)."
-    prompt-line: "#FFFF55Type a command line for #FFAA00/%alias%#FFFF55. Start it with #FFFFFFconsole: #FFFF55to run it as the console or #FFFFFFmsg: #FFFF55to send a message; #FFFFFF$1#FFFF55, #FFFFFF$2- #FFFF55and #FFFFFF[playerName] #FFFF55are filled in."
+    prompt-line: "#FFFF55Type a command line for #FFAA00/%alias%#FFFF55. Lines run as you; CMI prefixes such as #FFFFFFasConsole!#FFFF55, #FFFFFFperm:<node>! #FFFF55and #FFFFFFdelay! <seconds> #FFFF55work, and #FFFFFF$1#FFFF55, #FFFFFF$2- #FFFF55and #FFFFFF[playerName] #FFFF55are filled in."
     prompt-edit: "#FFFF55Type the new text for line %number% of #FFAA00/%alias%#FFFF55, or #FFFFFFremove #FFFF55to remove it."
     prompt-tab: "#FFFF55Type suggestions for the first argument of #FFAA00/%alias%#FFFF55, separated by spaces."
     bad-name: "#FF5555Alias names may only use letters, numbers, _ and -."
