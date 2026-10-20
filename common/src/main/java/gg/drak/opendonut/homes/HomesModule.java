@@ -38,6 +38,8 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
                 + "name VARCHAR(64), location VARCHAR(255) NOT NULL, PRIMARY KEY (uuid, slot))");
         plugin.getLifecycle().register(this);
         new HomesCommand();
+        new HomeCommand();
+        new HomeOtherCommand();
         new SetHomeCommand();
         new DelHomeCommand();
         new CmiHomesCommand();
@@ -48,6 +50,11 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
         /** {@code 3} or {@code 3 (base)}, for menus and messages. */
         public String label() {
             return name == null || name.isBlank() ? String.valueOf(slot) : slot + " (" + name + ")";
+        }
+
+        /** What {@code /home} accepts for this home: its name, or its slot number when unnamed. */
+        public String query() {
+            return name == null ? String.valueOf(slot) : name;
         }
     }
 

@@ -50,9 +50,15 @@ commands:
     description: Choose your chat tag
     usage: /tags
   homes:
-    description: Open your homes, teleport with /home <name|number>, or view a player's homes
-    usage: /homes (<name>|<number>|<player>)
-    aliases: [home]
+    description: Open your homes menu, or another player's homes
+    usage: /homes (player)
+  home:
+    description: Teleport to one of your homes by number or name
+    usage: /home <home>
+  homeother:
+    description: Teleport to another player's home by number or name
+    usage: /homeother <player> <home>
+    permission: donuthomes.others
   sethome:
     description: Save a home in the next free slot, optionally with a name
     usage: /sethome (name)
@@ -773,7 +779,7 @@ permissions:
     description: View and import legacy CMI homes
     default: false
   donuthomes.others:
-    description: View and teleport to another player's homes with /homes <player>
+    description: View another player's homes and teleport to them (/homes <player>, /homeother)
     default: op
   donuthomes.unlimited:
     description: Unlimited homes

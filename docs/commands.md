@@ -20,7 +20,9 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/creditshop` | - | - | Open the credits shop |
 | `/gift <player>` | - | `donutcredits.gift` | Gift a rank or chat tag to another player with credits |
 | `/tags` | - | - | Choose your chat tag |
-| `/homes (<name>\|<number>\|<player>)` | home | - | Open your homes, teleport with /home <name\|number>, or view a player's homes (`donuthomes.others`) |
+| `/homes (player)` | - | - | Open your homes menu, or another player's homes (`donuthomes.others`) |
+| `/home <home>` | - | - | Teleport to one of your homes by number or name |
+| `/homeother <player> <home>` | - | `donuthomes.others` | Teleport to another player's home by number or name |
 | `/sethome (name)` | - | - | Save a home in the next free slot, optionally with a name |
 | `/delhome <number\|name>` | - | - | Delete a home by number or name |
 | `/spawn (spawn-id)` | - | - | Teleport to the main spawn, or to a spawn by id |
@@ -192,7 +194,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutback.others` | op | Use another player's back locations |
 | `donutback.teleportothers` | op | Send another player to a back location |
 | `donuthomes.cmi` | false | View and import legacy CMI homes (`/cmihomes`, `/donuthomes`) |
-| `donuthomes.others` | op | View and teleport to another player's homes with `/homes <player>` |
+| `donuthomes.others` | op | View another player's homes and teleport to them (`/homes <player>`, `/homeother`) |
 | `donuthomes.unlimited` | false | Unlimited homes |
 | `donuthomes.1` | true | Allow 1 home |
 | `donuthomes.2` | false | Allow 2 homes |
