@@ -54,7 +54,7 @@ All player teleports share a stand-still warmup (`tpa.teleport-countdown`); movi
 damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the combat tag blocks it.
 
 - **Homes** (`homes-enabled`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
-  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner).
+  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `donuthomes.others` can open `/homes <player>`.
   Limits come from `donuthomes.<N>` / `donuthomes.unlimited`. `/cmihomes` views legacy CMI
   homes; `/cmihomes import <player|all>` or `/donuthomes import cmi (<player>|all)` copies
   them into OpenDonut, skipping home names a player already has.
