@@ -15,8 +15,9 @@ import org.bukkit.entity.Player;
  * Pays shards for time played while not AFK: {@code shards.playtime-reward.amount} for every
  * {@code shards.playtime-reward.interval-seconds}.
  *
- * <p>Time towards the next payout carries over between sessions ({@code shard_progress}),
- * so short sessions still add up.
+ * <p>Each player has their own timer, running from join to quit and paused while they are
+ * AFK, so it only ever counts active time. Time towards the next payout carries over
+ * between sessions ({@code shard_progress}), so short sessions still add up.
  */
 public final class PlaytimeShardsModule implements Module, PlayerLifecycle.PlayerData {
     private static final long TICK_MILLIS = 5_000L;
@@ -27,8 +28,9 @@ public final class PlaytimeShardsModule implements Module, PlayerLifecycle.Playe
     private final Map<UUID, Long> progress = new ConcurrentHashMap<>();
     /** When each online player's time was last counted. */
     private final Map<UUID, Long> lastCounted = new ConcurrentHashMap<>();
+    /** Each online, non-AFK player's counting timer. */
+    private final Map<UUID, MyScheduledTask> timers = new ConcurrentHashMap<>();
     private String progressTable;
-    private MyScheduledTask task;
 
     @Override
     public void enable() {
@@ -41,15 +43,15 @@ public final class PlaytimeShardsModule implements Module, PlayerLifecycle.Playe
         // Ahead of the shard balances, so shards earned in the final count on quit still
         // land in the cached balance before it is saved.
         plugin.getLifecycle().registerFirst(this);
-        task = TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
+        if (plugin.getAfk() != null) {
+            plugin.getAfk().onAfkChanged(this::afkChanged);
+        }
     }
 
     @Override
     public void disable() {
-        if (task != null) {
-            task.cancel();
-            task = null;
-        }
+        timers.values().forEach(MyScheduledTask::cancel);
+        timers.clear();
         for (Player player : Bukkit.getOnlinePlayers()) {
             saveProgress(player.getUniqueId());
         }
@@ -64,36 +66,63 @@ public final class PlaytimeShardsModule implements Module, PlayerLifecycle.Playe
 
     @Override
     public void joined(Player player) {
-        lastCounted.put(player.getUniqueId(), System.currentTimeMillis());
+        if (plugin.getAfk() == null || !plugin.getAfk().isAfk(player)) {
+            startTimer(player);
+        }
     }
 
     @Override
     public void unload(Player player) {
         UUID uuid = player.getUniqueId();
-        count(player, System.currentTimeMillis());
+        // A running timer means the player was active up to now; an AFK player has none.
+        if (stopTimer(uuid)) {
+            count(player, System.currentTimeMillis());
+        }
         saveProgress(uuid);
         progress.remove(uuid);
         lastCounted.remove(uuid);
     }
 
-    private void tick() {
-        long now = System.currentTimeMillis();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            count(player, now);
+    /** Counts the active time up to going AFK and stops the timer; restarts it on return. */
+    private void afkChanged(Player player, boolean afk) {
+        if (afk) {
+            if (stopTimer(player.getUniqueId())) {
+                count(player, System.currentTimeMillis());
+            }
+        } else if (player.isOnline() && progress.containsKey(player.getUniqueId())) {
+            startTimer(player);
         }
     }
 
+    private void startTimer(Player player) {
+        UUID uuid = player.getUniqueId();
+        lastCounted.put(uuid, System.currentTimeMillis());
+        MyScheduledTask timer = TaskManager.runTaskTimer(player,
+                () -> count(player, System.currentTimeMillis()), TICK_MILLIS / 50L, TICK_MILLIS / 50L);
+        MyScheduledTask previous = timers.put(uuid, timer);
+        if (previous != null) {
+            previous.cancel();
+        }
+    }
+
+    /** Cancels the player's timer, returning whether one was running. */
+    private boolean stopTimer(UUID uuid) {
+        MyScheduledTask timer = timers.remove(uuid);
+        if (timer == null) {
+            return false;
+        }
+        timer.cancel();
+        return true;
+    }
+
     /**
-     * Adds the time since the player was last counted, unless they are AFK or the reward
-     * is off, and pays out every whole interval of it.
+     * Adds the time since the player was last counted, unless the reward is off, and pays
+     * out every whole interval of it. Only runs while the player is active.
      */
     private void count(Player player, long now) {
         UUID uuid = player.getUniqueId();
         Long last = lastCounted.put(uuid, now);
-        if (last == null || !progress.containsKey(uuid)) {
-            return;
-        }
-        if (!enabled() || (plugin.getAfk() != null && plugin.getAfk().isAfk(player))) {
+        if (last == null || !progress.containsKey(uuid) || !enabled()) {
             return;
         }
         long interval = Math.max(1L, plugin.getConf().number("shards.playtime-reward.interval-seconds", 600L)) * 1000L;

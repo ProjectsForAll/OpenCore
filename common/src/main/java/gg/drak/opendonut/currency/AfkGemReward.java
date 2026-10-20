@@ -7,13 +7,12 @@ import host.plas.bou.scheduling.TaskManager;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
  * Pays gems for time spent AFK: {@code gems.afk-reward.amount} for every
- * {@code gems.afk-reward.interval-seconds}. Counted time adds up within a session and is
- * dropped on quit.
+ * {@code gems.afk-reward.interval-seconds}. Each player has their own timer, running from
+ * join to quit. Counted time adds up within a session and is dropped on quit.
  */
 final class AfkGemReward implements PlayerLifecycle.PlayerData {
     private static final long TICK_MILLIS = 5_000L;
@@ -24,21 +23,16 @@ final class AfkGemReward implements PlayerLifecycle.PlayerData {
     private final Map<UUID, Long> progress = new ConcurrentHashMap<>();
     /** When each online player's time was last counted. */
     private final Map<UUID, Long> lastCounted = new ConcurrentHashMap<>();
-    private MyScheduledTask task;
+    /** Each online player's counting timer. */
+    private final Map<UUID, MyScheduledTask> timers = new ConcurrentHashMap<>();
 
     AfkGemReward(GemsModule gems) {
         this.gems = gems;
     }
 
-    void start() {
-        task = TaskManager.runTaskTimer(this::tick, TICK_MILLIS / 50L, TICK_MILLIS / 50L);
-    }
-
     void stop() {
-        if (task != null) {
-            task.cancel();
-            task = null;
-        }
+        timers.values().forEach(MyScheduledTask::cancel);
+        timers.clear();
     }
 
     @Override
@@ -48,21 +42,26 @@ final class AfkGemReward implements PlayerLifecycle.PlayerData {
 
     @Override
     public void joined(Player player) {
-        lastCounted.put(player.getUniqueId(), System.currentTimeMillis());
+        UUID uuid = player.getUniqueId();
+        lastCounted.put(uuid, System.currentTimeMillis());
+        MyScheduledTask timer = TaskManager.runTaskTimer(player,
+                () -> count(player, System.currentTimeMillis()), TICK_MILLIS / 50L, TICK_MILLIS / 50L);
+        MyScheduledTask previous = timers.put(uuid, timer);
+        if (previous != null) {
+            previous.cancel();
+        }
     }
 
     @Override
     public void unload(Player player) {
-        count(player, System.currentTimeMillis());
-        progress.remove(player.getUniqueId());
-        lastCounted.remove(player.getUniqueId());
-    }
-
-    private void tick() {
-        long now = System.currentTimeMillis();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            count(player, now);
+        UUID uuid = player.getUniqueId();
+        MyScheduledTask timer = timers.remove(uuid);
+        if (timer != null) {
+            timer.cancel();
         }
+        count(player, System.currentTimeMillis());
+        progress.remove(uuid);
+        lastCounted.remove(uuid);
     }
 
     /** Adds the time since the player was last counted if they are AFK, and pays each whole interval of it. */

@@ -38,6 +38,7 @@ public final class AfkModule implements Module, Listener {
     private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
     private final Map<UUID, Long> afkSince = new ConcurrentHashMap<>();
     private final List<BiConsumer<UUID, Long>> endListeners = new CopyOnWriteArrayList<>();
+    private final List<BiConsumer<Player, Boolean>> changeListeners = new CopyOnWriteArrayList<>();
     private final Set<UUID> speakingForThem = ConcurrentHashMap.newKeySet();
     private MyScheduledTask task;
 
@@ -64,6 +65,14 @@ public final class AfkModule implements Module, Listener {
     /** Called with a player's UUID and how long they were AFK, each time an AFK spell ends. */
     public void onAfkEnded(BiConsumer<UUID, Long> listener) {
         endListeners.add(listener);
+    }
+
+    /**
+     * Called with a player and their new AFK state each time {@link #setAfk} changes it. Not
+     * called when an AFK player quits; a player's quit handling covers that.
+     */
+    public void onAfkChanged(BiConsumer<Player, Boolean> listener) {
+        changeListeners.add(listener);
     }
 
     /**
@@ -95,6 +104,7 @@ public final class AfkModule implements Module, Listener {
             }
             plugin.getMessages().send(player, "afk.disabled");
         }
+        changeListeners.forEach(listener -> listener.accept(player, afk));
         plugin.getDisplay().refresh(player);
     }
 

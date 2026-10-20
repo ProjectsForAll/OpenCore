@@ -30,7 +30,6 @@ public final class GemsModule implements Module {
         // lands in the cached balance instead of a blocking database write.
         plugin.getLifecycle().register(afkReward);
         plugin.getLifecycle().register(store);
-        afkReward.start();
         new CurrencyCommand("gems", "gems", this::getStore, "gems", ADMIN);
     }
 
