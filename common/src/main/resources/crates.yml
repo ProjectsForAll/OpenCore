@@ -28,15 +28,17 @@ info-book:
   material: BOOK
   name: "#38C1FCHow This Crate Works"
   lore:
-    - "#FFFFFFClick any item to buy it. Its"
-    - "#FFFFFFcost in <color>%currency% #FFFFFFis shown under it."
+    - "#FF0E00&lNo Gambling"
+    - "#FFFFFFClick to claim an item. The cost to claim"
+    - "#FFFFFFis shown under it. What you see is what you"
+    - "#FFFFFFcan get. You get to choose what you want."
     - ""
-    - "#FFD700Rolled amounts"
-    - "#FFFFFFThe amount of each item is rolled"
-    - "#FFFFFFjust for you, and stays the same"
+    - "#FFD700&lItem Count Rolling"
+    - "#FFFFFFSome items have a random amount that gets"
+    - "#FFFFFFrolled just for you, and stays the same"
     - "#FFFFFFuntil you buy something here."
     - "#FFFFFFEvery purchase rolls all of this"
-    - "#FFFFFFcrate's amounts again."
+    - "#FFFFFFcrate's random amounts again."
     - ""
     - "#AAAAAAYou have <color>%balance% %currency%#AAAAAA."
 
