@@ -6,6 +6,7 @@ import gg.drak.opendonut.integration.Integrations;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.GameMode;
@@ -33,6 +34,10 @@ public final class DoubleJumpModule implements Module, Listener {
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Integer> used = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastJump = new ConcurrentHashMap<>();
+    /** Players whose {@code allowFlight} flag double jump set; any other true flag belongs to another plugin. */
+    private final Set<UUID> granted = ConcurrentHashMap.newKeySet();
+    /** Players whose granted flag another plugin turned off mid-air; double jump waits for them to land. */
+    private final Set<UUID> revoked = ConcurrentHashMap.newKeySet();
 
     /** Registers the WorldGuard flag; call from the plugin's load phase. */
     public static void registerFlag() {
@@ -91,25 +96,39 @@ public final class DoubleJumpModule implements Module, Listener {
         Player player = event.getPlayer();
         if (StaffFlight.has(player.getUniqueId()) || ffaFlight(player) || player.getGameMode() == GameMode.CREATIVE
                 || player.getGameMode() == GameMode.SPECTATOR) {
+            // Staff flight, FFA rules or the game mode own the flag now.
+            granted.remove(player.getUniqueId());
             return;
         }
-        boolean eligible = eligible(player);
-        if (standing(player)) {
-            used.remove(player.getUniqueId());
+        UUID uuid = player.getUniqueId();
+        boolean standing = standing(player);
+        if (granted.contains(uuid) && !player.getAllowFlight()) {
+            // Another plugin revoked the flag; it stays off until the player is back on the ground.
+            granted.remove(uuid);
+            revoked.add(uuid);
         }
-        if (eligible) {
-            if (!player.getAllowFlight() && used.getOrDefault(player.getUniqueId(), 0) < maxJumps(player)) {
+        if (standing) {
+            used.remove(uuid);
+            revoked.remove(uuid);
+        }
+        if (player.getAllowFlight() && !granted.contains(uuid)) {
+            // Another plugin granted flight; double jump stays out of its way.
+            return;
+        }
+        if (eligible(player)) {
+            if (!player.getAllowFlight() && !revoked.contains(uuid) && used.getOrDefault(uuid, 0) < maxJumps(player)) {
                 player.setAllowFlight(true);
+                granted.add(uuid);
             }
-        } else if (player.getAllowFlight() && !player.isFlying()) {
+        } else if (granted.remove(uuid) && !player.isFlying()) {
             player.setAllowFlight(false);
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onToggleFlight(PlayerToggleFlightEvent event) {
         Player player = event.getPlayer();
-        if (!event.isFlying() || !eligible(player)) {
+        if (!event.isFlying() || !granted.contains(player.getUniqueId()) || !eligible(player)) {
             return;
         }
         event.setCancelled(true);
@@ -121,7 +140,10 @@ public final class DoubleJumpModule implements Module, Listener {
         }
         int jumps = used.merge(player.getUniqueId(), 1, Integer::sum);
         lastJump.put(player.getUniqueId(), now);
-        player.setAllowFlight(jumps < maxJumps(player));
+        if (jumps >= maxJumps(player)) {
+            granted.remove(player.getUniqueId());
+            player.setAllowFlight(false);
+        }
 
         Vector forward = player.getLocation().getDirection().setY(0);
         if (forward.lengthSquared() > 0) {
@@ -141,6 +163,8 @@ public final class DoubleJumpModule implements Module, Listener {
     public void onQuit(PlayerQuitEvent event) {
         used.remove(event.getPlayer().getUniqueId());
         lastJump.remove(event.getPlayer().getUniqueId());
+        granted.remove(event.getPlayer().getUniqueId());
+        revoked.remove(event.getPlayer().getUniqueId());
     }
 
     /** Whether the block under the player's feet is solid; the client's own on-ground flag can be spoofed. */
