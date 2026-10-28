@@ -519,6 +519,10 @@ commands:
   ffa:
     description: Teleport to a random FFA arena spawn, or manage FFA spawns and regions
     usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)
+  order:
+    description: Open buy orders, or post one
+    usage: /order (create (<amount> <price each> (item))|mine)
+    aliases: [orders]
   maintenance:
     description: Turn maintenance mode on or off and manage who may still join
     usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>
@@ -765,6 +769,9 @@ permissions:
     default: op
   donutsmpcore.ffa.admin:
     description: Manage FFA spawns and regions with /ffa
+    default: op
+  donutsmpcore.orders.admin:
+    description: Cancel any player's order from the order menu (shift-right-click), refunding its owner
     default: op
   donutsmpcore.maintenance:
     description: Use /maintenance
