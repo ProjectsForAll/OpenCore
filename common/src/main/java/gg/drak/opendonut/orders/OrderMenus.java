@@ -1,7 +1,6 @@
 package gg.drak.opendonut.orders;
 
 import gg.drak.opendonut.OpenDonut;
-import gg.drak.opendonut.OpenDonutEssentials;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -44,7 +43,7 @@ public class OrderMenus {
     }
 
     private static OrdersModule orders() {
-        return OpenDonutEssentials.get().getOrders();
+        return OpenDonut.getInstance().getOrders();
     }
 
     private static int slot(String key, int fallback) {
@@ -271,7 +270,7 @@ public class OrderMenus {
                             "min", Numbers.money(plugin.getConf().decimal("orders.min-price-each", 1.0D)));
                     return;
                 }
-                OpenDonutEssentials.get().getOrders().create(player, item, (int) amount, price);
+                OpenDonut.getInstance().getOrders().create(player, item, (int) amount, price);
             });
         });
     }

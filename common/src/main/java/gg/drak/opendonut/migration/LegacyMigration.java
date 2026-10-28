@@ -7,6 +7,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.database.Database.Write;
+import gg.drak.opendonut.orders.OrderStatus;
 import gg.drak.opendonut.selection.Cuboid;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.stats.StatsModule;
@@ -94,13 +95,13 @@ public class LegacyMigration {
             "billford-npc.yml", "guis/shop/state.yml");
     /**
      * 2.x tables and data files of the systems only the essentials edition has (karma,
-     * collections, progression, pacifism, community goals, bounties, orders, server
-     * toggles). Essentials imports them; any other edition reports them as not imported.
+     * collections, progression, pacifism, community goals, bounties, server toggles).
+     * Essentials imports them; any other edition reports them as not imported.
      */
     static final List<String> EDITION_TABLES = List.of(
             "donut_karma", "donut_collections", "donut_collection_tier_claims", "donut_progression_stats",
             "donut_progression_skills", "donut_pacifism", "donut_community_goals", "donut_community_goal_rules",
-            "donut_community_goal_scores", "donut_community_goal_mining_balances", "bounties", "donut_orders");
+            "donut_community_goal_scores", "donut_community_goal_mining_balances", "bounties");
     static final List<String> EDITION_FILES = List.of("withertoggle.yml", "explosiontoggle.yml");
 
     final OpenDonut plugin = OpenDonut.getInstance();
@@ -147,7 +148,8 @@ public class LegacyMigration {
                 new Step("v2:warps", this::warps),
                 new Step("v2:spawns", this::spawns),
                 new Step("v2:aliases", this::aliases),
-                new Step("v2:inventory-backups", this::inventoryBackups)));
+                new Step("v2:inventory-backups", this::inventoryBackups),
+                new Step("v2:orders", this::orders)));
     }
 
     /**
@@ -1417,5 +1419,111 @@ public class LegacyMigration {
         }
         String trimmed = line.trim();
         return trimmed.startsWith("/") ? trimmed.substring(1) : trimmed;
+    }
+
+    /** The first of {@code candidates} that {@code table} has as a column, or null. */
+    String column(String table, String... candidates) {
+        for (String candidate : candidates) {
+            if (source.hasColumn(table, candidate)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    static String orNull(String column) {
+        return column == null ? "NULL" : column;
+    }
+
+    /**
+     * Open 2.x buy orders become v3 orders holding the same escrow: whatever is still
+     * undelivered times the price each. v3 then refunds, expires and hands out delivered
+     * items as usual. Like bounties, the 2.x columns are found by name.
+     */
+    private String orders(String id) throws Exception {
+        String legacy = "donut_orders";
+        if (!source.hasTable(legacy)) {
+            commit(id, List.of());
+            return "no donut_orders table";
+        }
+        String owner = column(legacy, "owner_uuid", "uuid", "owner", "player_uuid");
+        String material = column(legacy, "material", "item_type", "item");
+        String total = column(legacy, "total_amount", "amount", "quantity");
+        String price = column(legacy, "price_per_item", "price_each", "price");
+        if (owner == null || material == null || total == null || price == null) {
+            note("donut_orders columns " + source.columns(legacy) + " were not recognised; nothing imported. "
+                    + "Delete the v2:orders row from the migrations table to retry after a fix.");
+            commit(id, List.of());
+            return "0 orders (unrecognised table)";
+        }
+        String select = String.join(", ", owner, material, total, price,
+                orNull(column(legacy, "owner_name", "player_name", "name")),
+                orNull(column(legacy, "delivered_amount", "delivered")),
+                orNull(column(legacy, "collected_amount", "collected")),
+                orNull(column(legacy, "creation_time", "created_at", "created")),
+                orNull(column(legacy, "expiry_time", "expires_at", "expiry", "expiry_time_timestamp")),
+                orNull(column(legacy, "enchantments", "enchants")));
+        long now = System.currentTimeMillis();
+        long lifetime = Math.max(60_000L, Durations.tryParseMillis(plugin.getConf().string("orders.expiration", "7d")));
+        String table = db.table("orders");
+        List<Write> writes = new ArrayList<>();
+        double[] held = {0};
+        source.each("SELECT " + select + " FROM " + legacy, row -> {
+            UUID uuid = uuid(row.getString(1));
+            Material type = row.getString(2) == null ? null : Material.matchMaterial(row.getString(2));
+            int amount = row.getInt(3);
+            double each = row.getDouble(4);
+            if (uuid == null || type == null || type.isAir() || amount <= 0 || each <= 0) {
+                note("order of " + row.getString(2) + " by " + row.getString(1) + " skipped: unreadable");
+                return;
+            }
+            int delivered = Math.max(0, Math.min(amount, row.getInt(6)));
+            int collected = Math.max(0, Math.min(delivered, row.getInt(7)));
+            if (delivered >= amount && collected >= delivered) {
+                return;
+            }
+            ItemStack item = new ItemStack(type);
+            applyEnchantments(item, row.getString(10));
+            double escrow = Math.round((amount - delivered) * each * 100) / 100.0;
+            held[0] += escrow;
+            long createdAt = row.getLong(8) > 0 ? millis(row.getLong(8)) : now;
+            long expiresAt = row.getLong(9) > 0 ? millis(row.getLong(9)) : createdAt + lifetime;
+            String playerName = row.getString(5) != null ? row.getString(5) : names.getOrDefault(uuid, "Unknown");
+            writes.add(new Write("INSERT INTO " + table + " (owner, owner_name, item, amount, price_each, delivered, collected, "
+                    + "escrow, status, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    uuid, truncate(playerName, 16), ItemCodec.encodeOne(item), amount, each, delivered, collected, escrow,
+                    (delivered >= amount ? OrderStatus.COMPLETED : OrderStatus.ACTIVE).name(), createdAt, expiresAt));
+        });
+        commit(id, writes);
+        return writes.size() + " orders holding " + Math.round(held[0] * 100) / 100.0 + " in escrow";
+    }
+
+    /** 2.x stored an order's enchantments as JSON of enchantment key to level. */
+    private void applyEnchantments(ItemStack item, String json) {
+        if (json == null || json.isBlank() || json.equals("{}")) {
+            return;
+        }
+        try {
+            JsonObject object = JsonParser.parseString(json).getAsJsonObject();
+            for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+                String key = entry.getKey().toLowerCase(Locale.ROOT);
+                NamespacedKey namespaced = key.contains(":") ? NamespacedKey.fromString(key) : NamespacedKey.minecraft(key);
+                Enchantment enchantment = namespaced == null ? null : RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(namespaced);
+                if (enchantment == null) {
+                    note("order enchantment '" + entry.getKey() + "' is unknown; left off");
+                    continue;
+                }
+                int level = entry.getValue().getAsInt();
+                item.editMeta(meta -> {
+                    if (meta instanceof EnchantmentStorageMeta book) {
+                        book.addStoredEnchant(enchantment, level, true);
+                    } else {
+                        meta.addEnchant(enchantment, level, true);
+                    }
+                });
+            }
+        } catch (RuntimeException exception) {
+            note("order enchantments '" + json + "' unreadable; left off: " + exception.getMessage());
+        }
     }
 }

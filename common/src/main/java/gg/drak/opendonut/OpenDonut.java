@@ -35,6 +35,7 @@ import gg.drak.opendonut.items.ItemToolsModule;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.locations.LocationService;
 import gg.drak.opendonut.msg.MsgModule;
+import gg.drak.opendonut.orders.OrdersModule;
 import gg.drak.opendonut.placeholders.PlaceholdersModule;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.time.TimeModule;
@@ -118,6 +119,8 @@ public abstract class OpenDonut extends BetterPlugin {
     private LocationService locations;
     @Getter
     private SelectionWand wand;
+    @Getter
+    private OrdersModule orders;
     @Getter
     private SpawnModule spawns;
     @Getter
@@ -232,6 +235,7 @@ public abstract class OpenDonut extends BetterPlugin {
         crates = addSurvival(CratesModule::new);
         ffa = addSurvival(FfaModule::new);
         add(new TimeModule());
+        orders = addSurvival(OrdersModule::new);
         addEditionModules();
 
         for (Module module : modules) {

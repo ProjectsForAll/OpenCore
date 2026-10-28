@@ -1,6 +1,5 @@
 package gg.drak.opendonut.orders;
 
-import gg.drak.opendonut.OpenDonutEssentials;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.util.Numbers;
 import host.plas.bou.commands.CommandContext;
@@ -68,7 +67,7 @@ final class OrderCommand extends OdCommand {
         } else {
             item = player.getInventory().getItemInMainHand();
         }
-        OpenDonutEssentials.get().getOrders().create(player, item, (int) amount, price);
+        plugin.getOrders().create(player, item, (int) amount, price);
     }
 
     @Override
