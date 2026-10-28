@@ -19,10 +19,10 @@ inventory backups, 54-slot ender chests, aliases, and more.
 
 1. Paper **26.2** or **26.3**, running on **Java 25**.
 2. Put **BukkitOfUtils** (1.19.4+) and **one** OpenDonut edition in `plugins/`:
-   - `OpenDonut-Simple` — the survival core listed above.
+   - `OpenDonut-Simple` — the survival core listed above, including buy orders (`/order`).
    - `OpenDonut-Essentials` — the same core plus the systems recoded from 2.x: progression
      and stars, collections, karma, bounties, pacifism (`/togglepvp`), wither/explosion
-     toggles, community goals and buy orders (`/order`) — plus slayer (`/slayer`, kills per mob with leaderboards).
+     toggles and community goals — plus slayer (`/slayer`, kills per mob with leaderboards).
 
    Both editions are the plugin `OpenDonut` with the same data folder and tables, so a
    server can switch between them. `OpenDonut-Libs` is optional; neither edition needs it.

@@ -30,6 +30,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/mainspawn` | - | - | Teleport to the main spawn |
 | `/warp (name)` | warps | - | Warp to a preset location |
 | `/ffa` | - | - | Teleport to a random FFA arena spawn |
+| `/order (create (<amount> <price each> (item))\|mine)` | `/orders` | - | Browse buy orders, post one (held item if none named), or manage your own |
 | `/back (<player> (target)\|<n> <player> (target))` | - | `donutback.use.back` | Return to a previous location |
 | `/dback (<player> (target))` | - | `donutback.use.death` | Return to your last death location |
 | `/tpa <player>` | - | - | Ask to teleport to a player |
@@ -221,6 +222,8 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutinvs.restore` | false | Restore inventory backups |
 | `donutsmpcore.serversettings` | op | Change server settings and toggle features live with /serversettings |
 | `donutsmpcore.ffa.admin` | op | Manage FFA spawns and regions with /ffa |
+| `donutsmpcore.orders.admin` | op | Cancel any player's order from the order menu (shift-right-click), refunding its owner |
+| `donutsmpcore.orders.limit.<n>` | - | Raise the active order limit to `<n>` |
 | `donutsmpcore.maintenance` | op | Use /maintenance |
 | `donutsmpcore.maintenance.bypass` | op | Not kicked when maintenance mode is turned on |
 | `donutcc.live.go-live` | false | Announce yourself as live |

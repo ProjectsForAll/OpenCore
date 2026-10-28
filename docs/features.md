@@ -169,6 +169,17 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
 `double-jump-allowed`), hiding other players and stopping monster spawns nearby (both in
 `/settings`), and the anti health indicator (needs packetevents).
 
+## Buy orders
+
+- **Orders** (`orders-enabled`): `/order` lists every open order; `/order create (<amount>
+  <price each> (item))` posts one for the named item, or for exactly the item in hand;
+  `/order mine` shows your own. Posting takes amount x price at once. Other players deliver
+  through a chest and are paid from that money; the owner collects the items from
+  `/order mine`. Cancelling or expiring (`orders.expiration`) refunds what is left.
+  `orders.default-limit` active orders each, raised by `donutsmpcore.orders.limit.<n>`.
+  `donutsmpcore.orders.admin` cancels anyone's order (shift-right-click). Delivery alerts
+  are the `order_notifications` setting in `/settings`.
+
 ## Staff
 
 - Strict OP (`strict-op:`): only players listed under `only-allow` (names or UUIDs) may be
