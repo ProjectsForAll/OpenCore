@@ -6,6 +6,7 @@ import org.bukkit.OfflinePlayer;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.currency.CurrencyCommand;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.scheduling.TaskManager;
@@ -63,6 +64,7 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
         plugin.registerListener(this);
         new KarmaToggleCommand(Mode.WELCOME_BACK);
         new KarmaToggleCommand(Mode.GG);
+        new CurrencyCommand("karma", "karma", new KarmaAccount(), "karma", ADMIN_PERMISSION);
         plugin.getValues().addResolver(() -> List.of("karma"), (player, key) -> key.equals("karma") ? formatted(player) : null);
         plugin.getStats().addMenuValue("karma", this::formatted);
         plugin.getStaff().addWipePart(Material.NETHER_STAR, "ᴋᴀʀᴍᴀ", player -> wipe(player.getUniqueId()));
@@ -156,6 +158,51 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
                 ? "ON DUPLICATE KEY UPDATE karma = karma + VALUES(karma), name = VALUES(name)"
                 : "ON CONFLICT(uuid) DO UPDATE SET karma = karma + excluded.karma, name = excluded.name");
         db.run(() -> db.update(sql, uuid, name, amount));
+    }
+
+    /** Sets a player's karma outright; negative amounts become zero. */
+    public void set(UUID uuid, long amount) {
+        long karma = Math.max(0L, amount);
+        Row row = cache.get(uuid);
+        if (row != null) {
+            row.setKarma(karma);
+        }
+        String name = name(uuid);
+        Database db = plugin.getDatabase();
+        db.run(() -> db.update(db.upsert(table, new String[]{"uuid"}, new String[]{"name", "karma"}), uuid, name, karma));
+    }
+
+    /** Karma as {@code /karma} edits it, in whole points. */
+    private final class KarmaAccount implements CurrencyCommand.Account {
+        @Override
+        public double get(UUID uuid) {
+            return karma(uuid);
+        }
+
+        @Override
+        public boolean deposit(UUID uuid, double amount) {
+            add(uuid, (long) amount);
+            return true;
+        }
+
+        @Override
+        public boolean withdraw(UUID uuid, double amount) {
+            if (karma(uuid) < amount) {
+                return false;
+            }
+            add(uuid, -(long) amount);
+            return true;
+        }
+
+        @Override
+        public void set(UUID uuid, double amount) {
+            KarmaModule.this.set(uuid, (long) amount);
+        }
+
+        @Override
+        public String format(double amount) {
+            return Numbers.grouped((long) amount);
+        }
     }
 
     public boolean isAuto(UUID uuid, Mode mode) {

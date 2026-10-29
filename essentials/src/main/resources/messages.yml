@@ -742,6 +742,12 @@ strict-op:
   ban-reason: "Unauthorized operator status"
 
 karma:
+  balance: "#AAAAAAYou have #00FC88%amount% #AAAAAAkarma."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #00FC88%amount% #AAAAAAkarma."
+  usage: "#FF5555Usage: /karma (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's karma. New total: #00FC88%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's karma."
   toggle:
     usage: "#FF5555Usage: /%command% ((on|off) (player))"
     "on": "#00FC88ON"

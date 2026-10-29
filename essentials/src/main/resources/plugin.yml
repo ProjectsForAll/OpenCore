@@ -173,6 +173,9 @@ commands:
   gg:
     description: Toggle auto GG messages for karma
     usage: /gg ((on|off) (player))
+  karma:
+    description: View karma, or manage a player's karma
+    usage: /karma (<target> (get|<add|set|remove> <amount>))
   leaderboards:
     description: Open the leaderboards
     usage: /leaderboards (board)
@@ -677,7 +680,7 @@ permissions:
     description: Edit and sync players' slayer kills with /slayeradmin
     default: op
   donutsmpcore.karma.admin:
-    description: Toggle auto wb/gg for other players
+    description: Toggle auto wb/gg for other players, and add, set and remove karma
     default: op
   donutsmpcore.profile.homes:
     description: See another player's home locations on their /profile
