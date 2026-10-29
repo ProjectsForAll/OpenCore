@@ -12,8 +12,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/balance (player)` | bal, money | - | Check a balance |
 | `/pay <player> <amount>` | - | - | Pay another player |
 | `/baltop (page)` | - | - | View the richest players |
-| `/shards (player) \| /shards pay <player> <amount>` | - | - | View shards or send them to a player |
-| `/credits (get <player>\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | - | View, send or request credits |
+| `/shards (<target> (get\|<add\|set\|remove> <amount>))` | - | `donutsmpcore.shards.admin` for add/set/remove | View shards, or manage a player's shards |
+| `/credits (<target> (get\|<add\|set\|remove> <amount>)\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | `donutcredits.admin` for add/set/remove | View, send or request credits, or manage a player's credits |
 | `/healplate` | - | - | Recharge the healplate armor you are wearing with shards |
 | `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opendonut.gems.admin` for add/set/remove | View gems, or manage a player's gems |
 | `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
@@ -184,7 +184,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 | `donutsmpcore.nick.use` | false | Set your own nickname |
 | `donutsmpcore.nick.others` | false | Set another player's nickname |
 | `donutsmpcore.nick.color` | false | Use colour codes in nicknames |
-| `donutsmpcore.shards.admin` | op | Give, take and set shards |
+| `donutsmpcore.shards.admin` | op | Add, set and remove shards |
 | `donutcredits.use` | true | View credits and open /creditshop |
 | `donutcredits.pay` | true | Pay and request credits |
 | `donutcredits.gift` | true | Gift ranks and chat tags to other players with /gift |

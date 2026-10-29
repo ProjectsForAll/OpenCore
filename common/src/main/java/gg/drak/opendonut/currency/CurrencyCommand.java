@@ -7,6 +7,7 @@ import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.function.Supplier;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -14,18 +15,59 @@ import org.bukkit.entity.Player;
 /**
  * {@code /<name> (target)}, {@code /<name> <target> get} and, with the admin permission,
  * {@code /<name> <target> <add|set|remove> <amount>} for a whole-number currency that
- * players cannot send to each other. Messages live under {@code <messages>.} in messages.yml.
+ * players cannot send to each other: gems, shards, vote credits and karma. Messages live
+ * under {@code <messages>.} in messages.yml.
  */
-final class CurrencyCommand extends OdCommand {
-    private final Supplier<BalanceStore> store;
+public final class CurrencyCommand extends OdCommand {
+    private final Account account;
     private final String messages;
     private final String admin;
 
-    CurrencyCommand(String name, String feature, Supplier<BalanceStore> store, String messages, String admin) {
+    public CurrencyCommand(String name, String feature, Supplier<BalanceStore> store, String messages, String admin) {
+        this(name, feature, new Account() {
+            @Override
+            public double get(UUID uuid) {
+                return store.get().get(uuid);
+            }
+
+            @Override
+            public boolean deposit(UUID uuid, double amount) {
+                return store.get().deposit(uuid, amount);
+            }
+
+            @Override
+            public boolean withdraw(UUID uuid, double amount) {
+                return store.get().withdraw(uuid, amount);
+            }
+
+            @Override
+            public void set(UUID uuid, double amount) {
+                store.get().set(uuid, amount);
+            }
+        }, messages, admin);
+    }
+
+    public CurrencyCommand(String name, String feature, Account account, String messages, String admin) {
         super(name, feature);
-        this.store = store;
+        this.account = account;
         this.messages = messages;
         this.admin = admin;
+    }
+
+    /** The balances a {@link CurrencyCommand} reads and changes. */
+    public interface Account {
+        double get(UUID uuid);
+
+        boolean deposit(UUID uuid, double amount);
+
+        /** Fails, changing nothing, when the player has less than {@code amount}. */
+        boolean withdraw(UUID uuid, double amount);
+
+        void set(UUID uuid, double amount);
+
+        default String format(double amount) {
+            return Numbers.compact(amount);
+        }
     }
 
     @Override
@@ -60,10 +102,10 @@ final class CurrencyCommand extends OdCommand {
             return;
         }
         boolean ok = switch (action) {
-            case "add" -> store.get().deposit(target.getUniqueId(), amount);
-            case "remove" -> store.get().withdraw(target.getUniqueId(), amount);
+            case "add" -> account.deposit(target.getUniqueId(), amount);
+            case "remove" -> account.withdraw(target.getUniqueId(), amount);
             default -> {
-                store.get().set(target.getUniqueId(), amount);
+                account.set(target.getUniqueId(), amount);
                 yield true;
             }
         };
@@ -75,7 +117,7 @@ final class CurrencyCommand extends OdCommand {
     }
 
     private String format(OfflinePlayer player) {
-        return Numbers.compact(store.get().get(player.getUniqueId()));
+        return account.format(account.get(player.getUniqueId()));
     }
 
     @Override

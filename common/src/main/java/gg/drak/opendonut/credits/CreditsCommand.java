@@ -11,9 +11,12 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /credits (player)}, {@code /credits get <player>},
- * {@code /credits pay|ask <player> <amount>}, {@code /credits accept|deny}, and for
- * {@code donutcredits.admin}: {@code /credits set|add|remove <player> <amount>}.
+ * {@code /credits (<target> (get|<add|set|remove> <amount>))}, the same shape as
+ * {@code /gems} and {@code /shards}, with add/set/remove needing {@code donutcredits.admin};
+ * plus {@code /credits pay|ask <player> <amount>} and {@code /credits accept|deny}.
+ *
+ * <p>{@code /credits get <player>} and {@code /credits set|add|remove <player> <amount>}
+ * keep working because web store deliveries are set up with those commands.
  */
 final class CreditsCommand extends OdCommand {
     private static final String USE = "donutcredits.use";
@@ -50,8 +53,15 @@ final class CreditsCommand extends OdCommand {
                     }
                 }
             }
-            case "set", "add", "remove" -> admin(ctx, sub);
-            default -> showOther(ctx, arg(ctx, 0));
+            case "set", "add", "remove" -> admin(ctx, sub, 1);
+            default -> {
+                String action = argCount(ctx) >= 2 ? arg(ctx, 1).toLowerCase(Locale.ROOT) : "get";
+                switch (action) {
+                    case "get" -> showOther(ctx, arg(ctx, 0));
+                    case "set", "add", "remove" -> admin(ctx, action, 0);
+                    default -> msg(ctx, "credits.usage");
+                }
+            }
         }
     }
 
@@ -101,7 +111,8 @@ final class CreditsCommand extends OdCommand {
         }
     }
 
-    private void admin(CommandContext ctx, String action) {
+    /** {@code playerArg} is the index of the player argument; the amount is always the third. */
+    private void admin(CommandContext ctx, String action, int playerArg) {
         if (!permitted(ctx, ADMIN)) {
             return;
         }
@@ -109,7 +120,7 @@ final class CreditsCommand extends OdCommand {
             msg(ctx, "credits.usage");
             return;
         }
-        OfflinePlayer target = known(ctx, arg(ctx, 1)).orElse(null);
+        OfflinePlayer target = known(ctx, arg(ctx, playerArg)).orElse(null);
         if (target == null) {
             return;
         }
@@ -140,21 +151,26 @@ final class CreditsCommand extends OdCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
+        boolean admin = ctx.getCommandSender().hasPermission(ADMIN);
         if (argCount(ctx) == 1) {
-            List<String> options = new ArrayList<>(List.of("get"));
+            List<String> options = new ArrayList<>();
             if (ctx.getCommandSender().hasPermission(PAY)) {
                 options.addAll(List.of("pay", "ask", "accept", "deny"));
             }
-            if (ctx.getCommandSender().hasPermission(ADMIN)) {
-                options.addAll(List.of("set", "add", "remove"));
-            }
+            options.addAll(onlineNames(""));
             return filter(options, arg(ctx, 0));
         }
         String sub = arg(ctx, 0).toLowerCase(Locale.ROOT);
-        if (argCount(ctx) == 2 && !sub.equals("accept") && !sub.equals("deny")) {
-            return onlineNames(arg(ctx, 1));
+        boolean keyword = List.of("pay", "ask", "accept", "deny", "get", "set", "add", "remove").contains(sub);
+        if (argCount(ctx) == 2) {
+            if (!keyword) {
+                return filter(admin ? List.of("get", "add", "set", "remove") : List.of("get"), arg(ctx, 1));
+            }
+            return sub.equals("accept") || sub.equals("deny") ? List.of() : onlineNames(arg(ctx, 1));
         }
-        if (argCount(ctx) == 3 && List.of("pay", "ask", "set", "add", "remove").contains(sub)) {
+        boolean amountNext = keyword ? List.of("pay", "ask", "set", "add", "remove").contains(sub)
+                : admin && List.of("add", "set", "remove").contains(arg(ctx, 1).toLowerCase(Locale.ROOT));
+        if (argCount(ctx) == 3 && amountNext) {
             return filter(List.of("1", "10", "100", "1000"), arg(ctx, 2));
         }
         return List.of();

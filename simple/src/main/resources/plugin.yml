@@ -27,8 +27,8 @@ commands:
     description: View the richest players
     usage: /baltop (page)
   shards:
-    description: View shards or send them to a player
-    usage: /shards (player) | /shards pay <player> <amount>
+    description: View shards, or manage a player's shards
+    usage: /shards (<target> (get|<add|set|remove> <amount>))
   gems:
     description: View gems, or manage a player's gems
     usage: /gems (<target> (get|<add|set|remove> <amount>))
@@ -38,7 +38,7 @@ commands:
     usage: /votecredits (<target> (get|<add|set|remove> <amount>))
   credits:
     description: View, send or request credits
-    usage: /credits (get <player>|pay <player> <amount>|ask <player> <amount>|accept|deny)
+    usage: /credits (<target> (get|<add|set|remove> <amount>)|pay <player> <amount>|ask <player> <amount>|accept|deny)
     aliases: [credit]
   creditshop:
     description: Open the credits shop
@@ -644,7 +644,7 @@ permissions:
     description: Use colour codes in nicknames
     default: false
   donutsmpcore.shards.admin:
-    description: Give, take and set shards
+    description: Add, set and remove shards
     default: op
   opendonut.customenchant.admin:
     description: Use /customenchant
