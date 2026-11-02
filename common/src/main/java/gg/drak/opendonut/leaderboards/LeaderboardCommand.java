@@ -46,7 +46,8 @@ final class LeaderboardCommand extends OdCommand {
                     return;
                 }
                 String id = argCount(ctx) >= 3 ? arg(ctx, 2).toLowerCase(Locale.ROOT) : board.id();
-                holograms.create(id, board, player.getLocation().add(0, 2, 0));
+                // A text display grows upward from its location, so the bottom line sits where the player stands.
+                holograms.create(id, board, player.getLocation());
                 msg(player, "leaderboards.hologram-spawned", "id", id, "board", board.id());
             }
             case "remove" -> {
