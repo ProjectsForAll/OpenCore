@@ -29,7 +29,7 @@ public final class PlayerValues {
     private static final List<String> NAMES = List.of(
             "money", "money_raw", "shards", "shards_raw", "gems", "gems_raw", "vote_credits", "vote_credits_raw",
             "credits", "credits_raw", "kills", "deaths", "mob_kills",
-            "playtime", "blocks_broken", "blocks_placed", "ffa_kills", "team", "ping", "region", "server_name",
+            "playtime", "playtime_raw", "blocks_broken", "blocks_placed", "ffa_kills", "team", "ping", "region", "server_name",
             "server_name_display", "server_discord_link", "displayname", "nickname", "tag", "tag_left", "tag_right",
             "afk", "combat", "combat_seconds", "homes", "homes_max");
 
@@ -111,6 +111,8 @@ public final class PlayerValues {
             case "deaths" -> deaths(player);
             case "mob_kills" -> player == null ? "0" : Numbers.grouped(figure(player, Statistic.MOB_KILLS, "mob_kills"));
             case "playtime" -> playtime(player);
+            // Whole seconds; the statistic counts ticks.
+            case "playtime_raw" -> player == null ? "0" : String.valueOf(figure(player, Statistic.PLAY_ONE_MINUTE, "playtime") / 20L);
             case "team", "team_name" -> team(player);
             case "ping" -> online == null ? "0" : String.valueOf(online.getPing());
             case "region" -> plugin.getConf().string("region-name", "NA East");
