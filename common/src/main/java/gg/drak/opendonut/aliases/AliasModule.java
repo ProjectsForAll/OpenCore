@@ -39,6 +39,12 @@ public final class AliasModule implements Module {
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final List<Command> registered = new ArrayList<>();
     private YamlFile file;
+    /**
+     * Whether {@link AliasScript} has been loaded. Until an alias runs it has no pending
+     * delays, and loading it during disable fails when the plugin's jar was replaced on
+     * disk (e.g. a PlugMan reload after an update), so disable only touches it once used.
+     */
+    private volatile boolean scriptsUsed;
 
     @Override
     public void enable() {
@@ -49,7 +55,9 @@ public final class AliasModule implements Module {
 
     @Override
     public void disable() {
-        AliasScript.cancelAll();
+        if (scriptsUsed) {
+            AliasScript.cancelAll();
+        }
         unregisterAll();
     }
 
@@ -123,6 +131,7 @@ public final class AliasModule implements Module {
                 plugin.getMessages().send(sender, "general.no-permission");
                 return true;
             }
+            scriptsUsed = true;
             if (AliasScript.busy(sender, getName())) {
                 plugin.getMessages().send(sender, "aliases.busy", "alias", getName());
                 return true;
