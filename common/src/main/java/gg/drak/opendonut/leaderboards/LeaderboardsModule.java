@@ -59,11 +59,14 @@ public final class LeaderboardsModule implements Module {
         return sources.get(board);
     }
 
-    /** The boards players can see: every built-in board, plus each external one that has a source. */
+    /**
+     * The boards players can see: every built-in board whose currency module runs, plus each
+     * external one that has a source.
+     */
     public List<Board> boards() {
         List<Board> out = new ArrayList<>();
         for (Board board : Board.values()) {
-            if (!board.isExternal() || sources.containsKey(board)) {
+            if (visible(board)) {
                 out.add(board);
             }
         }
@@ -73,7 +76,18 @@ public final class LeaderboardsModule implements Module {
     /** The visible board called {@code id}, or null. */
     public Board board(String id) {
         Board board = Board.byId(id);
-        return board != null && (!board.isExternal() || sources.containsKey(board)) ? board : null;
+        return board != null && visible(board) ? board : null;
+    }
+
+    private boolean visible(Board board) {
+        if (board.isExternal()) {
+            return sources.containsKey(board);
+        }
+        return switch (board) {
+            case GEMS -> plugin.getGems() != null;
+            case CREDITS -> plugin.getCredits() != null;
+            default -> true;
+        };
     }
 
     @Override
@@ -141,17 +155,28 @@ public final class LeaderboardsModule implements Module {
             return out;
         }
         if (board == Board.SHARDS && plugin.getShards() != null) {
-            List<StatsModule.Ranked> out = new ArrayList<>();
-            for (BalanceStore.Entry entry : plugin.getShards().getStore().top(SIZE, 0)) {
-                out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));
-            }
-            return out;
+            return ranked(plugin.getShards().getStore());
+        }
+        if (board == Board.GEMS || board == Board.CREDITS) {
+            // These balances live only in their own stores; the stats table has no column for them.
+            BalanceStore store = board == Board.GEMS
+                    ? (plugin.getGems() == null ? null : plugin.getGems().getStore())
+                    : (plugin.getCredits() == null ? null : plugin.getCredits().getStore());
+            return store == null ? List.of() : ranked(store);
         }
         Source source = sources.get(board);
         if (source != null) {
             return source.top(SIZE);
         }
         return stats.top(board.getColumn(), SIZE);
+    }
+
+    private static List<StatsModule.Ranked> ranked(BalanceStore store) {
+        List<StatsModule.Ranked> out = new ArrayList<>();
+        for (BalanceStore.Entry entry : store.top(SIZE, 0)) {
+            out.add(new StatsModule.Ranked(entry.uuid(), entry.name(), entry.balance()));
+        }
+        return out;
     }
 
     public List<StatsModule.Ranked> top(Board board) {

@@ -98,7 +98,7 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 - **Stats** (`stats-enabled`): `/stats`. OpenDonut counts blocks broken/placed, AFK time and
   FFA kills; kills, deaths, mob kills and playtime come from vanilla statistics.
   Kills in FFA regions count only as `ffa_kills`, never as `kills`.
-- **Leaderboards** (`leaderboards-enabled`): `/leaderboards` (money, shards, kills, deaths,
+- **Leaderboards** (`leaderboards-enabled`): `/leaderboards` (money, shards, gems, credits, kills, deaths,
   playtime, mob kills, blocks, FFA kills), holograms via `/leaderboard spawn <board>`, and LuckPerms
   group rewards in `leaderboards.yml` (`leaderboard-ranks-enabled`).
 - **Profile / playtime**: `/profile`, `/playtime`, `/playtimetop`.

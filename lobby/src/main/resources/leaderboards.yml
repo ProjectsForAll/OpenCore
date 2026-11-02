@@ -4,7 +4,7 @@
 # else takes the spot.
 #
 # A reward ranks by `board` (everyone, online or offline):
-#   money, shards, kills, deaths, playtime, mob_kills, blocks_broken, blocks_placed, ffa_kills
+#   money, shards, gems, credits, kills, deaths, playtime, mob_kills, blocks_broken, blocks_placed, ffa_kills
 # or by `placeholder` (a PlaceholderAPI number; online players only).
 poll-interval-seconds: 60
 

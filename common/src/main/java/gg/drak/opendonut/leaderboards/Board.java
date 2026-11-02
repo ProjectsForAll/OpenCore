@@ -17,6 +17,10 @@ import org.bukkit.Material;
 public enum Board {
     MONEY("money", Material.EMERALD, "#00FF00ᴍᴏɴᴇʏ"),
     SHARDS("shards", Material.AMETHYST_SHARD, "#A503FCѕʜᴀʀᴅѕ"),
+    /** Ranked from the gems balance store; shown only while the gems module runs. */
+    GEMS("gems", Material.EMERALD_BLOCK, "#00FFAAɢᴇᴍѕ"),
+    /** Ranked from the credits balance store; shown only while the credits module runs. */
+    CREDITS("credits", Material.SUNFLOWER, "#FFAA00ᴄʀᴇᴅɪᴛѕ"),
     KILLS("kills", Material.DIAMOND_SWORD, "#FF0000ᴋɪʟʟѕ"),
     DEATHS("deaths", Material.SKELETON_SKULL, "#FC7703ᴅᴇᴀᴛʜѕ"),
     PLAYTIME("playtime", Material.CLOCK, "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"),
@@ -53,7 +57,7 @@ public enum Board {
         }
         return switch (this) {
             case MONEY -> Numbers.money(value);
-            case SHARDS -> Numbers.compact(value);
+            case SHARDS, GEMS, CREDITS -> Numbers.compact(value);
             case PLAYTIME -> Durations.formatShort((long) value * 50L);
             default -> Numbers.grouped((long) value);
         };
