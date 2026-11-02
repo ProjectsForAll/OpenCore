@@ -28,7 +28,7 @@ public abstract class TextHologram {
 
     /**
      * A hologram at {@code location}, seen only by {@code viewer} when one is given, and
-     * only within {@code viewDistance} blocks when FancyHolograms draws it.
+     * only within {@code viewDistance} blocks.
      */
     public static TextHologram spawn(Location location, Player viewer, int viewDistance) {
         LIVE.removeIf(hologram -> !hologram.isValid());
@@ -42,7 +42,7 @@ public abstract class TextHologram {
             }
         }
         if (hologram == null) {
-            hologram = new DisplayTextHologram(location, viewer);
+            hologram = new DisplayTextHologram(location, viewer, viewDistance);
         }
         LIVE.add(hologram);
         return hologram;

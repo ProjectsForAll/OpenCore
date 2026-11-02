@@ -17,11 +17,19 @@ final class DisplayTextHologram extends TextHologram {
     /** The vanilla text display background: black at a quarter opacity. */
     private static final Color DEFAULT = Color.fromARGB(0x40000000);
 
+    /**
+     * Blocks per unit of a display's view range: the client draws a display out to
+     * {@code viewRange * 64} blocks, scaled by its entity distance setting. The server's
+     * entity tracking range for displays still caps how far it is sent.
+     */
+    private static final float BLOCKS_PER_VIEW_RANGE = 64F;
+
     private final TextDisplay display;
 
-    DisplayTextHologram(Location location, Player viewer) {
+    DisplayTextHologram(Location location, Player viewer, int viewDistance) {
         display = location.getWorld().spawn(location, TextDisplay.class, entity -> {
             entity.setBillboard(Display.Billboard.CENTER);
+            entity.setViewRange(Math.max(1, viewDistance) / BLOCKS_PER_VIEW_RANGE);
             entity.setPersistent(false);
             entity.setDefaultBackground(false);
             if (viewer != null) {

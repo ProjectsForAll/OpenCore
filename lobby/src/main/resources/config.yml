@@ -164,7 +164,7 @@ region-name: "NA East"
 # server's own text displays otherwise. Their background follows
 # features.hologram-transparent-background-enabled.
 holograms:
-  view-distance: 48               # blocks; only used by FancyHolograms
+  view-distance: 48               # blocks
 
 leaderboard-hologram:
   refresh-seconds: 60
