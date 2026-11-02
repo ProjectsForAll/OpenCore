@@ -56,7 +56,7 @@ final class CrateHolograms {
     }
 
     private void update() {
-        double range = crates.config().getDouble("hologram.range", 24);
+        double range = Math.max(1, plugin.getConf().integer("holograms.view-distance", 48));
         boolean on = plugin.getConf().feature("crates");
         for (Player player : Bukkit.getOnlinePlayers()) {
             Map<String, TextHologram> mine = shown.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
@@ -103,9 +103,13 @@ final class CrateHolograms {
         hologram.text(text);
     }
 
-    /** {@code hologram.lines} with {@code %crate%}, {@code %amount%}, {@code %currency%} and {@code <color>} filled in for the player. */
+    /**
+     * The crate's {@code hologram-lines}, or {@code hologram.lines} when it sets none, with
+     * {@code %crate%}, {@code %amount%}, {@code %currency%} and {@code <color>} filled in for the player.
+     */
     private Component text(Player player, Crate crate) {
-        List<String> lines = crates.config().getStringList("hologram.lines");
+        List<String> lines = crate.hologramLines().isEmpty()
+                ? crates.config().getStringList("hologram.lines") : crate.hologramLines();
         String amount = crates.balance(player, crate.type());
         String currency = crates.currency(crate.type());
         Component text = Component.empty();

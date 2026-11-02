@@ -11,7 +11,7 @@ import org.bukkit.configuration.ConfigurationSection;
  * the crate's {@code color}.
  */
 record Crate(String id, boolean enabled, boolean hologram, CrateType type, String color, String displayName,
-             List<CrateItem> items) {
+             List<String> hologramLines, List<CrateItem> items) {
 
     /** The crate, or null without a valid type; {@code defaultPrice} is per type, for rewards without a {@code price}. */
     static Crate parse(String id, ConfigurationSection section, ToLongFunction<CrateType> defaultPrice) {
@@ -38,7 +38,8 @@ record Crate(String id, boolean enabled, boolean hologram, CrateType type, Strin
             }
         }
         return new Crate(id, section.getBoolean("enabled", true), section.getBoolean("hologram", true), type,
-                section.getString("color", "#FFFFFF"), section.getString("display-name", id), List.copyOf(items));
+                section.getString("color", "#FFFFFF"), section.getString("display-name", id),
+                List.copyOf(section.getStringList("hologram-lines")), List.copyOf(items));
     }
 
     String colored(String text) {

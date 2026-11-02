@@ -328,7 +328,7 @@ anti-health-indicator:
 # installed, and by the server's own text displays otherwise. Their background follows
 # features.hologram-transparent-background-enabled.
 holograms:
-  view-distance: 48               # blocks (crates use crates.yml hologram.range)
+  view-distance: 48               # blocks, crate holograms included
 
 leaderboard-hologram:
   refresh-seconds: 60

@@ -20,6 +20,7 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -70,6 +71,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
                 + "amount INT NOT NULL, "
                 + "PRIMARY KEY (uuid, crate, item))");
         retireTokens();
+        settleHologramSettings();
         data = new YamlFile("data/crates.yml", false);
         loadCrates();
         loadPositions();
@@ -91,6 +93,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     @Override
     public void reload() {
         holograms.stop();
+        settleHologramSettings();
         loadCrates();
         data.reload();
         loadPositions();
@@ -212,6 +215,47 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         file.save();
         plugin.logWarning("crates.yml: crates now charge gems and shards directly. Rewards without a price"
                 + " cost types.<TYPE>.price, set to what a purchase cost in tokens.");
+    }
+
+    // ---- hologram settings ---------------------------------------------------------------
+
+    /** The shipped {@code hologram.lines} before the last line was shortened. */
+    private static final List<String> LONG_BROWSE_HOLOGRAM_LINES = List.of(
+            "%crate%",
+            "&7You have &a%amount% #FFA500%currency%",
+            "&7Click to browse this crate's rewards!");
+
+    /**
+     * {@code crates.yml} is not merged with the shipped copy, so a file from before
+     * {@code hologram.lines} existed reads them invisibly from the jar. They are written into
+     * the file so they can be edited there, still-default lines get the current default, and
+     * {@code hologram.range} gives way to {@code holograms.view-distance} in {@code config.yml},
+     * which every OpenDonut hologram uses.
+     */
+    private void settleHologramSettings() {
+        YamlFile file = plugin.getFiles().file("crates.yml");
+        YamlConfiguration yaml = file.getYaml();
+        boolean changed = false;
+        if (yaml.contains("hologram.range", true)) {
+            yaml.set("hologram.range", null);
+            plugin.logWarning("crates.yml: hologram.range is no longer used; crate holograms are seen within"
+                    + " holograms.view-distance in config.yml.");
+            changed = true;
+        }
+        List<String> lines = yaml.contains("hologram.lines", true) ? yaml.getStringList("hologram.lines") : null;
+        if (lines == null || lines.equals(LONG_BROWSE_HOLOGRAM_LINES)) {
+            Configuration defaults = yaml.getDefaults();
+            if (defaults != null && defaults.contains("hologram.lines")) {
+                yaml.set("hologram.lines", defaults.getStringList("hologram.lines"));
+                if (lines == null && defaults instanceof YamlConfiguration shipped) {
+                    yaml.setComments("hologram.lines", shipped.getComments("hologram.lines"));
+                }
+                changed = true;
+            }
+        }
+        if (changed) {
+            file.save();
+        }
     }
 
     // ---- lookups -------------------------------------------------------------------------
