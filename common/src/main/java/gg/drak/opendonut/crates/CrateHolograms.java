@@ -111,7 +111,7 @@ final class CrateHolograms {
         List<String> lines = crate.hologramLines().isEmpty()
                 ? crates.config().getStringList("hologram.lines") : crate.hologramLines();
         String amount = crates.balance(player, crate.type());
-        String currency = crates.currency(crate.type());
+        String currency = crates.currency(crate.type(), crate.type().store().get(player.getUniqueId()));
         Component text = Component.empty();
         for (int i = 0; i < lines.size(); i++) {
             if (i > 0) {

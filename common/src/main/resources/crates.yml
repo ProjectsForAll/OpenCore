@@ -3,27 +3,35 @@
 #  Reload with /opendonut reload.
 # ============================================================================
 
-# The currency each crate type charges: VOTE -> vote credits, GEM -> gems, SHARD -> shards.
-# price is what a reward costs when it does not set its own price.
+# What one purchase from a crate of each type costs, in that type's currency:
+# VOTE -> vote credits, GEM -> gems, SHARD -> shards. Rewards can set their own price.
+# display names the currency in %currency%: singular for an amount of exactly 1, plural otherwise.
 types:
   VOTE:
     price: 1
-    currency: "Vote Credits"
+    display:
+      singular: "Vote Credit"
+      plural: "Vote Credits"
   GEM:
     price: 50
-    currency: "Gems"
+    display:
+      singular: "Gem"
+      plural: "Gems"
   SHARD:
     price: 50
-    currency: "Shards"
+    display:
+      singular: "Shard"
+      plural: "Shards"
 
-# Added under every reward in a crate menu. %price% (that reward's price), %currency%, %balance%, <color>.
+# Added under every reward in a crate menu. %price% (that reward's price), %currency% (named for
+# that price), %balance%, <color>.
 purchase-lore:
   - ""
   - "#AAAAAACost: <color>%price% %currency%"
   - "#00FC88Click to buy!"
 
 # The book in the middle of the top row of every crate menu. %price% (the type's default
-# price), %currency%, %balance%, <color>.
+# price), %currency% (named for %balance%), %balance%, <color>.
 info-book:
   material: BOOK
   name: "#38C1FCHow This Crate Works"
@@ -33,12 +41,11 @@ info-book:
     - "#FFFFFFis shown under it. What you see is what you"
     - "#FFFFFFcan get. You get to choose what you want."
     - ""
-    - "#FFD700&lItem Count Rolling"
-    - "#FFFFFFSome items have a random amount that gets"
-    - "#FFFFFFrolled just for you, and stays the same"
-    - "#FFFFFFuntil you buy something here."
-    - "#FFFFFFEvery purchase rolls all of this"
-    - "#FFFFFFcrate's random amounts again."
+    - '#FFD700Item Amounts'
+    - '#FFFFFFSome items get their quantity'
+    - '#FFFFFFrolled after every purchase.'
+    - '#FFFFFFThis is to remove gambling, while'
+    - '#FFFFFFstill allowing for random amounts.'
     - ""
     - "#AAAAAAYou have <color>%balance% %currency%#AAAAAA."
 
@@ -51,7 +58,7 @@ hologram:
   refresh-ticks: 20
   # The hologram text, top line first, for every crate without its own hologram-lines.
   # %crate% is the crate's display-name, %amount% the player's balance in the crate's
-  # currency, %currency% that currency's name, <color> the crate's color.
+  # currency, %currency% that currency's name for that amount, <color> the crate's color.
   # %opendonut_...% and PlaceholderAPI work too.
   lines:
     - "%crate%"

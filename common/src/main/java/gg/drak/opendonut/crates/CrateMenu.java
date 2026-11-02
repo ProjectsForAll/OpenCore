@@ -67,13 +67,19 @@ final class CrateMenu extends Menu {
                 }
             });
         }
-        set(4, book(placeholders(player, crates.price(crate.type()))));
+        set(4, book(placeholders(player, crates.price(crate.type()),
+                crate.type().store().get(player.getUniqueId()))));
     }
 
     private Object[] placeholders(Player player, long price) {
+        return placeholders(player, price, price);
+    }
+
+    /** {@code %currency%} is named for {@code currencyAmount}: a reward's price, or the book's balance. */
+    private Object[] placeholders(Player player, long price, double currencyAmount) {
         return new Object[]{
                 "price", Numbers.compact(price),
-                "currency", crates.currency(crate.type()),
+                "currency", crates.currency(crate.type(), currencyAmount),
                 "balance", crates.balance(player, crate.type())};
     }
 

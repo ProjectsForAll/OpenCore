@@ -71,6 +71,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
                 + "amount INT NOT NULL, "
                 + "PRIMARY KEY (uuid, crate, item))");
         retireTokens();
+        settleCurrencyNames();
         settleHologramSettings();
         data = new YamlFile("data/crates.yml", false);
         loadCrates();
@@ -93,6 +94,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     @Override
     public void reload() {
         holograms.stop();
+        settleCurrencyNames();
         settleHologramSettings();
         loadCrates();
         data.reload();
@@ -190,7 +192,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         database.renameTable(name, name + "_refunded");
         if (!held.isEmpty()) {
             plugin.logInfo("Refunded the " + type.id() + " crate tokens of " + held.size() + " player(s) at "
-                    + each + " " + currency(type) + " each.");
+                    + each + " " + currency(type, each) + " each.");
         }
     }
 
@@ -215,6 +217,39 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         file.save();
         plugin.logWarning("crates.yml: crates now charge gems and shards directly. Rewards without a price"
                 + " cost types.<TYPE>.price, set to what a purchase cost in tokens.");
+    }
+
+    // ---- currency names ------------------------------------------------------------------
+
+    /**
+     * {@code types.<TYPE>.currency} named a type's currency with one name before
+     * {@code display.singular} and {@code display.plural} existed. A name that differs from the
+     * shipped plural becomes both display names so the server's wording stays; the key is then
+     * removed.
+     */
+    private void settleCurrencyNames() {
+        YamlFile file = plugin.getFiles().file("crates.yml");
+        YamlConfiguration yaml = file.getYaml();
+        Configuration defaults = yaml.getDefaults();
+        boolean changed = false;
+        for (CrateType type : CrateType.values()) {
+            String path = "types." + type.name() + ".";
+            if (!yaml.contains(path + "currency", true)) {
+                continue;
+            }
+            String name = yaml.getString(path + "currency", "");
+            String shipped = defaults == null ? null : defaults.getString(path + "display.plural");
+            if (!name.isBlank() && !name.equals(shipped) && !yaml.contains(path + "display", true)) {
+                yaml.set(path + "display.singular", name);
+                yaml.set(path + "display.plural", name);
+            }
+            yaml.set(path + "currency", null);
+            changed = true;
+        }
+        if (changed) {
+            file.save();
+            plugin.logInfo("crates.yml: types.<TYPE>.currency is now types.<TYPE>.display.singular and .plural.");
+        }
     }
 
     // ---- hologram settings ---------------------------------------------------------------
@@ -285,8 +320,14 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         return Math.max(0, config().getLong("types." + type.name() + ".price", 1));
     }
 
-    String currency(CrateType type) {
-        return config().getString("types." + type.name() + ".currency", type.name());
+    /**
+     * The name of the type's currency for {@code amount} of it: {@code display.singular} for
+     * exactly 1, {@code display.plural} otherwise. Either falls back to the other when unset.
+     */
+    String currency(CrateType type, double amount) {
+        String path = "types." + type.name() + ".display.";
+        String plural = config().getString(path + "plural", type.name());
+        return amount == 1 ? config().getString(path + "singular", plural) : plural;
     }
 
     String balance(Player player, CrateType type) {
@@ -388,7 +429,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         reroll(player, crate);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1F);
         plugin.getMessages().send(player, "crates.bought", "amount", amount, "item", Text.plain(reward.effectiveName()),
-                "price", Numbers.compact(price), "currency", currency(crate.type()));
+                "price", Numbers.compact(price), "currency", currency(crate.type(), price));
         return true;
     }
 
