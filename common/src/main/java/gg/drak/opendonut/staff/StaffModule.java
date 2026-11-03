@@ -7,8 +7,10 @@ import gg.drak.opendonut.gameplay.StaffFlight;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
@@ -148,6 +150,29 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 plugin.getDatabase().upsert(pendingTable, new String[]{"uuid", "action"}, new String[]{"value"}),
                 uuid, action.name(), value));
+    }
+
+    /**
+     * An offline player's god, fly or no-target state as it will be at their next join: a
+     * queued change wins over the saved state. The in-memory sets only hold online players.
+     */
+    CompletableFuture<Boolean> offlineFlag(UUID uuid, Pending action) {
+        String column = switch (action) {
+            case GOD -> "god";
+            case FLY -> "fly";
+            case NOTARGET -> "notarget";
+            default -> throw new IllegalArgumentException("Not a toggle: " + action);
+        };
+        return plugin.getDatabase().supply(() -> {
+            Optional<String> queued = plugin.getDatabase().queryOne(
+                    "SELECT value FROM " + pendingTable + " WHERE uuid = ? AND action = ?",
+                    row -> row.getString(1), uuid, action.name());
+            if (queued.isPresent()) {
+                return Boolean.parseBoolean(queued.get());
+            }
+            return plugin.getDatabase().queryOne("SELECT " + column + " FROM " + stateTable + " WHERE uuid = ?",
+                    row -> row.getInt(1) != 0, uuid).orElse(false);
+        });
     }
 
     /** Applies {@code action} to an online player now. */

@@ -1,8 +1,10 @@
 package gg.drak.opendonut.staff;
 
 import host.plas.bou.commands.CommandContext;
+import host.plas.bou.scheduling.TaskManager;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
 
@@ -13,6 +15,20 @@ import org.bukkit.GameMode;
  */
 @UtilityClass
 class PlayerStateCommands {
+    /**
+     * Flips an offline player's god, fly or no-target state by queueing the opposite of what
+     * they would join with, then reports the result back on the main thread.
+     */
+    private static void toggleOffline(StaffCommand command, CommandContext ctx, StaffCommand.Target target,
+                                      StaffModule.Pending action, String key) {
+        UUID uuid = target.offline().getUniqueId();
+        command.staff.offlineFlag(uuid, action).thenAccept(current -> TaskManager.runTask(() -> {
+            boolean enable = !current;
+            command.staff.queue(uuid, action, String.valueOf(enable));
+            command.report(ctx, target, key + (enable ? "-enabled" : "-disabled"));
+        }));
+    }
+
     /** {@code /heal|/feed|/extinguish|/air (player)} */
     static final class Restore extends StaffCommand {
         private final StaffModule.Pending action;
@@ -56,14 +72,12 @@ class PlayerStateCommands {
             if (target == null) {
                 return;
             }
-            boolean enable;
-            if (target.online() != null) {
-                enable = !gg.drak.opendonut.gameplay.StaffFlight.has(target.online().getUniqueId());
-                staff.setFlight(target.online(), enable);
-            } else {
-                enable = true;
-                staff.queue(target.offline().getUniqueId(), StaffModule.Pending.FLY, "true");
+            if (target.online() == null) {
+                toggleOffline(this, ctx, target, StaffModule.Pending.FLY, "fly");
+                return;
             }
+            boolean enable = !gg.drak.opendonut.gameplay.StaffFlight.has(target.online().getUniqueId());
+            staff.setFlight(target.online(), enable);
             report(ctx, target, enable ? "fly-enabled" : "fly-disabled");
         }
 
@@ -124,12 +138,12 @@ class PlayerStateCommands {
             if (target == null) {
                 return;
             }
-            boolean enable = !staff.isGod(target.offline().getUniqueId());
-            if (target.online() != null) {
-                staff.setGod(target.online().getUniqueId(), enable);
-            } else {
-                staff.queue(target.offline().getUniqueId(), StaffModule.Pending.GOD, String.valueOf(enable));
+            if (target.online() == null) {
+                toggleOffline(this, ctx, target, StaffModule.Pending.GOD, "god");
+                return;
             }
+            boolean enable = !staff.isGod(target.online().getUniqueId());
+            staff.setGod(target.online().getUniqueId(), enable);
             report(ctx, target, enable ? "god-enabled" : "god-disabled");
         }
 
@@ -151,12 +165,12 @@ class PlayerStateCommands {
             if (target == null) {
                 return;
             }
-            boolean enable = !staff.isNoTarget(target.offline().getUniqueId());
-            if (target.online() != null) {
-                staff.setNoTarget(target.online().getUniqueId(), enable);
-            } else {
-                staff.queue(target.offline().getUniqueId(), StaffModule.Pending.NOTARGET, String.valueOf(enable));
+            if (target.online() == null) {
+                toggleOffline(this, ctx, target, StaffModule.Pending.NOTARGET, "notarget");
+                return;
             }
+            boolean enable = !staff.isNoTarget(target.online().getUniqueId());
+            staff.setNoTarget(target.online().getUniqueId(), enable);
             report(ctx, target, enable ? "notarget-enabled" : "notarget-disabled");
         }
 
