@@ -44,6 +44,12 @@ public final class ScoreboardModule implements Module, Listener {
     private static final String NONE = "od_none";
     /** Name prefix of the per-line sidebar teams. */
     private static final String LINE = "od_line_";
+    /**
+     * Spigot's caps on objective titles and team prefixes, colour codes included (Paper has
+     * none). Text is only shortened to fit when the server rejects the full version.
+     */
+    private static final int TITLE_LIMIT = 128;
+    private static final int PREFIX_LIMIT = 64;
 
     /** Paper's blank score number format (1.20.3+), which hides the red numbers on the right. */
     private static final Object BLANK_NUMBERS = blankNumbers();
@@ -156,12 +162,21 @@ public final class ScoreboardModule implements Module, Listener {
             return;
         }
         List<String> lines = plugin.getConf().yaml().getStringList("scoreboard.lines");
+        String title = title(player);
         if (objective == null) {
-            objective = board.registerNewObjective("od_sidebar", Criteria.DUMMY, Text.legacy(title(player)));
+            try {
+                objective = board.registerNewObjective("od_sidebar", Criteria.DUMMY, Text.legacy(title));
+            } catch (IllegalArgumentException tooLong) {
+                objective = board.registerNewObjective("od_sidebar", Criteria.DUMMY, Text.legacy(title, TITLE_LIMIT));
+            }
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
             hideNumbers(objective);
         } else {
-            objective.setDisplayName(Text.legacy(title(player)));
+            try {
+                objective.setDisplayName(Text.legacy(title));
+            } catch (IllegalArgumentException tooLong) {
+                objective.setDisplayName(Text.legacy(title, TITLE_LIMIT));
+            }
         }
         // Each line is its own score entry. Entries are invisible colour codes and the text
         // is the prefix of a team holding only that entry, so two lines with the same text
@@ -186,9 +201,7 @@ public final class ScoreboardModule implements Module, Listener {
             try {
                 line.setPrefix(Text.legacy(text));
             } catch (IllegalArgumentException tooLong) {
-                // Some server builds cap prefix length; colour codes count, so drop them.
-                String plain = Text.strip(text);
-                line.setPrefix(plain.length() > 64 ? plain.substring(0, 64) : plain);
+                line.setPrefix(Text.legacy(text, PREFIX_LIMIT));
             }
             objective.getScore(entry).setScore(lines.size() - i);
         }

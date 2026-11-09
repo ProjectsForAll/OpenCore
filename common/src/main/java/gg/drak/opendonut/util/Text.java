@@ -108,6 +108,10 @@ public class Text {
             .hexColors()
             .useUnusualXRepeatedCharacterHexFormat()
             .build();
+    /** Section-sign codes with hex colours rounded to the 16 named colours (2 chars each instead of 14). */
+    private static final LegacyComponentSerializer SECTION_NAMED = LegacyComponentSerializer.builder()
+            .character('§')
+            .build();
 
     /** Rewrites every supported colour form into {@code &}-codes and {@code &#RRGGBB}. */
     public static String normalize(String input) {
@@ -217,6 +221,26 @@ public class Text {
 
     public static String legacy(Component component) {
         return SECTION.serialize(component);
+    }
+
+    /**
+     * Section-sign text no longer than {@code limit} characters, for APIs that count colour
+     * codes toward a length cap (scoreboard titles and team prefixes on Spigot). Hex colours
+     * are kept when they fit, rounded to named colours when they do not, and dropped with
+     * the text truncated as a last resort.
+     */
+    public static String legacy(String input, int limit) {
+        Component component = component(input);
+        String full = SECTION.serialize(component);
+        if (full.length() <= limit) {
+            return full;
+        }
+        String named = SECTION_NAMED.serialize(component);
+        if (named.length() <= limit) {
+            return named;
+        }
+        String plain = plain(component);
+        return plain.length() > limit ? plain.substring(0, limit) : plain;
     }
 
     public static String plain(Component component) {
