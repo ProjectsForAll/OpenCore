@@ -18,7 +18,7 @@ inventory backups, 54-slot ender chests, aliases, and more.
 ## Install
 
 1. Spigot or Paper **1.20.1** or newer (up to Paper **26.3**), on Java 17 or newer. Forge
-   hybrids built on 1.20.1 Spigot (Mohist, Arclight, Youer) also load it. Some features need
+   hybrids built on 1.20.1 Spigot (Mohist, Arclight, Youer) should load it too. Some features need
    a newer server and switch themselves off on older ones (see
    [Developer notes](docs/developer.md#server-versions)).
 2. Put **BukkitOfUtils** (1.19.4+) and **one** OpenDonut edition in `plugins/`:
