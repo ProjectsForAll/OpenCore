@@ -330,7 +330,7 @@ public final class CommunityGoalsModule implements Module, Listener {
         }
         saveGoal(goal);
         flush();
-        plugin.getMessages().send(Bukkit.getServer(), "community.cancelled-broadcast", "id", goal.getId());
+        plugin.getMessages().broadcast("community.cancelled-broadcast", "id", goal.getId());
         send(sender, "community.cancelled", "id", goal.getId());
     }
 
@@ -345,7 +345,7 @@ public final class CommunityGoalsModule implements Module, Listener {
             return;
         }
         for (String line : message.replace("\\n", "\n").split("\\R", -1)) {
-            Bukkit.getServer().sendMessage(Text.component(line));
+            Text.broadcast(Text.component(line));
         }
         send(sender, "community.announced", "id", goal.getId());
     }
@@ -353,7 +353,7 @@ public final class CommunityGoalsModule implements Module, Listener {
     private void finished(CommunityGoal goal) {
         saveGoal(goal);
         flush();
-        plugin.getMessages().send(Bukkit.getServer(), "community.finished-broadcast", "id", goal.getId());
+        plugin.getMessages().broadcast("community.finished-broadcast", "id", goal.getId());
     }
 
     private void finishExpired() {

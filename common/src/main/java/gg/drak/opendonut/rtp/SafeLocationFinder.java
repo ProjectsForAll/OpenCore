@@ -1,5 +1,6 @@
 package gg.drak.opendonut.rtp;
 
+import gg.drak.opendonut.util.Compat;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
@@ -43,7 +44,7 @@ class SafeLocationFinder {
         }
         int[] xz = quadrant.pick(config.originX(world), config.originZ(world), config.minRadius(),
                 config.outerRadius(world), config.circle(), ThreadLocalRandom.current());
-        world.getChunkAtAsync(xz[0] >> 4, xz[1] >> 4, true).whenComplete((chunk, error) -> {
+        Compat.chunkAtAsync(world, xz[0] >> 4, xz[1] >> 4).whenComplete((chunk, error) -> {
             if (error != null || chunk == null) {
                 attempt(world, config, quadrant, remaining - 1, result);
                 return;
@@ -72,7 +73,8 @@ class SafeLocationFinder {
         }
         if (!config.biomes().isEmpty()) {
             Biome biome = world.getBiome(x, floor + 1, z);
-            String key = biome.key().value();
+            // Biome is an enum up to 1.21.2 and an interface after; Keyed is an interface on both.
+            String key = ((org.bukkit.Keyed) biome).getKey().getKey();
             if (!config.biomes().contains(key)) {
                 return null;
             }

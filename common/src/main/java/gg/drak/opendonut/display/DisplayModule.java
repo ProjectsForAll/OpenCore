@@ -98,7 +98,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
     /** Re-applies the player's display and tab-list names. */
     public void refresh(Player player) {
         Component name = displayName(player);
-        player.displayName(name);
+        player.setDisplayName(Text.legacy(name));
         StringBuilder suffix = new StringBuilder();
         for (Function<Player, String> provider : tabSuffixes) {
             String part = provider.apply(player);
@@ -106,7 +106,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
                 suffix.append(part);
             }
         }
-        player.playerListName(suffix.isEmpty() ? name : name.append(Text.component(suffix.toString())));
+        player.setPlayerListName(Text.legacy(suffix.length() == 0 ? name : name.append(Text.component(suffix.toString()))));
     }
 
     // ---- join / quit messages ----------------------------------------------------------
@@ -116,7 +116,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
         if (!plugin.getConf().bool("connection-messages.enabled", true)) {
             return;
         }
-        event.joinMessage(null);
+        event.setJoinMessage(null);
         Player player = event.getPlayer();
         refresh(player);
         announce(plugin.getConf().string("connection-messages.login", "&8[&a+&8] &r%displayname%"), player);
@@ -127,7 +127,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
         if (!plugin.getConf().bool("connection-messages.enabled", true)) {
             return;
         }
-        event.quitMessage(null);
+        event.setQuitMessage(null);
         announce(plugin.getConf().string("connection-messages.logout", "&8[&c-&8] &r%displayname%"), event.getPlayer());
     }
 
@@ -141,10 +141,10 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
         Component message = Text.component(raw);
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (plugin.getPlayerSettings().is(viewer, Setting.SERVER_MESSAGES)) {
-                viewer.sendMessage(message);
+                Text.send(viewer, message);
             }
         }
-        Bukkit.getConsoleSender().sendMessage(message);
+        Text.send(Bukkit.getConsoleSender(), message);
     }
 
     // ---- nicknames ---------------------------------------------------------------------

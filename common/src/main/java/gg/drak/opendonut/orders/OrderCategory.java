@@ -1,5 +1,6 @@
 package gg.drak.opendonut.orders;
 
+import gg.drak.opendonut.util.Compat;
 import java.util.Locale;
 import java.util.Set;
 import lombok.Getter;
@@ -22,11 +23,12 @@ public enum OrderCategory {
     BLOCKS("blocks"),
     INGREDIENTS("ingredients");
 
-    private static final Set<Material> UTILITY_ITEMS = Set.of(Material.BUCKET, Material.WATER_BUCKET, Material.LAVA_BUCKET,
+    private static final Set<Material> UTILITY_ITEMS = java.util.stream.Stream.of(Material.BUCKET, Material.WATER_BUCKET, Material.LAVA_BUCKET,
             Material.MILK_BUCKET, Material.POWDER_SNOW_BUCKET, Material.COMPASS, Material.RECOVERY_COMPASS, Material.CLOCK,
             Material.MAP, Material.FILLED_MAP, Material.SPYGLASS, Material.LEAD, Material.NAME_TAG, Material.SADDLE,
             Material.ELYTRA, Material.ENDER_PEARL, Material.ENDER_EYE, Material.FIREWORK_ROCKET, Material.TOTEM_OF_UNDYING,
-            Material.EXPERIENCE_BOTTLE, Material.BUNDLE, Material.WIND_CHARGE);
+            Material.EXPERIENCE_BOTTLE, Material.BUNDLE, Compat.material("WIND_CHARGE"))
+            .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     /** The key used for this category in {@code guis/orders.yml}. */
     @Getter

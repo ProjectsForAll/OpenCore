@@ -31,7 +31,7 @@ class SlayerCatalogTest {
     void requestedCategoryPlacements() {
         assertEquals(SlayerCategory.MONSTERS, SlayerCatalog.get(EntityType.SPIDER).category());
         assertEquals(SlayerCategory.PASSIVE, SlayerCatalog.get(EntityType.IRON_GOLEM).category());
-        assertEquals(SlayerCategory.PASSIVE, SlayerCatalog.get(EntityType.SNOW_GOLEM).category());
+        assertEquals(SlayerCategory.PASSIVE, SlayerCatalog.get("snow_golem").category());
         assertEquals(SlayerCategory.BOSSES, SlayerCatalog.get(EntityType.ENDER_DRAGON).category());
         assertEquals(SlayerCategory.NETHER, SlayerCatalog.get(EntityType.BLAZE).category());
         assertEquals(SlayerCategory.AQUATIC, SlayerCatalog.get(EntityType.DOLPHIN).category());

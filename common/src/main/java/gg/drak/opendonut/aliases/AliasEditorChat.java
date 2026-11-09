@@ -1,5 +1,7 @@
 package gg.drak.opendonut.aliases;
 
+import gg.drak.opendonut.util.Compat;
+import gg.drak.opendonut.util.Text;
 import gg.drak.opendonut.OpenDonut;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,21 +33,21 @@ final class AliasEditorChat {
         List<String> names = new ArrayList<>(aliases.names());
         Collections.sort(names);
         int pages = Math.max(1, (names.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        int current = Math.clamp(page, 1, pages);
-        player.sendMessage(header(text("list-title")));
+        int current = Compat.clamp(page, 1, pages);
+        Text.send(player, header(text("list-title")));
         int start = (current - 1) * PAGE_SIZE;
         for (int index = start; index < Math.min(names.size(), start + PAGE_SIZE); index++) {
             String name = names.get(index);
-            player.sendMessage(button("delete", hover("delete-hover", "target", "/" + name), ROOT + "confirmdelete " + name)
+            Text.send(player, button("delete", hover("delete-hover", "target", "/" + name), ROOT + "confirmdelete " + name)
                     .append(Component.space())
                     .append(component("number", "number", number(index + 1)))
                     .append(button("alias", HoverEvent.showText(aliasHover(name)), ROOT + "info " + name, "alias", name)));
         }
-        player.sendMessage(button("add", hover("add-hover"), ROOT + "new")
+        Text.send(player, button("add", hover("add-hover"), ROOT + "new")
                 .append(Component.space())
                 .append(component("number", "number", number(names.size() + 1))));
         if (pages > 1) {
-            player.sendMessage(button("prev", null, ROOT + "list " + Math.max(1, current - 1))
+            Text.send(player, button("prev", null, ROOT + "list " + Math.max(1, current - 1))
                     .append(component("page", "page", current, "pages", pages))
                     .append(button("next", null, ROOT + "list " + Math.min(pages, current + 1))));
         }
@@ -54,16 +56,16 @@ final class AliasEditorChat {
     void showAlias(Player player, String name) {
         List<String> lines = aliases.lines(name);
         String permission = aliases.permissionOf(name);
-        player.sendMessage(header("/" + name));
-        player.sendMessage(toggle(aliases.enabled(name), "enabled", hover("enabled-hover"), ROOT + "toggle " + name)
+        Text.send(player, header("/" + name));
+        Text.send(player, toggle(aliases.enabled(name), "enabled", hover("enabled-hover"), ROOT + "toggle " + name)
                 .append(toggle(!permission.isBlank(), "permission", permission.isBlank()
                         ? hover("permission-off-hover", "alias", name)
                         : hover("permission-on-hover", "permission", permission, "alias", name), ROOT + "toggleperm " + name))
                 .append(toggle(!aliases.tabs(name).isEmpty(), "tabs", hover("tabs-hover"), ROOT + "tabs " + name)));
-        player.sendMessage(header(text("commands-title")));
+        Text.send(player, header(text("commands-title")));
         for (int index = 0; index < lines.size(); index++) {
             int number = index + 1;
-            player.sendMessage(button("delete", hover("delete-hover", "target", number), ROOT + "confirmdelete " + name + " " + number)
+            Text.send(player, button("delete", hover("delete-hover", "target", number), ROOT + "confirmdelete " + name + " " + number)
                     .append(Component.space())
                     .append(component("number", "number", number(number)))
                     .append(button("up", hover("up-hover"), ROOT + "moveup " + name + " " + number))
@@ -71,33 +73,33 @@ final class AliasEditorChat {
                     .append(Component.space())
                     .append(button("line", hover("line-hover"), ROOT + "editline " + name + " " + number, "line", shorten(lines.get(index)))));
         }
-        player.sendMessage(button("add", hover("add-hover"), ROOT + "addline " + name)
+        Text.send(player, button("add", hover("add-hover"), ROOT + "addline " + name)
                 .append(Component.space())
                 .append(component("number", "number", number(lines.size() + 1))));
-        player.sendMessage(button("back", hover("back-hover"), ROOT + "list"));
+        Text.send(player, button("back", hover("back-hover"), ROOT + "list"));
     }
 
     void showTabs(Player player, String name) {
         List<String> tabs = aliases.tabs(name);
-        player.sendMessage(header("/" + name));
-        player.sendMessage(header(text("tabs-title")));
+        Text.send(player, header("/" + name));
+        Text.send(player, header(text("tabs-title")));
         for (int index = 0; index < tabs.size(); index++) {
             int number = index + 1;
-            player.sendMessage(button("delete", hover("delete-hover", "target", tabs.get(index)),
+            Text.send(player, button("delete", hover("delete-hover", "target", tabs.get(index)),
                     ROOT + "confirmdeletetab " + name + " " + number)
                     .append(Component.space())
                     .append(component("number", "number", number(number)))
                     .append(component("line", "line", tabs.get(index))));
         }
-        player.sendMessage(button("add", hover("add-hover"), ROOT + "addtab " + name)
+        Text.send(player, button("add", hover("add-hover"), ROOT + "addtab " + name)
                 .append(Component.space())
                 .append(component("number", "number", number(tabs.size() + 1))));
-        player.sendMessage(button("back", hover("back-hover"), ROOT + "info " + name));
+        Text.send(player, button("back", hover("back-hover"), ROOT + "info " + name));
     }
 
     /** The click-to-confirm line before {@code command} removes {@code target}. */
     void confirm(Player player, String target, String command) {
-        player.sendMessage(button("confirm-delete", hover("confirm-hover"), command, "target", target));
+        Text.send(player, button("confirm-delete", hover("confirm-hover"), command, "target", target));
     }
 
     /**
@@ -107,7 +109,7 @@ final class AliasEditorChat {
      */
     void paste(Player player, String current) {
         String text = current.startsWith("/") ? current.substring(1) : current;
-        player.sendMessage(component("paste").clickEvent(ClickEvent.suggestCommand(text)).hoverEvent(hover("paste-hover")));
+        Text.send(player, component("paste").clickEvent(ClickEvent.suggestCommand(text)).hoverEvent(hover("paste-hover")));
     }
 
     private Component aliasHover(String name) {

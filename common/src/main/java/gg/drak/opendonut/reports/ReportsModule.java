@@ -1,5 +1,6 @@
 package gg.drak.opendonut.reports;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
@@ -112,7 +113,7 @@ public final class ReportsModule implements Module {
                         .clickEvent(ClickEvent.runCommand("/seereports"));
                 for (Player staff : Bukkit.getOnlinePlayers()) {
                     if (staff.hasPermission(STAFF)) {
-                        staff.sendMessage(alert);
+                        Text.send(staff, alert);
                     }
                 }
             });
@@ -192,7 +193,7 @@ public final class ReportsModule implements Module {
                     return;
                 }
                 staff.closeInventory();
-                staff.teleportAsync(destination);
+                Compat.teleportAsync(staff, destination);
             }
         }
     }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.teleport;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
@@ -73,7 +74,7 @@ public final class TeleportService implements Listener {
             go(player, destination, after);
             return;
         }
-        Warmup warmup = new Warmup(player.getLocation().toBlockLocation(), seconds, after);
+        Warmup warmup = new Warmup(Compat.blockLocation(player.getLocation()), seconds, after);
         pending.put(player.getUniqueId(), warmup);
         MyScheduledTask[] holder = new MyScheduledTask[1];
         holder[0] = TaskManager.runTaskTimer(player, () -> {
@@ -131,7 +132,7 @@ public final class TeleportService implements Listener {
             after.accept(false);
             return;
         }
-        player.teleportAsync(target, PlayerTeleportEvent.TeleportCause.PLUGIN).whenComplete((success, error) ->
+        Compat.teleportAsync(player, target, PlayerTeleportEvent.TeleportCause.PLUGIN).whenComplete((success, error) ->
                 TaskManager.runTask(player, () -> after.accept(error == null && Boolean.TRUE.equals(success))));
     }
 

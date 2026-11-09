@@ -89,7 +89,7 @@ public final class PunishmentsModule implements Module, Listener {
         }
         try {
             plugin.getDatabase().supply(() -> activeBan(event.getUniqueId())).join()
-                    .ifPresent(ban -> event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, screen(ban)));
+                    .ifPresent(ban -> event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, Text.legacy(screen(ban))));
         } catch (RuntimeException exception) {
             plugin.logWarning("Could not check bans for " + event.getName() + ": " + exception.getMessage());
         }
@@ -192,7 +192,7 @@ public final class PunishmentsModule implements Module, Listener {
                     ban.id(), ban.uuid(), ban.name(), ban.reason(), ban.staff(), ban.created(), ban.expires()));
             Player online = target.getPlayer();
             if (online != null) {
-                online.kick(screen(ban));
+                online.kickPlayer(Text.legacy(screen(ban)));
             }
             String length = ban.permanent() ? "permanent" : Durations.format(duration);
             msg(sender, "punishments.banned", "player", target.getName(), "banid", ban.id(), "time", length, "reason", reason);

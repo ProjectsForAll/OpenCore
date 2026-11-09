@@ -1,8 +1,7 @@
 package gg.drak.opendonut.gui;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
-import com.destroystokyo.paper.profile.ProfileProperty;
 import gg.drak.opendonut.config.Messages;
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.Skins;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayList;
@@ -21,6 +20,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.profile.PlayerProfile;
 
 /** Fluent construction of menu items with non-italic, colour-coded names and lore. */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
@@ -42,7 +42,7 @@ public final class Items {
      */
     public static Items head(UUID uuid, String name) {
         Items items = of(Material.PLAYER_HEAD);
-        items.item.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(profile(uuid, name)));
+        Compat.editMeta(items.item, SkullMeta.class, meta -> meta.setOwnerProfile(profile(uuid, name)));
         return items;
     }
 
@@ -55,8 +55,8 @@ public final class Items {
     public static PlayerProfile profile(UUID uuid, String name) {
         Player online = Bukkit.getPlayer(uuid);
         if (online != null) {
-            PlayerProfile own = online.getPlayerProfile();
-            if (own.hasTextures()) {
+            PlayerProfile own = Compat.playerProfile(online);
+            if (!own.getTextures().isEmpty()) {
                 Skins.remember(own);
                 return own;
             }
@@ -64,12 +64,12 @@ public final class Items {
         } else if (name == null) {
             name = Bukkit.getOfflinePlayer(uuid).getName();
         }
-        PlayerProfile profile = Bukkit.createProfile(uuid, name);
-        ProfileProperty textures = Skins.cached(uuid);
-        if (textures != null) {
-            profile.setProperty(textures);
+        PlayerProfile profile = Bukkit.createPlayerProfile(uuid, name);
+        String skin = Skins.cached(uuid);
+        if (skin != null) {
+            Skins.apply(profile, skin);
         } else if (Skins.bedrock(uuid)) {
-            profile.setProperty(Skins.DEFAULT_SKIN);
+            Skins.apply(profile, Skins.DEFAULT_SKIN);
         }
         return profile;
     }
@@ -99,7 +99,7 @@ public final class Items {
         if (leather != null && !leather.isBlank()) {
             try {
                 Color color = Color.fromRGB(Integer.parseInt(leather.replace("#", ""), 16));
-                items.item.editMeta(LeatherArmorMeta.class, meta -> meta.setColor(color));
+                Compat.editMeta(items.item, LeatherArmorMeta.class, meta -> meta.setColor(color));
             } catch (NumberFormatException ignored) {
                 // An unreadable colour leaves the default leather colour.
             }
@@ -125,14 +125,14 @@ public final class Items {
 
     public Items name(String name) {
         if (name != null) {
-            item.editMeta(meta -> meta.displayName(Text.item(name)));
+            Compat.editMeta(item, meta -> meta.setDisplayName(Text.itemLegacy(name)));
         }
         return this;
     }
 
     public Items lore(List<String> lines) {
         if (lines != null) {
-            item.editMeta(meta -> meta.lore(Text.itemLines(lines)));
+            Compat.editMeta(item, meta -> meta.setLore(Text.itemLegacyLines(lines)));
         }
         return this;
     }
@@ -142,10 +142,10 @@ public final class Items {
     }
 
     public Items addLore(List<String> lines) {
-        item.editMeta(meta -> {
-            List<net.kyori.adventure.text.Component> current = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
-            current.addAll(Text.itemLines(lines));
-            meta.lore(current);
+        Compat.editMeta(item, meta -> {
+            List<String> current = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
+            current.addAll(Text.itemLegacyLines(lines));
+            meta.setLore(current);
         });
         return this;
     }
@@ -156,12 +156,12 @@ public final class Items {
     }
 
     public Items glow() {
-        item.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        Compat.editMeta(item, Compat::glint);
         return this;
     }
 
     public Items hideAttributes() {
-        item.editMeta(meta -> meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES));
+        Compat.editMeta(item, meta -> meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES));
         return this;
     }
 
@@ -173,7 +173,7 @@ public final class Items {
 
     public static ItemStack filler(Material material) {
         ItemStack pane = new ItemStack(material);
-        pane.editMeta(meta -> meta.setHideTooltip(true));
+        Compat.editMeta(pane, Compat::hideTooltip);
         return pane;
     }
 

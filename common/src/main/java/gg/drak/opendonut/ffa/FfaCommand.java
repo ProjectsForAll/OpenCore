@@ -1,5 +1,6 @@
 package gg.drak.opendonut.ffa;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.selection.Cuboid;
@@ -205,7 +206,7 @@ final class FfaCommand extends OdCommand {
         if (player == null) {
             return;
         }
-        Location at = player.getLocation().toBlockLocation();
+        Location at = Compat.blockLocation(player.getLocation());
         String coords = at.getBlockX() + ", " + at.getBlockY() + ", " + at.getBlockZ();
         if (id.isEmpty()) {
             wand.corner(player, index, at);

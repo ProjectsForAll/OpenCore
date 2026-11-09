@@ -7,7 +7,7 @@ import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.Text;
-import io.papermc.paper.event.player.AsyncChatEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,12 +19,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 
 /**
  * Public chat. Players who switched public chat off in {@code /settings} stop receiving
  * it; players in team-chat mode talk to their team instead. With the chat feature on,
  * messages use {@code chat.format}, and hovering the sender shows the {@code chat.hover}
  * card from {@code messages.yml}.
+ *
+ * <p>Formatted lines are components (hover card, click to message), which the Bukkit chat
+ * event cannot carry. So once the event has gone through every other listener, OpenDonut
+ * sends the line to its recipients itself, leaves the event no recipients, and sets the
+ * format to the line's legacy-coloured form for the console log.
  */
 public final class ChatModule implements Module, Listener {
     private static final String COLOR_PERMISSION = "donutsmpcore.chat.color";
@@ -48,30 +54,39 @@ public final class ChatModule implements Module, Listener {
     }
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
-    public void onTeamChat(AsyncChatEvent event) {
+    public void onTeamChat(AsyncPlayerChatEvent event) {
         Player sender = event.getPlayer();
         if (plugin.getTeams() != null && plugin.getTeams().isChatMode(sender.getUniqueId())) {
             event.setCancelled(true);
-            String text = Text.plain(event.message());
-            plugin.getTeams().teamChat(sender, text);
+            plugin.getTeams().teamChat(sender, event.getMessage());
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onChat(AsyncChatEvent event) {
+    public void onChatRecipients(AsyncPlayerChatEvent event) {
         Player sender = event.getPlayer();
-        event.viewers().removeIf(viewer -> viewer instanceof Player player && !player.equals(sender)
+        event.getRecipients().removeIf(player -> !player.equals(sender)
                 && !plugin.getPlayerSettings().is(player, Setting.PUBLIC_CHAT));
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onChat(AsyncPlayerChatEvent event) {
         if (!plugin.getConf().feature("chat")) {
             return;
         }
+        Player sender = event.getPlayer();
         // Player text is only ever parsed for colours with permission, and is spliced in
         // as a finished component, so it can't inject formatting or click actions.
         Component message = sender.hasPermission(COLOR_PERMISSION)
-                ? Text.component(Text.plain(event.message()))
-                : Component.text(Text.plain(event.message()));
+                ? Text.component(event.getMessage())
+                : Component.text(event.getMessage());
         Component line = format(sender, message);
-        event.renderer((source, sourceDisplayName, ignored, viewer) -> line);
+        List<Player> recipients = new ArrayList<>(event.getRecipients());
+        event.getRecipients().clear();
+        event.setFormat(Text.legacy(line).replace("%", "%%"));
+        for (Player recipient : recipients) {
+            Text.send(recipient, line);
+        }
     }
 
     /** {@code chat.format} for {@code sender}, with {@code message} spliced in at {@code %message%}. */

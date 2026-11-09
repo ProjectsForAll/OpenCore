@@ -17,9 +17,9 @@ gg.drak.opendonut
 ├─ core/                 Module, PlayerLifecycle (per-player load/unload)
 ├─ database/             Database: BOU DBOperator pool, single ordered write thread, SQL dialect helpers
 ├─ command/              OdCommand: BOU SimplifiedCommand base with feature gating and helpers
-├─ gui/                  Menu (BOU ScreenInstance with component titles), PagedMenu, Items
+├─ gui/                  Menu (BOU ScreenInstance with full-length titles), PagedMenu, Items
 ├─ teleport/             TeleportService: warmups and teleport guards
-├─ util/                 Text (colours/MiniMessage), Numbers, Durations, ItemCodec, StoredLocation, ...
+├─ util/                 Text (colours/MiniMessage, sending), Compat (server versions), Numbers, Durations, ItemCodec, ...
 └─ <feature>/            one package per feature, each exposing a Module
 ```
 
@@ -73,12 +73,45 @@ edition depends on it.
 ## Building
 
 ```powershell
-.\gradlew.bat build                                           # Paper 26.2 API, tests, deploy/
-.\gradlew.bat compileJava '-PpaperApi=26.3.build.135-beta'    # check against 26.3
+.\gradlew.bat build                                                              # Spigot 1.20.1 API, tests, deploy/
+.\gradlew.bat compileJava compileTestJava '-PpaperApi=26.2.build.129-stable'     # check against Paper 26.2
+.\gradlew.bat compileJava compileTestJava '-PpaperApi=26.3.build.135-beta'       # check against Paper 26.3
 ```
 
-Java 25 toolchain. Unit tests live in each subproject's `src/test/java`;
-`BundledYamlTest` (in common) parses the bundled YAML of every subproject.
+Java 25 toolchain, Java 17 output. Unit tests live in each subproject's `src/test/java`;
+`BundledYamlTest` (in common) parses the bundled YAML of every subproject. A `-PpaperApi`
+compile writes the same class folders as a normal build, so run `build` again afterwards
+before deploying.
+
+## Server versions
+
+One set of jars runs on Spigot 1.20.1 (and the Forge hybrids built on it) through current
+Paper. The rules that keep it that way:
+
+- **Compile against the oldest API.** The code compiles against `spigot-api` 1.20.1, so
+  anything newer or Paper-only fails to compile unless it goes through `util.Compat`, which
+  looks it up by reflection and falls back to a 1.20.1 equivalent. Paper-only events are
+  registered with `Compat.registerOptional`.
+- **Adventure is shaded.** Spigot has no Adventure, so `adventure-api`, MiniMessage and
+  `adventure-platform-bukkit` are shaded into each edition, relocated to
+  `gg.drak.opendonut.shaded.kyori`. Messages, action bars and titles go through
+  `Text.send`/`Text.actionBar`/`Text.title`; item names, lore, inventory titles, scoreboard
+  text and kick screens take legacy strings from `Text.legacy`/`Text.itemLegacy`. Never pass
+  a `net.kyori` type to a Bukkit, Paper or BOU method: after relocation it is a different class.
+- **Types that changed kind.** `InventoryView` (class → interface in 1.21) and `Biome`,
+  `Sound`, `Attribute` (enum → interface) cannot be called directly in a way that links on
+  both sides: use `Compat.topInventory` or `InventoryEvent#getInventory`, and call `getKey`
+  through `Keyed`. Look up materials, entity types, enchantments and attributes that were
+  added or renamed after 1.20.1 by vanilla id (`Compat.material`, `Compat.enchantment`,
+  `Compat.maxHealth`, `SlayerCatalog`'s id lists), never by constant.
+- **Item storage.** `ItemCodec` writes Paper's versioned item bytes on Paper and Bukkit object
+  streams elsewhere; it reads both, but Paper-written data needs Paper to read.
+
+What runs reduced before 1.20.5 / on Spigot: no hidden score numbers on the sidebar (needs
+Paper 1.20.3+), glints and hidden tooltips use enchantment/flag stand-ins, the anvil, loom,
+grindstone, stonecutter, smithing and cartography `/workbench` stations need Paper or 1.21+,
+bed/anchor explosion rules need 1.20.4+, FFA experience pickup denial still eats the orb
+outside Paper, and slayer's spawner-mob check only knows mobs spawned while OpenDonut ran.
 
 ## Public API
 

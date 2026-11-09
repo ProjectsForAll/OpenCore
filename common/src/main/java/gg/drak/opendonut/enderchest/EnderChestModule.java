@@ -130,7 +130,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
             this.editable = editable;
             String title = self ? plugin.getConf().string("enderchest.title", "Ender Chest")
                     : plugin.getConf().string("enderchest.title", "Ender Chest") + " - " + ownerName;
-            this.inventory = Bukkit.createInventory(this, SIZE, Text.component(title));
+            this.inventory = Bukkit.createInventory(this, SIZE, Text.legacy(title));
             inventory.setContents(contents);
         }
     }
@@ -180,14 +180,14 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
 
     @EventHandler(ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof View view && !view.editable) {
+        if (event.getInventory().getHolder() instanceof View view && !view.editable) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
-        if (event.getView().getTopInventory().getHolder() instanceof View view && !view.editable) {
+        if (event.getInventory().getHolder() instanceof View view && !view.editable) {
             event.setCancelled(true);
         }
     }

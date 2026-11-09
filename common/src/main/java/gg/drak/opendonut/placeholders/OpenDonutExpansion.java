@@ -13,9 +13,9 @@ final class OpenDonutExpansion extends BetterExpansion {
     private OpenDonutExpansion() {
         super(
                 OpenDonut.getInstance(),
-                OpenDonut.getInstance().getPluginMeta().getName(),
-                OpenDonut.getInstance().getPluginMeta().getAuthors().getFirst(),
-                OpenDonut.getInstance().getPluginMeta().getVersion(),
+                OpenDonut.getInstance().getDescription().getName(),
+                OpenDonut.getInstance().getDescription().getAuthors().get(0),
+                OpenDonut.getInstance().getDescription().getVersion(),
                 true,
                 true
         );

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.server;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.database.Database;
@@ -282,7 +283,7 @@ public final class ServerSettingsModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onBlockExplode(BlockExplodeEvent event) {
-        Source source = Source.of(event.getExplodedBlockState());
+        Source source = Source.of(explodedState(event));
         if (source != null) {
             explosion(source, event, event.blockList());
         }
@@ -298,10 +299,27 @@ public final class ServerSettingsModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onBlockDamage(EntityDamageByBlockEvent event) {
-        Source source = Source.of(event.getDamagerBlockState());
+        Source source = Source.of(damagerState(event));
         if (source != null) {
             rule(source.entities).apply(event);
         }
+    }
+
+    /**
+     * The block that exploded, as it was before it turned to air. Servers before 1.20.4
+     * cannot tell, so bed and respawn anchor explosions there fall under no rule.
+     */
+    private static BlockState explodedState(BlockExplodeEvent event) {
+        Object state = Compat.call(event, "getExplodedBlockState");
+        return state instanceof BlockState blockState ? blockState : null;
+    }
+
+    private static BlockState damagerState(EntityDamageByBlockEvent event) {
+        Object state = Compat.call(event, "getDamagerBlockState");
+        if (state instanceof BlockState blockState) {
+            return blockState;
+        }
+        return state == Compat.MISSING && event.getDamager() != null ? event.getDamager().getState() : null;
     }
 
     // ---- fire ----------------------------------------------------------------------------

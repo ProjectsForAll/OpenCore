@@ -1,6 +1,6 @@
 # OpenDonut
 
-DonutSMP-style survival core for **Paper 26.2 and 26.3** (v3, the recode), built on
+DonutSMP-style survival core for **Spigot 1.20.1 through Paper 26.3** (v3, the recode), built on
 [BukkitOfUtils](https://modrinth.com/plugin/bukkitofutils) (BOU).
 
 Money, shards and credits, chat tags, homes, TPA, spawn, warps, `/back`, RTP and RTP
@@ -17,7 +17,10 @@ inventory backups, 54-slot ender chests, aliases, and more.
 
 ## Install
 
-1. Paper **26.2** or **26.3**, running on **Java 25**.
+1. Spigot or Paper **1.20.1** or newer (up to Paper **26.3**), on Java 17 or newer. Forge
+   hybrids built on 1.20.1 Spigot (Mohist, Arclight, Youer) also load it. Some features need
+   a newer server and switch themselves off on older ones (see
+   [Developer notes](docs/developer.md#server-versions)).
 2. Put **BukkitOfUtils** (1.19.4+) and **one** OpenDonut edition in `plugins/`:
    - `OpenDonut-Simple` — the survival core listed above, including buy orders (`/order`).
    - `OpenDonut-Essentials` — the same core plus the systems recoded from 2.x: progression
@@ -41,10 +44,11 @@ recode never touches tables an older OpenDonut left behind.
 .\gradlew.bat build
 ```
 
-Needs a Java 25 JDK installed (Gradle's toolchain support finds it). Builds
-`OpenDonut-Simple`, `OpenDonut-Essentials` and `OpenDonut-Libs` into each subproject's
-`build/libs/` and copies them to `deploy/`. Compile against Paper 26.3 with
-`.\gradlew.bat compileJava '-PpaperApi=26.3.build.135-beta'`.
+Needs a Java 25 JDK installed (Gradle's toolchain support finds it); the jars target Java 17.
+Builds `OpenDonut-Simple`, `OpenDonut-Essentials` and `OpenDonut-Libs` into each subproject's
+`build/libs/` and copies them to `deploy/`. The code compiles against the Spigot 1.20.1 API;
+check it against current Paper as well with
+`.\gradlew.bat compileJava compileTestJava '-PpaperApi=26.2.build.129-stable'`.
 
 | Subproject    | What it is                                                              |
 |---------------|-------------------------------------------------------------------------|

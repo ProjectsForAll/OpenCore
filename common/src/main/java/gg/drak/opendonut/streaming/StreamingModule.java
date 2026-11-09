@@ -107,8 +107,8 @@ public final class StreamingModule implements Module {
             lastAnnounce.put(streamer, System.currentTimeMillis());
             for (String line : plugin.getMessages().lines("streaming.announcement", "player", name, "link", link)) {
                 Component component = Text.component(line).clickEvent(ClickEvent.openUrl(link));
-                Bukkit.getOnlinePlayers().forEach(online -> online.sendMessage(component));
-                Bukkit.getConsoleSender().sendMessage(component);
+                Bukkit.getOnlinePlayers().forEach(online -> Text.send(online, component));
+                Text.send(Bukkit.getConsoleSender(), component);
             }
         }
     }

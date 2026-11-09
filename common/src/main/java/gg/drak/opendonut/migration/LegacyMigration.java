@@ -1,5 +1,6 @@
 package gg.drak.opendonut.migration;
 
+import gg.drak.opendonut.util.Compat;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -15,8 +16,6 @@ import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.ItemCodec;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import java.io.File;
 import java.io.IOException;
 import java.io.Reader;
@@ -44,6 +43,7 @@ import java.util.concurrent.CompletionException;
 import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Registry;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
@@ -450,7 +450,7 @@ public class LegacyMigration {
         if (known != null) {
             return known;
         }
-        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(name);
+        OfflinePlayer cached = Compat.offlinePlayerIfCached(name);
         return cached == null ? null : cached.getUniqueId();
     }
 
@@ -1508,13 +1508,13 @@ public class LegacyMigration {
             for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
                 String key = entry.getKey().toLowerCase(Locale.ROOT);
                 NamespacedKey namespaced = key.contains(":") ? NamespacedKey.fromString(key) : NamespacedKey.minecraft(key);
-                Enchantment enchantment = namespaced == null ? null : RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT).get(namespaced);
+                Enchantment enchantment = namespaced == null ? null : Registry.ENCHANTMENT.get(namespaced);
                 if (enchantment == null) {
                     note("order enchantment '" + entry.getKey() + "' is unknown; left off");
                     continue;
                 }
                 int level = entry.getValue().getAsInt();
-                item.editMeta(meta -> {
+                Compat.editMeta(item, meta -> {
                     if (meta instanceof EnchantmentStorageMeta book) {
                         book.addStoredEnchant(enchantment, level, true);
                     } else {

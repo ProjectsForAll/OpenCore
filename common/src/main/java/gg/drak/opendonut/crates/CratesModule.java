@@ -8,6 +8,7 @@ import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.economy.BalanceStore;
 import gg.drak.opendonut.util.Numbers;
 import gg.drak.opendonut.util.StoredLocation;
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -428,7 +429,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
         give(player, reward, amount);
         reroll(player, crate);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1F, 1F);
-        plugin.getMessages().send(player, "crates.bought", "amount", amount, "item", Text.plain(reward.effectiveName()),
+        plugin.getMessages().send(player, "crates.bought", "amount", amount, "item", Text.strip(Compat.displayName(reward)),
                 "price", Numbers.compact(price), "currency", currency(crate.type(), price));
         return true;
     }

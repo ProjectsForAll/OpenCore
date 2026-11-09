@@ -1,5 +1,6 @@
 package gg.drak.opendonut.aliases;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.aliases.AliasLine.Token;
 import gg.drak.opendonut.economy.EconomyModule;
@@ -192,7 +193,7 @@ final class AliasScript {
             }
             case "expcost", "hasexp" -> {
                 double amount = number(value, -1);
-                yield target != null && amount >= 0 && target.calculateTotalExperiencePoints() >= amount;
+                yield target != null && amount >= 0 && Compat.totalExperience(target) >= amount;
             }
             case "item", "exactitem", "hasitem", "hasexactitem" -> {
                 ItemNeed need = ItemNeed.parse(value);
@@ -220,8 +221,8 @@ final class AliasScript {
     private void charge(Token token, String value, Player target, String raw) {
         switch (token.keyword()) {
             case "moneycost" -> plugin.getEconomy().withdraw(target, number(value, 0));
-            case "expcost" -> target.setExperienceLevelAndProgress(
-                    Math.max(0, target.calculateTotalExperiencePoints() - (int) number(value, 0)));
+            case "expcost" -> Compat.setTotalExperience(target,
+                    Math.max(0, Compat.totalExperience(target) - (int) number(value, 0)));
             case "item", "exactitem" -> {
                 ItemNeed need = ItemNeed.parse(value);
                 remove(target, need.material(), need.amount(), token.keyword().equals("exactitem"));
@@ -324,15 +325,15 @@ final class AliasScript {
                 int space = command.indexOf(' ');
                 Player to = Players.exact(space < 0 ? command : command.substring(0, space));
                 if (to != null && space >= 0) {
-                    to.sendMessage(message(command.substring(space + 1), rawColors));
+                    Text.send(to, message(command.substring(space + 1), rawColors));
                 }
             }
-            case AliasLine.SENDER_MESSAGE -> sender.sendMessage(message(command, rawColors));
-            case "broadcast" -> Bukkit.broadcast(message(command, rawColors));
-            case "actionbar" -> Bukkit.getOnlinePlayers().forEach(online -> online.sendActionBar(message(command, rawColors)));
-            case "title" -> Bukkit.getOnlinePlayers().forEach(online -> online.showTitle(Title.title(message(command, rawColors), Component.empty())));
-            case "subtitle" -> Bukkit.getOnlinePlayers().forEach(online -> online.showTitle(Title.title(Component.empty(), message(command, rawColors))));
-            case "kickall" -> List.copyOf(Bukkit.getOnlinePlayers()).forEach(online -> online.kick(message(command, rawColors)));
+            case AliasLine.SENDER_MESSAGE -> Text.send(sender, message(command, rawColors));
+            case "broadcast" -> Text.broadcast(message(command, rawColors));
+            case "actionbar" -> Bukkit.getOnlinePlayers().forEach(online -> Text.actionBar(online, message(command, rawColors)));
+            case "title" -> Bukkit.getOnlinePlayers().forEach(online -> Text.title(online, Title.title(message(command, rawColors), Component.empty())));
+            case "subtitle" -> Bukkit.getOnlinePlayers().forEach(online -> Text.title(online, Title.title(Component.empty(), message(command, rawColors))));
+            case "kickall" -> List.copyOf(Bukkit.getOnlinePlayers()).forEach(online -> online.kickPlayer(Text.legacy(message(command, rawColors))));
             default -> dispatch(sender, command);
         }
     }

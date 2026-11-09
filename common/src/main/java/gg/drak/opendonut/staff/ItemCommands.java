@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.gui.Items;
 import host.plas.bou.commands.CommandContext;
 import java.util.Arrays;
@@ -83,7 +84,7 @@ class ItemCommands {
             ItemStack helmet = player.getInventory().getHelmet();
             if (argCount(ctx) == 0) {
                 ItemStack hand = player.getInventory().getItemInMainHand();
-                if (hand.isEmpty()) {
+                if (Compat.isEmpty(hand)) {
                     msg(player, "staff.hat-empty");
                     return;
                 }
@@ -96,7 +97,7 @@ class ItemCommands {
             if (owner == null) {
                 return;
             }
-            if (helmet != null && !helmet.isEmpty()) {
+            if (helmet != null && !Compat.isEmpty(helmet)) {
                 player.getInventory().addItem(helmet).values().forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
             }
             player.getInventory().setHelmet(Items.head(owner).build());

@@ -166,7 +166,7 @@ public final class CombatModule implements Module, Listener {
             player.setHealth(0);
             String broadcast = plugin.getMessages().raw("combat.log-broadcast", "player", player.getName());
             if (!broadcast.isEmpty()) {
-                Bukkit.broadcast(Text.component(broadcast));
+                Text.broadcast(Text.component(broadcast));
             }
         }
     }

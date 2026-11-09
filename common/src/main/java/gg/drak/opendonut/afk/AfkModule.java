@@ -6,7 +6,6 @@ import gg.drak.opendonut.core.Module;
 import host.plas.bou.commands.CommandContext;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
-import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -22,6 +21,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -157,7 +157,7 @@ public final class AfkModule implements Module, Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onChat(AsyncChatEvent event) {
+    public void onChat(AsyncPlayerChatEvent event) {
         if (speakingForThem.contains(event.getPlayer().getUniqueId())) {
             return;
         }

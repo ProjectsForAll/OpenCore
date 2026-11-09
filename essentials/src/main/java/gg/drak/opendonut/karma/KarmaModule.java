@@ -10,7 +10,6 @@ import gg.drak.opendonut.currency.CurrencyCommand;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.scheduling.TaskManager;
-import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +26,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
 /**
@@ -250,12 +250,12 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onChat(AsyncChatEvent event) {
+    public void onChat(AsyncPlayerChatEvent event) {
         if (!plugin.getConf().feature("karma")) {
             return;
         }
         Player speaker = event.getPlayer();
-        String message = Text.plain(event.message()).trim();
+        String message = event.getMessage().trim();
         Kind kind = welcomeBackPattern.matcher(message).matches() ? Kind.WELCOME_BACK
                 : welcomePattern.matcher(message).matches() ? Kind.WELCOME
                 : ggPattern.matcher(message).matches() ? Kind.GG

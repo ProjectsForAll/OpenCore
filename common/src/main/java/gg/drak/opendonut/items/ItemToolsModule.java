@@ -1,11 +1,10 @@
 package gg.drak.opendonut.items;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.sharded.CustomEnchant;
 import gg.drak.opendonut.util.Text;
-import io.papermc.paper.registry.RegistryAccess;
-import io.papermc.paper.registry.RegistryKey;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -30,11 +29,11 @@ public final class ItemToolsModule implements Module {
     }
 
     static Registry<Enchantment> enchantments() {
-        return RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT);
+        return Registry.ENCHANTMENT;
     }
 
     static boolean repair(ItemStack item) {
-        if (item == null || item.isEmpty() || !(item.getItemMeta() instanceof Damageable damageable) || damageable.getDamage() <= 0) {
+        if (item == null || Compat.isEmpty(item) || !(item.getItemMeta() instanceof Damageable damageable) || damageable.getDamage() <= 0) {
             return false;
         }
         damageable.setDamage(0);
@@ -108,7 +107,7 @@ public final class ItemToolsModule implements Module {
                 return;
             }
             ItemStack hand = player.getInventory().getItemInMainHand();
-            if (hand.isEmpty()) {
+            if (Compat.isEmpty(hand)) {
                 msg(player, "items.hold-item");
                 return;
             }
@@ -117,7 +116,7 @@ public final class ItemToolsModule implements Module {
                 return;
             }
             if (argCount(ctx) == 1 && arg(ctx, 0).equalsIgnoreCase("clear")) {
-                hand.editMeta(meta -> meta.displayName(null));
+                Compat.editMeta(hand, meta -> meta.setDisplayName(null));
                 msg(player, "items.rename-cleared");
                 return;
             }
@@ -126,7 +125,7 @@ public final class ItemToolsModule implements Module {
                 msg(player, "items.rename-invalid");
                 return;
             }
-            hand.editMeta(meta -> meta.displayName(Text.item(name)));
+            Compat.editMeta(hand, meta -> meta.setDisplayName(Text.itemLegacy(name)));
             msg(player, "items.renamed", "name", name);
         }
 
@@ -159,7 +158,7 @@ public final class ItemToolsModule implements Module {
                 return;
             }
             ItemStack hand = player.getInventory().getItemInMainHand();
-            if (hand.isEmpty()) {
+            if (Compat.isEmpty(hand)) {
                 msg(player, "items.hold-item");
                 return;
             }

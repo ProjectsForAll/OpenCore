@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
 import java.util.List;
@@ -93,12 +94,12 @@ public enum ShardedItem {
         int applied = Math.max(1, level);
         String uses = String.valueOf(applied * ToolEnchants.USES_PER_LEVEL);
         ItemStack item = new ItemStack(material);
-        item.editMeta(meta -> {
-            meta.itemName(Text.component(applied > 1 ? name + " " + ToolEnchants.roman(applied) : name));
-            meta.lore(Text.itemLines(lore.stream().map(line -> line.replace("%uses%", uses)).toList()));
+        Compat.editMeta(item, meta -> {
+            Compat.itemName(meta, Text.legacy(applied > 1 ? name + " " + ToolEnchants.roman(applied) : name));
+            meta.setLore(Text.itemLegacyLines(lore.stream().map(line -> line.replace("%uses%", uses)).toList()));
             meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, id());
             if (material == Material.ENCHANTED_BOOK) {
-                meta.setEnchantmentGlintOverride(true);
+                Compat.glint(meta);
                 meta.getPersistentDataContainer().set(LEVEL, PersistentDataType.INTEGER, applied);
             }
         });

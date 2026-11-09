@@ -1,5 +1,6 @@
 package gg.drak.opendonut.orders;
 
+import gg.drak.opendonut.util.Compat;
 import org.bukkit.Material;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -78,7 +79,7 @@ public final class OrdersModule implements Module, Listener {
         }
         // Closing a delivery chest processes it, so nothing handed over is left in limbo.
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (player.getOpenInventory().getTopInventory().getHolder() instanceof DeliveryChest) {
+            if (Compat.topInventory(player).getHolder() instanceof DeliveryChest) {
                 player.closeInventory();
             }
         }
@@ -186,7 +187,7 @@ public final class OrdersModule implements Module, Listener {
 
     /** Posts an order for {@code amount} of {@code item} at {@code priceEach}, taking the full price now. */
     public void create(Player player, ItemStack item, int amount, double priceEach) {
-        if (item == null || item.isEmpty()) {
+        if (item == null || Compat.isEmpty(item)) {
             send(player, "orders.no-item");
             return;
         }
@@ -219,7 +220,7 @@ public final class OrdersModule implements Module, Listener {
             send(player, "orders.insufficient", "total", Numbers.money(total));
             return;
         }
-        ItemStack template = item.asOne();
+        ItemStack template = Compat.asOne(item);
         String encoded = ItemCodec.encodeOne(template);
         UUID owner = player.getUniqueId();
         String name = player.getName();
@@ -275,7 +276,7 @@ public final class OrdersModule implements Module, Listener {
         List<ItemStack> rejected = new ArrayList<>();
         int offered = 0;
         for (ItemStack item : chest.getInventory().getContents()) {
-            if (item == null || item.isEmpty()) {
+            if (item == null || Compat.isEmpty(item)) {
                 continue;
             }
             if (order.matches(item)) {
@@ -441,7 +442,7 @@ public final class OrdersModule implements Module, Listener {
     // ---- items ----------------------------------------------------------------------------------
 
     public static String itemName(ItemStack item) {
-        return Text.plain(item.effectiveName());
+        return Text.strip(Compat.displayName(item));
     }
 
     /** {@code count} copies of {@code template}, split into full stacks. */
@@ -450,7 +451,7 @@ public final class OrdersModule implements Module, Listener {
         int max = Math.max(1, template.getMaxStackSize());
         while (count > 0) {
             int size = Math.min(max, count);
-            out.add(template.asQuantity(size));
+            out.add(Compat.asQuantity(template, size));
             count -= size;
         }
         return out;
@@ -461,7 +462,7 @@ public final class OrdersModule implements Module, Listener {
         int max = Math.max(1, template.getMaxStackSize());
         int room = 0;
         for (ItemStack slot : player.getInventory().getStorageContents()) {
-            if (slot == null || slot.isEmpty()) {
+            if (slot == null || Compat.isEmpty(slot)) {
                 room += max;
             } else if (slot.isSimilar(template)) {
                 room += Math.max(0, max - slot.getAmount());
@@ -501,7 +502,7 @@ public final class OrdersModule implements Module, Listener {
 
         DeliveryChest(Order order, String title) {
             this.order = order;
-            this.inventory = Bukkit.createInventory(this, DELIVERY_SLOTS, Text.component(title));
+            this.inventory = Bukkit.createInventory(this, DELIVERY_SLOTS, Text.legacy(title));
         }
     }
 }

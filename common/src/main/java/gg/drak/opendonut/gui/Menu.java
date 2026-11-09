@@ -1,7 +1,7 @@
 package gg.drak.opendonut.gui;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.Skins;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.gui.CornerColor;
@@ -16,7 +16,6 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import mc.obliviate.inventory.Icon;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -26,6 +25,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.profile.PlayerProfile;
 
 /**
  * A chest menu for one player, built on BOU's {@link ScreenInstance}.
@@ -33,21 +33,21 @@ import org.bukkit.inventory.meta.SkullMeta;
  * <p>Subclasses place buttons in {@link #draw()}; it runs before every open and
  * {@link #refresh()}, so a menu always shows current data. Before each draw the menu gets
  * BOU's shell ({@link GuiLayout#createShell}): a black border with {@link #cornerColor()}
- * corners and an empty interior, which {@code draw()} then fills in. The title is kept as an
- * Adventure component because BOU's own title path cuts legacy strings at 32 characters,
- * which would chop most hex-coloured titles.
+ * corners and an empty interior, which {@code draw()} then fills in. The inventory is created
+ * here rather than through BOU's title path, which cuts titles at 32 characters and would
+ * chop most hex-coloured ones.
  *
  * <p>BOU cancels clicks inside the menu and blocks placing items into it.
  */
 public abstract class Menu extends ScreenInstance {
-    private Component title;
+    private String title;
     private String rawTitle;
     /** Skin lookups started by heads placed in the current draw. */
     private final List<CompletableFuture<?>> skinLookups = new ArrayList<>();
 
     protected Menu(Player player, String title, int rows) {
         super(player, new Type(title), InventorySheet.empty(Math.max(1, Math.min(6, rows)) * 9));
-        this.title = Text.component(title);
+        this.title = Text.legacy(title);
         this.rawTitle = title;
     }
 
@@ -72,7 +72,7 @@ public abstract class Menu extends ScreenInstance {
         for (int slot = 0; slot < shell.length; slot++) {
             if (shell[slot] != null) {
                 ItemStack pane = shell[slot];
-                pane.editMeta(meta -> meta.setHideTooltip(true));
+                Compat.editMeta(pane, Compat::hideTooltip);
                 set(slot, pane);
             }
         }
@@ -162,12 +162,13 @@ public abstract class Menu extends ScreenInstance {
         if (item.getType() != Material.PLAYER_HEAD || !(item.getItemMeta() instanceof SkullMeta meta)) {
             return;
         }
-        PlayerProfile profile = meta.getPlayerProfile();
-        if (profile == null || profile.getId() == null || (profile.hasTextures() && !Skins.placeholder(profile))
-                || !Skins.wouldLookUp(profile.getId(), profile.getName())) {
+        PlayerProfile profile = meta.getOwnerProfile();
+        if (profile == null || profile.getUniqueId() == null
+                || (Skins.skin(profile) != null && !Skins.placeholder(profile))
+                || !Skins.wouldLookUp(profile.getUniqueId(), profile.getName())) {
             return;
         }
-        skinLookups.add(Skins.lookup(profile.getId(), profile.getName()));
+        skinLookups.add(Skins.lookup(profile.getUniqueId(), profile.getName()));
     }
 
     /**
@@ -188,7 +189,7 @@ public abstract class Menu extends ScreenInstance {
             if (found) {
                 TaskManager.runTask(getPlayer(), () -> {
                     if (getPlayer().isOnline() && getInventory() != null
-                            && Objects.equals(getPlayer().getOpenInventory().getTopInventory(), getInventory())) {
+                            && Objects.equals(Compat.topInventory(getPlayer()), getInventory())) {
                         refresh();
                     }
                 });
@@ -198,7 +199,7 @@ public abstract class Menu extends ScreenInstance {
 
     /** Changes the title; takes effect the next time the menu is opened. */
     public void title(String title) {
-        this.title = Text.component(title);
+        this.title = Text.legacy(title);
         this.rawTitle = title;
     }
 

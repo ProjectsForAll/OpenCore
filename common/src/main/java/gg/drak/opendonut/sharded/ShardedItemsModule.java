@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.items.CustomItems;
@@ -122,7 +123,7 @@ public final class ShardedItemsModule implements Module, Listener {
         event.setCurrentItem(tool);
         ItemStack cursor = event.getCursor();
         cursor.setAmount(cursor.getAmount() - 1);
-        event.getView().setCursor(cursor.getAmount() <= 0 ? null : cursor);
+        event.setCursor(cursor.getAmount() <= 0 ? null : cursor);
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1F, 1F);
         plugin.getMessages().send(player, "sharded.applied", "item", label);
     }
@@ -190,7 +191,7 @@ public final class ShardedItemsModule implements Module, Listener {
                 }
             }
         }
-        origin.getWorld().playSound(origin.getLocation().toCenterLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.6F, 1F);
+        origin.getWorld().playSound(origin.getLocation().clone().add(0.5, 0.5, 0.5), Sound.ENTITY_GENERIC_EXPLODE, 0.6F, 1F);
         breakAll(player, targets, tool.getType());
     }
 
@@ -398,7 +399,7 @@ public final class ShardedItemsModule implements Module, Listener {
                 continue;
             }
             stripped = true;
-            if (!replaceFirst(event.getDrops(), worn) && !replaceFirst(event.getItemsToKeep(), worn)) {
+            if (!replaceFirst(event.getDrops(), worn) && !replaceFirst(Compat.itemsToKeep(event), worn)) {
                 // keepInventory: the worn piece itself stays with the player.
                 inventory.setItem(slot, strip(worn));
             }
@@ -433,11 +434,11 @@ public final class ShardedItemsModule implements Module, Listener {
         } else if (sharded.isHealplate()) {
             Healplates.clear(copy);
         }
-        copy.editMeta(meta -> {
+        Compat.editMeta(copy, meta -> {
             meta.getPersistentDataContainer().remove(ShardedItem.KEY);
-            meta.itemName(null);
+            Compat.itemName(meta, null);
             if (sharded.isHealplate()) {
-                meta.lore(null);
+                meta.setLore(null);
             }
         });
         return copy;

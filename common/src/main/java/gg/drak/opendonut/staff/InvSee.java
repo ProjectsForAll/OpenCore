@@ -6,10 +6,9 @@ import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.commands.CommandContext;
+import gg.drak.opendonut.util.Compat;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -33,6 +32,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -114,7 +114,7 @@ final class InvSee implements Listener {
             default -> Items.of(Material.SHIELD).name("#AAAAAANothing in off hand");
         };
         ItemStack item = icon.hideAttributes().build();
-        item.editMeta(meta -> meta.getPersistentDataContainer().set(PLACEHOLDER, PersistentDataType.BYTE, (byte) 1));
+        Compat.editMeta(item, meta -> meta.getPersistentDataContainer().set(PLACEHOLDER, PersistentDataType.BYTE, (byte) 1));
         return item;
     }
 
@@ -150,7 +150,7 @@ final class InvSee implements Listener {
             this.target = target.getUniqueId();
             this.name = target.getName();
             this.editable = editable;
-            this.inventory = Bukkit.createInventory(this, 54, Text.component("#38C1FCɪɴᴠѕᴇᴇ » " + name));
+            this.inventory = Bukkit.createInventory(this, 54, Text.legacy("#38C1FCɪɴᴠѕᴇᴇ » " + name));
         }
 
         void fill(ItemStack[] items) {
@@ -188,7 +188,7 @@ final class InvSee implements Listener {
 
         /** The target's 2x2 crafting inventory (result first), or null while another inventory is open. */
         private ItemStack[] crafting(Player online) {
-            Inventory top = online.getOpenInventory().getTopInventory();
+            Inventory top = Compat.topInventory(online);
             if (top.getType() != InventoryType.CRAFTING || top.getSize() < 5) {
                 return null;
             }
@@ -201,8 +201,10 @@ final class InvSee implements Listener {
 
         private ItemStack potions(Player online) {
             ItemStack base = new ItemStack(Material.POTION);
-            base.setData(DataComponentTypes.TOOLTIP_DISPLAY,
-                    TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.POTION_CONTENTS).build());
+            ItemFlag hideContents = Compat.itemFlag("HIDE_ADDITIONAL_TOOLTIP", "HIDE_POTION_EFFECTS");
+            if (hideContents != null) {
+                Compat.editMeta(base, meta -> meta.addItemFlags(hideContents));
+            }
             Items item = Items.of(base).name("#00FC88ᴘᴏᴛɪᴏɴ ᴇꜰꜰᴇᴄᴛѕ");
             if (online == null) {
                 return item.lore("#AAAAAAPlayer is offline").build();
@@ -225,7 +227,7 @@ final class InvSee implements Listener {
             if (online == null) {
                 return head.lore("#FF5555Offline — edits apply when they join", access).build();
             }
-            AttributeInstance max = online.getAttribute(Attribute.MAX_HEALTH);
+            AttributeInstance max = online.getAttribute(Compat.maxHealth());
             return head.lore(
                     "#AAAAAAHealth: &f" + Math.round(online.getHealth()) + "/" + Math.round(max == null ? 20 : max.getValue()),
                     "#AAAAAAFood: &f" + online.getFoodLevel() + " #AAAAAA(saturation " + Math.round(online.getSaturation()) + ")",
@@ -281,7 +283,7 @@ final class InvSee implements Listener {
             if (online != null) {
                 refresher = TaskManager.runTaskTimer(viewer, () -> {
                     Player live = Bukkit.getPlayer(target);
-                    if (live == null || !viewer.isOnline() || viewer.getOpenInventory().getTopInventory() != inventory) {
+                    if (live == null || !viewer.isOnline() || Compat.topInventory(viewer) != inventory) {
                         stop();
                         return;
                     }
@@ -349,7 +351,7 @@ final class InvSee implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onClick(InventoryClickEvent event) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof Session session)) {
+        if (!(event.getInventory().getHolder() instanceof Session session)) {
             return;
         }
         int raw = event.getRawSlot();
@@ -372,7 +374,7 @@ final class InvSee implements Listener {
             if (destination != null && destination.getWorld() != null) {
                 TaskManager.runTask(viewer, () -> {
                     viewer.closeInventory();
-                    viewer.teleportAsync(destination);
+                    Compat.teleportAsync(viewer, destination);
                 });
             }
             return;
@@ -404,7 +406,7 @@ final class InvSee implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
-        if (!(event.getView().getTopInventory().getHolder() instanceof Session session)) {
+        if (!(event.getInventory().getHolder() instanceof Session session)) {
             return;
         }
         for (int raw : event.getRawSlots()) {

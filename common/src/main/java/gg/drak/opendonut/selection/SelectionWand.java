@@ -1,5 +1,6 @@
 package gg.drak.opendonut.selection;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
@@ -41,7 +42,7 @@ public final class SelectionWand implements Module, Listener {
     public ItemStack wand() {
         ItemStack item = Items.of(Material.BLAZE_ROD).name("#FFD700ѕᴇʟᴇᴄᴛɪᴏɴ ᴡᴀɴᴅ")
                 .lore("#AAAAAALeft-click: corner 1", "#AAAAAARight-click: corner 2").glow().build();
-        item.editMeta(meta -> meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1));
+        Compat.editMeta(item, meta -> meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1));
         return item;
     }
 
@@ -61,7 +62,7 @@ public final class SelectionWand implements Module, Listener {
 
     /** Sets corner one ({@code index} 0) or two ({@code index} 1) of the player's selection. */
     public void corner(Player player, int index, Location location) {
-        corners.computeIfAbsent(player.getUniqueId(), ignored -> new Location[2])[index] = location.toBlockLocation();
+        corners.computeIfAbsent(player.getUniqueId(), ignored -> new Location[2])[index] = Compat.blockLocation(location);
     }
 
     /** Sets both corners to the opposite corners of {@code area}; false when its world isn't loaded. */

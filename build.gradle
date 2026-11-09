@@ -6,11 +6,19 @@ plugins {
     id 'io.freefair.lombok' version '9.7.0' apply false
 }
 
-// Compile target. The plugin must work on every Paper release it claims, so CI-style
-// checks compile once per supported line:
+// Compile target. One set of jars runs on Spigot 1.20.1 (and Forge hybrids built on it)
+// through current Paper, so the code compiles against the oldest API it supports and
+// reaches newer or Paper-only API only behind runtime checks. A second compile against
+// paper-api catches anything the old API hides (removed or renamed members):
 //   .\gradlew.bat build
-//   .\gradlew.bat compileJava '-PpaperApi=26.3.build.135-beta'
-def paperApi = findProperty('paperApi') ?: '26.2.build.129-stable'
+//   .\gradlew.bat compileJava compileTestJava '-PpaperApi=26.2.build.129-stable'
+def paperApi = findProperty('paperApi')
+def serverApi = paperApi ? "io.papermc.paper:paper-api:${paperApi}" : 'org.spigotmc:spigot-api:1.20.1-R0.1-SNAPSHOT'
+
+// Adventure is shaded (relocated) into each edition, because Spigot does not ship it.
+// 4.21.x is the line adventure-platform-bukkit 4.4.x is built against.
+def adventureVersion = '4.21.0'
+def adventurePlatformVersion = '4.4.1'
 
 allprojects {
     group = 'gg.drak.opendonut'
@@ -20,8 +28,12 @@ allprojects {
 subprojects {
     apply plugin: 'java'
 
-    // Paper 26.x servers run on Java 25, and paper-api 26.x ships Java 25 class files.
+    // The compiler is JDK 25 (paper-api 26.x ships Java 25 class files), but the output
+    // targets Java 17, the oldest JVM a 1.20.1 server runs on. Dependency variants are
+    // not filtered by JVM version, since compileOnly jars built for newer JVMs are only
+    // ever touched at runtime behind version checks.
     java {
+        disableAutoTargetJvm()
         toolchain {
             languageVersion = JavaLanguageVersion.of(25)
         }
@@ -33,6 +45,10 @@ subprojects {
 
         maven {
             url = 'https://repo.papermc.io/repository/maven-public/'
+        }
+
+        maven {
+            url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots/'
         }
 
         maven {
@@ -65,14 +81,14 @@ subprojects {
     }
 
     dependencies {
-        // Paper
-        compileOnly "io.papermc.paper:paper-api:${paperApi}"
+        // Server API: Spigot 1.20.1 by default, paper-api with -PpaperApi.
+        compileOnly serverApi
     }
 
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
-        options.release = 25
-        options.compilerArgs += ['-Xlint:deprecation']
+        options.release = 17
+        options.compilerArgs += ['-Xlint:deprecation', '-Xmaxerrs', '1000']
     }
 
     processResources {
@@ -124,11 +140,26 @@ configure([project(':common'), project(':simple'), project(':essentials'), proje
         // Tests
         testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-        testImplementation "io.papermc.paper:paper-api:${paperApi}"
+        testImplementation serverApi
+
+        // Adventure, shaded and relocated by each edition's shadow jar.
+        implementation "net.kyori:adventure-api:${adventureVersion}"
+        implementation "net.kyori:adventure-text-minimessage:${adventureVersion}"
+        implementation "net.kyori:adventure-text-serializer-legacy:${adventureVersion}"
+        implementation "net.kyori:adventure-text-serializer-plain:${adventureVersion}"
+        implementation "net.kyori:adventure-platform-bukkit:${adventurePlatformVersion}"
     }
 
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
+    }
+}
+
+// The libs plugin's Adventure FastBoard is only used on servers that ship Adventure (Paper).
+configure(project(':libs')) {
+    dependencies {
+        compileOnly "net.kyori:adventure-api:${adventureVersion}"
+        compileOnly "net.kyori:adventure-text-serializer-legacy:${adventureVersion}"
     }
 }
 
@@ -143,6 +174,16 @@ configure([project(':simple'), project(':essentials'), project(':lobby')]) {
 
     tasks.named('shadowJar') {
         archiveClassifier.set('')
+
+        // Relocated so it never clashes with Paper's own Adventure or another plugin's copy.
+        relocate 'net.kyori', 'gg.drak.opendonut.shaded.kyori'
+
+        // Provided by every server.
+        dependencies {
+            exclude(dependency('com.google.code.gson:.*'))
+            exclude(dependency('org.jetbrains:annotations'))
+            exclude(dependency('org.jspecify:jspecify'))
+        }
     }
 
     // Plain jar keeps a classifier so it never overwrites the shadow jar.

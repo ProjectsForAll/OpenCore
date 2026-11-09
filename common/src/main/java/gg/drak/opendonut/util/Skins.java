@@ -1,13 +1,13 @@
 package gg.drak.opendonut.util;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
-import com.destroystokyo.paper.profile.ProfileProperty;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gg.drak.opendonut.OpenDonut;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.net.URL;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -20,6 +20,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.experimental.UtilityClass;
+import org.bukkit.profile.PlayerProfile;
+import org.bukkit.profile.PlayerTextures;
 
 /**
  * Skin textures for player heads, looked up from community profile mirrors
@@ -28,7 +30,8 @@ import lombok.experimental.UtilityClass;
  * Bedrock players joining through Geyser/Floodgate have no Java account, so their skins
  * come from the <a href="https://api.geysermc.org">GeyserMC global API</a>, keyed by XUID.
  *
- * <p>A head whose profile already carries a {@code textures} property is drawn as is, so
+ * <p>Skins are kept as their texture URL, which is what Bukkit's {@link PlayerTextures}
+ * takes. A head whose profile already carries a skin is drawn as is, so
  * the server never resolves it against Mojang. Results are kept in memory: found textures
  * for {@link #TTL}, misses for {@link #RETRY}.
  *
@@ -59,40 +62,54 @@ public class Skins {
      * without textures gets resolved against Mojang, which has no profile for a Floodgate
      * UUID and rate-limits the server for asking.
      */
-    public static final ProfileProperty DEFAULT_SKIN = new ProfileProperty("textures", Base64.getEncoder()
-            .encodeToString(("{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/"
-                    + "31f477eb1a7beee631c2ca64d06f8f68fa93a3386d04452ab27f43acdf1b60cb\"}}}").getBytes(StandardCharsets.UTF_8)));
+    public static final String DEFAULT_SKIN = "http://textures.minecraft.net/texture/"
+            + "31f477eb1a7beee631c2ca64d06f8f68fa93a3386d04452ab27f43acdf1b60cb";
 
     private static final Map<UUID, Entry> cache = new ConcurrentHashMap<>();
-    private static final Map<UUID, CompletableFuture<ProfileProperty>> pending = new ConcurrentHashMap<>();
+    private static final Map<UUID, CompletableFuture<String>> pending = new ConcurrentHashMap<>();
     /** Until when every lookup is skipped, after no mirror could be reached. */
     private static volatile long unreachableUntil;
 
-    private record Entry(ProfileProperty textures, long expires) {
+    private record Entry(String textures, long expires) {
     }
 
     /** A mirror reply: the textures if found, and whether the mirror answered at all. */
-    private record Reply(ProfileProperty textures, boolean reached) {
+    private record Reply(String textures, boolean reached) {
         static final Reply UNREACHABLE = new Reply(null, false);
         static final Reply NOT_FOUND = new Reply(null, true);
     }
 
-    /** The cached textures for {@code uuid}, or null when unknown or expired. Never blocks. */
-    public static ProfileProperty cached(UUID uuid) {
+    /** The cached skin URL for {@code uuid}, or null when unknown or expired. Never blocks. */
+    public static String cached(UUID uuid) {
         Entry entry = uuid == null ? null : cache.get(uuid);
         return entry == null || entry.expires() < System.currentTimeMillis() ? null : entry.textures();
     }
 
-    /** Stores the textures of a profile that already has them, such as an online player's. */
+    /** Stores the skin of a profile that already has one, such as an online player's. */
     public static void remember(PlayerProfile profile) {
-        if (profile == null || profile.getId() == null) {
+        String skin = skin(profile);
+        if (skin != null && profile.getUniqueId() != null) {
+            cache.put(profile.getUniqueId(), new Entry(skin, System.currentTimeMillis() + TTL.toMillis()));
+        }
+    }
+
+    /** The skin URL a profile carries, or null when it has none. */
+    public static String skin(PlayerProfile profile) {
+        URL skin = profile == null ? null : profile.getTextures().getSkin();
+        return skin == null ? null : skin.toString();
+    }
+
+    /** Gives {@code profile} the skin at {@code url}; an unusable URL leaves it unchanged. */
+    public static void apply(PlayerProfile profile, String url) {
+        if (url == null) {
             return;
         }
-        for (ProfileProperty property : profile.getProperties()) {
-            if (property.getName().equals("textures")) {
-                cache.put(profile.getId(), new Entry(property, System.currentTimeMillis() + TTL.toMillis()));
-                return;
-            }
+        try {
+            PlayerTextures textures = profile.getTextures();
+            textures.setSkin(new URL(url));
+            profile.setTextures(textures);
+        } catch (MalformedURLException | IllegalArgumentException ignored) {
+            // Mirrors only hand out textures.minecraft.net URLs; anything else is skipped.
         }
     }
 
@@ -113,13 +130,13 @@ public class Skins {
      * Looks up the textures for a player off the main thread. Completes with null when no
      * mirror has them or none can be reached; concurrent calls for one player share a request.
      */
-    public static CompletableFuture<ProfileProperty> lookup(UUID uuid, String name) {
-        ProfileProperty known = cached(uuid);
+    public static CompletableFuture<String> lookup(UUID uuid, String name) {
+        String known = cached(uuid);
         if (known != null || !wouldLookUp(uuid, name)) {
             return CompletableFuture.completedFuture(known);
         }
-        CompletableFuture<ProfileProperty> future = new CompletableFuture<>();
-        CompletableFuture<ProfileProperty> running = pending.putIfAbsent(uuid, future);
+        CompletableFuture<String> future = new CompletableFuture<>();
+        CompletableFuture<String> running = pending.putIfAbsent(uuid, future);
         if (running != null) {
             return running;
         }
@@ -176,9 +193,7 @@ public class Skins {
             if (!reply.has("value") || reply.get("value").isJsonNull()) {
                 return Reply.NOT_FOUND;
             }
-            String signature = reply.has("signature") && !reply.get("signature").isJsonNull()
-                    ? reply.get("signature").getAsString() : null;
-            return new Reply(new ProfileProperty("textures", reply.get("value").getAsString(), signature), true);
+            return new Reply(skinUrl(reply.get("value").getAsString()), true);
         });
     }
 
@@ -230,7 +245,7 @@ public class Skins {
                 .exceptionally(error -> null);
     }
 
-    private static ProfileProperty textures(JsonArray properties) {
+    private static String textures(JsonArray properties) {
         if (properties == null) {
             return null;
         }
@@ -240,12 +255,26 @@ public class Skins {
             }
             JsonObject property = element.getAsJsonObject();
             if (property.has("name") && "textures".equals(property.get("name").getAsString()) && property.has("value")) {
-                String signature = property.has("signature") && !property.get("signature").isJsonNull()
-                        ? property.get("signature").getAsString() : null;
-                return new ProfileProperty("textures", property.get("value").getAsString(), signature);
+                return skinUrl(property.get("value").getAsString());
             }
         }
         return null;
+    }
+
+    /**
+     * The skin URL inside a base64 {@code textures} property value
+     * ({@code {"textures":{"SKIN":{"url":...}}}}), or null when it has none.
+     */
+    private static String skinUrl(String value) {
+        try {
+            JsonElement decoded = JsonParser.parseString(new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8));
+            JsonObject textures = decoded.isJsonObject() && decoded.getAsJsonObject().has("textures")
+                    ? decoded.getAsJsonObject().getAsJsonObject("textures") : null;
+            JsonObject skin = textures != null && textures.has("SKIN") ? textures.getAsJsonObject("SKIN") : null;
+            return skin != null && skin.has("url") ? skin.get("url").getAsString() : null;
+        } catch (RuntimeException malformed) {
+            return null;
+        }
     }
 
     /**
@@ -258,12 +287,7 @@ public class Skins {
 
     /** Whether {@code profile} carries {@link #DEFAULT_SKIN} rather than the player's own skin. */
     public static boolean placeholder(PlayerProfile profile) {
-        for (ProfileProperty property : profile.getProperties()) {
-            if (property.getName().equals("textures")) {
-                return property.getValue().equals(DEFAULT_SKIN.getValue());
-            }
-        }
-        return false;
+        return DEFAULT_SKIN.equals(skin(profile));
     }
 
     /** Offline-mode servers hand out version 3 UUIDs; Mojang accounts are version 4. */

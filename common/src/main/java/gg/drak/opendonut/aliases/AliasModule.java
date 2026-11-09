@@ -1,5 +1,6 @@
 package gg.drak.opendonut.aliases;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
@@ -82,7 +83,7 @@ public final class AliasModule implements Module {
         if (!plugin.getConf().feature("aliases")) {
             return;
         }
-        CommandMap map = Bukkit.getCommandMap();
+        CommandMap map = Compat.commandMap();
         for (String name : aliases().getKeys(false)) {
             ConfigurationSection alias = aliases().getConfigurationSection(name);
             if (alias == null || !alias.getBoolean("enabled", true)) {
@@ -99,8 +100,8 @@ public final class AliasModule implements Module {
         if (registered.isEmpty()) {
             return;
         }
-        CommandMap map = Bukkit.getCommandMap();
-        Map<String, Command> known = map.getKnownCommands();
+        CommandMap map = Compat.commandMap();
+        Map<String, Command> known = Compat.knownCommands(map);
         for (Command command : registered) {
             command.unregister(map);
             known.values().removeIf(existing -> existing == command);

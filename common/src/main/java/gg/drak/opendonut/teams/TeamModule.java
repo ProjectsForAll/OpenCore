@@ -333,7 +333,7 @@ public final class TeamModule implements Module, Listener, ITeamManager {
         for (UUID member : team.getMembers()) {
             Player online = Bukkit.getPlayer(member);
             if (online != null && (online.equals(sender) || plugin.getPlayerSettings().is(online, Setting.TEAM_CHAT))) {
-                online.sendMessage(line);
+                Text.send(online, line);
             }
         }
         // BOU's console logger expands colour codes and %newline%, so player text goes in as plain text.

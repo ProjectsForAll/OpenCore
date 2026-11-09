@@ -1,5 +1,6 @@
 package gg.drak.opendonut.rtp;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
@@ -164,7 +165,7 @@ public final class RtpModule implements Module, Listener {
                 after.accept(false);
                 return;
             }
-            player.teleportAsync(location).thenAccept(after::accept);
+            Compat.teleportAsync(player, location).thenAccept(after::accept);
         }));
     }
 

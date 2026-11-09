@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.StoredLocation;
 import host.plas.bou.commands.CommandContext;
@@ -38,7 +39,7 @@ class TeleportCommands {
         OpenDonut plugin = OpenDonut.getInstance();
         Player online = mover.getPlayer();
         if (online != null) {
-            online.teleportAsync(destination);
+            Compat.teleportAsync(online, destination);
         } else {
             plugin.getLocations().queueTeleport(mover.getUniqueId(), destination);
         }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.crates;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.hologram.TextHologram;
 import gg.drak.opendonut.integration.Integrations;
@@ -69,7 +70,7 @@ final class CrateHolograms {
                         continue;
                     }
                     Location location = crates.hologramLocation(block);
-                    if (!location.isChunkLoaded() || location.distanceSquared(player.getLocation()) > range * range) {
+                    if (!Compat.isChunkLoaded(location) || location.distanceSquared(player.getLocation()) > range * range) {
                         // One that hides itself by distance stays until the player leaves the world.
                         TextHologram kept = mine.get(position.getKey());
                         if (kept != null && kept.hidesByDistance()) {

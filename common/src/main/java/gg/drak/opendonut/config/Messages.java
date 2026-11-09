@@ -3,8 +3,9 @@ package gg.drak.opendonut.config;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayList;
 import java.util.List;
-import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 /**
  * Player-facing text from {@code messages.yml}.
@@ -50,21 +51,30 @@ public final class Messages {
         return Text.component(raw(path, placeholders));
     }
 
-    public void send(Audience audience, String path, Object... placeholders) {
+    public void send(CommandSender audience, String path, Object... placeholders) {
         if (audience == null) {
             return;
         }
         for (String line : lines(path, placeholders)) {
             if (!line.isEmpty()) {
-                audience.sendMessage(Text.component(line));
+                Text.send(audience, Text.component(line));
             }
         }
     }
 
-    public void actionBar(Audience audience, String path, Object... placeholders) {
+    /** Sends the message to every online player and the console. */
+    public void broadcast(String path, Object... placeholders) {
+        for (String line : lines(path, placeholders)) {
+            if (!line.isEmpty()) {
+                Text.broadcast(Text.component(line));
+            }
+        }
+    }
+
+    public void actionBar(Player audience, String path, Object... placeholders) {
         String text = raw(path, placeholders);
         if (audience != null && !text.isEmpty()) {
-            audience.sendActionBar(Text.component(text));
+            Text.actionBar(audience, Text.component(text));
         }
     }
 

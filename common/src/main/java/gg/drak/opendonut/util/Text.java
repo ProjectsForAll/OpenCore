@@ -5,11 +5,17 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.experimental.UtilityClass;
+import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.platform.bukkit.BukkitAudiences;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.title.Title;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
 /**
  * Turns the colour syntax used across OpenDonut's configs into Adventure components.
@@ -19,9 +25,66 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
  * Text that contains MiniMessage tags ({@code <gradient:...>}, {@code <#RRGGBB>},
  * {@code <bold>} ...) is parsed as MiniMessage, with any legacy codes in it translated
  * to the matching tags first; LuckPerms prefixes commonly look like that.
+ *
+ * <p>Adventure is shaded, so components reach players through {@link BukkitAudiences}
+ * (which works on Spigot and Paper alike), and reach item names, lore and inventory titles
+ * as section-sign legacy strings.
  */
 @UtilityClass
 public class Text {
+    private static BukkitAudiences audiences;
+
+    /** Starts the Adventure platform; components cannot be sent before this. */
+    public static void enable(Plugin plugin) {
+        if (audiences == null) {
+            audiences = BukkitAudiences.create(plugin);
+        }
+    }
+
+    public static void disable() {
+        if (audiences != null) {
+            audiences.close();
+            audiences = null;
+        }
+    }
+
+    /** The audience for a player or the console; empty before {@link #enable}. */
+    public static Audience audience(CommandSender sender) {
+        return audiences == null || sender == null ? Audience.empty() : audiences.sender(sender);
+    }
+
+    /** Every online player and the console. */
+    public static Audience all() {
+        return audiences == null ? Audience.empty() : audiences.all();
+    }
+
+    public static void send(CommandSender sender, Component message) {
+        if (sender == null || message == null) {
+            return;
+        }
+        if (audiences == null) {
+            sender.sendMessage(legacy(message));
+        } else {
+            audiences.sender(sender).sendMessage(message);
+        }
+    }
+
+    /** Sends {@code message} to every online player and the console. */
+    public static void broadcast(Component message) {
+        for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) {
+            send(player, message);
+        }
+        send(org.bukkit.Bukkit.getConsoleSender(), message);
+    }
+
+    public static void actionBar(Player player, Component message) {
+        audience(player).sendActionBar(message);
+    }
+
+    public static void title(Player player, Title title) {
+        audience(player).showTitle(title);
+    }
+
     private static final Pattern BARE_HEX = Pattern.compile("(?<![&<:])#([0-9A-Fa-f]{6})");
     private static final Pattern SPACED_HEX = Pattern.compile("&[xX]((?:&[0-9A-Fa-f]){6})");
     private static final Pattern MINI_TAG = Pattern.compile(
@@ -129,7 +192,25 @@ public class Text {
         return out;
     }
 
-    /** Section-sign legacy text, for the few APIs that still take a coloured {@link String}. */
+    /**
+     * Item name or lore text as a legacy string. The leading reset makes the client draw it
+     * upright; Bukkit turns a reset into an explicit non-italic style.
+     */
+    public static String itemLegacy(String input) {
+        return "§r" + legacy(item(input));
+    }
+
+    public static List<String> itemLegacyLines(List<String> lines) {
+        List<String> out = new ArrayList<>(lines == null ? 0 : lines.size());
+        if (lines != null) {
+            for (String line : lines) {
+                out.add(itemLegacy(line));
+            }
+        }
+        return out;
+    }
+
+    /** Section-sign legacy text, for the APIs that take a coloured {@link String}. */
     public static String legacy(String input) {
         return SECTION.serialize(component(input));
     }

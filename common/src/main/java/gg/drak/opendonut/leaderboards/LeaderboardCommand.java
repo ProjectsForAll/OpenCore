@@ -1,5 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import host.plas.bou.commands.CommandContext;
@@ -82,7 +83,7 @@ final class LeaderboardCommand extends OdCommand {
                     msg(player, "leaderboards.hologram-unknown", "id", arg(ctx, 1));
                     return;
                 }
-                player.teleportAsync(location);
+                Compat.teleportAsync(player, location);
             }
             default -> msg(ctx, "leaderboards.usage");
         }

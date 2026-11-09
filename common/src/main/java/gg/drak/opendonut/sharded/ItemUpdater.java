@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import org.bukkit.Material;
 import org.bukkit.block.Container;
@@ -43,11 +44,11 @@ public final class ItemUpdater implements Listener {
         ItemStack copy = item.clone();
         if (sharded != null) {
             ItemStack fresh = sharded.create(ShardedItem.level(copy));
-            copy.editMeta(meta -> {
+            Compat.editMeta(copy, meta -> {
                 meta.getPersistentDataContainer().set(ShardedItem.KEY, PersistentDataType.STRING, sharded.id());
-                meta.itemName(fresh.getItemMeta().itemName());
+                Compat.itemName(meta, Compat.itemName(fresh.getItemMeta()));
                 if (sharded.getMaterial() == Material.ENCHANTED_BOOK) {
-                    meta.lore(fresh.getItemMeta().lore());
+                    meta.setLore(fresh.getItemMeta().getLore());
                 }
             });
             if (sharded.isHealplate()) {
@@ -89,7 +90,7 @@ public final class ItemUpdater implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent event) {
-        InventoryHolder holder = event.getInventory().getHolder(false);
+        InventoryHolder holder = Compat.holder(event.getInventory());
         if (holder instanceof Container || holder instanceof DoubleChest || holder instanceof Entity) {
             updateAll(event.getInventory());
         }

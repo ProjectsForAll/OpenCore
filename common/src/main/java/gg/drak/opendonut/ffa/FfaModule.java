@@ -1,11 +1,11 @@
 package gg.drak.opendonut.ffa;
 
-import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.rules.Rule;
 import gg.drak.opendonut.selection.Cuboid;
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.StoredLocation;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
@@ -20,14 +20,18 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Statistic;
-import org.bukkit.damage.DamageSource;
-import org.bukkit.damage.DamageType;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
@@ -36,6 +40,8 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerEvent;
+import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
@@ -105,6 +111,7 @@ public final class FfaModule implements Module, Listener {
                         + "option_value VARCHAR(255) NOT NULL)");
         load();
         plugin.registerListener(this);
+        registerExpPickup();
         new FfaCommand(this);
         Bukkit.getOnlinePlayers().forEach(player -> update(player, player.getLocation()));
     }
@@ -261,7 +268,7 @@ public final class FfaModule implements Module, Listener {
         if (!inside.containsKey(uuid) && !fellFrom.containsKey(uuid) && columnAt(to) == null) {
             return false;
         }
-        player.damage(Float.MAX_VALUE, DamageSource.builder(DamageType.OUT_OF_WORLD).build());
+        Compat.voidKill(player);
         return true;
     }
 
@@ -440,7 +447,7 @@ public final class FfaModule implements Module, Listener {
         if (fellFrom.containsKey(uuid) && !airborne(event.getTo())) {
             fellFrom.remove(uuid);
         }
-        if (!event.hasChangedBlock() || voidKill(player, event.getTo())) {
+        if (!Compat.changedBlock(event) || voidKill(player, event.getTo())) {
             return;
         }
         String previous = inside.get(uuid);
@@ -530,9 +537,35 @@ public final class FfaModule implements Module, Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onExpPickup(PlayerPickupExperienceEvent event) {
-        rule(event.getPlayer().getLocation(), RegionSetting.EXP_PICKUP).apply(event);
+    /**
+     * The experience pickup rule. Paper has an orb pickup event, which the rule cancels or
+     * allows; it is registered by name since the 1.20.1 API lacks it. Elsewhere a denied
+     * pickup still takes the orb but gives no experience.
+     */
+    private void registerExpPickup() {
+        Class<? extends Event> pickup = eventClass("com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent");
+        if (pickup != null) {
+            Bukkit.getPluginManager().registerEvent(pickup, this, EventPriority.HIGH, (listener, event) -> {
+                if (pickup.isInstance(event)) {
+                    rule(((PlayerEvent) event).getPlayer().getLocation(), RegionSetting.EXP_PICKUP).apply((Cancellable) event);
+                }
+            }, plugin);
+            return;
+        }
+        Bukkit.getPluginManager().registerEvent(PlayerExpChangeEvent.class, this, EventPriority.HIGH, (listener, event) -> {
+            if (event instanceof PlayerExpChangeEvent change
+                    && rule(change.getPlayer().getLocation(), RegionSetting.EXP_PICKUP) == Rule.DENY) {
+                change.setAmount(0);
+            }
+        }, plugin);
+    }
+
+    private static Class<? extends Event> eventClass(String name) {
+        try {
+            return Class.forName(name).asSubclass(Event.class);
+        } catch (ClassNotFoundException | ClassCastException | LinkageError missing) {
+            return null;
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -570,7 +603,7 @@ public final class FfaModule implements Module, Listener {
      * The region a dying player counts as in: the one they stand in, else the one they were
      * last inside or fell out of the side of, else, for a void death, the one above them.
      */
-    private FfaRegion deathRegion(Player player, DamageSource source) {
+    private FfaRegion deathRegion(Player player, EntityDamageEvent source) {
         FfaRegion region = regionAt(player.getLocation());
         if (region != null) {
             return region;
@@ -582,7 +615,7 @@ public final class FfaModule implements Module, Listener {
         if (id != null && active()) {
             region = regions.get(id);
         }
-        if (region == null && source.getDamageType() == DamageType.OUT_OF_WORLD) {
+        if (region == null && source != null && source.getCause() == EntityDamageEvent.DamageCause.VOID) {
             region = columnAt(player.getLocation());
         }
         return region;
@@ -594,11 +627,18 @@ public final class FfaModule implements Module, Listener {
      * causes, the void among them, are not kills even though vanilla credits whoever hit the
      * victim last.
      */
-    private Player ffaKiller(Player victim, DamageSource source) {
-        if (source.getCausingEntity() instanceof Player killer && !killer.equals(victim)) {
+    private Player ffaKiller(Player victim, EntityDamageEvent source) {
+        if (source == null) {
+            return null;
+        }
+        Entity damager = source instanceof EntityDamageByEntityEvent byEntity ? byEntity.getDamager() : null;
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            damager = shooter;
+        }
+        if (damager instanceof Player killer && !killer.equals(victim)) {
             return killer;
         }
-        if (source.getDamageType() == DamageType.FALL && plugin.getCombat() != null) {
+        if (source.getCause() == EntityDamageEvent.DamageCause.FALL && plugin.getCombat() != null) {
             return plugin.getCombat().opponent(victim);
         }
         return null;
@@ -606,14 +646,14 @@ public final class FfaModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onPlayerDeath(PlayerDeathEvent event) {
-        Player victim = event.getPlayer();
-        FfaRegion region = deathRegion(victim, event.getDamageSource());
+        Player victim = event.getEntity();
+        FfaRegion region = deathRegion(victim, victim.getLastDamageCause());
         fellFrom.remove(victim.getUniqueId());
         if (region == null) {
             return;
         }
         uncountVanillaKill(victim.getKiller());
-        Player killer = ffaKiller(victim, event.getDamageSource());
+        Player killer = ffaKiller(victim, victim.getLastDamageCause());
         if (killer == null) {
             event.setKeepInventory(true);
             event.getDrops().clear();
@@ -627,7 +667,7 @@ public final class FfaModule implements Module, Listener {
         if (event.getKeepInventory() && event.getDrops().isEmpty()) {
             // With the keepInventory gamerule on, the drops list starts empty.
             for (ItemStack item : victim.getInventory().getContents()) {
-                if (item != null && !item.isEmpty()) {
+                if (item != null && !Compat.isEmpty(item)) {
                     event.getDrops().add(item);
                 }
             }

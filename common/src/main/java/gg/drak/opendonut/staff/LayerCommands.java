@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.util.Compat;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,7 @@ final class LayerCommands extends StaffCommand {
             msg(player, kind == Kind.JUMP ? "staff.jump-no-block" : "staff.layer-none");
             return;
         }
-        player.teleportAsync(destination.get());
+        Compat.teleportAsync(player, destination.get());
         msg(player, kind == Kind.JUMP ? "staff.jump-success" : "staff.layer-success");
     }
 

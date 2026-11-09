@@ -1,5 +1,7 @@
 package gg.drak.opendonut.hologram;
 
+import gg.drak.opendonut.util.Compat;
+import gg.drak.opendonut.util.Text;
 import gg.drak.opendonut.OpenDonut;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
@@ -27,7 +29,7 @@ final class DisplayTextHologram extends TextHologram {
     private final TextDisplay display;
 
     DisplayTextHologram(Location location, Player viewer, int viewDistance) {
-        display = location.getWorld().spawn(location, TextDisplay.class, entity -> {
+        display = Compat.spawn(location, TextDisplay.class, entity -> {
             entity.setBillboard(Display.Billboard.CENTER);
             entity.setViewRange(Math.max(1, viewDistance) / BLOCKS_PER_VIEW_RANGE);
             entity.setPersistent(false);
@@ -48,7 +50,7 @@ final class DisplayTextHologram extends TextHologram {
 
     @Override
     protected void setText(Component text) {
-        display.text(text);
+        display.setText(Text.legacy(text));
     }
 
     @Override

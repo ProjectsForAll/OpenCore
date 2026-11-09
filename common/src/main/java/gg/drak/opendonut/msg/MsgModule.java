@@ -49,9 +49,9 @@ public final class MsgModule implements Module, Listener {
             return;
         }
         Component body = sender.hasPermission("donutsmpcore.chat.color") ? Text.component(message) : Component.text(message);
-        sender.sendMessage(Text.splice(plugin.getMessages().raw("msg.format-to-sender", "target", target.getName()), "%message%", body)
+        Text.send(sender, Text.splice(plugin.getMessages().raw("msg.format-to-sender", "target", target.getName()), "%message%", body)
                 .clickEvent(ClickEvent.suggestCommand("/msg " + target.getName() + " ")));
-        target.sendMessage(Text.splice(plugin.getMessages().raw("msg.format-to-target", "sender", sender.getName()), "%message%", body)
+        Text.send(target, Text.splice(plugin.getMessages().raw("msg.format-to-target", "sender", sender.getName()), "%message%", body)
                 .clickEvent(ClickEvent.suggestCommand("/r ")));
         if (plugin.getPlayerSettings().is(target, Setting.SOUND_NOTIFICATIONS)) {
             target.playSound(target.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7F, 1.5F);
@@ -63,7 +63,7 @@ public final class MsgModule implements Module, Listener {
             Component spyLine = Text.splice(spy, "%message%", body);
             for (Player staff : Bukkit.getOnlinePlayers()) {
                 if (staff.hasPermission(SPY) && !staff.equals(sender) && !staff.equals(target)) {
-                    staff.sendMessage(spyLine);
+                    Text.send(staff, spyLine);
                 }
             }
         }

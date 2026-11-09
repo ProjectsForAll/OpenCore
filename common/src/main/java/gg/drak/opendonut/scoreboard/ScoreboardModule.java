@@ -5,10 +5,11 @@ import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.teams.Team;
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
-import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -16,6 +17,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -28,8 +30,8 @@ import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 
 /**
- * The sidebar and team nametag colours, built only on Paper's scoreboard API (no packets
- * or server internals), so it keeps working across Minecraft updates.
+ * The sidebar and team nametag colours, built only on the Bukkit scoreboard API (no
+ * packets or server internals), so it keeps working across Minecraft updates.
  *
  * <p>Every player gets their own scoreboard. Its sidebar shows {@code scoreboard.lines}
  * with {@code %opendonut_*%} and PlaceholderAPI placeholders filled in; its teams colour
@@ -40,6 +42,13 @@ public final class ScoreboardModule implements Module, Listener {
     private static final String MEMBER = "od_member";
     private static final String ENEMY = "od_enemy";
     private static final String NONE = "od_none";
+    /** Name prefix of the per-line sidebar teams. */
+    private static final String LINE = "od_line_";
+
+    /** Paper's blank score number format (1.20.3+), which hides the red numbers on the right. */
+    private static final Object BLANK_NUMBERS = blankNumbers();
+    private static final Method NUMBER_FORMAT = BLANK_NUMBERS == null ? null
+            : Compat.method(Objective.class, "numberFormat", numberFormatType());
 
     private final OpenDonut plugin = OpenDonut.getInstance();
     private final Map<UUID, Scoreboard> boards = new ConcurrentHashMap<>();
@@ -148,24 +157,68 @@ public final class ScoreboardModule implements Module, Listener {
         }
         List<String> lines = plugin.getConf().yaml().getStringList("scoreboard.lines");
         if (objective == null) {
-            objective = board.registerNewObjective("od_sidebar", Criteria.DUMMY, Text.component(title(player)));
+            objective = board.registerNewObjective("od_sidebar", Criteria.DUMMY, Text.legacy(title(player)));
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-            objective.numberFormat(NumberFormat.blank());
+            hideNumbers(objective);
         } else {
-            objective.displayName(Text.component(title(player)));
+            objective.setDisplayName(Text.legacy(title(player)));
         }
-        // Each line is its own score entry; entries are invisible and the text is the
-        // custom name, so two lines with the same text never collapse into one.
+        // Each line is its own score entry. Entries are invisible colour codes and the text
+        // is the prefix of a team holding only that entry, so two lines with the same text
+        // never collapse into one.
         for (String entry : board.getEntries()) {
             if (entry.startsWith("§") && entry.length() <= 4 && entryIndex(entry) >= lines.size()) {
                 board.resetScores(entry);
+                org.bukkit.scoreboard.Team line = board.getTeam(LINE + entryIndex(entry));
+                if (line != null) {
+                    line.unregister();
+                }
             }
         }
         for (int i = 0; i < lines.size(); i++) {
             String entry = entry(i);
-            var score = objective.getScore(entry);
-            score.setScore(lines.size() - i);
-            score.customName(Text.component(fill(player, lines.get(i))));
+            org.bukkit.scoreboard.Team line = board.getTeam(LINE + i);
+            if (line == null) {
+                line = board.registerNewTeam(LINE + i);
+                line.addEntry(entry);
+            }
+            String text = fill(player, lines.get(i));
+            try {
+                line.setPrefix(Text.legacy(text));
+            } catch (IllegalArgumentException tooLong) {
+                // Some server builds cap prefix length; colour codes count, so drop them.
+                String plain = Text.strip(text);
+                line.setPrefix(plain.length() > 64 ? plain.substring(0, 64) : plain);
+            }
+            objective.getScore(entry).setScore(lines.size() - i);
+        }
+    }
+
+    private static void hideNumbers(Objective objective) {
+        if (NUMBER_FORMAT == null) {
+            return;
+        }
+        try {
+            NUMBER_FORMAT.invoke(objective, BLANK_NUMBERS);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // The numbers stay visible.
+        }
+    }
+
+    private static Class<?> numberFormatType() {
+        try {
+            return Class.forName("io.papermc.paper.scoreboard.numbers.NumberFormat");
+        } catch (ClassNotFoundException | LinkageError missing) {
+            return null;
+        }
+    }
+
+    private static Object blankNumbers() {
+        Class<?> type = numberFormatType();
+        try {
+            return type == null ? null : type.getMethod("blank").invoke(null);
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException missing) {
+            return null;
         }
     }
 
@@ -199,9 +252,9 @@ public final class ScoreboardModule implements Module, Listener {
         if (!plugin.getConf().feature("scoreboard")) {
             return;
         }
-        NamedTextColor member = color(plugin.getConf().string("team-colors.member", "&a"));
-        NamedTextColor enemy = color(plugin.getConf().string("team-colors.enemy", "&c"));
-        NamedTextColor none = color(plugin.getConf().string("team-colors.no-team", "&7"));
+        ChatColor member = color(plugin.getConf().string("team-colors.member", "&a"));
+        ChatColor enemy = color(plugin.getConf().string("team-colors.enemy", "&c"));
+        ChatColor none = color(plugin.getConf().string("team-colors.no-team", "&7"));
         for (Map.Entry<UUID, Scoreboard> viewerEntry : boards.entrySet()) {
             Scoreboard board = viewerEntry.getValue();
             Team viewerTeam = plugin.getTeams() == null ? null : plugin.getTeams().teamOf(viewerEntry.getKey());
@@ -211,9 +264,9 @@ public final class ScoreboardModule implements Module, Listener {
             if (memberTeam == null || enemyTeam == null || noneTeam == null) {
                 continue;
             }
-            memberTeam.color(member);
-            enemyTeam.color(enemy);
-            noneTeam.color(none);
+            memberTeam.setColor(member);
+            enemyTeam.setColor(enemy);
+            noneTeam.setColor(none);
             for (Player other : Bukkit.getOnlinePlayers()) {
                 Team otherTeam = plugin.getTeams() == null ? null : plugin.getTeams().teamOf(other.getUniqueId());
                 org.bukkit.scoreboard.Team target;
@@ -231,8 +284,10 @@ public final class ScoreboardModule implements Module, Listener {
         }
     }
 
-    private static NamedTextColor color(String code) {
+    /** The team colour closest to the first colour in {@code code}; teams only take the 16 named colours. */
+    private static ChatColor color(String code) {
         TextColor color = Text.component(code + "x").color();
-        return color == null ? NamedTextColor.WHITE : NamedTextColor.nearestTo(color);
+        NamedTextColor named = color == null ? NamedTextColor.WHITE : NamedTextColor.nearestTo(color);
+        return ChatColor.valueOf(NamedTextColor.NAMES.key(named).toUpperCase(java.util.Locale.ROOT));
     }
 }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.placeholders;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.commands.CommandContext;
@@ -45,15 +46,15 @@ final class PlaceholdersCommand extends OdCommand {
             return;
         }
         int pages = (names.size() + PAGE_SIZE - 1) / PAGE_SIZE;
-        int current = Math.clamp(page, 1, pages);
+        int current = Compat.clamp(page, 1, pages);
         msg(player, "placeholders.header", "page", current, "pages", pages, "count", names.size());
         int start = (current - 1) * PAGE_SIZE;
         for (String name : names.subList(start, Math.min(names.size(), start + PAGE_SIZE))) {
-            player.sendMessage(line(player, name));
+            Text.send(player, line(player, name));
         }
         if (pages > 1) {
             String root = "/placeholders " + (search.isEmpty() ? "" : search + " ");
-            player.sendMessage(plugin.getMessages().component("placeholders.prev")
+            Text.send(player, plugin.getMessages().component("placeholders.prev")
                     .clickEvent(ClickEvent.runCommand(root + Math.max(1, current - 1)))
                     .append(plugin.getMessages().component("placeholders.page", "page", current, "pages", pages))
                     .append(plugin.getMessages().component("placeholders.next")

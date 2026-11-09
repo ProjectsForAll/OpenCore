@@ -1,5 +1,6 @@
 package gg.drak.opendonut.gameplay;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.settings.Setting;
@@ -110,7 +111,7 @@ public final class GameplayModule implements Module, Listener {
     }
 
     private static boolean isEmpty(ItemStack item) {
-        return item == null || item.isEmpty();
+        return item == null || Compat.isEmpty(item);
     }
 
     // ---- bat membranes -----------------------------------------------------------------
@@ -123,7 +124,7 @@ public final class GameplayModule implements Module, Listener {
             return;
         }
         ItemStack weapon = event.getEntity().getKiller().getInventory().getItemInMainHand();
-        int looting = weapon.getEnchantmentLevel(Enchantment.LOOTING);
+        int looting = weapon.getEnchantmentLevel(Compat.enchantment("looting"));
         int amount = 1 + (looting > 0 ? ThreadLocalRandom.current().nextInt(looting + 1) : 0);
         event.getDrops().add(new ItemStack(Material.PHANTOM_MEMBRANE, amount));
     }

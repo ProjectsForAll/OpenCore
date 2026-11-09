@@ -63,6 +63,7 @@ import gg.drak.opendonut.shards.ShardsModule;
 import gg.drak.opendonut.tags.TagModule;
 import gg.drak.opendonut.settings.PlayerSettings;
 import gg.drak.opendonut.teleport.TeleportService;
+import gg.drak.opendonut.util.Text;
 import gg.drak.opendonut.util.ChatPrompt;
 import host.plas.bou.BetterPlugin;
 import lombok.Getter;
@@ -168,6 +169,7 @@ public abstract class OpenDonut extends BetterPlugin {
     @Override
     public void onBaseEnabled() {
         instance = this;
+        Text.enable(this);
         LegacyConfigs.moveAsideIfLegacy();
         ConfigFixer.fix();
         conf = new CoreConfig();
@@ -256,7 +258,7 @@ public abstract class OpenDonut extends BetterPlugin {
             }
         }
         lifecycle.loadOnline();
-        logInfo("OpenDonut " + getPluginMeta().getVersion() + " enabled with " + modules.size() + " modules.");
+        logInfo("OpenDonut " + getDescription().getVersion() + " enabled with " + modules.size() + " modules.");
     }
 
     @Override
@@ -276,6 +278,7 @@ public abstract class OpenDonut extends BetterPlugin {
         if (database != null) {
             database.shutdown();
         }
+        Text.disable();
         instance = null;
     }
 

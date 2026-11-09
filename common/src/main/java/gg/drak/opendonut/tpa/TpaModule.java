@@ -94,7 +94,7 @@ public final class TpaModule implements Module, Listener {
             return;
         }
         plugin.getMessages().send(receiver, "tpa.request-received-line1", "player", sender.getName(), "type", type.label);
-        receiver.sendMessage(Text.component(plugin.getMessages().raw("tpa.request-received-click", "player", sender.getName()))
+        Text.send(receiver, Text.component(plugin.getMessages().raw("tpa.request-received-click", "player", sender.getName()))
                 .clickEvent(ClickEvent.runCommand("/tpaccept " + sender.getName()))
                 .hoverEvent(HoverEvent.showText(Text.component(plugin.getMessages().raw("tpa.request-received-hover")))));
         if (plugin.getPlayerSettings().is(receiver, Setting.SOUND_NOTIFICATIONS)) {

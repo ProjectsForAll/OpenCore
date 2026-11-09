@@ -103,10 +103,10 @@ class ModerationCommands {
             Component line = Text.component(plugin.getMessages().raw("staff.broadcast-format", "message", joinFrom(ctx, 0)));
             for (Player player : Bukkit.getOnlinePlayers()) {
                 if (plugin.getPlayerSettings().is(player, Setting.SERVER_MESSAGES)) {
-                    player.sendMessage(line);
+                    Text.send(player, line);
                 }
             }
-            Bukkit.getConsoleSender().sendMessage(line);
+            Text.send(Bukkit.getConsoleSender(), line);
         }
     }
 
@@ -175,7 +175,7 @@ class ModerationCommands {
                 if (ctx.getCommandSender().hasPermission("donutsmpcore.staff.tp")) {
                     line = line.clickEvent(ClickEvent.runCommand("/tp " + target.getName()));
                 }
-                ctx.getCommandSender().sendMessage(line);
+                Text.send(ctx.getCommandSender(), line);
             });
         }
 

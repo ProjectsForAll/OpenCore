@@ -109,7 +109,7 @@ public final class InfoMenusModule implements Module {
                         return;
                     }
                     player.closeInventory();
-                    player.sendMessage(Text.component(root.getString("url-click-text", "#38C1FCClick here to open the link"))
+                    Text.send(player, Text.component(root.getString("url-click-text", "#38C1FCClick here to open the link"))
                             .clickEvent(ClickEvent.openUrl(url))
                             .hoverEvent(HoverEvent.showText(Text.component(root.getString("url-hover-text", "#AAAAAA" + url)))));
                 }
@@ -126,7 +126,7 @@ public final class InfoMenusModule implements Module {
                     player.closeInventory();
                     List<String> lines = item.isList("messages") ? item.getStringList("messages") : List.of(item.getString("message", ""));
                     for (String line : lines) {
-                        player.sendMessage(Text.component(line));
+                        Text.send(player, Text.component(line));
                     }
                 }
                 default -> {

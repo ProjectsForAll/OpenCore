@@ -1,5 +1,6 @@
 package gg.drak.opendonut.rtp;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.YamlFile;
@@ -89,7 +90,7 @@ final class RtpZones {
             if (zone == null) {
                 if (current != null) {
                     countdowns.remove(player.getUniqueId());
-                    player.clearTitle();
+                    player.resetTitle();
                 }
                 continue;
             }
@@ -120,7 +121,7 @@ final class RtpZones {
 
     private void title(Player player, String titlePath, String subtitlePath, int countdown) {
         String countdownText = String.valueOf(countdown);
-        player.showTitle(Title.title(
+        Text.title(player, Title.title(
                 Text.component(plugin.getConf().string(titlePath, "").replace("%countdown%", countdownText)),
                 Text.component(plugin.getConf().string(subtitlePath, "").replace("%countdown%", countdownText)),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(1500), Duration.ofMillis(250))));
@@ -157,7 +158,7 @@ final class RtpZones {
                 return;
             }
             Location top = region.topCenter();
-            if (top == null || !top.isChunkLoaded()) {
+            if (top == null || !Compat.isChunkLoaded(top)) {
                 return;
             }
             Location at = top.add(0, plugin.getConf().decimal("rtp-zone.hologram.offset-y", 3.0), 0);

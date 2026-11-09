@@ -7,6 +7,7 @@ import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.server.ServerSetting;
 import gg.drak.opendonut.stats.VanillaStats;
 import gg.drak.opendonut.statsync.StatsSync;
+import gg.drak.opendonut.util.Compat;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -34,6 +36,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.SpawnerSpawnEvent;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Slayer: how many of each mob a player has killed, with ten levels per mob. Claiming a
@@ -50,6 +54,8 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
     private static final long BOARD_CACHE_MILLIS = 60_000L;
     public static final String ADMIN = "donutsmpcore.slayer.admin";
     public static final int BOARD_SIZE = 100;
+
+    private static final NamespacedKey SPAWNER_KEY = new NamespacedKey("opendonut", "spawner");
 
     private final OpenDonutEssentials plugin = OpenDonutEssentials.get();
     private final Map<UUID, Progress> online = new ConcurrentHashMap<>();
@@ -236,10 +242,29 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
             return;
         }
         if (!plugin.getConf().bool("slayer.count-spawner-mobs", true)
-                && entity.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER) {
+                && fromSpawner(entity)) {
             return;
         }
         add(killer, definition, 1L);
+    }
+
+    /**
+     * Paper remembers every entity's spawn reason. Elsewhere spawner mobs are tagged as they
+     * spawn, which only covers mobs spawned while OpenDonut was running.
+     */
+    private boolean fromSpawner(LivingEntity entity) {
+        Object reason = Compat.call(entity, "getEntitySpawnReason");
+        if (reason != Compat.MISSING) {
+            return reason == CreatureSpawnEvent.SpawnReason.SPAWNER;
+        }
+        return entity.getPersistentDataContainer().has(SPAWNER_KEY, PersistentDataType.BYTE);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpawnerSpawn(SpawnerSpawnEvent event) {
+        if (!Compat.PAPER && event.getEntity() instanceof LivingEntity living) {
+            living.getPersistentDataContainer().set(SPAWNER_KEY, PersistentDataType.BYTE, (byte) 1);
+        }
     }
 
     /** Adds kills to an online player's track and announces every level the count just completed. */

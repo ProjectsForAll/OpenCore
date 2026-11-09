@@ -1,5 +1,6 @@
 package gg.drak.opendonut.economy;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Numbers;
 import java.util.List;
@@ -260,7 +261,7 @@ final class VaultEconomy extends AbstractEconomy {
     }
 
     private static OfflinePlayer byName(String name) {
-        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(name);
+        OfflinePlayer cached = Compat.offlinePlayerIfCached(name);
         return cached != null ? cached : Bukkit.getOfflinePlayer(name);
     }
 }

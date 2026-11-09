@@ -62,7 +62,7 @@ public final class MaintenanceModule implements Module, Listener {
                 : Text.component(plugin.getValues().apply(null, kickMessage));
         for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) {
             if (!player.hasPermission(BYPASS) && !allowed(player.getUniqueId(), player.getName())) {
-                player.kick(screen);
+                player.kickPlayer(Text.legacy(screen));
             }
         }
     }
@@ -124,7 +124,7 @@ public final class MaintenanceModule implements Module, Listener {
                 || allowed(event.getUniqueId(), event.getName())) {
             return;
         }
-        event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, screen("message.join"));
+        event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, Text.legacy(screen("message.join")));
     }
 
     /** {@code /maintenance <on (kick message)|off|status>} and {@code /maintenance users <add|remove> <player-name|player-uuid>} */

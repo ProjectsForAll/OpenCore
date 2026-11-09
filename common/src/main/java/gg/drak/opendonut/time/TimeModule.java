@@ -60,12 +60,12 @@ public final class TimeModule implements Module {
     }
 
     private static World world(CommandContext ctx) {
-        return ctx.getCommandSender() instanceof Player player ? player.getWorld() : Bukkit.getWorlds().getFirst();
+        return ctx.getCommandSender() instanceof Player player ? player.getWorld() : Bukkit.getWorlds().get(0);
     }
 
     private static World world(OfflinePlayer player) {
         Player online = player == null ? null : player.getPlayer();
-        return online != null ? online.getWorld() : Bukkit.getWorlds().getFirst();
+        return online != null ? online.getWorld() : Bukkit.getWorlds().get(0);
     }
 
     // ---- changing time -------------------------------------------------------------------

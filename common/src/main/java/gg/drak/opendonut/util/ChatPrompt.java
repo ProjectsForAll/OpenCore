@@ -1,7 +1,6 @@
 package gg.drak.opendonut.util;
 
 import host.plas.bou.scheduling.TaskManager;
-import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -10,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 /**
@@ -26,8 +26,8 @@ public final class ChatPrompt implements Listener {
     public static void ask(Player player, String instruction, Consumer<String> callback) {
         PENDING.put(player.getUniqueId(), callback);
         player.closeInventory();
-        player.sendMessage(Text.component(instruction));
-        player.sendMessage(Text.component("#AAAAAAType it in chat, or #FFFFFFcancel #AAAAAAto stop."));
+        Text.send(player, Text.component(instruction));
+        Text.send(player, Text.component("#AAAAAAType it in chat, or #FFFFFFcancel #AAAAAAto stop."));
     }
 
     public static boolean isWaiting(Player player) {
@@ -35,17 +35,17 @@ public final class ChatPrompt implements Listener {
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
-    public void onChat(AsyncChatEvent event) {
+    public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
         Consumer<String> callback = PENDING.remove(player.getUniqueId());
         if (callback == null) {
             return;
         }
         event.setCancelled(true);
-        String text = Text.plain(event.message()).trim();
+        String text = event.getMessage().trim();
         TaskManager.runTask(player, () -> {
             if (text.equalsIgnoreCase("cancel")) {
-                player.sendMessage(Text.component("#FF5555Cancelled."));
+                Text.send(player, Text.component("#FF5555Cancelled."));
                 return;
             }
             callback.accept(text);

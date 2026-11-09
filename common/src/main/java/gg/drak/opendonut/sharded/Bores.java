@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayList;
@@ -56,23 +57,23 @@ public class Bores {
         }
         int max = maxUses();
         int value = Math.max(0, Math.min(max, uses));
-        item.editMeta(meta -> {
+        Compat.editMeta(item, meta -> {
             meta.getPersistentDataContainer().set(USES, PersistentDataType.INTEGER, value);
             meta.getPersistentDataContainer().set(MAX, PersistentDataType.INTEGER, max);
-            List<Component> lore = withoutOwnLines(meta.lore(), sharded);
-            lore.add(Text.item("#FFFFFF" + description(sharded)));
-            lore.add(Text.item("#AAAAAA" + USES_PREFIX + "#FFFFFF" + value + "#AAAAAA/" + max));
-            meta.lore(lore);
+            List<String> lore = withoutOwnLines(meta.getLore(), sharded);
+            lore.add(Text.itemLegacy("#FFFFFF" + description(sharded)));
+            lore.add(Text.itemLegacy("#AAAAAA" + USES_PREFIX + "#FFFFFF" + value + "#AAAAAA/" + max));
+            meta.setLore(lore);
         });
     }
 
     /** Takes the bore data and lore lines off {@code item}, keeping any enchant lines. */
     static void clear(ItemStack item, ShardedItem sharded) {
-        item.editMeta(meta -> {
+        Compat.editMeta(item, meta -> {
             meta.getPersistentDataContainer().remove(USES);
             meta.getPersistentDataContainer().remove(MAX);
-            List<Component> lore = withoutOwnLines(meta.lore(), sharded);
-            meta.lore(lore.isEmpty() ? null : lore);
+            List<String> lore = withoutOwnLines(meta.getLore(), sharded);
+            meta.setLore(lore.isEmpty() ? null : lore);
         });
     }
 
@@ -80,14 +81,14 @@ public class Bores {
         return sharded == ShardedItem.BORE_SHOVEL ? "Digs a 3x3 area facing you." : "Breaks a 3x3 area facing you.";
     }
 
-    private static List<Component> withoutOwnLines(List<Component> lore, ShardedItem sharded) {
-        List<Component> kept = new ArrayList<>();
+    private static List<String> withoutOwnLines(List<String> lore, ShardedItem sharded) {
+        List<String> kept = new ArrayList<>();
         if (lore == null) {
             return kept;
         }
         String description = description(sharded);
-        for (Component line : lore) {
-            String plain = Text.plain(line);
+        for (String line : lore) {
+            String plain = Text.strip(line);
             if (!plain.equals(description) && !plain.startsWith(USES_PREFIX)) {
                 kept.add(line);
             }

@@ -169,7 +169,7 @@ public final class DoubleJumpModule implements Module, Listener {
 
     /** Whether the block under the player's feet is solid; the client's own on-ground flag can be spoofed. */
     private static boolean standing(Player player) {
-        return player.getLocation().subtract(0, 0.05, 0).getBlock().isSolid();
+        return player.getLocation().subtract(0, 0.05, 0).getBlock().getType().isSolid();
     }
 
     /** A sound by constant name ({@code ENTITY_FIREWORK_ROCKET_LAUNCH}) or key ({@code entity.firework_rocket.launch}). */

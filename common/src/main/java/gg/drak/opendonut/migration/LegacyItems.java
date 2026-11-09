@@ -1,5 +1,7 @@
 package gg.drak.opendonut.migration;
 
+import gg.drak.opendonut.util.Compat;
+import gg.drak.opendonut.util.ItemCodec;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -92,11 +94,11 @@ class LegacyItems {
         if (length <= 0) {
             return null;
         }
-        return clean(ItemStack.deserializeBytes(input.readNBytes(length)));
+        return clean(ItemCodec.decodeOne(input.readNBytes(length)));
     }
 
     private ItemStack clean(ItemStack item) {
-        return item == null || item.isEmpty() ? null : item;
+        return item == null || Compat.isEmpty(item) ? null : item;
     }
 
     /** {@code items[from..from+count)} copied into {@code target} starting at {@code at}. */

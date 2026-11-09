@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -21,6 +22,7 @@ import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -197,11 +199,11 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     }
 
     static void heal(Player player) {
-        AttributeInstance max = player.getAttribute(Attribute.MAX_HEALTH);
+        AttributeInstance max = player.getAttribute(Compat.maxHealth());
         player.setHealth(max == null ? 20 : max.getValue());
         player.setFireTicks(0);
         player.getActivePotionEffects().stream()
-                .filter(effect -> effect.getType().getEffectCategory() == org.bukkit.potion.PotionEffectType.Category.HARMFUL)
+                .filter(effect -> Compat.harmful(effect.getType()))
                 .forEach(effect -> player.removePotionEffect(effect.getType()));
         feed(player);
     }
@@ -251,7 +253,8 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         if (player == null) {
             return;
         }
-        for (Mob mob : player.getWorld().getNearbyEntitiesByType(Mob.class, player.getLocation(), 128)) {
+        for (Entity nearby : player.getWorld().getNearbyEntities(player.getLocation(), 128, 128, 128, entity -> entity instanceof Mob)) {
+            Mob mob = (Mob) nearby;
             if (player.equals(mob.getTarget())) {
                 mob.setTarget(null);
             }

@@ -98,7 +98,7 @@ public final class ProfileModule implements Module {
             PlayerValues values = plugin.getValues();
             Player online = target.getPlayer();
             List<String> status = new ArrayList<>();
-            status.add(online != null ? "#00FC88Online" : "#FF5555Offline #AAAAAA(last seen " + date(target.getLastSeen()) + ")");
+            status.add(online != null ? "#00FC88Online" : "#FF5555Offline #AAAAAA(last seen " + date(target.getLastPlayed()) + ")");
             status.add("#AAAAAAFirst joined: &f" + date(target.getFirstPlayed()));
             set(4, Items.head(target).name("#00FC88" + target.getName()).lore(status).build());
 

@@ -235,7 +235,7 @@ final class TeamCommand extends OdCommand {
         msg(player, "teams.invited", "player", target.getName());
         msg(target, "teams.invite-received", "player", player.getName(), "team", team.getRawDisplayName(),
                 "time", Durations.format(plugin.getConf().integer("teams.invite-timeout-seconds", 120) * 1000L));
-        target.sendMessage(Text.component(plugin.getMessages().raw("teams.invite-click", "team", team.getName()))
+        Text.send(target, Text.component(plugin.getMessages().raw("teams.invite-click", "team", team.getName()))
                 .clickEvent(ClickEvent.runCommand("/team join " + team.getName())));
     }
 

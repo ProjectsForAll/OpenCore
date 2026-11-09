@@ -28,7 +28,7 @@ public class SlayerCatalog {
      * Living entity types that are not mobs a player slays: players themselves and
      * decorative bodies.
      */
-    public static final Set<EntityType> EXCLUDED = Set.of(EntityType.PLAYER, EntityType.ARMOR_STAND, EntityType.MANNEQUIN);
+    public static final Set<EntityType> EXCLUDED = Collections.unmodifiableSet(types("player", "armor_stand", "mannequin"));
 
     @Getter
     private static final Map<String, SlayerDefinition> definitions = new LinkedHashMap<>();
@@ -41,36 +41,54 @@ public class SlayerCatalog {
             byCategory.put(category, new ArrayList<>());
         }
         // Spider sits with the monsters even though it is neutral by day.
-        define(SlayerCategory.MONSTERS, EntityType.ZOMBIE, EntityType.HUSK, EntityType.ZOMBIE_VILLAGER, EntityType.SKELETON,
-                EntityType.STRAY, EntityType.BOGGED, EntityType.PARCHED, EntityType.CREEPER, EntityType.SPIDER,
-                EntityType.CAVE_SPIDER, EntityType.ENDERMAN, EntityType.ENDERMITE, EntityType.SILVERFISH, EntityType.SLIME,
-                EntityType.SULFUR_CUBE, EntityType.WITCH, EntityType.PHANTOM, EntityType.SHULKER, EntityType.BREEZE,
-                EntityType.CREAKING, EntityType.PILLAGER, EntityType.VINDICATOR, EntityType.EVOKER, EntityType.VEX,
-                EntityType.RAVAGER, EntityType.ILLUSIONER);
-        define(SlayerCategory.NETHER, EntityType.BLAZE, EntityType.GHAST, EntityType.MAGMA_CUBE, EntityType.PIGLIN,
-                EntityType.PIGLIN_BRUTE, EntityType.ZOMBIFIED_PIGLIN, EntityType.HOGLIN, EntityType.ZOGLIN,
-                EntityType.STRIDER, EntityType.WITHER_SKELETON);
-        define(SlayerCategory.AQUATIC, EntityType.COD, EntityType.SALMON, EntityType.PUFFERFISH, EntityType.TROPICAL_FISH,
-                EntityType.SQUID, EntityType.GLOW_SQUID, EntityType.DOLPHIN, EntityType.TURTLE, EntityType.AXOLOTL,
-                EntityType.TADPOLE, EntityType.GUARDIAN, EntityType.DROWNED, EntityType.NAUTILUS, EntityType.ZOMBIE_NAUTILUS);
+        define(SlayerCategory.MONSTERS, "zombie", "husk", "zombie_villager", "skeleton", "stray", "bogged", "parched",
+                "creeper", "spider", "cave_spider", "enderman", "endermite", "silverfish", "slime", "sulfur_cube", "witch",
+                "phantom", "shulker", "breeze", "creaking", "pillager", "vindicator", "evoker", "vex", "ravager",
+                "illusioner");
+        define(SlayerCategory.NETHER, "blaze", "ghast", "magma_cube", "piglin", "piglin_brute", "zombified_piglin",
+                "hoglin", "zoglin", "strider", "wither_skeleton");
+        define(SlayerCategory.AQUATIC, "cod", "salmon", "pufferfish", "tropical_fish", "squid", "glow_squid", "dolphin",
+                "turtle", "axolotl", "tadpole", "guardian", "drowned", "nautilus", "zombie_nautilus");
         // Iron and snow golems are built by players and never attack them unprovoked.
-        define(SlayerCategory.PASSIVE, EntityType.CHICKEN, EntityType.COW, EntityType.MOOSHROOM, EntityType.PIG,
-                EntityType.SHEEP, EntityType.RABBIT, EntityType.BAT, EntityType.BEE, EntityType.FOX, EntityType.OCELOT,
-                EntityType.PANDA, EntityType.POLAR_BEAR, EntityType.GOAT, EntityType.FROG, EntityType.SNIFFER,
-                EntityType.ARMADILLO, EntityType.ALLAY, EntityType.VILLAGER, EntityType.WANDERING_TRADER,
-                EntityType.IRON_GOLEM, EntityType.SNOW_GOLEM, EntityType.COPPER_GOLEM);
+        define(SlayerCategory.PASSIVE, "chicken", "cow", "mooshroom", "pig", "sheep", "rabbit", "bat", "bee", "fox",
+                "ocelot", "panda", "polar_bear", "goat", "frog", "sniffer", "armadillo", "allay", "villager",
+                "wandering_trader", "iron_golem", "snow_golem", "copper_golem");
         // Mobs a player can tame or ride.
-        define(SlayerCategory.PETS, EntityType.WOLF, EntityType.CAT, EntityType.PARROT, EntityType.HORSE, EntityType.DONKEY,
-                EntityType.MULE, EntityType.LLAMA, EntityType.TRADER_LLAMA, EntityType.CAMEL, EntityType.CAMEL_HUSK,
-                EntityType.SKELETON_HORSE, EntityType.ZOMBIE_HORSE, EntityType.HAPPY_GHAST);
-        define(SlayerCategory.BOSSES, EntityType.ENDER_DRAGON, EntityType.WITHER, EntityType.WARDEN,
-                EntityType.ELDER_GUARDIAN, EntityType.GIANT);
+        define(SlayerCategory.PETS, "wolf", "cat", "parrot", "horse", "donkey", "mule", "llama", "trader_llama", "camel",
+                "camel_husk", "skeleton_horse", "zombie_horse", "happy_ghast");
+        define(SlayerCategory.BOSSES, "ender_dragon", "wither", "warden", "elder_guardian", "giant");
     }
 
-    private static void define(SlayerCategory category, EntityType... types) {
+    /**
+     * The entity types with these vanilla ids that this server has. Mobs from newer
+     * Minecraft versions are skipped on older servers.
+     */
+    private static Set<EntityType> types(String... ids) {
+        Map<String, EntityType> known = new java.util.HashMap<>();
+        for (EntityType type : EntityType.values()) {
+            if (type != EntityType.UNKNOWN) {
+                known.put(id(type), type);
+            }
+        }
+        Set<EntityType> types = new java.util.LinkedHashSet<>();
+        for (String id : ids) {
+            EntityType type = known.get(id);
+            if (type != null) {
+                types.add(type);
+            }
+        }
+        return types;
+    }
+
+    /** The vanilla id, which stays the same where Bukkit's constant names differ between versions. */
+    static String id(EntityType type) {
+        return type.getKey().getKey();
+    }
+
+    private static void define(SlayerCategory category, String... ids) {
         long[] tiers = category == SlayerCategory.BOSSES ? BOSS_TIERS : DEFAULT_TIERS;
-        for (EntityType type : types) {
-            String id = type.name().toLowerCase(Locale.ROOT);
+        for (EntityType type : types(ids)) {
+            String id = id(type);
             SlayerDefinition definition = new SlayerDefinition(id, category, type, icon(type), displayName(type), tiers);
             definitions.put(id, definition);
             byType.put(type, definition);
@@ -80,7 +98,7 @@ public class SlayerCatalog {
 
     /** The mob's spawn egg, or a stand-in for the few mobs without one. */
     static Material icon(EntityType type) {
-        Material egg = Material.matchMaterial(type.name() + "_SPAWN_EGG");
+        Material egg = Material.matchMaterial(id(type) + "_spawn_egg");
         if (egg != null) {
             return egg;
         }
@@ -96,8 +114,8 @@ public class SlayerCatalog {
     /** {@code ZOMBIFIED_PIGLIN} as "Zombified Piglin". */
     static String displayName(EntityType type) {
         StringBuilder out = new StringBuilder();
-        for (String word : type.name().toLowerCase(Locale.ROOT).split("_")) {
-            if (!out.isEmpty()) {
+        for (String word : id(type).split("_")) {
+            if (out.length() > 0) {
                 out.append(' ');
             }
             out.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));

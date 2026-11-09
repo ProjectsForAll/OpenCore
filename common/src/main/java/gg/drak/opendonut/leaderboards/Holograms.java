@@ -1,5 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.hologram.TextHologram;
@@ -104,7 +105,7 @@ final class Holograms {
 
     private void render(Hologram hologram) {
         Location location = hologram.location().toLocation();
-        if (location == null || !location.isChunkLoaded()) {
+        if (location == null || !Compat.isChunkLoaded(location)) {
             return;
         }
         Component text = text(hologram.board());

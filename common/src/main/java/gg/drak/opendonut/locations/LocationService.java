@@ -1,5 +1,6 @@
 package gg.drak.opendonut.locations;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -77,7 +78,7 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
         if (target != null) {
             pushHistory(player, player.getLocation());
             ignoreNextTeleport.add(uuid);
-            player.teleportAsync(target);
+            Compat.teleportAsync(player, target);
         }
     }
 

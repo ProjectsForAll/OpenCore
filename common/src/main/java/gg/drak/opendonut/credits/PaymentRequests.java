@@ -42,7 +42,7 @@ final class PaymentRequests implements Listener {
         Component deny = Text.component(plugin.getMessages().raw("credits.ask-deny-button"))
                 .clickEvent(ClickEvent.runCommand("/credits deny"))
                 .hoverEvent(HoverEvent.showText(Text.component(plugin.getMessages().raw("credits.ask-deny-hover"))));
-        target.sendMessage(accept.append(Component.space()).append(deny));
+        Text.send(target, accept.append(Component.space()).append(deny));
         plugin.getMessages().send(requester, "credits.ask-sent", "player", target.getName(), "amount", formatted);
     }
 

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
 import java.util.List;
@@ -60,15 +61,15 @@ public class Healplates {
     public static void setCharges(ItemStack item, int charges) {
         int max = maxCharges();
         int value = Math.max(0, Math.min(max, charges));
-        item.editMeta(meta -> {
+        Compat.editMeta(item, meta -> {
             meta.getPersistentDataContainer().set(CHARGES, PersistentDataType.INTEGER, value);
-            meta.lore(Text.itemLines(lore(value, max)));
+            meta.setLore(Text.itemLegacyLines(lore(value, max)));
         });
     }
 
     /** Takes the healplate data off a copy of {@code item}; the caller clears the sharded tag and lore. */
     static void clear(ItemStack item) {
-        item.editMeta(meta -> meta.getPersistentDataContainer().remove(CHARGES));
+        Compat.editMeta(item, meta -> meta.getPersistentDataContainer().remove(CHARGES));
     }
 
     private static List<String> lore(int charges, int max) {

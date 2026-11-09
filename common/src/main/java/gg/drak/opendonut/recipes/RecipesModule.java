@@ -1,5 +1,6 @@
 package gg.drak.opendonut.recipes;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -94,8 +95,8 @@ public final class RecipesModule implements Module {
             while (iterator.hasNext()) {
                 Recipe recipe = iterator.next();
                 Station station = Station.of(recipe);
-                if (station != null && !recipe.getResult().isEmpty()) {
-                    built.get(station).add(recipe);
+                if (station != null && !Compat.isEmpty(recipe.getResult())) {
+                built.get(station).add(recipe);
                 }
             }
             built.values().forEach(list -> list.sort(Comparator.comparing(r -> r.getResult().getType().name())));
@@ -123,10 +124,10 @@ public final class RecipesModule implements Module {
         protected void execute(CommandContext ctx) {
             if (arg(ctx, 0).equalsIgnoreCase("refresh")) {
                 if (permitted(ctx, "donutsmpcore.recipes.refresh")) {
-                    synchronized (RecipesModule.this) {
-                        cache = null;
-                    }
-                    msg(ctx, "recipes.refreshed");
+                synchronized (RecipesModule.this) {
+                    cache = null;
+                }
+                msg(ctx, "recipes.refreshed");
                 }
                 return;
             }
@@ -135,7 +136,7 @@ public final class RecipesModule implements Module {
                 return;
             }
             Station station = Arrays.stream(Station.values())
-                    .filter(s -> s.name().equalsIgnoreCase(arg(ctx, 0))).findFirst().orElse(null);
+                .filter(s -> s.name().equalsIgnoreCase(arg(ctx, 0))).findFirst().orElse(null);
             if (station != null) {
                 new StationMenu(player, station).open();
             } else {
@@ -165,7 +166,7 @@ public final class RecipesModule implements Module {
             for (Station station : Station.values()) {
                 int count = recipes().get(station).size();
                 set(slot++, Items.of(station.icon).name(station.title).lore("#AAAAAA" + count + " recipes", "", "#FFFFFFClick to browse").build(),
-                        Click.of(() -> new StationMenu(getPlayer(), station).open()));
+                    Click.of(() -> new StationMenu(getPlayer(), station).open()));
             }
             fillEmpty(Items.blackPane());
         }
@@ -219,59 +220,51 @@ public final class RecipesModule implements Module {
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
-            switch (recipe) {
-                case ShapedRecipe shaped -> {
-                    String[] shape = shaped.getShape();
-                    for (int row = 0; row < shape.length; row++) {
-                        for (int col = 0; col < shape[row].length(); col++) {
-                            ItemStack item = display(shaped.getChoiceMap().get(shape[row].charAt(col)));
-                            if (item != null) {
-                                set(GRID[row * 3 + col], item);
-                            }
-                        }
-                    }
-                }
-                case ShapelessRecipe shapeless -> {
-                    List<RecipeChoice> choices = shapeless.getChoiceList();
-                    for (int i = 0; i < choices.size() && i < GRID.length; i++) {
-                        ItemStack item = display(choices.get(i));
+            if (recipe instanceof ShapedRecipe shaped) {
+                String[] shape = shaped.getShape();
+                for (int row = 0; row < shape.length; row++) {
+                    for (int col = 0; col < shape[row].length(); col++) {
+                        ItemStack item = display(shaped.getChoiceMap().get(shape[row].charAt(col)));
                         if (item != null) {
-                            set(GRID[i], item);
+                            set(GRID[row * 3 + col], item);
                         }
                     }
                 }
-                case CookingRecipe<?> cooking -> {
-                    ItemStack item = display(cooking.getInputChoice());
+            } else if (recipe instanceof ShapelessRecipe shapeless) {
+                List<RecipeChoice> choices = shapeless.getChoiceList();
+                for (int i = 0; i < choices.size() && i < GRID.length; i++) {
+                    ItemStack item = display(choices.get(i));
                     if (item != null) {
-                        set(20, item);
-                    }
-                    set(29, Items.of(Material.COAL).name("#FF7F27" + (cooking.getCookingTime() / 20.0) + "s")
-                            .lore("#AAAAAA" + cooking.getExperience() + " xp").build());
-                }
-                case StonecuttingRecipe cutting -> {
-                    ItemStack item = display(cutting.getInputChoice());
-                    if (item != null) {
-                        set(20, item);
+                        set(GRID[i], item);
                     }
                 }
-                case SmithingTransformRecipe smithing -> {
-                    ItemStack template = display(smithing.getTemplate());
-                    ItemStack base = display(smithing.getBase());
-                    ItemStack addition = display(smithing.getAddition());
-                    if (template != null) {
-                        set(19, template);
-                    }
-                    if (base != null) {
-                        set(20, base);
-                    }
-                    if (addition != null) {
-                        set(21, addition);
-                    }
+            } else if (recipe instanceof CookingRecipe<?> cooking) {
+                ItemStack item = display(cooking.getInputChoice());
+                if (item != null) {
+                    set(20, item);
                 }
-                default -> {
-                    // Other recipe kinds are not listed.
+                set(29, Items.of(Material.COAL).name("#FF7F27" + (cooking.getCookingTime() / 20.0) + "s")
+                        .lore("#AAAAAA" + cooking.getExperience() + " xp").build());
+            } else if (recipe instanceof StonecuttingRecipe cutting) {
+                ItemStack item = display(cutting.getInputChoice());
+                if (item != null) {
+                    set(20, item);
+                }
+            } else if (recipe instanceof SmithingTransformRecipe smithing) {
+                ItemStack template = display(smithing.getTemplate());
+                ItemStack base = display(smithing.getBase());
+                ItemStack addition = display(smithing.getAddition());
+                if (template != null) {
+                    set(19, template);
+                }
+                if (base != null) {
+                    set(20, base);
+                }
+                if (addition != null) {
+                    set(21, addition);
                 }
             }
+            // Other recipe kinds show only their result.
             set(23, Items.of(Material.ARROW).name("#AAAAAA→").build());
             set(25, recipe.getResult().clone());
             set(40, Items.back(), Click.of(back::open));

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.Text;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,7 +61,7 @@ public class ToolEnchants {
 
     /** Puts {@code enchant} at {@code level} on the tool with a full {@code level × 1000} uses. */
     public static void set(ItemStack tool, CustomEnchant enchant, int level) {
-        tool.editMeta(meta -> {
+        Compat.editMeta(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, level * USES_PER_LEVEL);
             data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, level);
@@ -78,7 +79,7 @@ public class ToolEnchants {
         if (left == 0) {
             remove(tool, enchant);
         } else {
-            tool.editMeta(meta -> {
+            Compat.editMeta(tool, meta -> {
                 PersistentDataContainer data = meta.getPersistentDataContainer();
                 data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, left);
                 data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, level);
@@ -92,7 +93,7 @@ public class ToolEnchants {
     }
 
     public static void remove(ItemStack tool, CustomEnchant enchant) {
-        tool.editMeta(meta -> {
+        Compat.editMeta(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             data.remove(enchant.getUsesKey());
             data.remove(enchant.getLevelKey());
@@ -110,7 +111,8 @@ public class ToolEnchants {
         }
         PersistentDataContainer data = item.getItemMeta().getPersistentDataContainer();
         for (CustomEnchant enchant : CustomEnchant.values()) {
-            if (data.has(enchant.getUsesKey()) || (enchant.getLegacyFlag() != null && data.has(enchant.getLegacyFlag()))) {
+            if (data.has(enchant.getUsesKey(), PersistentDataType.INTEGER)
+                    || (enchant.getLegacyFlag() != null && data.has(enchant.getLegacyFlag(), PersistentDataType.BYTE))) {
                 return true;
             }
         }
@@ -125,7 +127,7 @@ public class ToolEnchants {
         if (tool == null || !tool.hasItemMeta()) {
             return;
         }
-        tool.editMeta(meta -> {
+        Compat.editMeta(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             for (CustomEnchant enchant : CustomEnchant.values()) {
                 if (enchant.getLegacyFlag() == null || !data.has(enchant.getLegacyFlag(), PersistentDataType.BYTE)) {
@@ -148,7 +150,7 @@ public class ToolEnchants {
     }
 
     private static void relore(ItemMeta meta) {
-        List<Component> lore = new ArrayList<>();
+        List<String> lore = new ArrayList<>();
         PersistentDataContainer data = meta.getPersistentDataContainer();
         List<String> labels = new ArrayList<>(LEGACY_LABELS);
         for (CustomEnchant enchant : CustomEnchant.values()) {
@@ -156,17 +158,17 @@ public class ToolEnchants {
             Integer uses = data.get(enchant.getUsesKey(), PersistentDataType.INTEGER);
             if (uses != null && uses > 0) {
                 int level = data.getOrDefault(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
-                lore.add(Text.item("#AAAAAA" + enchant.getLabel() + " " + roman(level) + " #FFFFFF(" + uses + " uses left)"));
+                lore.add(Text.itemLegacy("#AAAAAA" + enchant.getLabel() + " " + roman(level) + " #FFFFFF(" + uses + " uses left)"));
             }
         }
-        if (meta.lore() != null) {
-            for (Component line : meta.lore()) {
-                if (!isEnchantLine(Text.plain(line), labels)) {
+        if (meta.getLore() != null) {
+            for (String line : meta.getLore()) {
+                if (!isEnchantLine(Text.strip(line), labels)) {
                     lore.add(line);
                 }
             }
         }
-        meta.lore(lore.isEmpty() ? null : lore);
+        meta.setLore(lore.isEmpty() ? null : lore);
     }
 
     /** An enchant line: {@code <label> <level> (<n> uses left)}, or the bare label that goes with a legacy flag. */

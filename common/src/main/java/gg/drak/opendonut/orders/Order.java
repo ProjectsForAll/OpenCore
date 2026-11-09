@@ -1,5 +1,6 @@
 package gg.drak.opendonut.orders;
 
+import gg.drak.opendonut.util.Compat;
 import java.util.UUID;
 import lombok.Getter;
 import org.bukkit.inventory.ItemStack;
@@ -40,7 +41,7 @@ public final class Order {
         this.id = id;
         this.owner = owner;
         this.ownerName = ownerName;
-        this.template = template.asOne();
+        this.template = Compat.asOne(template);
         this.amount = amount;
         this.priceEach = priceEach;
         this.createdAt = createdAt;
@@ -97,7 +98,7 @@ public final class Order {
 
     /** Whether {@code item} (any amount) can be delivered to this order. */
     public boolean matches(ItemStack item) {
-        return item != null && !item.isEmpty() && template.isSimilar(item);
+        return item != null && !Compat.isEmpty(item) && template.isSimilar(item);
     }
 
     // ---- state changes: callers hold the order's lock --------------------------------------

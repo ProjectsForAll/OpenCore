@@ -1,5 +1,6 @@
 package gg.drak.opendonut.crates;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.sharded.ShardedItem;
 import gg.drak.opendonut.util.Text;
@@ -48,10 +49,10 @@ record CrateItem(String key, Material material, ShardedItem custom, int level, i
     ItemStack create(Crate crate) {
         ItemStack item = custom != null ? custom.create(level) : new ItemStack(material);
         if (displayName != null) {
-            item.editMeta(meta -> meta.displayName(Text.item(crate.colored(displayName))));
+            Compat.editMeta(item, meta -> meta.setDisplayName(Text.itemLegacy(crate.colored(displayName))));
         }
         if (lore != null) {
-            item.editMeta(meta -> meta.lore(Text.itemLines(lore.stream().map(crate::colored).toList())));
+            Compat.editMeta(item, meta -> meta.setLore(Text.itemLegacyLines(lore.stream().map(crate::colored).toList())));
         }
         return item;
     }

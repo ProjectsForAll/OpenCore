@@ -2,8 +2,8 @@ package gg.drak.opendonut.pacifism;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.OpenDonutEssentials;
+import gg.drak.opendonut.util.Compat;
 import host.plas.bou.scheduling.TaskManager;
-import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -20,7 +20,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
+import org.bukkit.event.Cancellable;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
@@ -216,23 +218,33 @@ final class PacifismListener implements Listener {
 
     // ---- wind charges ------------------------------------------------------------------
 
+    /**
+     * Registers {@link #onKnockback} on servers with Paper's knockback event. Wind charges
+     * only exist from 1.21, so older servers have nothing to hold back.
+     */
+    void registerKnockback() {
+        Compat.registerOptional("io.papermc.paper.event.entity.EntityKnockbackEvent", this, EventPriority.HIGH, true,
+                this::onKnockback);
+    }
+
     /** Explosion knockback names no source, so the wind charge is found by looking around the player. */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onKnockback(EntityKnockbackEvent event) {
-        if (event.getCause() != EntityKnockbackEvent.Cause.EXPLOSION || !(event.getEntity() instanceof Player victim)
+    private void onKnockback(Event event) {
+        Object cause = Compat.call(event, "getCause");
+        Object entity = Compat.call(event, "getEntity");
+        if (cause == null || !"EXPLOSION".equals(cause.toString()) || !(entity instanceof Player victim)
                 || !pacifism.active(victim.getWorld())) {
             return;
         }
         double radius = pacifism.radius("wind-charge", 4.5);
         for (Entity nearby : victim.getNearbyEntities(radius, radius, radius)) {
             if (isWindCharge(nearby) && holdsBack(attacker(nearby), victim)) {
-                event.setCancelled(true);
+                ((Cancellable) event).setCancelled(true);
                 return;
             }
         }
     }
 
-    /** Backs up {@link #onKnockback} for bursts whose knockback lands after the charge is gone. */
+    /** Backs up the knockback handler for bursts whose knockback lands after the charge is gone. */
     private void holdBackWindCharge(Location location, Player attacker) {
         double radius = pacifism.radius("wind-charge", 4.5);
         for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {

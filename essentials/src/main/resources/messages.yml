@@ -619,6 +619,7 @@ items:
 
 utility:
   workbench-usage: "#FF5555Usage: /workbench <crafting|anvil|stonecutter|smithing|grindstone|loom|cartography|enchanting>"
+  workbench-unavailable: "#FF5555This server version cannot open that workstation without a block."
   trash-title: "#FF5555ᴛʀᴀѕʜ"
   nv-on: "#00FC88Night vision on."
   nv-off: "#FF5555Night vision off."

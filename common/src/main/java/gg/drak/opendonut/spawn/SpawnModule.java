@@ -1,5 +1,6 @@
 package gg.drak.opendonut.spawn;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
@@ -208,7 +209,7 @@ public final class SpawnModule implements Module, Listener {
         TaskManager.runTaskLater(player, () -> {
             Location location = destination.get();
             if (player.isOnline() && location != null) {
-                player.teleportAsync(location);
+                Compat.teleportAsync(player, location);
             }
         }, delay);
     }

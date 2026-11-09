@@ -50,7 +50,7 @@ public final class AdminModule implements Module {
                     plugin.reloadAll();
                     msg(ctx, "general.reload-success");
                 }
-                case "version" -> msg(ctx, "admin.version", "version", plugin.getPluginMeta().getVersion(),
+                case "version" -> msg(ctx, "admin.version", "version", plugin.getDescription().getVersion(),
                         "database", plugin.getDatabase().isMysql() ? "MySQL" : "SQLite");
                 default -> msg(ctx, "admin.usage");
             }

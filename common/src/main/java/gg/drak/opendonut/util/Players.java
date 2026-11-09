@@ -35,7 +35,7 @@ public class Players {
         if (online != null) {
             return Optional.of(online);
         }
-        OfflinePlayer cached = Bukkit.getOfflinePlayerIfCached(name);
+        OfflinePlayer cached = Compat.offlinePlayerIfCached(name);
         if (cached != null && (cached.hasPlayedBefore() || cached.isOnline())) {
             return Optional.of(cached);
         }

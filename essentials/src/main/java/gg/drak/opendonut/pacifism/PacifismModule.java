@@ -50,7 +50,9 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
                 + "pvp_enabled INTEGER NOT NULL DEFAULT 1, last_toggle BIGINT NOT NULL DEFAULT 0)");
         reload();
         plugin.getLifecycle().register(this);
-        plugin.registerListener(new PacifismListener());
+        PacifismListener listener = new PacifismListener();
+        plugin.registerListener(listener);
+        listener.registerKnockback();
         new TogglePvpCommand();
         plugin.getValues().addResolver(() -> List.of("pvp"), (player, key) -> key.equals("pvp")
                 ? player == null ? "true" : String.valueOf(isPvpEnabled(player.getUniqueId())) : null);

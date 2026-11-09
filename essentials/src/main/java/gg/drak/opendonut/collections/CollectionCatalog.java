@@ -1,5 +1,6 @@
 package gg.drak.opendonut.collections;
 
+import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.stats.VanillaStats;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -123,7 +124,7 @@ public class CollectionCatalog {
         define("leaves", c, Material.OAK_LEAVES, "Leaves", blocks, Material.OAK_LEAVES, Material.BIRCH_LEAVES,
                 Material.SPRUCE_LEAVES, Material.JUNGLE_LEAVES, Material.ACACIA_LEAVES, Material.DARK_OAK_LEAVES,
                 Material.MANGROVE_LEAVES, Material.CHERRY_LEAVES, Material.AZALEA_LEAVES, Material.FLOWERING_AZALEA_LEAVES,
-                Material.PALE_OAK_LEAVES);
+                Compat.material("PALE_OAK_LEAVES"));
 
         c = CollectionCategory.FISHING;
         define("cod", c, Material.COD, "Raw Cod", fish, Material.COD);
@@ -171,7 +172,9 @@ public class CollectionCatalog {
     private static void logs(String id, Material log, String name, Material... variants) {
         define(id, CollectionCategory.FORAGING, log, name, blocks, log);
         for (Material variant : variants) {
-            blocks.put(variant, id);
+            if (variant != null) {
+                blocks.put(variant, id);
+            }
         }
     }
 
@@ -180,8 +183,11 @@ public class CollectionCatalog {
         CollectionDefinition definition = new CollectionDefinition(id, category, icon, name, DEFAULT_TIERS);
         definitions.put(id, definition);
         byCategory.get(category).add(definition);
+        // Null stands for a material from a newer Minecraft version than this server's.
         for (Material material : materials) {
-            source.put(material, id);
+            if (material != null) {
+                source.put(material, id);
+            }
         }
     }
 
