@@ -56,6 +56,8 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
     public static final int BOARD_SIZE = 100;
 
     private static final NamespacedKey SPAWNER_KEY = new NamespacedKey("opendonut", "spawner");
+    /** Whether the server remembers spawn reasons itself (Paper); hybrids may not, even with Paper events. */
+    private static final boolean KNOWS_SPAWN_REASON = Compat.method(org.bukkit.entity.Entity.class, "getEntitySpawnReason") != null;
 
     private final OpenDonutEssentials plugin = OpenDonutEssentials.get();
     private final Map<UUID, Progress> online = new ConcurrentHashMap<>();
@@ -262,7 +264,7 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onSpawnerSpawn(SpawnerSpawnEvent event) {
-        if (!Compat.PAPER && event.getEntity() instanceof LivingEntity living) {
+        if (!KNOWS_SPAWN_REASON && event.getEntity() instanceof LivingEntity living) {
             living.getPersistentDataContainer().set(SPAWNER_KEY, PersistentDataType.BYTE, (byte) 1);
         }
     }
