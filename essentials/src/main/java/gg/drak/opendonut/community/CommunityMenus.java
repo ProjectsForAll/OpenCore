@@ -1,5 +1,6 @@
 package gg.drak.opendonut.community;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
 import gg.drak.opendonut.util.Numbers;
@@ -23,7 +24,7 @@ class CommunityMenus {
         private final CommunityGoal goal;
 
         Info(Player player, CommunityGoal goal) {
-            super(player, "#00FC88ɢᴏᴀʟ ɪɴꜰᴏ: " + goal.getId(), 6);
+            super(player, Lang.text("menus.community-goals.info-title", "goal", goal.getId()), 6);
             this.goal = goal;
         }
 
@@ -41,21 +42,18 @@ class CommunityMenus {
 
         @Override
         protected void drawChrome() {
-            List<String> lore = new ArrayList<>();
-            lore.add("#AAAAAAType: #FFFFFF" + goal.getType().name());
-            lore.add("#AAAAAAStatus: #FFFFFF" + goal.getStatus().name());
-            lore.add("#AAAAAAStarted: #FFFFFF" + (goal.getStartedAt() <= 0L ? "Not started" : CommunityGoalsModule.formatDate(goal.getStartedAt())));
-            lore.add("#AAAAAAEnds: #FFFFFF" + (goal.getTimedEndAt() > 0L ? CommunityGoalsModule.formatDate(goal.getTimedEndAt()) : "No time limit"));
+            List<String> lore = new ArrayList<>(Lang.lines("menus.community-goals.goal.lore", "type", goal.getType().name(),
+                    "status", goal.getStatus().name(),
+                    "started", goal.getStartedAt() <= 0L ? Lang.text("menus.community-goals.goal.not-started") : CommunityGoalsModule.formatDate(goal.getStartedAt()),
+                    "ends", goal.getTimedEndAt() > 0L ? CommunityGoalsModule.formatDate(goal.getTimedEndAt()) : Lang.text("menus.community-goals.goal.no-time-limit")));
             if (goal.getEndedAt() > 0L) {
-                lore.add("#AAAAAAEnded: #FFFFFF" + CommunityGoalsModule.formatDate(goal.getEndedAt()));
+                lore.add(Lang.text("menus.community-goals.goal.ended", "ended", CommunityGoalsModule.formatDate(goal.getEndedAt())));
             }
-            lore.add("");
-            lore.add("#AAAAAAYour points: #00FC88" + Numbers.grouped(goal.score(getPlayer().getUniqueId())));
-            lore.add("#FFFFFFClick for the leaderboard");
-            set(4, Items.of(Material.NETHER_STAR).name("#00FC88" + goal.getId()).lore(lore).build(),
+            lore.addAll(Lang.lines("menus.community-goals.goal.footer-lore", "points", Numbers.grouped(goal.score(getPlayer().getUniqueId()))));
+            set(4, Items.of(Material.NETHER_STAR).name(Lang.text("menus.community-goals.goal.name", "goal", goal.getId())).lore(lore).build(),
                     Click.of(() -> new Ranking(getPlayer(), goal).open()));
             if (goal.rules().isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555No targets yet").lore("#AAAAAAThis goal has no point rules.").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.community-goals.no-targets.name")).lore(Lang.lines("menus.community-goals.no-targets.lore")).build());
             }
         }
 
@@ -65,11 +63,9 @@ class CommunityMenus {
             String target = CommunityGoalsModule.describe(rule.activity(), rule.target());
             boolean mining = rule.activity() == CommunityGoalType.MINING;
             return Items.of(icon(rule))
-                    .name("#FFFFFF" + target)
-                    .lore("#AAAAAA" + (mining ? "Block" : "Entity") + ": #FFFFFF" + target,
-                            "#AAAAAAPoints: #00FC88" + Numbers.grouped(entry.getValue()),
-                            "",
-                            "#AAAAAAEarned when this is " + (mining ? "broken." : "killed."))
+                    .name(Lang.text("menus.community-goals.target.name", "target", target))
+                    .lore(Lang.lines(mining ? "menus.community-goals.target.block-lore" : "menus.community-goals.target.entity-lore",
+                            "target", target, "points", Numbers.grouped(entry.getValue())))
                     .hideAttributes().build();
         }
 
@@ -97,7 +93,7 @@ class CommunityMenus {
         private List<CommunityGoal.Score> rows = List.of();
 
         Ranking(Player player, CommunityGoal goal) {
-            super(player, "#00FC88ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ: " + goal.getId(), 6);
+            super(player, Lang.text("menus.community-goals.ranking-title", "goal", goal.getId()), 6);
             this.goal = goal;
         }
 
@@ -115,10 +111,10 @@ class CommunityMenus {
         @Override
         protected void drawChrome() {
             if (goal.leaderboard(1).isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555Nobody has points yet").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.community-goals.no-points")).build());
             }
-            set(4, Items.head(getPlayer()).name("#00FC88ʏᴏᴜʀ ᴘᴏɪɴᴛѕ")
-                    .lore("#FFFFFF" + Numbers.grouped(goal.score(getPlayer().getUniqueId()))).build());
+            set(4, Items.head(getPlayer()).name(Lang.text("menus.community-goals.your-points.name"))
+                    .lore(Lang.lines("menus.community-goals.your-points.lore", "points", Numbers.grouped(goal.score(getPlayer().getUniqueId())))).build());
             set(49, Items.back(), Click.of(() -> new Info(getPlayer(), goal).open()));
         }
 
@@ -126,8 +122,8 @@ class CommunityMenus {
         protected ItemStack render(CommunityGoal.Score entry) {
             int position = rows.indexOf(entry) + 1;
             return Items.head(entry.uuid(), entry.name())
-                    .name("#FFD700#" + position + " #FFFFFF" + entry.name())
-                    .lore("#AAAAAAPoints: #00FC88" + Numbers.grouped(entry.points()))
+                    .name(Lang.text("menus.leaderboards.entry.name", "position", position, "player", entry.name()))
+                    .lore(Lang.lines("menus.community-goals.ranked-lore", "points", Numbers.grouped(entry.points())))
                     .build();
         }
 

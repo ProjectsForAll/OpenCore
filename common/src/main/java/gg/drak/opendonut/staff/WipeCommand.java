@@ -1,6 +1,7 @@
 package gg.drak.opendonut.staff;
 
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -22,7 +23,12 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class WipeCommand extends OdCommand {
     /** One choice in the menu: what it is called and how it resets a player. */
-    record Part(Material icon, String label, Consumer<OfflinePlayer> wipe) {
+    /** A wipe choice; its name is {@code menus.wipe.parts.<id>} in {@code messages.yml}. */
+    record Part(Material icon, String id, Consumer<OfflinePlayer> wipe) {
+        String label() {
+            String configured = Lang.text("menus.wipe.parts." + id);
+            return configured.isEmpty() ? id : configured;
+        }
     }
 
     public WipeCommand() {
@@ -54,34 +60,34 @@ public final class WipeCommand extends OdCommand {
     private List<Part> parts() {
         List<Part> parts = new ArrayList<>();
         if (plugin.getEconomy() != null) {
-            parts.add(new Part(Material.EMERALD, "ᴍᴏɴᴇʏ", target -> plugin.getEconomy().reset(target.getUniqueId())));
+            parts.add(new Part(Material.EMERALD, "money", target -> plugin.getEconomy().reset(target.getUniqueId())));
         }
         if (plugin.getShards() != null) {
-            parts.add(new Part(Material.AMETHYST_SHARD, "ѕʜᴀʀᴅѕ", target -> plugin.getShards().getStore().reset(target.getUniqueId())));
+            parts.add(new Part(Material.AMETHYST_SHARD, "shards", target -> plugin.getShards().getStore().reset(target.getUniqueId())));
         }
         if (plugin.getCredits() != null) {
-            parts.add(new Part(Material.SUNFLOWER, "ᴄʀᴇᴅɪᴛѕ", target -> plugin.getCredits().getStore().set(target.getUniqueId(), 0)));
+            parts.add(new Part(Material.SUNFLOWER, "credits", target -> plugin.getCredits().getStore().set(target.getUniqueId(), 0)));
         }
         if (plugin.getHomes() != null) {
-            parts.add(new Part(Material.RED_BED, "ʜᴏᴍᴇѕ", target -> plugin.getHomes().wipe(target.getUniqueId())));
+            parts.add(new Part(Material.RED_BED, "homes", target -> plugin.getHomes().wipe(target.getUniqueId())));
         }
         if (plugin.getTeams() != null) {
-            parts.add(new Part(Material.WHITE_BANNER, "ᴛᴇᴀᴍ", target -> plugin.getTeams().wipe(target.getUniqueId())));
+            parts.add(new Part(Material.WHITE_BANNER, "team", target -> plugin.getTeams().wipe(target.getUniqueId())));
         }
-        parts.add(new Part(Material.CHEST, "ɪɴᴠᴇɴᴛᴏʀʏ", this::wipeInventory));
+        parts.add(new Part(Material.CHEST, "inventory", this::wipeInventory));
         if (plugin.getEnderChests() != null) {
-            parts.add(new Part(Material.ENDER_CHEST, "ᴇxᴛʀᴀ ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ", this::wipeEnderChest));
+            parts.add(new Part(Material.ENDER_CHEST, "ender-chest", this::wipeEnderChest));
         }
-        parts.add(new Part(Material.BOOK, "ѕᴛᴀᴛѕ", target -> plugin.getStats().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.BOOK, "stats", target -> plugin.getStats().wipe(target.getUniqueId())));
         if (plugin.getTags() != null) {
-            parts.add(new Part(Material.NAME_TAG, "ᴛᴀɢѕ", target -> plugin.getTags().wipe(target.getUniqueId())));
+            parts.add(new Part(Material.NAME_TAG, "tags", target -> plugin.getTags().wipe(target.getUniqueId())));
         }
-        parts.add(new Part(Material.OAK_SIGN, "ɴɪᴄᴋɴᴀᴍᴇ", target -> plugin.getDisplay().wipe(target.getUniqueId())));
-        parts.add(new Part(Material.COMPARATOR, "ѕᴇᴛᴛɪɴɢѕ", target -> plugin.getPlayerSettings().wipe(target.getUniqueId())));
-        parts.add(new Part(Material.COMPASS, "ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ", target -> plugin.getLocations().wipe(target.getUniqueId())));
-        parts.add(new Part(Material.GOLDEN_HELMET, "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ", target -> plugin.getStaff().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.OAK_SIGN, "nickname", target -> plugin.getDisplay().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.COMPARATOR, "settings", target -> plugin.getPlayerSettings().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.COMPASS, "back-locations", target -> plugin.getLocations().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.GOLDEN_HELMET, "staff-states", target -> plugin.getStaff().wipe(target.getUniqueId())));
         if (plugin.getBackups() != null) {
-            parts.add(new Part(Material.BARREL, "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ", target -> plugin.getBackups().wipe(target.getUniqueId())));
+            parts.add(new Part(Material.BARREL, "inventory-backups", target -> plugin.getBackups().wipe(target.getUniqueId())));
         }
         parts.addAll(plugin.getStaff().getExtraWipeParts());
         return parts;
@@ -112,7 +118,7 @@ public final class WipeCommand extends OdCommand {
         private final Set<Part> selected = new LinkedHashSet<>();
 
         WipeMenu(Player staff, OfflinePlayer target) {
-            super(staff, "#FF5555ᴡɪᴘᴇ » " + target.getName(), 5);
+            super(staff, Lang.text("menus.wipe.title", "player", target.getName()), 5);
             this.target = target;
         }
 
@@ -123,8 +129,8 @@ public final class WipeCommand extends OdCommand {
                 Part part = parts.get(i);
                 boolean on = selected.contains(part);
                 set(slots[i], Items.of(on ? part.icon() : Material.GRAY_DYE)
-                        .name((on ? "#FF5555" : "#AAAAAA") + part.label())
-                        .lore(on ? "#FF5555Will be wiped" : "#AAAAAAClick to select").build(),
+                        .name(Lang.either(on, "menus.wipe.part.name-selected", "menus.wipe.part.name", "part", part.label()))
+                        .lore(Lang.either(on, "menus.wipe.part.selected", "menus.wipe.part.click-to-select")).build(),
                         Click.of(() -> {
                             if (!selected.remove(part)) {
                                 selected.add(part);
@@ -132,8 +138,8 @@ public final class WipeCommand extends OdCommand {
                             refresh();
                         }));
             }
-            set(40, Items.of(Material.TNT).name("#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ")
-                    .lore("#AAAAAA" + selected.size() + " selected", "#FF5555Shift-click to confirm").build(), event -> {
+            set(40, Items.of(Material.TNT).name(Lang.text("menus.wipe.confirm.name"))
+                    .lore(Lang.lines("menus.wipe.confirm.lore", "count", selected.size())).build(), event -> {
                         if (!event.isShiftClick() || selected.isEmpty()) {
                             return;
                         }

@@ -2,6 +2,7 @@ package gg.drak.opendonut.collections;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.OpenDonutEssentials;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -29,17 +30,17 @@ public class CollectionLeaderboardMenus {
     }
 
     public static void openOverall(Player player) {
-        show(player, "#FFED6A&lOverall Collections", OpenDonutEssentials.get().getCollections().topOverall(),
+        show(player, Lang.text("menus.collection-leaderboards.overall-title"), OpenDonutEssentials.get().getCollections().topOverall(),
                 () -> new Hub(player).open());
     }
 
     public static void openCategoryTotal(Player player, CollectionCategory category) {
-        show(player, category.getAccent() + "&l" + category.getDisplayName() + " Total",
+        show(player, Lang.text("menus.collection-leaderboards.category-total-title", "accent", category.getAccent(), "category", category.getDisplayName()),
                 OpenDonutEssentials.get().getCollections().top(category), () -> new CategoryBoards(player, category).open());
     }
 
     public static void openCollection(Player player, CollectionDefinition definition) {
-        show(player, definition.category().getAccent() + "&l" + definition.displayName() + " LB",
+        show(player, Lang.text("menus.collection-leaderboards.entry-title", "accent", definition.category().getAccent(), "name", definition.displayName()),
                 OpenDonutEssentials.get().getCollections().top(definition),
                 () -> new CategoryBoards(player, definition.category()).open());
     }
@@ -50,20 +51,20 @@ public class CollectionLeaderboardMenus {
 
     private static final class Hub extends Menu {
         Hub(Player player) {
-            super(player, "#FFED6A&lCollections Leaderboards", 6);
+            super(player, Lang.text("menus.collection-leaderboards.title"), 6);
         }
 
         @Override
         protected void draw() {
-            set(13, Items.of(Material.NETHER_STAR).name("#FFED6A&lOverall")
-                    .lore("#AAAAAATotal items collected across every collection.", "", "#bdc8c9Click: #bbff6aView leaderboard").build(),
+            set(13, Items.of(Material.NETHER_STAR).name(Lang.text("menus.collection-leaderboards.overall.name"))
+                    .lore(Lang.lines("menus.collection-leaderboards.overall.lore")).build(),
                     Click.of(() -> openOverall(getPlayer())));
             CollectionCategory[] categories = CollectionCategory.values();
             for (int i = 0; i < categories.length && i < CollectionMenus.CATEGORY_SLOTS.length; i++) {
                 CollectionCategory category = categories[i];
                 set(CollectionMenus.CATEGORY_SLOTS[i], Items.of(category.getIcon())
-                        .name(category.getAccent() + "&l" + category.getDisplayName())
-                        .lore("#AAAAAABrowse this category's leaderboards.", "", "#bdc8c9Click: #bbff6aOpen")
+                        .name(Lang.text("menus.collection-leaderboards.category.name", "accent", category.getAccent(), "category", category.getDisplayName()))
+                        .lore(Lang.lines("menus.collection-leaderboards.category.lore"))
                         .hideAttributes().build(), Click.of(() -> new CategoryBoards(getPlayer(), category).open()));
             }
             set(49, Items.close(), Click.of(() -> getPlayer().closeInventory()));
@@ -74,7 +75,7 @@ public class CollectionLeaderboardMenus {
         private final CollectionCategory category;
 
         CategoryBoards(Player player, CollectionCategory category) {
-            super(player, category.getAccent() + "&l" + category.getDisplayName() + " Leaderboards", 6);
+            super(player, Lang.text("menus.collection-leaderboards.category-title", "accent", category.getAccent(), "category", category.getDisplayName()), 6);
             this.category = category;
         }
 
@@ -91,8 +92,8 @@ public class CollectionLeaderboardMenus {
         @Override
         protected void drawChrome() {
             if (category.summable()) {
-                set(4, Items.of(Material.GOLD_INGOT).name(category.getAccent() + "&lAll " + category.getDisplayName())
-                        .lore("#AAAAAACombined totals for this category.", "", "#bdc8c9Click: #bbff6aView leaderboard").build(),
+                set(4, Items.of(Material.GOLD_INGOT).name(Lang.text("menus.collection-leaderboards.category-total.name", "accent", category.getAccent(), "category", category.getDisplayName()))
+                        .lore(Lang.lines("menus.collection-leaderboards.category-total.lore")).build(),
                         Click.of(() -> openCategoryTotal(getPlayer(), category)));
             }
             set(49, Items.back(), Click.of(() -> new Hub(getPlayer()).open()));
@@ -100,8 +101,8 @@ public class CollectionLeaderboardMenus {
 
         @Override
         protected ItemStack render(CollectionDefinition definition) {
-            return Items.of(definition.icon()).name(category.getAccent() + "&l" + definition.displayName())
-                    .lore("#AAAAAASpecific collection leaderboard.", "", "#bdc8c9Click: #bbff6aView").hideAttributes().build();
+            return Items.of(definition.icon()).name(Lang.text("menus.collection-leaderboards.entry.name", "accent", category.getAccent(), "name", definition.displayName()))
+                    .lore(Lang.lines("menus.collection-leaderboards.entry.lore")).hideAttributes().build();
         }
 
         @Override
@@ -133,7 +134,7 @@ public class CollectionLeaderboardMenus {
         @Override
         protected void drawChrome() {
             if (rows.isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555Nobody here yet").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.common.nobody-yet")).build());
             }
             int rank = -1;
             for (int i = 0; i < rows.size(); i++) {
@@ -142,8 +143,9 @@ public class CollectionLeaderboardMenus {
                     break;
                 }
             }
-            set(4, Items.head(getPlayer()).name("#00FC88ʏᴏᴜʀ ʀᴀɴᴋ")
-                    .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Not in the top " + CollectionsModule.BOARD_SIZE)).build());
+            set(4, Items.head(getPlayer()).name(Lang.text("menus.leaderboards.your-rank.name"))
+                    .lore(Lang.lines("menus.leaderboards.your-rank.lore", "rank", rank > 0 ? Lang.text("menus.leaderboards.rank", "rank", rank)
+                            : Lang.text("menus.leaderboards.not-top", "size", CollectionsModule.BOARD_SIZE))).build());
             set(49, Items.back(), Click.of(back));
         }
 
@@ -151,8 +153,8 @@ public class CollectionLeaderboardMenus {
         protected ItemStack render(CollectionsModule.Ranked entry) {
             int position = rows.indexOf(entry) + 1;
             String name = entry.name() == null ? "?" : entry.name();
-            return Items.head(entry.uuid(), name).name("#FFD700#" + position + " #FFFFFF" + name)
-                    .lore("#AAAAAACollected: #00FC88" + Numbers.grouped(entry.amount())).build();
+            return Items.head(entry.uuid(), name).name(Lang.text("menus.leaderboards.entry.name", "position", position, "player", name))
+                    .lore(Lang.lines("menus.collection-leaderboards.ranked-lore", "amount", Numbers.grouped(entry.amount()))).build();
         }
 
         @Override

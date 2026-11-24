@@ -1,6 +1,7 @@
 package gg.drak.opendonut.slayer;
 
 import gg.drak.opendonut.OpenDonutEssentials;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.statsync.StatsSyncCommand;
 import host.plas.bou.commands.CommandContext;
 import java.util.ArrayList;
@@ -68,7 +69,7 @@ final class SlayerAdminCommand extends StatsSyncCommand {
             default -> kills -> kills - amount;
         };
         String name = target.getName() == null ? arg(ctx, 1) : target.getName();
-        String mob = mobs.size() == 1 ? mobs.iterator().next().displayName() : "every mob";
+        String mob = mobs.size() == 1 ? mobs.iterator().next().displayName() : Lang.text("menus.slayer.every-mob");
         OpenDonutEssentials.get().getSlayer().modify(target.getUniqueId(), target.getName(), mobs, change)
                 .whenComplete((done, error) -> report(ctx, error, "slayer.admin-" + action,
                         "player", name, "mob", mob, "amount", amount));
@@ -88,7 +89,7 @@ final class SlayerAdminCommand extends StatsSyncCommand {
             }
         }
         String name = target.getName() == null ? arg(ctx, 1) : target.getName();
-        String label = mob == null ? "every mob" : mob.displayName();
+        String label = mob == null ? Lang.text("menus.slayer.every-mob") : mob.displayName();
         OpenDonutEssentials.get().getSlayer().reset(target.getUniqueId(), mob)
                 .whenComplete((done, error) -> report(ctx, error, "slayer.admin-reset", "player", name, "mob", label));
     }

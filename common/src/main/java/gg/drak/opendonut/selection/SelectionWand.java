@@ -1,5 +1,6 @@
 package gg.drak.opendonut.selection;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
@@ -40,8 +41,8 @@ public final class SelectionWand implements Module, Listener {
     }
 
     public ItemStack wand() {
-        ItemStack item = Items.of(Material.BLAZE_ROD).name("#FFD700ѕᴇʟᴇᴄᴛɪᴏɴ ᴡᴀɴᴅ")
-                .lore("#AAAAAALeft-click: corner 1", "#AAAAAARight-click: corner 2").glow().build();
+        ItemStack item = Items.of(Material.BLAZE_ROD).name(Lang.text("menus.selection-wand.name"))
+                .lore(Lang.lines("menus.selection-wand.lore")).glow().build();
         Compat.editMeta(item, meta -> meta.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1));
         return item;
     }

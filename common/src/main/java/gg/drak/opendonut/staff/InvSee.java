@@ -1,6 +1,7 @@
 package gg.drak.opendonut.staff;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.StoredLocation;
@@ -107,11 +108,11 @@ final class InvSee implements Listener {
     /** The icon shown in an empty armour or off-hand slot; it never counts as an item. */
     private static ItemStack placeholder(int view) {
         Items icon = switch (view) {
-            case HELMET -> Items.of(Material.CHAINMAIL_HELMET).name("#AAAAAANo helmet");
-            case CHESTPLATE -> Items.of(Material.CHAINMAIL_CHESTPLATE).name("#AAAAAANo chestplate");
-            case LEGGINGS -> Items.of(Material.CHAINMAIL_LEGGINGS).name("#AAAAAANo leggings");
-            case BOOTS -> Items.of(Material.CHAINMAIL_BOOTS).name("#AAAAAANo boots");
-            default -> Items.of(Material.SHIELD).name("#AAAAAANothing in off hand");
+            case HELMET -> Items.of(Material.CHAINMAIL_HELMET).name(Lang.text("menus.invsee.empty.helmet"));
+            case CHESTPLATE -> Items.of(Material.CHAINMAIL_CHESTPLATE).name(Lang.text("menus.invsee.empty.chestplate"));
+            case LEGGINGS -> Items.of(Material.CHAINMAIL_LEGGINGS).name(Lang.text("menus.invsee.empty.leggings"));
+            case BOOTS -> Items.of(Material.CHAINMAIL_BOOTS).name(Lang.text("menus.invsee.empty.boots"));
+            default -> Items.of(Material.SHIELD).name(Lang.text("menus.invsee.empty.off-hand"));
         };
         ItemStack item = icon.hideAttributes().build();
         Compat.editMeta(item, meta -> meta.getPersistentDataContainer().set(PLACEHOLDER, PersistentDataType.BYTE, (byte) 1));
@@ -150,7 +151,7 @@ final class InvSee implements Listener {
             this.target = target.getUniqueId();
             this.name = target.getName();
             this.editable = editable;
-            this.inventory = Bukkit.createInventory(this, 54, Text.legacy("#38C1FCɪɴᴠѕᴇᴇ » " + name));
+            this.inventory = Bukkit.createInventory(this, 54, Text.legacy(Lang.text("menus.invsee.title", "player", name)));
         }
 
         void fill(ItemStack[] items) {
@@ -167,13 +168,13 @@ final class InvSee implements Listener {
             for (int slot : FILLER) {
                 inventory.setItem(slot, filler);
             }
-            inventory.setItem(ENDER_SLOT, Items.of(Material.ENDER_CHEST).name("#00FC88ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ")
-                    .lore("#FFFFFFClick to open " + name + "'s ender chest").build());
+            inventory.setItem(ENDER_SLOT, Items.of(Material.ENDER_CHEST).name(Lang.text("menus.invsee.ender-chest.name"))
+                    .lore(Lang.lines("menus.invsee.ender-chest.lore", "player", name)).build());
             String where = online != null ? StoredLocation.describe(online.getLocation())
-                    : offlineLocation != null ? offlineLocation.describe() + " #AAAAAA(last seen)" : null;
+                    : offlineLocation != null ? Lang.text("menus.invsee.location.last-seen", "location", offlineLocation.describe()) : null;
             inventory.setItem(LOCATION_SLOT, viewer.hasPermission(LOCATION) && where != null
-                    ? Items.of(Material.MAP).name("#38C1FCʟᴏᴄᴀᴛɪᴏɴ")
-                    .lore("#AAAAAA" + where, "", "#FFFFFFClick to teleport").build()
+                    ? Items.of(Material.MAP).name(Lang.text("menus.invsee.location.name"))
+                    .lore(Lang.lines("menus.invsee.location.lore", "location", where)).build()
                     : filler);
 
             ItemStack[] crafting = online == null ? null : crafting(online);
@@ -205,37 +206,36 @@ final class InvSee implements Listener {
             if (hideContents != null) {
                 Compat.editMeta(base, meta -> meta.addItemFlags(hideContents));
             }
-            Items item = Items.of(base).name("#00FC88ᴘᴏᴛɪᴏɴ ᴇꜰꜰᴇᴄᴛѕ");
+            Items item = Items.of(base).name(Lang.text("menus.invsee.effects.name"));
             if (online == null) {
-                return item.lore("#AAAAAAPlayer is offline").build();
+                return item.lore(Lang.lines("menus.invsee.effects.offline-lore")).build();
             }
             List<String> lore = new ArrayList<>();
             for (PotionEffect effect : online.getActivePotionEffects()) {
                 String type = effect.getType().getKey().getKey().replace('_', ' ');
                 String time = effect.isInfinite() ? "∞" : Durations.formatShort(effect.getDuration() * 50L);
-                lore.add("#FFFFFF" + type + " " + (effect.getAmplifier() + 1) + " #AAAAAA(" + time + ")");
+                lore.add(Lang.text("menus.invsee.effects.effect", "effect", type, "level", effect.getAmplifier() + 1, "time", time));
             }
             if (lore.isEmpty()) {
-                lore.add("#AAAAAANo active effects");
+                lore.addAll(Lang.lines("menus.invsee.effects.none-lore"));
             }
             return item.lore(lore).build();
         }
 
         private ItemStack info(Player online) {
-            Items head = Items.head(target, name).name("#00FC88" + name);
-            String access = editable ? "#00FC88You can edit" : "#FF5555View only";
+            Items head = Items.head(target, name).name(Lang.text("menus.invsee.info.name", "player", name));
+            String access = Lang.either(editable, "menus.invsee.info.editable", "menus.invsee.info.view-only");
             if (online == null) {
-                return head.lore("#FF5555Offline — edits apply when they join", access).build();
+                return head.lore(Lang.lines("menus.invsee.info.offline-lore", "access", access)).build();
             }
             AttributeInstance max = online.getAttribute(Compat.maxHealth());
-            return head.lore(
-                    "#AAAAAAHealth: &f" + Math.round(online.getHealth()) + "/" + Math.round(max == null ? 20 : max.getValue()),
-                    "#AAAAAAFood: &f" + online.getFoodLevel() + " #AAAAAA(saturation " + Math.round(online.getSaturation()) + ")",
-                    "#AAAAAALevel: &f" + online.getLevel(),
-                    "#AAAAAAGame mode: &f" + online.getGameMode().name().toLowerCase(Locale.ROOT),
-                    "#AAAAAAFlying: &f" + (online.isFlying() ? "yes" : online.getAllowFlight() ? "allowed" : "no"),
-                    "",
-                    access).build();
+            String flying = Lang.text(online.isFlying() ? "menus.invsee.info.flying-yes"
+                    : online.getAllowFlight() ? "menus.invsee.info.flying-allowed" : "menus.invsee.info.flying-no");
+            return head.lore(Lang.lines("menus.invsee.info.lore",
+                    "health", Math.round(online.getHealth()), "max_health", Math.round(max == null ? 20 : max.getValue()),
+                    "food", online.getFoodLevel(), "saturation", Math.round(online.getSaturation()),
+                    "level", online.getLevel(), "gamemode", online.getGameMode().name().toLowerCase(Locale.ROOT),
+                    "flying", flying, "access", access)).build();
         }
 
         ItemStack[] contents() {

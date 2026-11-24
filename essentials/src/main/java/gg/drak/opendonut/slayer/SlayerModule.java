@@ -88,7 +88,7 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
         new SlayerAdminCommand();
         plugin.getServerSettings().offer(ServerSetting.SLAYER_SYNC_STATS);
         StatsSync.once("v3:slayer-stats-sync", this::syncing, this::syncAll);
-        plugin.getStaff().addWipePart(Material.IRON_SWORD, "ѕʟᴀʏᴇʀ", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.IRON_SWORD, "slayer", player -> wipe(player.getUniqueId()));
     }
 
     @Override

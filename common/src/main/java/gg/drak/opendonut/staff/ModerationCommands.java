@@ -1,6 +1,7 @@
 package gg.drak.opendonut.staff;
 
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.settings.Setting;
@@ -206,13 +207,14 @@ class ModerationCommands {
                 msg(ctx, "staff.killed", "player", target.getName());
                 return;
             }
-            new Menu(staff, "#FF5555ᴋɪʟʟ " + target.getName().toLowerCase(Locale.ROOT) + "?", 3) {
+            new Menu(staff, Lang.text("menus.kill-confirm.title", "player", target.getName().toLowerCase(Locale.ROOT)), 3) {
                 @Override
                 protected void draw() {
                     fillEmpty(Items.blackPane());
-                    set(11, Items.of(Material.RED_STAINED_GLASS_PANE).name("#FF0000ᴄᴀɴᴄᴇʟ").build(), Click.of(() -> getPlayer().closeInventory()));
-                    set(13, Items.head(target).name("#FFFFFF" + target.getName()).build());
-                    set(15, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FF00ᴄᴏɴꜰɪʀᴍ").build(), Click.of(() -> {
+                    set(11, Items.of(Material.RED_STAINED_GLASS_PANE).name(Lang.text("menus.kill-confirm.cancel")).build(),
+                            Click.of(() -> getPlayer().closeInventory()));
+                    set(13, Items.head(target).name(Lang.text("menus.kill-confirm.target", "player", target.getName())).build());
+                    set(15, Items.of(Material.LIME_STAINED_GLASS_PANE).name(Lang.text("menus.kill-confirm.confirm")).build(), Click.of(() -> {
                         getPlayer().closeInventory();
                         if (target.isOnline()) {
                             target.setHealth(0);

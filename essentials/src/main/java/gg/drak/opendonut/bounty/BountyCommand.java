@@ -3,6 +3,7 @@ package gg.drak.opendonut.bounty;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.OpenDonutEssentials;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
 import gg.drak.opendonut.util.Numbers;
@@ -130,7 +131,7 @@ final class BountyCommand extends OdCommand {
         @Override
         protected ItemStack render(BountyModule.Bounty bounty) {
             return Items.head(bounty.target(), bounty.name())
-                    .name("#FF5555" + bounty.name())
+                    .name(Lang.text("menus.bounty.head", "player", bounty.name()))
                     .lore(plugin.getMessages().lines("bounty.menu-lore", "amount", plugin.getEconomy().format(bounty.amount())))
                     .build();
         }

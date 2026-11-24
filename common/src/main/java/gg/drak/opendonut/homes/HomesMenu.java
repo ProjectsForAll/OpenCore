@@ -1,6 +1,7 @@
 package gg.drak.opendonut.homes;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -204,8 +205,7 @@ final class HomesMenu extends Menu {
         protected ItemStack render(HomesModule.Home home) {
             return Items.from(layout.getConfigurationSection("items.existing-bed"),
                             "number", home.slot(), "name", home.name() == null ? "" : " (" + home.name() + ")")
-                    .lore("#AAAAAA" + home.location().describe(), "", "#FFFFFFLeft-click: teleport",
-                            "#FFFFFFShift-click: rename", "#FF5555Right-click: delete")
+                    .lore(Lang.lines("menus.homes.own-lore", "location", home.location().describe()))
                     .build();
         }
 

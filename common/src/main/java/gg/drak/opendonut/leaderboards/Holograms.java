@@ -1,5 +1,6 @@
 package gg.drak.opendonut.leaderboards;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
@@ -119,15 +120,16 @@ final class Holograms {
 
     private Component text(Board board) {
         int size = Math.max(1, plugin.getConf().integer("leaderboard-hologram.size", 10));
-        Component text = Text.component(board.getTitle() + " &7ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ");
+        Component text = Text.component(Lang.text("menus.leaderboard-holograms.title", "board", board.getTitle()));
         List<StatsModule.Ranked> top = module.top(board);
         for (int i = 0; i < size; i++) {
             text = text.append(Component.newline());
             if (i < top.size()) {
                 StatsModule.Ranked entry = top.get(i);
-                text = text.append(Text.component("#FFD700#" + (i + 1) + " &f" + entry.name() + " &7- #00FC88" + board.format(entry.value())));
+                text = text.append(Text.component(Lang.text("menus.leaderboard-holograms.entry", "position", i + 1,
+                        "player", entry.name(), "value", board.format(entry.value()))));
             } else {
-                text = text.append(Text.component("#FFD700#" + (i + 1) + " &7---"));
+                text = text.append(Text.component(Lang.text("menus.leaderboard-holograms.empty", "position", i + 1)));
             }
         }
         return text;

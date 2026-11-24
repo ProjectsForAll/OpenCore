@@ -2,6 +2,7 @@ package gg.drak.opendonut.spawn;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import host.plas.bou.commands.CommandContext;
@@ -26,24 +27,21 @@ final class MainSpawnJoinCommand extends OdCommand {
 
     private final class MainSpawnJoinMenu extends Menu {
         MainSpawnJoinMenu(Player player) {
-            super(player, "ᴍᴀɪɴ ѕᴘᴀᴡɴ ᴏɴ ᴊᴏɪɴ", 3);
+            super(player, Lang.text("menus.main-spawn-join.title"), 3);
         }
 
         @Override
         protected void draw() {
             boolean on = spawns.isMainSpawnOnJoin();
             set(11, Items.of(Material.COMPASS)
-                    .name("#38C1FCᴍᴀɪɴ ѕᴘᴀᴡɴ")
+                    .name(Lang.text("menus.main-spawn-join.spawn.name"))
                     .lore(spawns.getMainSpawn() == null
-                            ? "#FF5555Not set — use /setmainspawn"
-                            : "#FFFFFF" + spawns.getMainSpawn().describe())
+                            ? Lang.lines("menus.main-spawn-join.spawn.unset-lore")
+                            : Lang.lines("menus.main-spawn-join.spawn.lore", "location", spawns.getMainSpawn().describe()))
                     .build());
             set(15, Items.of(on ? Material.LIME_DYE : Material.GRAY_DYE)
-                    .name(on ? "#00FC88ѕᴇɴᴅ ᴏɴ ᴇᴠᴇʀʏ ᴊᴏɪɴ: ᴏɴ" : "#FF5555ѕᴇɴᴅ ᴏɴ ᴇᴠᴇʀʏ ᴊᴏɪɴ: ᴏꜰꜰ")
-                    .lore("#AAAAAAWhen on, players are sent to the",
-                            "#AAAAAAmain spawn every time they join.",
-                            "",
-                            "#FFFFFFClick to toggle")
+                    .name(Lang.either(on, "menus.main-spawn-join.toggle.name-on", "menus.main-spawn-join.toggle.name-off"))
+                    .lore(Lang.lines("menus.main-spawn-join.toggle.lore"))
                     .build(), Click.of(() -> {
                         boolean now = spawns.toggleMainSpawnOnJoin();
                         msg(getPlayer(), now ? "spawn.main-join-enabled" : "spawn.main-join-disabled");

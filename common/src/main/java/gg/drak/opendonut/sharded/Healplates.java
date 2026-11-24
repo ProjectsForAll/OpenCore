@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
@@ -73,19 +74,8 @@ public class Healplates {
     }
 
     private static List<String> lore(int charges, int max) {
-        String color = charges <= 0 ? "#FF5555" : "#FFFFFF";
-        return List.of(
-                "#FFFFFFGetting hit gives you Regeneration",
-                "#FFFFFFfor " + regenSeconds() + " seconds #AAAAAA(" + cooldownSeconds() + " second cooldown).",
-                "",
-                "#AAAAAA1-2 pieces: #FFFFFFRegeneration I",
-                "#AAAAAA3 pieces: #FFFFFFRegeneration II",
-                "#AAAAAA4 pieces: #FFFFFFRegeneration III",
-                "",
-                "#AAAAAACharges: " + color + charges + "#AAAAAA/" + max,
-                "#AAAAAAEach regeneration uses one charge.",
-                "#AAAAAARecharge with " + ShardedItem.ARMOR_COLOR + "/healplate#AAAAAA.",
-                "",
-                "#FF5555Lost if a player kills you while worn.");
+        String color = Lang.text(charges <= 0 ? "menus.healplate.charges-empty-color" : "menus.healplate.charges-color");
+        return Lang.lines("menus.healplate.lore", "regen", regenSeconds(), "cooldown", cooldownSeconds(),
+                "color", color, "charges", charges, "max", max);
     }
 }

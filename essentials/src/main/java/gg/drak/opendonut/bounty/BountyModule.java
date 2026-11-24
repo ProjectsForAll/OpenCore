@@ -52,7 +52,7 @@ public final class BountyModule implements Module, Listener {
             case "bounty_raw" -> player == null ? "0" : PlayerValues.raw(amount(player.getUniqueId()));
             default -> null;
         });
-        plugin.getStaff().addWipePart(Material.GOLD_INGOT, "ʙᴏᴜɴᴛʏ", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.GOLD_INGOT, "bounty", player -> wipe(player.getUniqueId()));
     }
 
     @Override

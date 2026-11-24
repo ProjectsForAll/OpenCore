@@ -2,6 +2,7 @@ package gg.drak.opendonut.warps;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
@@ -178,7 +179,7 @@ public final class WarpModule implements Module {
 
     private final class WarpMenu extends PagedMenu<Warp> {
         WarpMenu(Player player) {
-            super(player, "#54C0F4ᴡᴀʀᴘѕ", 6);
+            super(player, Lang.text("menus.warps.title"), 6);
         }
 
         @Override
@@ -197,8 +198,8 @@ public final class WarpModule implements Module {
 
         @Override
         protected ItemStack render(Warp warp) {
-            return Items.of(warp.icon()).name("#54C0F4" + warp.name())
-                    .lore("#AAAAAA" + warp.location().describe(), "", "#FFFFFFClick to warp").build();
+            return Items.of(warp.icon()).name(Lang.text("menus.warps.warp.name", "warp", warp.name()))
+                    .lore(Lang.lines("menus.warps.warp.lore", "location", warp.location().describe())).build();
         }
 
         @Override

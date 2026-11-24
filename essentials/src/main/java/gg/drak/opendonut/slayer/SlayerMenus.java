@@ -2,6 +2,7 @@ package gg.drak.opendonut.slayer;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.OpenDonutEssentials;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -52,7 +53,7 @@ public class SlayerMenus {
         private final SlayerModule.Progress progress;
 
         Main(Player viewer, SlayerModule.Progress progress) {
-            super(viewer, "#FF5555&lSlayer", 5);
+            super(viewer, Lang.text("menus.slayer.title"), 5);
             this.progress = progress;
         }
 
@@ -61,38 +62,32 @@ public class SlayerMenus {
             Totals overall = Totals.of(progress, SlayerCatalog.getDefinitions().values());
             List<String> lore = new ArrayList<>();
             if (!own(getPlayer(), progress)) {
-                lore.add("#AAAAAAViewing: #FFFFFF" + progress.getName());
-                lore.add("");
+                lore.addAll(Lang.lines("menus.slayer.progress.viewing-lore", "player", progress.getName()));
             }
-            lore.add("#AAAAAATotal Kills: #FFFFFF" + Numbers.grouped(overall.kills()));
-            lore.add("#AAAAAATier Progress: #00FC88" + percent(overall.tiers(), overall.levels()) + "%");
-            lore.add("#AAAAAATiers: #00FC88" + overall.tiers() + "#AAAAAA/#FFFFFF" + overall.levels());
-            lore.add("#AAAAAAMaxed: #00FC88" + overall.maxed() + "#AAAAAA/#FFFFFF" + overall.count());
+            lore.addAll(Lang.lines("menus.slayer.progress.lore", "kills", Numbers.grouped(overall.kills()),
+                    "percent", percent(overall.tiers(), overall.levels()), "tiers", overall.tiers(),
+                    "levels", overall.levels(), "maxed", overall.maxed(), "count", overall.count()));
             int waiting = own(getPlayer(), progress) ? module.unclaimed(progress) : 0;
             if (waiting > 0) {
-                lore.add("#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " waiting to claim!");
+                lore.add(Lang.either(waiting == 1, "menus.slayer.progress.waiting-one", "menus.slayer.progress.waiting-many", "count", waiting));
             }
-            lore.add("");
-            lore.add("#AAAAAAClick a category below to view mobs.");
-            set(4, Items.of(Material.IRON_SWORD).name("#FF5555&lSlayer Progress").lore(lore).hideAttributes().build());
+            lore.addAll(Lang.lines("menus.slayer.progress.footer-lore"));
+            set(4, Items.of(Material.IRON_SWORD).name(Lang.text("menus.slayer.progress.name")).lore(lore).hideAttributes().build());
 
             SlayerCategory[] categories = SlayerCategory.values();
             for (int i = 0; i < categories.length && i < CATEGORY_SLOTS.length; i++) {
                 SlayerCategory category = categories[i];
                 Totals totals = Totals.of(progress, SlayerCatalog.in(category));
                 List<String> categoryLore = new ArrayList<>();
-                categoryLore.add("#AAAAAAKills: #FFFFFF" + Numbers.grouped(totals.kills()));
-                categoryLore.add("#AAAAAAProgress: #FFFFFF" + totals.tiers() + "/" + totals.levels()
-                        + " #AAAAAA(" + percent(totals.tiers(), totals.levels()) + "%)");
-                categoryLore.add("#AAAAAAMaxed: #FFFFFF" + totals.maxed() + "/" + totals.count());
+                categoryLore.addAll(Lang.lines("menus.slayer.category.lore", "kills", Numbers.grouped(totals.kills()),
+                        "tiers", totals.tiers(), "levels", totals.levels(), "percent", percent(totals.tiers(), totals.levels()),
+                        "maxed", totals.maxed(), "count", totals.count()));
                 if (own(getPlayer(), progress) && redeemable(category)) {
-                    categoryLore.add("");
-                    categoryLore.add("#00FC88You have slayer rewards you can redeem!");
+                    categoryLore.addAll(Lang.lines("menus.slayer.category.redeemable-lore"));
                 }
-                categoryLore.add("");
-                categoryLore.add("#38C1FCClick to view " + category.getDisplayName() + " mobs!");
+                categoryLore.addAll(Lang.lines("menus.slayer.category.footer-lore", "category", category.getDisplayName()));
                 Items icon = Items.of(category.getIcon())
-                        .name(category.getAccent() + "&l" + category.getDisplayName())
+                        .name(Lang.text("menus.slayer.category.name", "accent", category.getAccent(), "category", category.getDisplayName()))
                         .lore(categoryLore).hideAttributes();
                 set(CATEGORY_SLOTS[i], icon.build(), Click.of(() -> new Category(getPlayer(), progress, category).open()));
             }
@@ -115,7 +110,7 @@ public class SlayerMenus {
         private final SlayerCategory category;
 
         Category(Player viewer, SlayerModule.Progress progress, SlayerCategory category) {
-            super(viewer, category.getAccent() + "&l" + category.getDisplayName() + " Slayer", 6);
+            super(viewer, Lang.text("menus.slayer.category.title", "accent", category.getAccent(), "category", category.getDisplayName()), 6);
             this.progress = progress;
             this.category = category;
         }
@@ -140,19 +135,17 @@ public class SlayerMenus {
             long kills = progress.kills(definition.id());
             int tier = definition.tier(kills);
             List<String> lore = new ArrayList<>();
-            lore.add("#AAAAAAKills: #FFFFFF" + Numbers.grouped(kills));
-            lore.add("#AAAAAATier: #FFFFFF" + tier + "/" + definition.levels()
-                    + " #AAAAAA(" + percent(tier, definition.levels()) + "%)");
-            lore.add(definition.maxed(kills) ? "#00FC88MAXED OUT"
-                    : "#AAAAAANext tier at: #FFFFFF" + Numbers.grouped(definition.next(kills)));
+            lore.addAll(Lang.lines("menus.slayer.entry.lore", "kills", Numbers.grouped(kills), "tier", tier,
+                    "levels", definition.levels(), "percent", percent(tier, definition.levels()),
+                    "next", definition.maxed(kills) ? Lang.text("menus.slayer.entry.maxed")
+                            : Lang.text("menus.slayer.entry.next", "next", Numbers.grouped(definition.next(kills)))));
             int waiting = own(getPlayer(), progress) ? module.unclaimed(progress, definition) : 0;
             if (waiting > 0) {
-                lore.add("#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " ready to claim!");
+                lore.add(Lang.either(waiting == 1, "menus.slayer.entry.ready-one", "menus.slayer.entry.ready-many", "count", waiting));
             }
-            lore.add("");
-            lore.add("#38C1FCClick to view details!");
+            lore.addAll(Lang.lines("menus.slayer.entry.footer-lore"));
             return Items.of(definition.icon())
-                    .name("#FFFFFF" + definition.displayName() + (tier > 0 ? " " + roman(tier) : ""))
+                    .name(Lang.text("menus.slayer.entry.name", "name", definition.displayName(), "tier", tier > 0 ? " " + roman(tier) : ""))
                     .lore(lore).hideAttributes().build();
         }
 
@@ -170,7 +163,7 @@ public class SlayerMenus {
         private final List<SlayerModule.Ranked> top;
 
         Detail(Player viewer, SlayerModule.Progress progress, SlayerDefinition definition, List<SlayerModule.Ranked> top) {
-            super(viewer, "#FFFFFF&l" + definition.displayName() + " Slayer", 6);
+            super(viewer, Lang.text("menus.slayer.detail.title", "name", definition.displayName()), 6);
             this.progress = progress;
             this.definition = definition;
             this.top = top;
@@ -185,30 +178,28 @@ public class SlayerMenus {
 
             List<String> lore = new ArrayList<>();
             if (!own) {
-                lore.add("#AAAAAAPlayer: #FFFFFF" + progress.getName());
-                lore.add("");
+                lore.addAll(Lang.lines("menus.slayer.detail.player-lore", "player", progress.getName()));
             }
-            lore.add("#AAAAAAKills: #FFFFFF" + Numbers.grouped(kills));
-            lore.add("#AAAAAATier: #FFFFFF" + tier + "/" + definition.levels() + " #AAAAAA(" + percent(tier, definition.levels()) + "%)");
+            lore.addAll(Lang.lines("menus.slayer.detail.lore", "kills", Numbers.grouped(kills), "tier", tier,
+                    "levels", definition.levels(), "percent", percent(tier, definition.levels())));
             int waiting = own ? module.unclaimed(progress, definition) : 0;
             if (waiting > 0) {
-                lore.add("#00FC88" + waiting + " reward" + (waiting == 1 ? "" : "s") + " ready to claim");
+                lore.add(Lang.either(waiting == 1, "menus.slayer.detail.ready-one", "menus.slayer.detail.ready-many", "count", waiting));
             }
-            lore.add(definition.maxed(kills) ? "#00FC88MAXED OUT" : "#AAAAAANext tier: #FFFFFF" + Numbers.grouped(definition.next(kills)));
-            set(13, Items.of(definition.icon()).name("#FF5555&l" + definition.displayName()).lore(lore).hideAttributes().build());
+            lore.add(definition.maxed(kills) ? Lang.text("menus.slayer.detail.maxed")
+                    : Lang.text("menus.slayer.detail.next", "next", Numbers.grouped(definition.next(kills))));
+            set(13, Items.of(definition.icon()).name(Lang.text("menus.slayer.detail.name", "name", definition.displayName())).lore(lore).hideAttributes().build());
 
-            List<String> board = new ArrayList<>();
-            board.add("#AAAAAATop 10 for " + definition.displayName());
-            board.add("");
+            List<String> board = new ArrayList<>(Lang.lines("menus.slayer.top.header-lore", "name", definition.displayName()));
             if (top.isEmpty()) {
-                board.add("#AAAAAANo entries yet.");
+                board.addAll(Lang.lines("menus.slayer.top.empty-lore"));
             }
             for (int i = 0; i < top.size() && i < 10; i++) {
                 SlayerModule.Ranked entry = top.get(i);
-                board.add("#FFD700#" + (i + 1) + " #FFFFFF" + (entry.name() == null ? "?" : entry.name())
-                        + " #AAAAAA- #FFFFFF" + Numbers.grouped(entry.kills()));
+                board.add(Lang.text("menus.slayer.top.entry", "position", i + 1, "player", entry.name() == null ? "?" : entry.name(),
+                        "kills", Numbers.grouped(entry.kills())));
             }
-            set(15, Items.of(Material.GOLDEN_SWORD).name("#FFD700&lTop Slayers").lore(board).hideAttributes().build());
+            set(15, Items.of(Material.GOLDEN_SWORD).name(Lang.text("menus.slayer.top.name")).lore(board).hideAttributes().build());
 
             for (int level = 1; level <= definition.levels() && level <= TIER_SLOTS.length; level++) {
                 drawLevel(level, kills, tier, own, rewards);
@@ -227,32 +218,33 @@ public class SlayerMenus {
             String hint;
             if (claimable) {
                 pane = Material.LIME_STAINED_GLASS_PANE;
-                status = "#00FC88Ready to claim (+" + karma + " karma)";
-                hint = "#bbff6aClick to claim reward";
+                status = Lang.text("menus.slayer.level.status-claimable", "karma", karma);
+                hint = Lang.text("menus.slayer.level.hint-claimable");
             } else if (completed) {
                 pane = Material.GREEN_STAINED_GLASS_PANE;
-                status = claimed ? "#AAAAAAClaimed" : "#00FC88Completed";
-                hint = own && rewards ? "#bdc8c9Already claimed" : "";
+                status = Lang.either(claimed, "menus.slayer.level.status-claimed", "menus.slayer.level.status-completed");
+                hint = own && rewards ? Lang.text("menus.slayer.level.hint-claimed") : "";
             } else if (level == tier + 1) {
                 pane = Material.YELLOW_STAINED_GLASS_PANE;
-                status = "#FFED6ACurrent Goal";
+                status = Lang.text("menus.slayer.level.status-current");
                 hint = "";
             } else {
                 pane = Material.RED_STAINED_GLASS_PANE;
-                status = "#FF5555Locked";
+                status = Lang.text("menus.slayer.level.status-locked");
                 hint = "";
             }
             List<String> lore = new ArrayList<>();
-            lore.add("#AAAAAARequirement: #FFFFFF" + Numbers.grouped(threshold) + " kills");
+            lore.add(Lang.text("menus.slayer.level.requirement", "amount", Numbers.grouped(threshold)));
             lore.add(status);
             if (rewards) {
-                lore.add("#AAAAAAReward: #FFFFFF" + karma + " karma");
+                lore.add(Lang.text("menus.slayer.level.reward", "karma", karma));
             }
             if (!hint.isEmpty()) {
                 lore.add("");
                 lore.add(hint);
             }
-            Items item = Items.of(pane).name((claimable ? "#00FC88&l" : "#FFFFFF") + "Level " + level + " #AAAAAA(" + roman(level) + ")")
+            Items item = Items.of(pane).name(Lang.either(claimable, "menus.slayer.level.name-claimable", "menus.slayer.level.name",
+                            "level", level, "roman", roman(level)))
                     .lore(lore);
             if (claimable) {
                 item.glow();

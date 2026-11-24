@@ -1,5 +1,6 @@
 package gg.drak.opendonut.reports;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
@@ -143,7 +144,7 @@ public final class ReportsModule implements Module {
 
     private final class ReportsMenu extends PagedMenu<Report> {
         ReportsMenu(Player player) {
-            super(player, "#FF5555ʀᴇᴘᴏʀᴛѕ", 6);
+            super(player, Lang.text("menus.reports.title"), 6);
         }
 
         @Override
@@ -158,19 +159,20 @@ public final class ReportsModule implements Module {
 
         @Override
         protected void drawChrome() {
-            set(49, Items.of(org.bukkit.Material.BOOK).name("#FF5555" + open.size() + " open report(s)")
-                    .lore("#AAAAAALeft-click: teleport to player", "#AAAAAAShift-click: /invsee", "#AAAAAARight-click: close").build());
+            set(49, Items.of(org.bukkit.Material.BOOK).name(Lang.text("menus.reports.summary.name", "count", open.size()))
+                    .lore(Lang.lines("menus.reports.summary.lore")).build());
         }
 
         @Override
         protected ItemStack render(Report report) {
             boolean online = Bukkit.getPlayer(report.target()) != null;
             return Items.head(report.target(), report.targetName())
-                    .name("#FF5555" + report.targetName() + (online ? " #00FC88(online)" : " #AAAAAA(offline)"))
-                    .lore("#AAAAAAReason: &f" + report.reason(),
-                            "#AAAAAABy: &f" + report.reporterName(),
-                            "#AAAAAA" + Durations.formatShort(System.currentTimeMillis() - report.created()) + " ago",
-                            report.location() == null ? "" : "#AAAAAAAt: &f" + report.location().describe())
+                    .name(Lang.either(online, "menus.reports.report.name-online", "menus.reports.report.name-offline",
+                            "player", report.targetName()))
+                    .lore(Lang.lines("menus.reports.report.lore", "reason", report.reason(), "reporter", report.reporterName(),
+                            "age", Durations.formatShort(System.currentTimeMillis() - report.created()),
+                            "location", report.location() == null ? "" : Lang.text("menus.reports.report.location",
+                                    "location", report.location().describe())))
                     .build();
         }
 

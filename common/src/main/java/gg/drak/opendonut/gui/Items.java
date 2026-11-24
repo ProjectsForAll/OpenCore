@@ -1,5 +1,6 @@
 package gg.drak.opendonut.gui;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.util.Skins;
@@ -85,7 +86,7 @@ public final class Items {
      */
     public static Items from(ConfigurationSection section, Object... placeholders) {
         if (section == null) {
-            return of(Material.BARRIER).name("&cMissing menu item");
+            return of(Material.BARRIER).name(Lang.text("menus.common.missing-item"));
         }
         Material material = material(section.getString("material"), Material.STONE);
         Items items = of(material)
@@ -186,19 +187,21 @@ public final class Items {
     }
 
     public static ItemStack back() {
-        return of(Material.ARROW).name("#00FC88ʙᴀᴄᴋ").lore("#FFFFFFClick to go back").build();
+        return of(Material.ARROW).name(Lang.text("menus.common.back.name")).lore(Lang.lines("menus.common.back.lore")).build();
     }
 
     public static ItemStack previousPage(int page) {
-        return of(Material.ARROW).name("#00FC88ᴘʀᴇᴠɪᴏᴜѕ ᴘᴀɢᴇ").lore("#AAAAAAPage " + page).build();
+        return of(Material.ARROW).name(Lang.text("menus.common.previous-page.name"))
+                .lore(Lang.lines("menus.common.previous-page.lore", "page", page)).build();
     }
 
     public static ItemStack nextPage(int page) {
-        return of(Material.ARROW).name("#00FC88ɴᴇxᴛ ᴘᴀɢᴇ").lore("#AAAAAAPage " + page).build();
+        return of(Material.ARROW).name(Lang.text("menus.common.next-page.name"))
+                .lore(Lang.lines("menus.common.next-page.lore", "page", page)).build();
     }
 
     /** The close button every menu uses. */
     public static ItemStack close() {
-        return of(Material.BARRIER).name("&c&lClose").lore("&7Close this GUI.").build();
+        return of(Material.BARRIER).name(Lang.text("menus.common.close.name")).lore(Lang.lines("menus.common.close.lore")).build();
     }
 }

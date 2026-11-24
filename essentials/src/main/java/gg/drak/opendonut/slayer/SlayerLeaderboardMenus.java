@@ -1,6 +1,7 @@
 package gg.drak.opendonut.slayer;
 
 import gg.drak.opendonut.OpenDonutEssentials;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -28,17 +29,17 @@ public class SlayerLeaderboardMenus {
     }
 
     public static void openOverall(Player player) {
-        show(player, "#FF5555&lOverall Slayer", OpenDonutEssentials.get().getSlayer().topOverall(),
+        show(player, Lang.text("menus.slayer-leaderboards.overall-title"), OpenDonutEssentials.get().getSlayer().topOverall(),
                 () -> new Hub(player).open());
     }
 
     public static void openCategoryTotal(Player player, SlayerCategory category) {
-        show(player, category.getAccent() + "&l" + category.getDisplayName() + " Total",
+        show(player, Lang.text("menus.slayer-leaderboards.category-total-title", "accent", category.getAccent(), "category", category.getDisplayName()),
                 OpenDonutEssentials.get().getSlayer().top(category), () -> new CategoryBoards(player, category).open());
     }
 
     public static void openMob(Player player, SlayerDefinition definition) {
-        show(player, definition.category().getAccent() + "&l" + definition.displayName() + " LB",
+        show(player, Lang.text("menus.slayer-leaderboards.entry-title", "accent", definition.category().getAccent(), "name", definition.displayName()),
                 OpenDonutEssentials.get().getSlayer().top(definition),
                 () -> new CategoryBoards(player, definition.category()).open());
     }
@@ -49,20 +50,20 @@ public class SlayerLeaderboardMenus {
 
     private static final class Hub extends Menu {
         Hub(Player player) {
-            super(player, "#FF5555&lSlayer Leaderboards", 6);
+            super(player, Lang.text("menus.slayer-leaderboards.title"), 6);
         }
 
         @Override
         protected void draw() {
-            set(13, Items.of(Material.NETHERITE_SWORD).name("#FF5555&lOverall")
-                    .lore("#AAAAAATotal mobs slain across every category.", "", "#bdc8c9Click: #bbff6aView leaderboard")
+            set(13, Items.of(Material.NETHERITE_SWORD).name(Lang.text("menus.slayer-leaderboards.overall.name"))
+                    .lore(Lang.lines("menus.slayer-leaderboards.overall.lore"))
                     .hideAttributes().build(), Click.of(() -> openOverall(getPlayer())));
             SlayerCategory[] categories = SlayerCategory.values();
             for (int i = 0; i < categories.length && i < SlayerMenus.CATEGORY_SLOTS.length; i++) {
                 SlayerCategory category = categories[i];
                 set(SlayerMenus.CATEGORY_SLOTS[i], Items.of(category.getIcon())
-                        .name(category.getAccent() + "&l" + category.getDisplayName())
-                        .lore("#AAAAAABrowse this category's leaderboards.", "", "#bdc8c9Click: #bbff6aOpen")
+                        .name(Lang.text("menus.slayer-leaderboards.category.name", "accent", category.getAccent(), "category", category.getDisplayName()))
+                        .lore(Lang.lines("menus.slayer-leaderboards.category.lore"))
                         .hideAttributes().build(), Click.of(() -> new CategoryBoards(getPlayer(), category).open()));
             }
             set(49, Items.close(), Click.of(() -> getPlayer().closeInventory()));
@@ -73,7 +74,7 @@ public class SlayerLeaderboardMenus {
         private final SlayerCategory category;
 
         CategoryBoards(Player player, SlayerCategory category) {
-            super(player, category.getAccent() + "&l" + category.getDisplayName() + " Leaderboards", 6);
+            super(player, Lang.text("menus.slayer-leaderboards.category-title", "accent", category.getAccent(), "category", category.getDisplayName()), 6);
             this.category = category;
         }
 
@@ -89,16 +90,16 @@ public class SlayerLeaderboardMenus {
 
         @Override
         protected void drawChrome() {
-            set(4, Items.of(Material.GOLD_INGOT).name(category.getAccent() + "&lAll " + category.getDisplayName())
-                    .lore("#AAAAAACombined kills for this category.", "", "#bdc8c9Click: #bbff6aView leaderboard").build(),
+            set(4, Items.of(Material.GOLD_INGOT).name(Lang.text("menus.slayer-leaderboards.category-total.name", "accent", category.getAccent(), "category", category.getDisplayName()))
+                    .lore(Lang.lines("menus.slayer-leaderboards.category-total.lore")).build(),
                     Click.of(() -> openCategoryTotal(getPlayer(), category)));
             set(49, Items.back(), Click.of(() -> new Hub(getPlayer()).open()));
         }
 
         @Override
         protected ItemStack render(SlayerDefinition definition) {
-            return Items.of(definition.icon()).name(category.getAccent() + "&l" + definition.displayName())
-                    .lore("#AAAAAAKills of this mob.", "", "#bdc8c9Click: #bbff6aView").hideAttributes().build();
+            return Items.of(definition.icon()).name(Lang.text("menus.slayer-leaderboards.entry.name", "accent", category.getAccent(), "name", definition.displayName()))
+                    .lore(Lang.lines("menus.slayer-leaderboards.entry.lore")).hideAttributes().build();
         }
 
         @Override
@@ -130,7 +131,7 @@ public class SlayerLeaderboardMenus {
         @Override
         protected void drawChrome() {
             if (rows.isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555Nobody here yet").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.common.nobody-yet")).build());
             }
             int rank = -1;
             for (int i = 0; i < rows.size(); i++) {
@@ -139,8 +140,9 @@ public class SlayerLeaderboardMenus {
                     break;
                 }
             }
-            set(4, Items.head(getPlayer()).name("#00FC88ʏᴏᴜʀ ʀᴀɴᴋ")
-                    .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Not in the top " + SlayerModule.BOARD_SIZE)).build());
+            set(4, Items.head(getPlayer()).name(Lang.text("menus.leaderboards.your-rank.name"))
+                    .lore(Lang.lines("menus.leaderboards.your-rank.lore", "rank", rank > 0 ? Lang.text("menus.leaderboards.rank", "rank", rank)
+                            : Lang.text("menus.leaderboards.not-top", "size", SlayerModule.BOARD_SIZE))).build());
             set(49, Items.back(), Click.of(back));
         }
 
@@ -148,8 +150,8 @@ public class SlayerLeaderboardMenus {
         protected ItemStack render(SlayerModule.Ranked entry) {
             int position = rows.indexOf(entry) + 1;
             String name = entry.name() == null ? "?" : entry.name();
-            return Items.head(entry.uuid(), name).name("#FFD700#" + position + " #FFFFFF" + name)
-                    .lore("#AAAAAAKills: #00FC88" + Numbers.grouped(entry.kills())).build();
+            return Items.head(entry.uuid(), name).name(Lang.text("menus.leaderboards.entry.name", "position", position, "player", name))
+                    .lore(Lang.lines("menus.slayer-leaderboards.ranked-lore", "kills", Numbers.grouped(entry.kills()))).build();
         }
 
         @Override

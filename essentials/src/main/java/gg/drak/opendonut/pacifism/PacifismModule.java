@@ -57,7 +57,7 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
         new TogglePvpCommand();
         plugin.getValues().addResolver(() -> List.of("pvp"), (player, key) -> key.equals("pvp")
                 ? player == null ? "true" : String.valueOf(isPvpEnabled(player.getUniqueId())) : null);
-        plugin.getStaff().addWipePart(Material.SHIELD, "ᴘᴠᴘ ᴛᴏɢɢʟᴇ", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.SHIELD, "pvp-toggle", player -> wipe(player.getUniqueId()));
     }
 
     @Override

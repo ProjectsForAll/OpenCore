@@ -2,6 +2,7 @@ package gg.drak.opendonut.credits;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -29,8 +30,8 @@ final class CreditShopCommand extends OdCommand {
     }
 
     private ItemStack balance(Player player) {
-        return Items.of(Material.SUNFLOWER).name("#FFD700ʏᴏᴜʀ ᴄʀᴇᴅɪᴛѕ")
-                .lore("#AAAAAABalance: #FFD700" + credits.format(credits.balance(player.getUniqueId()))).build();
+        return Items.of(Material.SUNFLOWER).name(Lang.text("menus.credit-shop.balance.name"))
+                .lore(Lang.lines("menus.credit-shop.balance.lore", "balance", credits.format(credits.balance(player.getUniqueId())))).build();
     }
 
     private void report(Player player, CreditShop.Result result, String item, long price) {
@@ -44,28 +45,28 @@ final class CreditShopCommand extends OdCommand {
 
     private final class Main extends Menu {
         Main(Player player) {
-            super(player, "#FFD700ᴄʀᴇᴅɪᴛ ѕʜᴏᴘ", 3);
+            super(player, Lang.text("menus.credit-shop.title"), 3);
         }
 
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
             set(4, balance(getPlayer()));
-            set(11, Items.of(Material.NAME_TAG).name("#38C1FCᴛᴀɢѕ")
-                    .lore("#AAAAAABuy chat tags with credits.", "", "#00FC88Click to browse").build(),
+            set(11, Items.of(Material.NAME_TAG).name(Lang.text("menus.credit-shop.tags.name"))
+                    .lore(Lang.lines("menus.credit-shop.tags.lore")).build(),
                     Click.of(() -> new Tags(getPlayer()).open()));
-            set(13, Items.of(Material.DIAMOND).name("#55FFFFʀᴀɴᴋѕ")
-                    .lore("#AAAAAABuy ranks with credits.", "", "#00FC88Click to browse").build(),
+            set(13, Items.of(Material.DIAMOND).name(Lang.text("menus.credit-shop.ranks.name"))
+                    .lore(Lang.lines("menus.credit-shop.ranks.lore")).build(),
                     Click.of(() -> new Ranks(getPlayer()).open()));
-            set(15, Items.of(Material.CHEST).name("#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ")
-                    .lore("#AAAAAABuy packages with credits.", "", "#00FC88Click to browse").build(),
+            set(15, Items.of(Material.CHEST).name(Lang.text("menus.credit-shop.packages.name"))
+                    .lore(Lang.lines("menus.credit-shop.packages.lore")).build(),
                     Click.of(() -> new Packages(getPlayer()).open()));
         }
     }
 
     private final class Tags extends PagedMenu<CreditShop.TagOffer> {
         Tags(Player player) {
-            super(player, "#38C1FCᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ᴛᴀɢѕ", 6);
+            super(player, Lang.text("menus.credit-shop.tags-title"), 6);
         }
 
         @Override
@@ -89,8 +90,8 @@ final class CreditShopCommand extends OdCommand {
             boolean owned = credits.getTags().canUse(getPlayer(), offer.tagId());
             return Items.of(owned ? Material.LIME_DYE : Material.NAME_TAG)
                     .name(credits.getTags().display(offer.tagId()))
-                    .lore("#AAAAAAPrice: #FFD700" + credits.format(offer.price()) + " credits", "",
-                            owned ? "#00FC88Owned" : "#00FC88Click to buy")
+                    .lore(Lang.lines("menus.credit-shop.offer-lore", "price", credits.format(offer.price()),
+                            "action", Lang.either(owned, "menus.credit-shop.owned", "menus.credit-shop.click-to-buy")))
                     .build();
         }
 
@@ -104,7 +105,7 @@ final class CreditShopCommand extends OdCommand {
 
     private final class Ranks extends PagedMenu<CreditShop.Rank> {
         Ranks(Player player) {
-            super(player, "#55FFFFᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ʀᴀɴᴋѕ", 6);
+            super(player, Lang.text("menus.credit-shop.ranks-title"), 6);
         }
 
         @Override
@@ -127,8 +128,8 @@ final class CreditShopCommand extends OdCommand {
         protected ItemStack render(CreditShop.Rank rank) {
             boolean owned = credits.getShop().ownsRank(getPlayer(), rank);
             return Items.of(owned ? Material.LIME_DYE : rank.icon).name(rank.displayName)
-                    .lore("#AAAAAAPrice: #FFD700" + credits.format(rank.price) + " credits", "",
-                            owned ? "#00FC88Owned" : "#00FC88Click to buy")
+                    .lore(Lang.lines("menus.credit-shop.offer-lore", "price", credits.format(rank.price),
+                            "action", Lang.either(owned, "menus.credit-shop.owned", "menus.credit-shop.click-to-buy")))
                     .build();
         }
 
@@ -141,7 +142,7 @@ final class CreditShopCommand extends OdCommand {
 
     private final class Packages extends PagedMenu<CreditShop.Package> {
         Packages(Player player) {
-            super(player, "#FFED6Aᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ᴘᴀᴄᴋᴀɢᴇѕ", 6);
+            super(player, Lang.text("menus.credit-shop.packages-title"), 6);
         }
 
         @Override
@@ -163,7 +164,7 @@ final class CreditShopCommand extends OdCommand {
         @Override
         protected ItemStack render(CreditShop.Package pack) {
             return Items.of(pack.icon).name(pack.displayName)
-                    .lore("#AAAAAAPrice: #FFD700" + credits.format(pack.price) + " credits", "", "#00FC88Click to buy")
+                    .lore(Lang.lines("menus.credit-shop.offer-lore", "price", credits.format(pack.price), "action", Lang.text("menus.credit-shop.click-to-buy")))
                     .build();
         }
 

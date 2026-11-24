@@ -1,5 +1,6 @@
 package gg.drak.opendonut.slayer;
 
+import gg.drak.opendonut.config.Lang;
 import java.util.Locale;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +25,26 @@ public enum SlayerCategory {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** The name in {@code messages.yml} under {@code menus.slayer.categories.<id>.name}, else the built-in one. */
+    public String getDisplayName() {
+        String configured = Lang.text("menus.slayer.categories." + id() + ".name");
+        return configured.isEmpty() ? displayName : configured;
+    }
+
+    /** The colour in {@code messages.yml} under {@code menus.slayer.categories.<id>.accent}, else the built-in one. */
+    public String getAccent() {
+        String configured = Lang.text("menus.slayer.categories." + id() + ".accent");
+        return configured.isEmpty() ? accent : configured;
+    }
+
     /** Matches the enum name or the display name, any case; null when neither matches. */
     public static SlayerCategory byName(String raw) {
         if (raw == null) {
             return null;
         }
         for (SlayerCategory category : values()) {
-            if (category.name().equalsIgnoreCase(raw) || category.displayName.equalsIgnoreCase(raw)) {
+            if (category.name().equalsIgnoreCase(raw) || category.displayName.equalsIgnoreCase(raw)
+                    || category.getDisplayName().equalsIgnoreCase(raw)) {
                 return category;
             }
         }

@@ -2,6 +2,7 @@ package gg.drak.opendonut.credits;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -45,27 +46,27 @@ final class CreditsEditorCommand extends OdCommand {
 
     private final class Main extends Menu {
         Main(Player player) {
-            super(player, "#FFED6Aᴄʀᴇᴅɪᴛѕ ᴇᴅɪᴛᴏʀ", 3);
+            super(player, Lang.text("menus.credits-editor.title"), 3);
         }
 
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
-            set(11, Items.of(Material.NAME_TAG).name("#38C1FCᴛᴀɢ ᴏꜰꜰᴇʀѕ")
-                    .lore("#AAAAAAPut tags on sale and set prices.", "", "#00FC88Click to open").build(),
+            set(11, Items.of(Material.NAME_TAG).name(Lang.text("menus.credits-editor.tags.name"))
+                    .lore(Lang.lines("menus.credits-editor.tags.lore")).build(),
                     Click.of(() -> new TagEditor(getPlayer()).open()));
-            set(13, Items.of(Material.DIAMOND).name("#55FFFFʀᴀɴᴋѕ")
-                    .lore("#AAAAAASell LuckPerms groups as ranks.", "", "#00FC88Click to open").build(),
+            set(13, Items.of(Material.DIAMOND).name(Lang.text("menus.credits-editor.ranks.name"))
+                    .lore(Lang.lines("menus.credits-editor.ranks.lore")).build(),
                     Click.of(() -> new RankList(getPlayer()).open()));
-            set(15, Items.of(Material.CHEST).name("#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ")
-                    .lore("#AAAAAABuild command packages.", "", "#00FC88Click to open").build(),
+            set(15, Items.of(Material.CHEST).name(Lang.text("menus.credits-editor.packages.name"))
+                    .lore(Lang.lines("menus.credits-editor.packages.lore")).build(),
                     Click.of(() -> new PackageList(getPlayer()).open()));
         }
     }
 
     private final class TagEditor extends PagedMenu<String> {
         TagEditor(Player player) {
-            super(player, "#38C1FCᴇᴅɪᴛᴏʀ » ᴛᴀɢѕ", 6);
+            super(player, Lang.text("menus.credits-editor.tag-list-title"), 6);
         }
 
         @Override
@@ -88,10 +89,9 @@ final class CreditsEditorCommand extends OdCommand {
             CreditShop.TagOffer offer = credits.getShop().tagOffer(tagId);
             return Items.of(offer.enabled() ? Material.LIME_DYE : Material.NAME_TAG)
                     .name(credits.getTags().display(tagId))
-                    .lore("#AAAAAAId: &f" + tagId,
-                            offer.enabled() ? "#00FC88For sale" : "#FF5555Not for sale",
-                            "#AAAAAAPrice: #FFD700" + credits.format(offer.price()),
-                            "", "#00FC88Left-click: set price", "#FFED6ARight-click: toggle for sale")
+                    .lore(Lang.lines("menus.credits-editor.tag.lore", "id", tagId,
+                            "sale", Lang.either(offer.enabled(), "menus.credits-editor.for-sale", "menus.credits-editor.not-for-sale"),
+                            "price", credits.format(offer.price())))
                     .build();
         }
 
@@ -104,7 +104,7 @@ final class CreditsEditorCommand extends OdCommand {
                 refresh();
                 return;
             }
-            ChatPrompt.ask(getPlayer(), "#FFED6AType the price in credits for &f" + tagId, text -> {
+            ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-tag-price", "tag", tagId), text -> {
                 long price = parsePrice(text);
                 if (price < 0) {
                     msg(getPlayer(), "credits.invalid-amount");
@@ -118,7 +118,7 @@ final class CreditsEditorCommand extends OdCommand {
 
     private final class RankList extends PagedMenu<CreditShop.Rank> {
         RankList(Player player) {
-            super(player, "#55FFFFᴇᴅɪᴛᴏʀ » ʀᴀɴᴋѕ", 6);
+            super(player, Lang.text("menus.credits-editor.rank-list-title"), 6);
         }
 
         @Override
@@ -134,12 +134,12 @@ final class CreditsEditorCommand extends OdCommand {
         @Override
         protected void drawChrome() {
             set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
-            set(51, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ᴀᴅᴅ ʀᴀɴᴋ")
-                    .lore("#AAAAAAClick, then type the LuckPerms", "#AAAAAAgroup name in chat").build(), Click.of(this::create));
+            set(51, Items.of(Material.LIME_STAINED_GLASS_PANE).name(Lang.text("menus.credits-editor.add-rank.name"))
+                    .lore(Lang.lines("menus.credits-editor.add-rank.lore")).build(), Click.of(this::create));
         }
 
         private void create() {
-            ChatPrompt.ask(getPlayer(), "#FFED6AType the LuckPerms group this rank grants", text -> {
+            ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-rank-group"), text -> {
                 String id = text.trim().toLowerCase(Locale.ROOT);
                 if (!id.matches("[a-z0-9_.-]+") || !credits.getShop().createRank(id, "&f" + id)) {
                     msg(getPlayer(), "credits.editor-invalid-rank");
@@ -153,10 +153,9 @@ final class CreditsEditorCommand extends OdCommand {
         @Override
         protected ItemStack render(CreditShop.Rank rank) {
             return Items.of(rank.icon).name(rank.displayName)
-                    .lore("#AAAAAAGroup: &f" + rank.id,
-                            "#AAAAAATier: &f" + rank.tier,
-                            rank.enabled ? "#00FC88For sale" : "#FF5555Not for sale",
-                            "#AAAAAAPrice: #FFD700" + credits.format(rank.price), "", "#00FC88Click to edit")
+                    .lore(Lang.lines("menus.credits-editor.rank.lore", "group", rank.id, "tier", rank.tier,
+                            "sale", Lang.either(rank.enabled, "menus.credits-editor.for-sale", "menus.credits-editor.not-for-sale"),
+                            "price", credits.format(rank.price)))
                     .build();
         }
 
@@ -170,14 +169,14 @@ final class CreditsEditorCommand extends OdCommand {
         private final CreditShop.Rank rank;
 
         RankEditor(Player player, CreditShop.Rank rank) {
-            super(player, "#55FFFFʀᴀɴᴋ » " + rank.id, 3);
+            super(player, Lang.text("menus.credits-editor.rank-title", "rank", rank.id), 3);
             this.rank = rank;
         }
 
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
-            set(10, Items.of(rank.icon).name(rank.displayName).lore("#AAAAAAHold an item and click", "#AAAAAAto use it as the icon").build(),
+            set(10, Items.of(rank.icon).name(rank.displayName).lore(Lang.lines("menus.credits-editor.icon-lore")).build(),
                     Click.of(() -> {
                         ItemStack hand = getPlayer().getInventory().getItemInMainHand();
                         if (!hand.getType().isAir()) {
@@ -186,15 +185,16 @@ final class CreditsEditorCommand extends OdCommand {
                             refresh();
                         }
                     }));
-            set(11, Items.of(Material.OAK_SIGN).name("#FFED6Aʀᴇɴᴀᴍᴇ").lore("#AAAAAACurrent: " + rank.displayName).build(),
-                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the rank display name (colours allowed)", text -> {
+            set(11, Items.of(Material.OAK_SIGN).name(Lang.text("menus.credits-editor.rename.name"))
+                    .lore(Lang.lines("menus.credits-editor.rename.lore", "current", rank.displayName)).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-rank-name"), text -> {
                         rank.displayName = text;
                         credits.getShop().saveRank(rank);
                         new RankEditor(getPlayer(), rank).open();
                     })));
-            set(12, Items.of(Material.GOLD_INGOT).name("#FFD700ᴘʀɪᴄᴇ: " + credits.format(rank.price))
-                    .lore("#AAAAAAClick to change").build(),
-                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the price in credits", text -> {
+            set(12, Items.of(Material.GOLD_INGOT).name(Lang.text("menus.credits-editor.price.name", "price", credits.format(rank.price)))
+                    .lore(Lang.lines("menus.credits-editor.price.lore")).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-price"), text -> {
                         long price = parsePrice(text);
                         if (price < 0) {
                             msg(getPlayer(), "credits.invalid-amount");
@@ -204,10 +204,9 @@ final class CreditsEditorCommand extends OdCommand {
                         }
                         new RankEditor(getPlayer(), rank).open();
                     })));
-            set(13, Items.of(Material.LADDER).name("#55FFFFᴛɪᴇʀ: " + rank.tier)
-                    .lore("#AAAAAAHigher tiers outrank lower ones:", "#AAAAAAa player with a higher rank", "#AAAAAAcannot be sold a lower one.",
-                            "", "#AAAAAAClick to change").build(),
-                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the tier (a whole number, higher outranks lower)", text -> {
+            set(13, Items.of(Material.LADDER).name(Lang.text("menus.credits-editor.tier.name", "tier", rank.tier))
+                    .lore(Lang.lines("menus.credits-editor.tier.lore")).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-tier"), text -> {
                         long tier = parsePrice(text);
                         if (tier < 0 || tier > Integer.MAX_VALUE) {
                             msg(getPlayer(), "credits.invalid-amount");
@@ -218,13 +217,14 @@ final class CreditsEditorCommand extends OdCommand {
                         new RankEditor(getPlayer(), rank).open();
                     })));
             set(14, Items.of(rank.enabled ? Material.LIME_DYE : Material.GRAY_DYE)
-                    .name(rank.enabled ? "#00FC88ꜰᴏʀ ѕᴀʟᴇ" : "#FF5555ɴᴏᴛ ꜰᴏʀ ѕᴀʟᴇ").lore("#AAAAAAClick to toggle").build(),
+                    .name(Lang.either(rank.enabled, "menus.credits-editor.sale-toggle.name-on", "menus.credits-editor.sale-toggle.name-off"))
+                    .lore(Lang.lines("menus.credits-editor.sale-toggle.lore")).build(),
                     Click.of(() -> {
                         rank.enabled = !rank.enabled;
                         credits.getShop().saveRank(rank);
                         refresh();
                     }));
-            set(16, Items.of(Material.BARRIER).name("#FF5555ᴅᴇʟᴇᴛᴇ ʀᴀɴᴋ").lore("#AAAAAAShift-right-click to delete").build(),
+            set(16, Items.of(Material.BARRIER).name(Lang.text("menus.credits-editor.delete-rank.name")).lore(Lang.lines("menus.credits-editor.delete-rank.lore")).build(),
                     event -> {
                         if (event.getClick() == ClickType.SHIFT_RIGHT) {
                             credits.getShop().deleteRank(rank);
@@ -237,7 +237,7 @@ final class CreditsEditorCommand extends OdCommand {
 
     private final class PackageList extends PagedMenu<CreditShop.Package> {
         PackageList(Player player) {
-            super(player, "#FFED6Aᴇᴅɪᴛᴏʀ » ᴘᴀᴄᴋᴀɢᴇѕ", 6);
+            super(player, Lang.text("menus.credits-editor.package-list-title"), 6);
         }
 
         @Override
@@ -253,12 +253,12 @@ final class CreditsEditorCommand extends OdCommand {
         @Override
         protected void drawChrome() {
             set(49, Items.back(), Click.of(() -> new Main(getPlayer()).open()));
-            set(51, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ᴄʀᴇᴀᴛᴇ ᴘᴀᴄᴋᴀɢᴇ")
-                    .lore("#AAAAAAClick, then type an id in chat").build(), Click.of(this::create));
+            set(51, Items.of(Material.LIME_STAINED_GLASS_PANE).name(Lang.text("menus.credits-editor.create-package.name"))
+                    .lore(Lang.lines("menus.credits-editor.create-package.lore")).build(), Click.of(this::create));
         }
 
         private void create() {
-            ChatPrompt.ask(getPlayer(), "#FFED6AType the new package id (letters, numbers, - and _)", text -> {
+            ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-package-id"), text -> {
                 String id = text.toLowerCase(Locale.ROOT).replace(' ', '-');
                 if (!id.matches("[a-z0-9_-]+") || !credits.getShop().createPackage(id, "&f" + id)) {
                     msg(getPlayer(), "credits.editor-invalid-package");
@@ -272,10 +272,9 @@ final class CreditsEditorCommand extends OdCommand {
         @Override
         protected ItemStack render(CreditShop.Package pack) {
             return Items.of(pack.icon).name(pack.displayName)
-                    .lore("#AAAAAAId: &f" + pack.id,
-                            pack.enabled ? "#00FC88For sale" : "#FF5555Not for sale",
-                            "#AAAAAAPrice: #FFD700" + credits.format(pack.price),
-                            "#AAAAAACommands: &f" + pack.commands.size(), "", "#00FC88Click to edit")
+                    .lore(Lang.lines("menus.credits-editor.package.lore", "id", pack.id,
+                            "sale", Lang.either(pack.enabled, "menus.credits-editor.for-sale", "menus.credits-editor.not-for-sale"),
+                            "price", credits.format(pack.price), "commands", pack.commands.size()))
                     .build();
         }
 
@@ -289,7 +288,7 @@ final class CreditsEditorCommand extends OdCommand {
         private final CreditShop.Package pack;
 
         PackageEditor(Player player, CreditShop.Package pack) {
-            super(player, "#FFED6Aᴘᴀᴄᴋᴀɢᴇ » " + pack.id, 6);
+            super(player, Lang.text("menus.credits-editor.package-title", "package", pack.id), 6);
             this.pack = pack;
         }
 
@@ -305,7 +304,7 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected void drawChrome() {
-            set(10, Items.of(pack.icon).name(pack.displayName).lore("#AAAAAAHold an item and click", "#AAAAAAto use it as the icon").build(),
+            set(10, Items.of(pack.icon).name(pack.displayName).lore(Lang.lines("menus.credits-editor.icon-lore")).build(),
                     Click.of(() -> {
                         ItemStack hand = getPlayer().getInventory().getItemInMainHand();
                         if (!hand.getType().isAir()) {
@@ -314,15 +313,16 @@ final class CreditsEditorCommand extends OdCommand {
                             refresh();
                         }
                     }));
-            set(12, Items.of(Material.OAK_SIGN).name("#FFED6Aʀᴇɴᴀᴍᴇ").lore("#AAAAAACurrent: " + pack.displayName).build(),
-                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the package display name (colours allowed)", text -> {
+            set(12, Items.of(Material.OAK_SIGN).name(Lang.text("menus.credits-editor.rename.name"))
+                    .lore(Lang.lines("menus.credits-editor.rename.lore", "current", pack.displayName)).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-package-name"), text -> {
                         pack.displayName = text;
                         credits.getShop().savePackage(pack);
                         new PackageEditor(getPlayer(), pack).open();
                     })));
-            set(13, Items.of(Material.GOLD_INGOT).name("#FFD700ᴘʀɪᴄᴇ: " + credits.format(pack.price))
-                    .lore("#AAAAAAClick to change").build(),
-                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the price in credits", text -> {
+            set(13, Items.of(Material.GOLD_INGOT).name(Lang.text("menus.credits-editor.price.name", "price", credits.format(pack.price)))
+                    .lore(Lang.lines("menus.credits-editor.price.lore")).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-price"), text -> {
                         long price = parsePrice(text);
                         if (price < 0) {
                             msg(getPlayer(), "credits.invalid-amount");
@@ -333,18 +333,19 @@ final class CreditsEditorCommand extends OdCommand {
                         new PackageEditor(getPlayer(), pack).open();
                     })));
             set(14, Items.of(pack.enabled ? Material.LIME_DYE : Material.GRAY_DYE)
-                    .name(pack.enabled ? "#00FC88ꜰᴏʀ ѕᴀʟᴇ" : "#FF5555ɴᴏᴛ ꜰᴏʀ ѕᴀʟᴇ").lore("#AAAAAAClick to toggle").build(),
+                    .name(Lang.either(pack.enabled, "menus.credits-editor.sale-toggle.name-on", "menus.credits-editor.sale-toggle.name-off"))
+                    .lore(Lang.lines("menus.credits-editor.sale-toggle.lore")).build(),
                     Click.of(() -> {
                         pack.enabled = !pack.enabled;
                         credits.getShop().savePackage(pack);
                         refresh();
                     }));
-            set(16, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ᴀᴅᴅ ᴄᴏᴍᴍᴀɴᴅ")
-                    .lore("#AAAAAAClick, then type a console command", "#AAAAAAUse %player% for the buyer").build(),
-                    Click.of(() -> ChatPrompt.ask(getPlayer(), "#FFED6AType the command to run (without a leading /)", text -> {
+            set(16, Items.of(Material.LIME_STAINED_GLASS_PANE).name(Lang.text("menus.credits-editor.add-command.name"))
+                    .lore(Lang.lines("menus.credits-editor.add-command.lore")).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-command"), text -> {
                         credits.getShop().addCommand(pack, text).thenRun(() -> new PackageEditor(getPlayer(), pack).open());
                     })));
-            set(46, Items.of(Material.BARRIER).name("#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ").lore("#AAAAAAShift-right-click to delete").build(),
+            set(46, Items.of(Material.BARRIER).name(Lang.text("menus.credits-editor.delete-package.name")).lore(Lang.lines("menus.credits-editor.delete-package.lore")).build(),
                     event -> {
                         if (event.getClick() == ClickType.SHIFT_RIGHT) {
                             credits.getShop().deletePackage(pack);
@@ -366,8 +367,8 @@ final class CreditsEditorCommand extends OdCommand {
 
         @Override
         protected ItemStack render(CreditShop.PackageCommand command) {
-            return Items.of(Material.PAPER).name("#FFED6A/" + command.command())
-                    .lore("#AAAAAAShift-left: move up", "#AAAAAAShift-right: move down", "#FF5555Right-click: delete")
+            return Items.of(Material.PAPER).name(Lang.text("menus.credits-editor.command.name", "command", command.command()))
+                    .lore(Lang.lines("menus.credits-editor.command.lore"))
                     .build();
         }
 

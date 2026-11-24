@@ -93,7 +93,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
                 this::sync, this::syncAll);
         plugin.getServerSettings().offer(ServerSetting.COLLECTIONS_SYNC_STATS);
         StatsSync.once("v3:collections-stats-sync", this::syncing, this::syncAll);
-        plugin.getStaff().addWipePart(Material.BOOKSHELF, "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.BOOKSHELF, "collections", player -> wipe(player.getUniqueId()));
     }
 
     @Override

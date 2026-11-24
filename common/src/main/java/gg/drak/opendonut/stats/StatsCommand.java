@@ -2,6 +2,7 @@ package gg.drak.opendonut.stats;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.placeholders.PlayerValues;
@@ -104,7 +105,7 @@ final class StatsCommand extends OdCommand {
             }
             int headSlot = layout.getInt("head-slot", 4);
             if (headSlot >= 0) {
-                set(headSlot, Items.head(subject).name("#00FC88" + subject.getName()).build());
+                set(headSlot, Items.head(subject).name(Lang.text("menus.stats.head", "player", subject.getName())).build());
             }
             fillEmpty(Items.blackPane());
         }

@@ -1,6 +1,7 @@
 package gg.drak.opendonut.teams;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -86,20 +87,20 @@ final class TeamMenu extends Menu {
         }
         Object[] placeholders = {"team_name", team.getRawDisplayName(), "page", page + 1};
         set(slot("search", 46), Items.from(item("search"), placeholders)
-                .lore(search.isBlank() ? List.of("#FFFFFFClick to search") : List.of("#AAAAAASearching: &f" + search, "#FFFFFFClick to clear"))
+                .lore(search.isBlank() ? Lang.lines("menus.team.search-lore") : Lang.lines("menus.team.searching-lore", "search", search))
                 .build(), Click.of(() -> {
                     if (!search.isBlank()) {
                         search = "";
                         refresh();
                         return;
                     }
-                    ChatPrompt.ask(getPlayer(), "#00FC88Type a member name to search for", text -> {
+                    ChatPrompt.ask(getPlayer(), Lang.text("menus.team.prompt-search"), text -> {
                         search = text;
                         open();
                     });
                 }));
         set(slot("sort", 47), Items.from(item("sort"), placeholders)
-                .lore("#AAAAAASorted by: &f" + sort.name().toLowerCase(Locale.ROOT), "#FFFFFFClick to change").build(),
+                .lore(Lang.lines("menus.team.sort-lore", "sort", Lang.text("menus.team.sort-" + sort.name().toLowerCase(Locale.ROOT)))).build(),
                 Click.of(() -> {
                     sort = Sort.values()[(sort.ordinal() + 1) % Sort.values().length];
                     refresh();
@@ -122,8 +123,8 @@ final class TeamMenu extends Menu {
             TeamCommand.home(getPlayer(), team);
         }));
         set(slot("pvp", 52), Items.from(item("pvp"), placeholders)
-                .lore("#AAAAAAFriendly fire: " + (team.isPvpEnabled() ? "&aon" : "&coff"),
-                        team.canTogglePvP(getPlayer().getUniqueId()) ? "#FFFFFFClick to toggle" : "")
+                .lore(Lang.lines("menus.team.pvp-lore", "state", Lang.either(team.isPvpEnabled(), "menus.team.pvp-on", "menus.team.pvp-off"),
+                        "action", team.canTogglePvP(getPlayer().getUniqueId()) ? Lang.text("menus.team.click-to-toggle") : ""))
                 .build(), Click.of(() -> {
                     if (team.canTogglePvP(getPlayer().getUniqueId())) {
                         teams.setPvp(team, !team.isPvpEnabled());
@@ -136,13 +137,12 @@ final class TeamMenu extends Menu {
         Team.Role role = team.role(uuid);
         boolean online = Bukkit.getPlayer(uuid) != null;
         List<String> lore = new ArrayList<>();
-        lore.add("#AAAAAARole: &f" + plugin.getMessages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT)));
-        lore.add(online ? "#00FC88Online" : "#FF5555Offline");
+        lore.addAll(Lang.lines("menus.team.member.lore", "role", plugin.getMessages().raw("teams.role-" + role.name().toLowerCase(Locale.ROOT)),
+                "status", Lang.either(online, "menus.team.online", "menus.team.offline")));
         if (canManage(uuid)) {
-            lore.add("");
-            lore.add("#FFFFFFClick to manage");
+            lore.addAll(Lang.lines("menus.team.member.manage-lore"));
         }
-        return Items.head(uuid, team.memberName(uuid)).name("#00FC88" + team.memberName(uuid)).lore(lore).build();
+        return Items.head(uuid, team.memberName(uuid)).name(Lang.text("menus.team.member.name", "player", team.memberName(uuid))).lore(lore).build();
     }
 
     private boolean canManage(UUID target) {
@@ -155,7 +155,7 @@ final class TeamMenu extends Menu {
             plugin.getMessages().send(getPlayer(), "teams.no-rank");
             return;
         }
-        ChatPrompt.ask(getPlayer(), "#00FC88Type the name of the player to invite", text ->
+        ChatPrompt.ask(getPlayer(), Lang.text("menus.team.prompt-invite"), text ->
                 getPlayer().performCommand("team invite " + text));
     }
 
@@ -169,7 +169,7 @@ final class TeamMenu extends Menu {
         private final UUID target;
 
         ManageMenu(UUID target) {
-            super(TeamMenu.this.getPlayer(), "#00FC88" + team.memberName(target), 3);
+            super(TeamMenu.this.getPlayer(), Lang.text("menus.team.manage-title", "player", team.memberName(target)), 3);
             this.target = target;
         }
 
@@ -178,20 +178,20 @@ final class TeamMenu extends Menu {
             fillEmpty(Items.blackPane());
             boolean leader = team.isLeader(getPlayer().getUniqueId());
             String name = team.memberName(target);
-            set(4, Items.head(target, name).name("#00FC88" + name).build());
+            set(4, Items.head(target, name).name(Lang.text("menus.team.member.name", "player", name)).build());
             if (leader) {
                 boolean manager = team.role(target) == Team.Role.MANAGER;
                 set(10, Items.of(manager ? Material.IRON_INGOT : Material.GOLD_INGOT)
-                        .name(manager ? "#FFED6Aᴅᴇᴍᴏᴛᴇ" : "#00FC88ᴘʀᴏᴍᴏᴛᴇ").build(),
+                        .name(Lang.either(manager, "menus.team.demote", "menus.team.promote")).build(),
                         Click.of(() -> run((manager ? "team demote " : "team promote ") + name)));
-                set(12, Items.of(Material.GOLDEN_HELMET).name("#FFD700ᴍᴀᴋᴇ ʟᴇᴀᴅᴇʀ")
-                        .lore("#AAAAAAShift-click to hand over the team").build(), event -> {
+                set(12, Items.of(Material.GOLDEN_HELMET).name(Lang.text("menus.team.make-leader.name"))
+                        .lore(Lang.lines("menus.team.make-leader.lore")).build(), event -> {
                             if (event.isShiftClick()) {
                                 run("team transfer " + name);
                             }
                         });
             }
-            set(16, Items.of(Material.BARRIER).name("#FF5555ᴋɪᴄᴋ").lore("#AAAAAAShift-click to remove " + name).build(),
+            set(16, Items.of(Material.BARRIER).name(Lang.text("menus.team.kick.name")).lore(Lang.lines("menus.team.kick.lore", "player", name)).build(),
                     event -> {
                         if (event.isShiftClick()) {
                             run("team kick " + name);

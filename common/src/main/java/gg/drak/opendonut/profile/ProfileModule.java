@@ -2,6 +2,7 @@ package gg.drak.opendonut.profile;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -88,7 +89,7 @@ public final class ProfileModule implements Module {
         private final TreeMap<Integer, HomesModule.Home> homes;
 
         ProfileMenu(Player viewer, OfflinePlayer target, TreeMap<Integer, HomesModule.Home> homes) {
-            super(viewer, "#00FC88ᴘʀᴏꜰɪʟᴇ » " + target.getName(), 4);
+            super(viewer, Lang.text("menus.profile.title", "player", target.getName()), 4);
             this.target = target;
             this.homes = homes;
         }
@@ -97,37 +98,42 @@ public final class ProfileModule implements Module {
         protected void draw() {
             PlayerValues values = plugin.getValues();
             Player online = target.getPlayer();
-            List<String> status = new ArrayList<>();
-            status.add(online != null ? "#00FC88Online" : "#FF5555Offline #AAAAAA(last seen " + date(target.getLastPlayed()) + ")");
-            status.add("#AAAAAAFirst joined: &f" + date(target.getFirstPlayed()));
-            set(4, Items.head(target).name("#00FC88" + target.getName()).lore(status).build());
+            List<String> status = online != null
+                    ? Lang.lines("menus.profile.head.online-lore", "first", date(target.getFirstPlayed()))
+                    : Lang.lines("menus.profile.head.offline-lore", "last", date(target.getLastPlayed()), "first", date(target.getFirstPlayed()));
+            set(4, Items.head(target).name(Lang.text("menus.profile.head.name", "player", target.getName())).lore(status).build());
 
-            set(19, Items.of(Material.EMERALD).name("#00FC88ᴍᴏɴᴇʏ").lore("#FFFFFF" + values.money(target)).build());
-            set(20, Items.of(Material.AMETHYST_SHARD).name("#A503FCѕʜᴀʀᴅѕ").lore("#FFFFFF" + values.shards(target)).build());
-            set(21, Items.of(Material.DIAMOND_SWORD).name("#FF0000ᴋɪʟʟѕ").lore("#FFFFFF" + values.kills(target)).hideAttributes().build());
-            set(22, Items.of(Material.SKELETON_SKULL).name("#FC7703ᴅᴇᴀᴛʜѕ").lore("#FFFFFF" + values.deaths(target)).build());
-            set(23, Items.of(Material.CLOCK).name("#FFE600ᴘʟᴀʏᴛɪᴍᴇ").lore("#FFFFFF" + values.playtime(target)).build());
+            set(19, Items.of(Material.EMERALD).name(Lang.text("menus.profile.money.name"))
+                    .lore(Lang.lines("menus.profile.money.lore", "value", values.money(target))).build());
+            set(20, Items.of(Material.AMETHYST_SHARD).name(Lang.text("menus.profile.shards.name"))
+                    .lore(Lang.lines("menus.profile.shards.lore", "value", values.shards(target))).build());
+            set(21, Items.of(Material.DIAMOND_SWORD).name(Lang.text("menus.profile.kills.name"))
+                    .lore(Lang.lines("menus.profile.kills.lore", "value", values.kills(target))).hideAttributes().build());
+            set(22, Items.of(Material.SKELETON_SKULL).name(Lang.text("menus.profile.deaths.name"))
+                    .lore(Lang.lines("menus.profile.deaths.lore", "value", values.deaths(target))).build());
+            set(23, Items.of(Material.CLOCK).name(Lang.text("menus.profile.playtime.name"))
+                    .lore(Lang.lines("menus.profile.playtime.lore", "value", values.playtime(target))).build());
 
             Team team = plugin.getTeams().teamOf(target.getUniqueId());
-            set(24, Items.of(Material.WHITE_BANNER).name("#00A6FFᴛᴇᴀᴍ")
-                    .lore(team == null ? "#AAAAAANo team" : "#FFFFFF" + team.getRawDisplayName(),
-                            team == null ? "" : "#AAAAAA" + team.getMemberCount() + " members")
+            set(24, Items.of(Material.WHITE_BANNER).name(Lang.text("menus.profile.team.name"))
+                    .lore(team == null ? Lang.lines("menus.profile.team.none-lore")
+                            : Lang.lines("menus.profile.team.lore", "team", team.getRawDisplayName(), "members", team.getMemberCount()))
                     .build(), team == null ? null : Click.of(() -> getPlayer().performCommand("team info " + team.getName())));
 
             boolean self = getPlayer().getUniqueId().equals(target.getUniqueId());
             boolean mayView = self || getPlayer().hasPermission(HOMES_OTHERS);
             List<String> homeLore = new ArrayList<>();
-            homeLore.add("#FFFFFF" + homes.size() + " home(s)");
+            homeLore.add(Lang.text("menus.profile.homes.count", "count", homes.size()));
             if (mayView) {
                 for (HomesModule.Home home : homes.values()) {
                     if (homeLore.size() > 8) {
-                        homeLore.add("#AAAAAA...");
+                        homeLore.add(Lang.text("menus.profile.homes.more"));
                         break;
                     }
-                    homeLore.add("#AAAAAA" + home.label() + " &8- &7" + home.location().describe());
+                    homeLore.add(Lang.text("menus.profile.homes.home", "home", home.label(), "location", home.location().describe()));
                 }
             }
-            set(25, Items.of(Material.RED_BED).name("#37A2FFʜᴏᴍᴇѕ").lore(homeLore).build(),
+            set(25, Items.of(Material.RED_BED).name(Lang.text("menus.profile.homes.name")).lore(homeLore).build(),
                     self ? Click.of(() -> getPlayer().performCommand("homes")) : null);
             fillEmpty(Items.blackPane());
         }
@@ -165,7 +171,7 @@ public final class ProfileModule implements Module {
         private final long afk;
 
         PlaytimeMenu(Player viewer, OfflinePlayer target, long afk) {
-            super(viewer, "#FFE600ᴘʟᴀʏᴛɪᴍᴇ » " + target.getName(), 3);
+            super(viewer, Lang.text("menus.playtime.title", "player", target.getName()), 3);
             this.target = target;
             this.afk = afk;
         }
@@ -174,15 +180,15 @@ public final class ProfileModule implements Module {
         protected void draw() {
             long total = PlayerValues.stat(target, Statistic.PLAY_ONE_MINUTE) * 50L;
             int rank = leaderboards == null ? -1 : leaderboards.rank(Board.PLAYTIME, target.getUniqueId());
-            set(11, Items.head(target).name("#00FC88" + target.getName())
-                    .lore("#AAAAAAFirst joined: &f" + date(target.getFirstPlayed())).build());
-            set(13, Items.of(Material.CLOCK).name("#FFE600ᴘʟᴀʏᴛɪᴍᴇ")
-                    .lore("#AAAAAATotal: &f" + Durations.format(total),
-                            "#AAAAAAActive: &f" + Durations.format(Math.max(0, total - afk)),
-                            "#AAAAAAAFK: &f" + Durations.format(afk))
+            set(11, Items.head(target).name(Lang.text("menus.playtime.head.name", "player", target.getName()))
+                    .lore(Lang.lines("menus.playtime.head.lore", "first", date(target.getFirstPlayed()))).build());
+            set(13, Items.of(Material.CLOCK).name(Lang.text("menus.playtime.time.name"))
+                    .lore(Lang.lines("menus.playtime.time.lore", "total", Durations.format(total),
+                            "active", Durations.format(Math.max(0, total - afk)), "afk", Durations.format(afk)))
                     .build());
-            set(15, Items.of(Material.GOLD_INGOT).name("#FFD700ʀᴀɴᴋ")
-                    .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Unranked"), "", "#AAAAAAClick for the top list").build(),
+            set(15, Items.of(Material.GOLD_INGOT).name(Lang.text("menus.playtime.rank.name"))
+                    .lore(Lang.lines("menus.playtime.rank.lore", "rank", rank > 0 ? Lang.text("menus.playtime.rank.ranked", "rank", rank)
+                            : Lang.text("menus.playtime.rank.unranked"))).build(),
                     Click.of(() -> LeaderboardMenus.openBoard(getPlayer(), Board.PLAYTIME)));
             fillEmpty(Items.blackPane());
         }

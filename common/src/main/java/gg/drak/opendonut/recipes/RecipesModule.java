@@ -1,5 +1,6 @@
 package gg.drak.opendonut.recipes;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
@@ -51,6 +52,12 @@ public final class RecipesModule implements Module {
 
         private final Material icon;
         private final String title;
+
+        /** The title in {@code messages.yml} under {@code menus.recipes.stations}, else the built-in one. */
+        String title() {
+            String configured = Lang.text("menus.recipes.stations." + name().toLowerCase(Locale.ROOT));
+            return configured.isEmpty() ? title : configured;
+        }
 
         static Station of(Recipe recipe) {
             if (recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe) {
@@ -157,7 +164,7 @@ public final class RecipesModule implements Module {
 
     private final class Hub extends Menu {
         Hub(Player player) {
-            super(player, "#FFED6Aʀᴇᴄɪᴘᴇѕ", 3);
+            super(player, Lang.text("menus.recipes.title"), 3);
         }
 
         @Override
@@ -165,7 +172,7 @@ public final class RecipesModule implements Module {
             int slot = 10;
             for (Station station : Station.values()) {
                 int count = recipes().get(station).size();
-                set(slot++, Items.of(station.icon).name(station.title).lore("#AAAAAA" + count + " recipes", "", "#FFFFFFClick to browse").build(),
+                set(slot++, Items.of(station.icon).name(station.title()).lore(Lang.lines("menus.recipes.station-lore", "count", count)).build(),
                     Click.of(() -> new StationMenu(getPlayer(), station).open()));
             }
             fillEmpty(Items.blackPane());
@@ -176,7 +183,7 @@ public final class RecipesModule implements Module {
         private final Station station;
 
         StationMenu(Player player, Station station) {
-            super(player, station.title, 6);
+            super(player, station.title(), 6);
             this.station = station;
         }
 
@@ -197,7 +204,7 @@ public final class RecipesModule implements Module {
 
         @Override
         protected ItemStack render(Recipe recipe) {
-            return Items.of(recipe.getResult()).addLore(List.of("", "#FFFFFFClick to view")).build();
+            return Items.of(recipe.getResult()).addLore(Lang.lines("menus.recipes.recipe-lore")).build();
         }
 
         @Override
@@ -212,7 +219,7 @@ public final class RecipesModule implements Module {
         private final StationMenu back;
 
         Detail(Player player, Recipe recipe, StationMenu back) {
-            super(player, "#FFED6Aʀᴇᴄɪᴘᴇ", 5);
+            super(player, Lang.text("menus.recipe-detail.title"), 5);
             this.recipe = recipe;
             this.back = back;
         }
@@ -243,8 +250,8 @@ public final class RecipesModule implements Module {
                 if (item != null) {
                     set(20, item);
                 }
-                set(29, Items.of(Material.COAL).name("#FF7F27" + (cooking.getCookingTime() / 20.0) + "s")
-                        .lore("#AAAAAA" + cooking.getExperience() + " xp").build());
+                set(29, Items.of(Material.COAL).name(Lang.text("menus.recipe-detail.cooking.name", "seconds", cooking.getCookingTime() / 20.0))
+                        .lore(Lang.lines("menus.recipe-detail.cooking.lore", "xp", cooking.getExperience())).build());
             } else if (recipe instanceof StonecuttingRecipe cutting) {
                 ItemStack item = display(cutting.getInputChoice());
                 if (item != null) {
@@ -265,7 +272,7 @@ public final class RecipesModule implements Module {
                 }
             }
             // Other recipe kinds show only their result.
-            set(23, Items.of(Material.ARROW).name("#AAAAAA→").build());
+            set(23, Items.of(Material.ARROW).name(Lang.text("menus.recipe-detail.arrow")).build());
             set(25, recipe.getResult().clone());
             set(40, Items.back(), Click.of(back::open));
         }

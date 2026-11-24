@@ -1,6 +1,7 @@
 package gg.drak.opendonut.homes;
 
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
 import gg.drak.opendonut.homes.CmiHomes.CmiHome;
@@ -87,7 +88,7 @@ final class CmiHomesCommand extends OdCommand {
         private final CmiPlayer cmi;
 
         Viewer(Player player, CmiPlayer cmi) {
-            super(player, "#37A2FFᴄᴍɪ ʜᴏᴍᴇѕ: #FFFFFF" + cmi.name(), 6);
+            super(player, Lang.text("menus.homes.cmi-title", "player", cmi.name()), 6);
             this.cmi = cmi;
         }
 
@@ -104,7 +105,7 @@ final class CmiHomesCommand extends OdCommand {
         @Override
         protected void drawChrome() {
             if (cmi.homes().isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555No CMI homes").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.homes.cmi-none")).build());
             }
         }
 
@@ -112,8 +113,8 @@ final class CmiHomesCommand extends OdCommand {
         protected ItemStack render(CmiHome home) {
             boolean bed = home.name().equalsIgnoreCase("bed") || home.name().equalsIgnoreCase("b");
             return Items.of(bed ? Material.RED_BED : Material.LIGHT_BLUE_BED)
-                    .name(bed ? "#FF5555Bed Home" : "#37A2FF" + home.name())
-                    .lore("#AAAAAA" + home.location().describe(), "", "#00FC88Click to teleport")
+                    .name(Lang.either(bed, "menus.homes.cmi-bed-name", "menus.homes.cmi-name", "home", home.name()))
+                    .lore(Lang.lines("menus.homes.other-lore", "location", home.location().describe()))
                     .build();
         }
 

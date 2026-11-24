@@ -1,6 +1,7 @@
 package gg.drak.opendonut.leaderboards;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -49,7 +50,7 @@ public class LeaderboardMenus {
         private final LeaderboardsModule module = OpenDonut.getInstance().getLeaderboards();
 
         Hub(Player player) {
-            super(player, "#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ", 4);
+            super(player, Lang.text("menus.leaderboards.title"), 4);
         }
 
         @Override
@@ -59,12 +60,12 @@ public class LeaderboardMenus {
             for (int i = 0; i < boards.size() && i < slots.length; i++) {
                 Board board = boards.get(i);
                 List<StatsModule.Ranked> top = module.top(board);
-                String leader = top.isEmpty() ? "&7Nobody yet" : "&f" + top.get(0).name() + " &7(" + board.format(top.get(0).value()) + ")";
+                String leader = top.isEmpty() ? Lang.text("menus.leaderboards.nobody-yet")
+                        : Lang.text("menus.leaderboards.leader", "player", top.get(0).name(), "value", board.format(top.get(0).value()));
                 int rank = module.rank(board, getPlayer().getUniqueId());
                 set(slots[i], Items.of(board.getIcon()).name(board.getTitle())
-                        .lore("#AAAAAA#1: " + leader,
-                                "#AAAAAAYour rank: &f" + (rank > 0 ? "#" + rank : "unranked"),
-                                "", "#FFFFFFClick to view")
+                        .lore(Lang.lines("menus.leaderboards.board-lore", "leader", leader,
+                                "rank", rank > 0 ? Lang.text("menus.leaderboards.rank", "rank", rank) : Lang.text("menus.leaderboards.unranked")))
                         .hideAttributes().build(),
                         Click.of(() -> new Ranking(getPlayer(), board).open()));
             }
@@ -95,11 +96,12 @@ public class LeaderboardMenus {
         @Override
         protected void drawChrome() {
             if (entries().isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555Nobody here yet").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.common.nobody-yet")).build());
             }
             int rank = module.rank(board, getPlayer().getUniqueId());
-            set(4, Items.head(getPlayer()).name("#00FC88ʏᴏᴜʀ ʀᴀɴᴋ")
-                    .lore("#FFFFFF" + (rank > 0 ? "#" + rank : "Not in the top " + LeaderboardsModule.SIZE)).build());
+            set(4, Items.head(getPlayer()).name(Lang.text("menus.leaderboards.your-rank.name"))
+                    .lore(Lang.lines("menus.leaderboards.your-rank.lore", "rank", rank > 0 ? Lang.text("menus.leaderboards.rank", "rank", rank)
+                            : Lang.text("menus.leaderboards.not-top", "size", LeaderboardsModule.SIZE))).build());
             set(49, Items.back(), Click.of(() -> new Hub(getPlayer()).open()));
         }
 
@@ -108,8 +110,9 @@ public class LeaderboardMenus {
             int position = entries().indexOf(entry) + 1;
             String name = entry.name() == null ? "?" : entry.name();
             return Items.head(entry.uuid(), name)
-                    .name("#FFD700#" + position + " #FFFFFF" + name)
-                    .lore("#AAAAAA" + gg.drak.opendonut.util.Text.strip(board.getTitle()) + ": #00FC88" + board.format(entry.value()))
+                    .name(Lang.text("menus.leaderboards.entry.name", "position", position, "player", name))
+                    .lore(Lang.lines("menus.leaderboards.entry.lore", "board", gg.drak.opendonut.util.Text.strip(board.getTitle()),
+                            "value", board.format(entry.value())))
                     .build();
         }
 

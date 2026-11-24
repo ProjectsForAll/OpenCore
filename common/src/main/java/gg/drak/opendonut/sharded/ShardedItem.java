@@ -1,5 +1,6 @@
 package gg.drak.opendonut.sharded;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.util.Text;
@@ -58,9 +59,7 @@ public enum ShardedItem {
 
     @Getter
     private final Material material;
-    @Getter
     private final String name;
-    @Getter
     private final List<String> lore;
 
     ShardedItem(Material material, String name, List<String> lore) {
@@ -71,6 +70,18 @@ public enum ShardedItem {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** The name in {@code messages.yml} under {@code menus.sharded-items.<id>}, else the built-in one. */
+    public String getName() {
+        String configured = Lang.text("menus.sharded-items." + id() + ".name");
+        return configured.isEmpty() ? name : configured;
+    }
+
+    /** The lore in {@code messages.yml} under {@code menus.sharded-items.<id>}, else the built-in one. */
+    public List<String> getLore() {
+        String path = "menus.sharded-items." + id() + ".lore";
+        return OpenDonut.getInstance().getMessages().has(path) ? Lang.lines(path) : lore;
     }
 
     public boolean isHealplate() {

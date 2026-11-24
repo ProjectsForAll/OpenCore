@@ -1,6 +1,7 @@
 package gg.drak.opendonut.statsync;
 
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import host.plas.bou.commands.CommandContext;
@@ -39,6 +40,12 @@ public class StatsSyncCommand extends OdCommand {
         this.label = label;
         this.one = one;
         this.all = all;
+    }
+
+    /** What is synced, from {@code menus.stats-sync.labels.<messages>} in {@code messages.yml}, else the built-in label. */
+    private String label() {
+        String configured = Lang.text("menus.stats-sync.labels." + messages);
+        return configured.isEmpty() ? label : configured;
     }
 
     @Override
@@ -105,26 +112,23 @@ public class StatsSyncCommand extends OdCommand {
         private final Runnable confirm;
 
         ConfirmMenu(Player player, String target, Runnable confirm) {
-            super(player, "#FFD700ѕʏɴᴄ " + label.toLowerCase(Locale.ROOT) + "?", 3);
+            super(player, Lang.text("menus.stats-sync.title", "label", label().toLowerCase(Locale.ROOT)), 3);
             this.target = target;
             this.confirm = confirm;
         }
 
         @Override
         protected void draw() {
-            String who = target == null ? "every player" : target;
-            set(11, Items.of(Material.LIME_CONCRETE).name("#00FC88Confirm")
-                    .lore("#AAAAAARaise " + who + "'s " + label.toLowerCase(Locale.ROOT),
-                            "#AAAAAAto their vanilla statistics.", "", "#FFFFFFClick to sync").build(),
+            String who = target == null ? Lang.text("menus.stats-sync.every-player") : target;
+            set(11, Items.of(Material.LIME_CONCRETE).name(Lang.text("menus.stats-sync.confirm.name"))
+                    .lore(Lang.lines("menus.stats-sync.confirm.lore", "target", who, "label", label().toLowerCase(Locale.ROOT))).build(),
                     Click.of(() -> {
                         getPlayer().closeInventory();
                         confirm.run();
                     }));
-            set(13, Items.of(Material.WRITABLE_BOOK).name("#FFD700" + label + " sync")
-                    .lore("#AAAAAATarget: #FFFFFF" + who,
-                            "#AAAAAAAmounts only go up: anything already",
-                            "#AAAAAAhigher than the statistics is kept.").build());
-            set(15, Items.of(Material.RED_CONCRETE).name("#FF5555Cancel").build(),
+            set(13, Items.of(Material.WRITABLE_BOOK).name(Lang.text("menus.stats-sync.info.name", "label", label()))
+                    .lore(Lang.lines("menus.stats-sync.info.lore", "target", who)).build());
+            set(15, Items.of(Material.RED_CONCRETE).name(Lang.text("menus.stats-sync.cancel")).build(),
                     Click.of(() -> getPlayer().closeInventory()));
         }
     }

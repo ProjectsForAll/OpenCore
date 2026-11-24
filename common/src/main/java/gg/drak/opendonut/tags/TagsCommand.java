@@ -2,6 +2,7 @@ package gg.drak.opendonut.tags;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -30,7 +31,7 @@ final class TagsCommand extends OdCommand {
 
     private final class TagsMenu extends PagedMenu<String> {
         TagsMenu(Player player) {
-            super(player, "#38C1FCᴄʜᴀᴛ ᴛᴀɢѕ", 6);
+            super(player, Lang.text("menus.tags.title"), 6);
         }
 
         @Override
@@ -46,10 +47,10 @@ final class TagsCommand extends OdCommand {
         @Override
         protected void drawChrome() {
             if (entries().isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555No tags available")
-                        .lore("#AAAAAAEarn or buy tags in #FFD700/creditshop#AAAAAA.").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.tags.none.name"))
+                        .lore(Lang.lines("menus.tags.none.lore")).build());
             }
-            set(49, Items.of(Material.GRAY_DYE).name("#FF5555ᴄʟᴇᴀʀ ᴛᴀɢ").lore("#AAAAAAClick to remove your active tag").build(),
+            set(49, Items.of(Material.GRAY_DYE).name(Lang.text("menus.tags.clear.name")).lore(Lang.lines("menus.tags.clear.lore")).build(),
                     Menu.Click.of(() -> {
                         tags.clear(getPlayer().getUniqueId());
                         msg(getPlayer(), "tags.cleared");
@@ -62,7 +63,8 @@ final class TagsCommand extends OdCommand {
             boolean selected = tagId.equals(tags.activeId(getPlayer().getUniqueId()));
             return Items.of(selected ? Material.LIME_DYE : Material.NAME_TAG)
                     .name(tags.display(tagId))
-                    .lore("#AAAAAAId: &f" + tagId, "", selected ? "#00FC88Currently active" : "#38C1FCClick to activate")
+                    .lore(Lang.lines("menus.tags.tag-lore", "id", tagId,
+                            "action", Lang.either(selected, "menus.tags.active", "menus.tags.click-to-activate")))
                     .build();
         }
 

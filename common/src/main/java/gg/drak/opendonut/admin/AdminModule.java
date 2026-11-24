@@ -2,6 +2,7 @@ package gg.drak.opendonut.admin;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -98,18 +99,16 @@ public final class AdminModule implements Module {
 
     private final class HubMenu extends Menu {
         HubMenu(Player player) {
-            super(player, "#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ", 3);
+            super(player, Lang.text("menus.server-settings.hub-title"), 3);
         }
 
         @Override
         protected void draw() {
-            set(11, Items.of(Material.COMPARATOR).name("#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ")
-                    .lore("#AAAAAATrampling, withers, explosions,", "#AAAAAAfire, whitelist and maintenance", "",
-                            "#FFFFFFClick to open").build(),
+            set(11, Items.of(Material.COMPARATOR).name(Lang.text("menus.server-settings.hub-settings.name"))
+                    .lore(Lang.lines("menus.server-settings.hub-settings.lore")).build(),
                     Click.of(() -> new ServerSettingsMenu(getPlayer()).open()));
-            set(15, Items.of(Material.LEVER).name("#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ")
-                    .lore("#AAAAAAEvery on/off switch under", "#AAAAAAfeatures: and commands: in config.yml", "",
-                            "#FFFFFFClick to open").build(),
+            set(15, Items.of(Material.LEVER).name(Lang.text("menus.server-settings.hub-toggles.name"))
+                    .lore(Lang.lines("menus.server-settings.hub-toggles.lore")).build(),
                     Click.of(() -> new SettingsMenu(getPlayer()).open()));
         }
     }
@@ -118,7 +117,7 @@ public final class AdminModule implements Module {
         private final ServerSettingsModule settings = plugin.getServerSettings();
 
         ServerSettingsMenu(Player player) {
-            super(player, "#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ", 6);
+            super(player, Lang.text("menus.server-settings.settings-title"), 6);
         }
 
         @Override
@@ -140,15 +139,17 @@ public final class AdminModule implements Module {
         protected ItemStack render(ServerSetting setting) {
             if (setting.isRule()) {
                 Rule rule = settings.rule(setting);
-                return Items.of(setting.icon()).name("#FFD700" + setting.key())
-                        .lore("#AAAAAA" + setting.description(), "#AAAAAAValue: " + rule.colored(),
-                                "#AAAAAADefault: " + setting.defaultRule().colored(), "",
-                                "#FFFFFFLeft-click: next #AAAAAA(allow → deny → unset)", "#FFFFFFRight-click: previous")
+                return Items.of(setting.icon()).name(Lang.text("menus.server-settings.rule.name", "setting", setting.key()))
+                        .lore(Lang.lines("menus.server-settings.rule.lore", "description", setting.description(),
+                                "value", rule.colored(), "default", setting.defaultRule().colored()))
                         .build();
             }
             boolean on = settings.enabled(setting);
-            return Items.of(setting.icon()).name((on ? "#00FC88" : "#FF5555") + setting.key())
-                    .lore("#AAAAAA" + setting.description(), on ? "#00FC88Enabled" : "#FF5555Disabled", "", "#FFFFFFClick to toggle")
+            return Items.of(setting.icon())
+                    .name(Lang.either(on, "menus.server-settings.switch.name-on", "menus.server-settings.switch.name-off",
+                            "setting", setting.key()))
+                    .lore(Lang.lines("menus.server-settings.switch.lore", "description", setting.description(),
+                            "state", Lang.either(on, "menus.common.enabled", "menus.common.disabled")))
                     .build();
         }
 
@@ -173,7 +174,7 @@ public final class AdminModule implements Module {
 
     private final class SettingsMenu extends PagedMenu<Toggle> {
         SettingsMenu(Player player) {
-            super(player, "#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ", 6);
+            super(player, Lang.text("menus.server-settings.toggles-title"), 6);
         }
 
         @Override
@@ -195,8 +196,10 @@ public final class AdminModule implements Module {
         protected ItemStack render(Toggle toggle) {
             boolean on = plugin.getConf().yaml().getBoolean(toggle.path());
             return Items.of(on ? Material.LIME_DYE : Material.GRAY_DYE)
-                    .name((on ? "#00FC88" : "#FF5555") + toggle.label())
-                    .lore("#AAAAAA" + toggle.path(), on ? "#00FC88Enabled" : "#FF5555Disabled", "", "#FFFFFFClick to toggle")
+                    .name(Lang.either(on, "menus.server-settings.toggle.name-on", "menus.server-settings.toggle.name-off",
+                            "toggle", toggle.label()))
+                    .lore(Lang.lines("menus.server-settings.toggle.lore", "path", toggle.path(),
+                            "state", Lang.either(on, "menus.common.enabled", "menus.common.disabled")))
                     .build();
         }
 

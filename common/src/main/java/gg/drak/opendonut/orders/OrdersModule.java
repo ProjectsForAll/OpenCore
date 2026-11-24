@@ -68,7 +68,7 @@ public final class OrdersModule implements Module, Listener {
         plugin.registerListener(this);
         expiryTask = TaskManager.runTaskTimer(this::expireDue, EXPIRY_CHECK_TICKS, EXPIRY_CHECK_TICKS);
         new OrderCommand();
-        plugin.getStaff().addWipePart(Material.WRITABLE_BOOK, "ᴏʀᴅᴇʀѕ (ʀᴇꜰᴜɴᴅᴇᴅ)", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.WRITABLE_BOOK, "orders", player -> wipe(player.getUniqueId()));
     }
 
     @Override

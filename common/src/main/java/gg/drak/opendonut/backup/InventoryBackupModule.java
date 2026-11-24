@@ -2,6 +2,7 @@ package gg.drak.opendonut.backup;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
@@ -173,7 +174,7 @@ public final class InventoryBackupModule implements Module, Listener {
         private final List<Snapshot> snapshots;
 
         SnapshotList(Player staff, OfflinePlayer target, List<Snapshot> snapshots) {
-            super(staff, "#38C1FCʙᴀᴄᴋᴜᴘѕ » " + target.getName(), 6);
+            super(staff, Lang.text("menus.backups.list-title", "player", target.getName()), 6);
             this.target = target;
             this.snapshots = snapshots;
         }
@@ -191,7 +192,7 @@ public final class InventoryBackupModule implements Module, Listener {
         @Override
         protected void drawChrome() {
             if (snapshots.isEmpty()) {
-                set(22, Items.of(Material.BARRIER).name("#FF5555No backups").build());
+                set(22, Items.of(Material.BARRIER).name(Lang.text("menus.backups.empty")).build());
             }
         }
 
@@ -203,9 +204,9 @@ public final class InventoryBackupModule implements Module, Listener {
                 case "leave" -> Material.RED_DYE;
                 default -> Material.ENDER_PEARL;
             };
-            return Items.of(icon).name("#38C1FC" + time(snapshot.created()))
-                    .lore("#AAAAAATrigger: &f" + snapshot.trigger(), "#AAAAAAWorld: &f" + snapshot.world(),
-                            "#AAAAAALevel: &f" + snapshot.level(), "", "#FFFFFFClick to preview")
+            return Items.of(icon).name(Lang.text("menus.backups.snapshot.name", "time", time(snapshot.created())))
+                    .lore(Lang.lines("menus.backups.snapshot.lore", "trigger", snapshot.trigger(),
+                            "world", snapshot.world(), "level", snapshot.level()))
                     .build();
         }
 
@@ -224,7 +225,7 @@ public final class InventoryBackupModule implements Module, Listener {
         private final SnapshotList back;
 
         Preview(Player staff, OfflinePlayer target, Snapshot snapshot, ItemStack[] items, SnapshotList back) {
-            super(staff, "#38C1FC" + time(snapshot.created()).substring(0, 16), 6);
+            super(staff, Lang.text("menus.backups.preview-title", "time", time(snapshot.created()).substring(0, 16)), 6);
             this.target = target;
             this.snapshot = snapshot;
             this.items = items;
@@ -255,8 +256,8 @@ public final class InventoryBackupModule implements Module, Listener {
                 }
             }
             set(45, Items.back(), Click.of(back::open));
-            set(49, Items.of(Material.LIME_STAINED_GLASS_PANE).name("#00FC88ʀᴇѕᴛᴏʀᴇ")
-                    .lore("#AAAAAAReplace " + target.getName() + "'s inventory", "#AAAAAAwith this snapshot (shift-click)").build(),
+            set(49, Items.of(Material.LIME_STAINED_GLASS_PANE).name(Lang.text("menus.backups.restore.name"))
+                    .lore(Lang.lines("menus.backups.restore.lore", "player", target.getName())).build(),
                     event -> {
                         if (!event.isShiftClick()) {
                             return;
@@ -272,7 +273,8 @@ public final class InventoryBackupModule implements Module, Listener {
                         }
                         getPlayer().closeInventory();
                     });
-            set(51, Items.of(Material.CHEST).name("#FFED6Aɢɪᴠᴇ ᴍᴇ ᴀ ᴄᴏᴘʏ").lore("#AAAAAAPut copies in your inventory").build(),
+            set(51, Items.of(Material.CHEST).name(Lang.text("menus.backups.copy.name"))
+                    .lore(Lang.lines("menus.backups.copy.lore")).build(),
                     Click.of(() -> {
                         for (ItemStack item : ItemCodec.nonEmpty(items)) {
                             getPlayer().getInventory().addItem(item.clone()).values()

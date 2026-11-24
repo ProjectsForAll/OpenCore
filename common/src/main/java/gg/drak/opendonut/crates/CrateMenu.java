@@ -1,6 +1,7 @@
 package gg.drak.opendonut.crates;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.util.Numbers;
@@ -51,7 +52,7 @@ final class CrateMenu extends Menu {
             List<String> extra = new ArrayList<>();
             // A stack cannot show more than its maximum, so larger amounts are spelled out.
             if (amount > display.getMaxStackSize()) {
-                extra.add("#AAAAAAAmount: " + crate.color() + amount);
+                extra.add(Lang.text("menus.crates.amount", "color", crate.color(), "amount", amount));
             }
             for (String line : purchaseLore) {
                 extra.add(crate.colored(line));
@@ -86,11 +87,11 @@ final class CrateMenu extends Menu {
     private ItemStack book(Object[] placeholders) {
         ConfigurationSection section = crates.config().getConfigurationSection("info-book");
         if (section == null) {
-            return Items.of(Material.BOOK).name("#38C1FCHow Crates Work").build();
+            return Items.of(Material.BOOK).name(Lang.text("menus.crates.info-book")).build();
         }
         List<String> lore = section.getStringList("lore").stream().map(crate::colored).toList();
         return Items.of(Items.material(section.getString("material"), Material.BOOK))
-                .name(crate.colored(section.getString("name", "#38C1FCHow Crates Work")))
+                .name(crate.colored(section.getString("name", Lang.text("menus.crates.info-book"))))
                 .lore(Items.apply(lore, placeholders))
                 .build();
     }

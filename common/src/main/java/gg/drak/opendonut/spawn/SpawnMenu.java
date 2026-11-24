@@ -1,6 +1,7 @@
 package gg.drak.opendonut.spawn;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -62,7 +63,7 @@ final class SpawnMenu extends PagedMenu<Spawn> {
         boolean here = spawn.contains(getPlayer());
         ConfigurationSection item = layout.getConfigurationSection("spawn-item");
         if (item == null) {
-            return Items.of(Material.ITEM_FRAME).name("ѕᴘᴀᴡɴ " + spawn.getId()).build();
+            return Items.of(Material.ITEM_FRAME).name(Lang.text("menus.spawns.fallback-name", "id", spawn.getId())).build();
         }
         Object[] placeholders = {"id", spawn.getId(), "players", spawn.population(), "max", spawn.getMaxPlayers()};
         return Items.of(Items.material(item.getString(here ? "material-current" : "material"), Material.ITEM_FRAME))

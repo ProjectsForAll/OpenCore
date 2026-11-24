@@ -1,5 +1,6 @@
 package gg.drak.opendonut.progression;
 
+import gg.drak.opendonut.config.Lang;
 import java.util.Locale;
 import lombok.Getter;
 import org.bukkit.Material;
@@ -65,6 +66,12 @@ public enum ProgressionStat {
         this.statsCounter = statsCounter;
         this.divisor = divisor;
         this.vanilla = new Statistic[0];
+    }
+
+    /** The name in {@code messages.yml} under {@code menus.progression.categories}, else the built-in one. */
+    public String getDisplayName() {
+        String configured = Lang.text("menus.progression.categories." + key());
+        return configured.isEmpty() ? displayName : configured;
     }
 
     /** The key used in {@code progression.yml}, placeholders, commands and as the database column. */

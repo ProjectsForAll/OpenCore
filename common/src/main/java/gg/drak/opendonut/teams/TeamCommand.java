@@ -2,6 +2,7 @@ package gg.drak.opendonut.teams;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Text;
@@ -285,11 +286,13 @@ final class TeamCommand extends OdCommand {
         Team found = team;
         List<String> names = new ArrayList<>();
         for (UUID uuid : found.membersByRole().keySet()) {
-            names.add((Bukkit.getPlayer(uuid) != null ? "&a" : "&7") + found.memberName(uuid));
+            names.add(Lang.either(Bukkit.getPlayer(uuid) != null, "menus.team.info-member-online", "menus.team.info-member-offline",
+                    "player", found.memberName(uuid)));
         }
         msg(ctx, "teams.info", "name", found.getRawDisplayName(), "leader", found.memberName(found.getLeader()),
                 "count", found.getMemberCount(), "max", teams.maxMembers(),
-                "pvp", found.isPvpEnabled() ? "&aon" : "&coff", "members", String.join("&7, ", names));
+                "pvp", Lang.either(found.isPvpEnabled(), "menus.team.pvp-on", "menus.team.pvp-off"),
+                "members", String.join(Lang.text("menus.team.info-member-separator"), names));
     }
 
     private void list(CommandContext ctx) {

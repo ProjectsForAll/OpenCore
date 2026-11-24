@@ -1,6 +1,7 @@
 package gg.drak.opendonut.leaderboards;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.util.Durations;
 import gg.drak.opendonut.util.Numbers;
 import java.util.Locale;
@@ -35,7 +36,6 @@ public enum Board {
     private final String column;
     @Getter
     private final Material icon;
-    @Getter
     private final String title;
     @Getter
     private final boolean external;
@@ -46,6 +46,12 @@ public enum Board {
 
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** The title in {@code messages.yml} under {@code menus.leaderboards.boards}, else the built-in one. */
+    public String getTitle() {
+        String configured = Lang.text("menus.leaderboards.boards." + id());
+        return configured.isEmpty() ? title : configured;
     }
 
     public String format(double value) {

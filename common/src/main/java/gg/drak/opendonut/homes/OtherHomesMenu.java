@@ -1,6 +1,7 @@
 package gg.drak.opendonut.homes;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.PagedMenu;
 import java.util.List;
@@ -17,7 +18,7 @@ final class OtherHomesMenu extends PagedMenu<HomesModule.Home> {
     private final List<HomesModule.Home> owned;
 
     OtherHomesMenu(Player viewer, String ownerName, List<HomesModule.Home> owned) {
-        super(viewer, "#37A2FFʜᴏᴍᴇѕ: #FFFFFF" + ownerName, 6);
+        super(viewer, Lang.text("menus.homes.other-title", "player", ownerName), 6);
         this.owned = owned;
     }
 
@@ -34,7 +35,7 @@ final class OtherHomesMenu extends PagedMenu<HomesModule.Home> {
     @Override
     protected void drawChrome() {
         if (owned.isEmpty()) {
-            set(22, Items.of(Material.BARRIER).name("#FF5555No homes").build());
+            set(22, Items.of(Material.BARRIER).name(Lang.text("menus.homes.none")).build());
         }
     }
 
@@ -42,7 +43,7 @@ final class OtherHomesMenu extends PagedMenu<HomesModule.Home> {
     protected ItemStack render(HomesModule.Home home) {
         return Items.from(layout.getConfigurationSection("items.existing-bed"),
                         "number", home.slot(), "name", home.name() == null ? "" : " (" + home.name() + ")")
-                .lore("#AAAAAA" + home.location().describe(), "", "#00FC88Click to teleport")
+                .lore(Lang.lines("menus.homes.other-lore", "location", home.location().describe()))
                 .build();
     }
 

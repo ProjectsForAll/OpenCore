@@ -78,7 +78,7 @@ public final class CommunityGoalsModule implements Module, Listener {
         flushTask = TaskManager.runTaskTimer(this::flush, FLUSH_TICKS, FLUSH_TICKS);
         expiryTask = TaskManager.runTaskTimer(this::finishExpired, 20L, FLUSH_TICKS);
         new CommunityCommand();
-        plugin.getStaff().addWipePart(Material.NETHER_STAR, "ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ ѕᴄᴏʀᴇѕ", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.NETHER_STAR, "community-goals", player -> wipe(player.getUniqueId()));
     }
 
     @Override

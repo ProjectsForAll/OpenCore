@@ -61,8 +61,9 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     private InvSee invSee;
 
     /** Adds a choice to the {@code /wipe} menu that resets data kept outside the built-in features. */
-    public void addWipePart(Material icon, String label, Consumer<OfflinePlayer> wipe) {
-        extraWipeParts.add(new WipeCommand.Part(icon, label, wipe));
+    /** Adds a {@code /wipe} choice named by {@code menus.wipe.parts.<id>} in {@code messages.yml}. */
+    public void addWipePart(Material icon, String id, Consumer<OfflinePlayer> wipe) {
+        extraWipeParts.add(new WipeCommand.Part(icon, id, wipe));
     }
 
     @Override

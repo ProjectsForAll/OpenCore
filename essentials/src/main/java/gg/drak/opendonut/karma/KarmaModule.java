@@ -68,7 +68,7 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
         new CurrencyCommand("karma", "karma", new KarmaAccount(), "karma", ADMIN_PERMISSION);
         plugin.getValues().addResolver(() -> List.of("karma"), (player, key) -> key.equals("karma") ? formatted(player) : null);
         plugin.getStats().addMenuValue("karma", this::formatted);
-        plugin.getStaff().addWipePart(Material.NETHER_STAR, "ᴋᴀʀᴍᴀ", player -> wipe(player.getUniqueId()));
+        plugin.getStaff().addWipePart(Material.NETHER_STAR, "karma", player -> wipe(player.getUniqueId()));
     }
 
     /** The player's karma, digit-grouped. */

@@ -2,6 +2,7 @@ package gg.drak.opendonut.rtp;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import host.plas.bou.commands.CommandContext;
@@ -136,8 +137,8 @@ final class RtpCommand extends OdCommand {
                         "ping", getPlayer().getPing()};
                 int slot = button != null ? button.getInt("slot") : defaultSlot(quadrant);
                 ItemStack item = button != null ? Items.from(button, placeholders).build()
-                        : Items.of(Material.MAP).name("#1FFD98" + quadrant.getId() + " &7(" + quadrant.getCompass() + ")")
-                        .lore("&fClick to teleport to this quadrant", "", "&7Players: &b" + rtp.players(world, quadrant))
+                        : Items.of(Material.MAP).name(Lang.text("menus.rtp.quadrant.name", placeholders))
+                        .lore(Lang.lines("menus.rtp.quadrant.lore", placeholders))
                         .build();
                 set(slot, item, Click.of(() -> {
                     getPlayer().closeInventory();

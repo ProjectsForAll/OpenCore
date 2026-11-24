@@ -1,5 +1,6 @@
 package gg.drak.opendonut.util;
 
+import gg.drak.opendonut.config.Lang;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Map;
 import java.util.UUID;
@@ -27,7 +28,7 @@ public final class ChatPrompt implements Listener {
         PENDING.put(player.getUniqueId(), callback);
         player.closeInventory();
         Text.send(player, Text.component(instruction));
-        Text.send(player, Text.component("#AAAAAAType it in chat, or #FFFFFFcancel #AAAAAAto stop."));
+        Text.send(player, Text.component(Lang.text("menus.chat-prompt.hint")));
     }
 
     public static boolean isWaiting(Player player) {
@@ -45,7 +46,7 @@ public final class ChatPrompt implements Listener {
         String text = event.getMessage().trim();
         TaskManager.runTask(player, () -> {
             if (text.equalsIgnoreCase("cancel")) {
-                Text.send(player, Text.component("#FF5555Cancelled."));
+                Text.send(player, Text.component(Lang.text("menus.chat-prompt.cancelled")));
                 return;
             }
             callback.accept(text);

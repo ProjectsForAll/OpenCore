@@ -1,5 +1,6 @@
 package gg.drak.opendonut.collections;
 
+import gg.drak.opendonut.config.Lang;
 import java.util.Locale;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,18 @@ public enum CollectionCategory {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** The name in {@code messages.yml} under {@code menus.collections.categories.<id>.name}, else the built-in one. */
+    public String getDisplayName() {
+        String configured = Lang.text("menus.collections.categories." + id() + ".name");
+        return configured.isEmpty() ? displayName : configured;
+    }
+
+    /** The colour in {@code messages.yml} under {@code menus.collections.categories.<id>.accent}, else the built-in one. */
+    public String getAccent() {
+        String configured = Lang.text("menus.collections.categories." + id() + ".accent");
+        return configured.isEmpty() ? accent : configured;
+    }
+
     /**
      * Whether this category's amounts are items, so they add up into category and overall
      * totals. Miscellaneous collections count hours and blocks travelled, which do not.
@@ -38,7 +51,8 @@ public enum CollectionCategory {
             return null;
         }
         for (CollectionCategory category : values()) {
-            if (category.name().equalsIgnoreCase(raw) || category.displayName.equalsIgnoreCase(raw)) {
+            if (category.name().equalsIgnoreCase(raw) || category.displayName.equalsIgnoreCase(raw)
+                    || category.getDisplayName().equalsIgnoreCase(raw)) {
                 return category;
             }
         }

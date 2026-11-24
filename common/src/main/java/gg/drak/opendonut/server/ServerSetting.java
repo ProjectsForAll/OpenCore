@@ -1,5 +1,6 @@
 package gg.drak.opendonut.server;
 
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.rules.Rule;
 import org.bukkit.Material;
 
@@ -69,8 +70,10 @@ public enum ServerSetting {
         return defaultRule;
     }
 
+    /** The text in {@code messages.yml} under {@code menus.server-settings.descriptions}, else the built-in one. */
     public String description() {
-        return description;
+        String configured = Lang.text("menus.server-settings.descriptions." + key);
+        return configured.isEmpty() ? description : configured;
     }
 
     public boolean isRule() {
