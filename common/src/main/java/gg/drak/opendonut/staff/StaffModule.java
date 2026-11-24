@@ -1,5 +1,6 @@
 package gg.drak.opendonut.staff;
 
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -270,7 +271,9 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player player && god.contains(player.getUniqueId())) {
+        // God mode is a survival protection; an OpenDuels fight is played out under its own rules.
+        if (event.getEntity() instanceof Player player && god.contains(player.getUniqueId())
+                && !Integrations.inDuelMatch(player)) {
             event.setCancelled(true);
         }
     }
@@ -278,7 +281,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHunger(FoodLevelChangeEvent event) {
         if (event.getEntity() instanceof Player player && god.contains(player.getUniqueId())
-                && event.getFoodLevel() < player.getFoodLevel()) {
+                && event.getFoodLevel() < player.getFoodLevel() && !Integrations.inDuelMatch(player)) {
             event.setCancelled(true);
         }
     }
@@ -292,7 +295,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     void setFlight(Player player, boolean enabled) {
         StaffFlight.set(player.getUniqueId(), enabled);
         saveState(player.getUniqueId());
-        if (selfFlying(player)) {
+        if (selfFlying(player) || Integrations.inDuels(player)) {
             return;
         }
         player.setAllowFlight(enabled);
@@ -308,7 +311,8 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
      */
     void reconcileFlight(Player player) {
         UUID uuid = player.getUniqueId();
-        if (selfFlying(player) || !StaffFlight.has(uuid)) {
+        // OpenDuels resets flight for duels and puts the stashed flag back afterwards.
+        if (selfFlying(player) || !StaffFlight.has(uuid) || Integrations.inDuels(player)) {
             return;
         }
         if (player.hasPermission(FLY)) {

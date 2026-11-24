@@ -238,7 +238,8 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     private boolean tracking(Player player, String toggle) {
         return player != null && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
-                && plugin.getConf().feature("collections") && plugin.getConf().bool("collections." + toggle, true);
+                && plugin.getConf().feature("collections") && plugin.getConf().bool("collections." + toggle, true)
+                && !Integrations.inDuels(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -267,7 +268,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (!tracking(killer, "track-mob-kills") || Integrations.inDuelMatch(killer)) {
+        if (!tracking(killer, "track-mob-kills")) {
             return;
         }
         for (ItemStack drop : event.getDrops()) {

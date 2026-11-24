@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.ItemCodec;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.commands.CommandContext;
@@ -171,7 +172,8 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
     public void onOpenVanilla(InventoryOpenEvent event) {
         if (!plugin.getConf().feature("enderchest") || event.getInventory().getType() != InventoryType.ENDER_CHEST
                 || !(event.getPlayer() instanceof Player player)
-                || !event.getInventory().equals(player.getEnderChest())) {
+                || !event.getInventory().equals(player.getEnderChest()) || Integrations.inDuels(player)) {
+            // OpenDuels players hold kit items or inventory copies, which must never be stored.
             return;
         }
         event.setCancelled(true);

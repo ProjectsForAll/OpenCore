@@ -313,7 +313,7 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
             List<Player> candidates = new ArrayList<>();
             for (Player online : Bukkit.getOnlinePlayers()) {
                 Row row = cache.get(online.getUniqueId());
-                if (row != null && !online.getUniqueId().equals(entry.getSubject())
+                if (row != null && !online.getUniqueId().equals(entry.getSubject()) && !Integrations.inDuels(online)
                         && (mode == Mode.WELCOME_BACK ? row.isAutoWb() : row.isAutoGg())) {
                     candidates.add(online);
                 }

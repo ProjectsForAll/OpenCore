@@ -237,7 +237,7 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
         LivingEntity entity = event.getEntity();
         Player killer = entity.getKiller();
         if (killer == null || killer.getGameMode() == GameMode.CREATIVE || killer.getGameMode() == GameMode.SPECTATOR
-                || !enabled() || Integrations.inDuelMatch(killer)) {
+                || !enabled() || Integrations.inDuels(killer)) {
             return;
         }
         SlayerDefinition definition = SlayerCatalog.get(entity.getType());

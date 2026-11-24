@@ -2,6 +2,7 @@ package gg.drak.opendonut.toggles;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.integration.Integrations;
 import java.util.List;
 import lombok.Getter;
 import org.bukkit.entity.Entity;
@@ -94,7 +95,9 @@ public final class ServerTogglesModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onPrime(ExplosionPrimeEvent event) {
         Entity entity = event.getEntity();
-        if (isFirework(entity) || !explosions.isEnabled()) {
+        // OpenDuels kits fight with crystals, beds, anchors and TNT, and arenas restore their
+        // blocks, so the toggle leaves arenas and duel fighters alone here and below.
+        if (isFirework(entity) || !explosions.isEnabled() || Integrations.inDuelArena(entity.getLocation())) {
             return;
         }
         event.setCancelled(true);
@@ -107,7 +110,7 @@ public final class ServerTogglesModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent event) {
-        if (isFirework(event.getEntity()) || !explosions.isEnabled()) {
+        if (isFirework(event.getEntity()) || !explosions.isEnabled() || Integrations.inDuelArena(event.getLocation())) {
             return;
         }
         event.setCancelled(true);
@@ -116,7 +119,7 @@ public final class ServerTogglesModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent event) {
-        if (!explosions.isEnabled()) {
+        if (!explosions.isEnabled() || Integrations.inDuelArena(event.getBlock().getLocation())) {
             return;
         }
         event.setCancelled(true);
@@ -127,7 +130,7 @@ public final class ServerTogglesModule implements Module, Listener {
     public void onExplosionDamage(EntityDamageEvent event) {
         EntityDamageEvent.DamageCause cause = event.getCause();
         if ((cause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION || cause == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION)
-                && explosions.isEnabled()) {
+                && explosions.isEnabled() && !(event.getEntity() instanceof Player player && Integrations.inDuelMatch(player))) {
             event.setCancelled(true);
         }
     }

@@ -518,7 +518,8 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
 
     private boolean counts(Player player) {
         return player != null && plugin.getConf().feature(FEATURE)
-                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR;
+                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
+                && !Integrations.inDuels(player);
     }
 
     @EventHandler(priority = EventPriority.NORMAL)
@@ -561,7 +562,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
     public void onDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();
         Player killer = entity.getKiller();
-        if (counts(killer) && !Integrations.inDuelMatch(killer)) {
+        if (counts(killer)) {
             boolean archery = entity.getLastDamageCause() instanceof EntityDamageByEntityEvent damage
                     && damage.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player;
             train(killer, archery ? Skill.ARCHERY : Skill.COMBAT);

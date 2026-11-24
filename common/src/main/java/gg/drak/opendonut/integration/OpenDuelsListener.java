@@ -1,25 +1,22 @@
 package gg.drak.opendonut.integration;
 
-import gg.drak.opendonut.util.StatRollback;
-import org.bukkit.Statistic;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerStatisticIncrementEvent;
 
 /**
- * Keeps OpenDuels matches out of the survival {@code kills} and {@code deaths} stats, which
- * read vanilla statistics. OpenDuels records duel kills and deaths in its own stats.
+ * Keeps OpenDuels out of the vanilla statistics that survival features read: the
+ * {@code kills} and {@code deaths} stats, and the mined, used, crafted and picked-up counts
+ * collections and progression sync from. Arenas restore their blocks after every match, so
+ * nothing gained while fighting, spectating or editing a kit counts. OpenDuels records duel
+ * kills and deaths in its own stats.
  */
 public final class OpenDuelsListener implements Listener {
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onDeath(PlayerDeathEvent event) {
-        Player victim = event.getEntity();
-        if (!Integrations.inDuelMatch(victim)) {
-            return;
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onStatistic(PlayerStatisticIncrementEvent event) {
+        if (Integrations.inDuels(event.getPlayer())) {
+            event.setCancelled(true);
         }
-        StatRollback.takeBack(victim, Statistic.DEATHS);
-        StatRollback.takeBack(victim.getKiller(), Statistic.PLAYER_KILLS);
     }
 }

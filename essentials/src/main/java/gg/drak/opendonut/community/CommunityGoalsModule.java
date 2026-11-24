@@ -423,7 +423,7 @@ public final class CommunityGoalsModule implements Module, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (killer == null || !countable(killer) || Integrations.inDuelMatch(killer)) {
+        if (killer == null || !countable(killer)) {
             return;
         }
         String target = normalizeTarget(event.getEntity().getType().name());
@@ -437,7 +437,8 @@ public final class CommunityGoalsModule implements Module, Listener {
 
     private boolean countable(Player player) {
         return plugin.getConf().feature("community-goals")
-                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR;
+                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
+                && !Integrations.inDuels(player);
     }
 
     // ---- text helpers --------------------------------------------------------------------------

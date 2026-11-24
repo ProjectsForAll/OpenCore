@@ -97,6 +97,7 @@ tpa:
   request-received-click: "#00A6FF[CLICK] #AAAAAAor type #00A6FF/tpaccept %player%"
   request-received-hover: "#00A6FF[CLICK TO ACCEPT]"
   requests-disabled: "&c%player% has disabled %type% requests."
+  target-dueling: "&c%player% is dueling right now."
   accepted: "&aTeleport request accepted!"
   accepted-tpahere: "&7You accepted the tpahere request. &f%player% &7is teleporting you."
   tpa-accepted-by: "&a%player% &7accepted your tpa request!"
