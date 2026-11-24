@@ -6,6 +6,7 @@ import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.rules.Rule;
 import gg.drak.opendonut.selection.Cuboid;
 import gg.drak.opendonut.util.Compat;
+import gg.drak.opendonut.util.StatRollback;
 import gg.drak.opendonut.util.StoredLocation;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
@@ -652,7 +653,7 @@ public final class FfaModule implements Module, Listener {
         if (region == null) {
             return;
         }
-        uncountVanillaKill(victim.getKiller());
+        StatRollback.takeBack(victim.getKiller(), Statistic.PLAYER_KILLS);
         Player killer = ffaKiller(victim, victim.getLastDamageCause());
         if (killer == null) {
             event.setKeepInventory(true);
@@ -677,23 +678,5 @@ public final class FfaModule implements Module, Listener {
         if (region.rule(RegionSetting.EXP_DROP) == Rule.DENY) {
             event.setDroppedExp(0);
         }
-    }
-
-    /**
-     * Takes back the player kill vanilla awards {@code credited} for this death, so FFA kills
-     * stay out of the {@code kills} stat. Vanilla adds it after the death event, so the
-     * difference is taken a tick later.
-     */
-    private void uncountVanillaKill(Player credited) {
-        if (credited == null) {
-            return;
-        }
-        int before = credited.getStatistic(Statistic.PLAYER_KILLS);
-        TaskManager.runTaskLater(credited, () -> {
-            int gained = credited.getStatistic(Statistic.PLAYER_KILLS) - before;
-            if (gained > 0) {
-                credited.decrementStatistic(Statistic.PLAYER_KILLS, gained);
-            }
-        }, 1L);
     }
 }

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.progression;
 
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.leaderboards.Board;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.OpenDonut;
@@ -560,7 +561,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
     public void onDeath(EntityDeathEvent event) {
         LivingEntity entity = event.getEntity();
         Player killer = entity.getKiller();
-        if (counts(killer)) {
+        if (counts(killer) && !Integrations.inDuelMatch(killer)) {
             boolean archery = entity.getLastDamageCause() instanceof EntityDamageByEntityEvent damage
                     && damage.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player;
             train(killer, archery ? Skill.ARCHERY : Skill.COMBAT);

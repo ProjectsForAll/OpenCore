@@ -56,7 +56,8 @@ public final class DoubleJumpModule implements Module, Listener {
     }
 
     private boolean eligible(Player player) {
-        if (!plugin.getConf().feature("double-jump") || StaffFlight.has(player.getUniqueId()) || ffaFlight(player)) {
+        if (!plugin.getConf().feature("double-jump") || StaffFlight.has(player.getUniqueId()) || ffaFlight(player)
+                || Integrations.inDuels(player)) {
             return false;
         }
         GameMode mode = player.getGameMode();

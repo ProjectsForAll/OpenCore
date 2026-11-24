@@ -1,5 +1,6 @@
 package gg.drak.opendonut.collections;
 
+import gg.drak.opendonut.integration.Integrations;
 import org.bukkit.Material;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.OpenDonutEssentials;
@@ -266,7 +267,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (!tracking(killer, "track-mob-kills")) {
+        if (!tracking(killer, "track-mob-kills") || Integrations.inDuelMatch(killer)) {
             return;
         }
         for (ItemStack drop : event.getDrops()) {

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.bounty;
 
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.placeholders.PlayerValues;
 import gg.drak.opendonut.util.Numbers;
 import org.bukkit.Material;
@@ -117,7 +118,8 @@ public final class BountyModule implements Module, Listener {
     public void onDeath(PlayerDeathEvent event) {
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
-        if (killer == null || killer.equals(victim) || !plugin.getConf().feature("bounty")) {
+        // A duel would otherwise let a friend claim the bounty on demand.
+        if (killer == null || killer.equals(victim) || !plugin.getConf().feature("bounty") || Integrations.inDuelMatch(victim)) {
             return;
         }
         if (plugin.getTeams() != null && plugin.getTeams().sameTeam(killer.getUniqueId(), victim.getUniqueId())) {

@@ -1,5 +1,6 @@
 package gg.drak.opendonut.locations;
 
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -97,6 +98,10 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
+        if (Integrations.inDuels(player)) {
+            // Dying in an OpenDuels arena is not a survival death to go /back to.
+            return;
+        }
         StoredLocation location = StoredLocation.of(player.getLocation());
         deaths.put(player.getUniqueId(), location);
         writeKind(player.getUniqueId(), DEATH, location);
@@ -111,6 +116,11 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
         Location from = event.getFrom();
         Location to = event.getTo();
         if (from.getWorld() == to.getWorld() && from.distanceSquared(to) < 4.0D) {
+            return;
+        }
+        // OpenDuels returns players from the arena after marking them free again, so the
+        // arena itself is checked as well as their state; /back never leads into an arena.
+        if (Integrations.inDuels(player) || Integrations.inDuelArena(from)) {
             return;
         }
         pushHistory(player, from);

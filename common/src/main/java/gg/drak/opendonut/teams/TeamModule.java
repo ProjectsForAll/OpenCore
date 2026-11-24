@@ -6,6 +6,7 @@ import gg.drak.opendonut.api.team.ITeam;
 import gg.drak.opendonut.api.team.ITeamManager;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.StoredLocation;
 import gg.drak.opendonut.util.Text;
@@ -349,7 +350,8 @@ public final class TeamModule implements Module, Listener, ITeamManager {
             return;
         }
         Player attacker = attacker(event.getDamager());
-        if (attacker == null || attacker.equals(victim)) {
+        if (attacker == null || attacker.equals(victim) || Integrations.inDuelMatch(victim)) {
+            // Teammates can duel each other; OpenDuels keeps outsiders from hitting fighters.
             return;
         }
         Team team = byMember.get(attacker.getUniqueId());

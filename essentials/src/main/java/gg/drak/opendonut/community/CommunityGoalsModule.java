@@ -3,6 +3,7 @@ package gg.drak.opendonut.community;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
@@ -422,7 +423,7 @@ public final class CommunityGoalsModule implements Module, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onKill(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
-        if (killer == null || !countable(killer)) {
+        if (killer == null || !countable(killer) || Integrations.inDuelMatch(killer)) {
             return;
         }
         String target = normalizeTarget(event.getEntity().getType().name());

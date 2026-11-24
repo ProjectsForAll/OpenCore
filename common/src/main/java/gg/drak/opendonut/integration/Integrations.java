@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -32,6 +33,34 @@ public class Integrations {
 
     public static boolean fancyHolograms() {
         return Bukkit.getPluginManager().isPluginEnabled("FancyHolograms");
+    }
+
+    public static boolean openDuels() {
+        return Bukkit.getPluginManager().isPluginEnabled("OpenDuels");
+    }
+
+    /**
+     * Whether OpenDuels has taken the player out of survival: fighting, waiting out a match's
+     * countdown or end, spectating, or in a kit editor. Their survival state is stashed and
+     * restored by OpenDuels, so survival features leave them alone meanwhile. Players waiting
+     * in a queue are still playing survival and do not count.
+     */
+    public static boolean inDuels(Player player) {
+        if (player == null || !openDuels()) {
+            return false;
+        }
+        String state = OpenDuelsHook.state(player.getUniqueId());
+        return "MATCH".equals(state) || "SPECTATING".equals(state) || "EDITING".equals(state);
+    }
+
+    /** Whether the player is a fighter in an OpenDuels match, including its countdown and end. */
+    public static boolean inDuelMatch(Player player) {
+        return player != null && openDuels() && "MATCH".equals(OpenDuelsHook.state(player.getUniqueId()));
+    }
+
+    /** Whether a location is inside an OpenDuels arena region. */
+    public static boolean inDuelArena(Location location) {
+        return location != null && openDuels() && OpenDuelsHook.inArena(location);
     }
 
     /** Applies PlaceholderAPI placeholders when it is installed; otherwise returns the text unchanged. */

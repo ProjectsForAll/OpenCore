@@ -6,6 +6,7 @@ import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.staff.InventoryStore;
 import gg.drak.opendonut.util.ItemCodec;
 import host.plas.bou.commands.CommandContext;
@@ -51,8 +52,14 @@ public final class InventoryBackupModule implements Module, Listener {
         new RestoreCommand();
     }
 
+    /**
+     * OpenDuels players hold kit items or copies of inventories, never their own, so no
+     * snapshot is taken of them: restoring one would hand those items out in survival.
+     */
     private boolean active(Player player, String trigger) {
         return plugin.getConf().feature("inventory-backup")
+                && !Integrations.inDuels(player)
+                && !Integrations.inDuelArena(player.getLocation())
                 && plugin.getConf().bool("inventory-backup.save-on-" + trigger, true)
                 && !plugin.getConf().yaml().getStringList("inventory-backup.world-blacklist").contains(player.getWorld().getName());
     }

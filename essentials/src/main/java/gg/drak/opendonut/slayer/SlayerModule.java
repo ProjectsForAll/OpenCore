@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonutEssentials;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.server.ServerSetting;
 import gg.drak.opendonut.stats.VanillaStats;
 import gg.drak.opendonut.statsync.StatsSync;
@@ -236,7 +237,7 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
         LivingEntity entity = event.getEntity();
         Player killer = entity.getKiller();
         if (killer == null || killer.getGameMode() == GameMode.CREATIVE || killer.getGameMode() == GameMode.SPECTATOR
-                || !enabled()) {
+                || !enabled() || Integrations.inDuelMatch(killer)) {
             return;
         }
         SlayerDefinition definition = SlayerCatalog.get(entity.getType());

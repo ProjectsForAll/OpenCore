@@ -19,6 +19,7 @@ teleport:
   cancelled-actionbar: "&cCancelled"
   destination-unavailable: "#FF5555That location is not available right now."
   combat-blocked: "#FF5555You cannot teleport while in combat!"
+  duel-blocked: "#FF5555You cannot teleport while dueling!"
   teleported-spawn: "&7You teleported to spawn."              # %id%
   teleported-main-spawn: "&7You teleported to spawn."
   teleported-home: "&7You teleported to your home"            # %home%

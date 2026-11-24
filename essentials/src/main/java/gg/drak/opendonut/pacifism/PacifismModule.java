@@ -1,5 +1,6 @@
 package gg.drak.opendonut.pacifism;
 
+import gg.drak.opendonut.integration.Integrations;
 import org.bukkit.Material;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -101,11 +102,16 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
 
     /** Whether the player is protected right now: pacifism is on in their world and their PVP is off. */
     public boolean isPacifist(Player player) {
-        return player != null && active(player.getWorld()) && !isPvpEnabled(player.getUniqueId());
+        return player != null && active(player.getWorld()) && !isPvpEnabled(player.getUniqueId())
+                && !Integrations.inDuelMatch(player);
     }
 
     /** Whether a fight between the two is blocked: either side is a pacifist. */
     public boolean blocks(Player attacker, Player victim) {
+        // OpenDuels fighters chose to fight, and OpenDuels already keeps everyone else off them.
+        if (Integrations.inDuelMatch(victim) || Integrations.inDuelMatch(attacker)) {
+            return false;
+        }
         return active(victim.getWorld()) && (!isPvpEnabled(attacker.getUniqueId()) || !isPvpEnabled(victim.getUniqueId()));
     }
 
@@ -142,7 +148,7 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
 
     /** Whether a pacifist other than {@code exclude} stands within {@code radius} of {@code location}. */
     public boolean pacifistNear(Location location, double radius, UUID exclude) {
-        if (location == null || radius <= 0 || !active(location.getWorld())) {
+        if (location == null || radius <= 0 || !active(location.getWorld()) || Integrations.inDuelArena(location)) {
             return false;
         }
         for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {

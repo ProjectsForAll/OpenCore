@@ -1,5 +1,6 @@
 package gg.drak.opendonut.server;
 
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -249,7 +250,11 @@ public final class ServerSettingsModule implements Module, Listener {
     }
 
     /** Applies the block half of {@code source} to an explosion and its block list. */
-    private void explosion(Source source, Cancellable event, java.util.List<Block> blocks) {
+    private void explosion(Source source, Cancellable event, java.util.List<Block> blocks, Location location) {
+        if (Integrations.inDuelArena(location)) {
+            // OpenDuels kits fight with crystals, beds, anchors and TNT, and arenas restore their blocks.
+            return;
+        }
         if (deniesBoth(source)) {
             event.setCancelled(true);
             blocks.clear();
@@ -266,7 +271,7 @@ public final class ServerSettingsModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onPrime(ExplosionPrimeEvent event) {
         Source source = Source.of(event.getEntity());
-        if (source != null && deniesBoth(source)) {
+        if (source != null && deniesBoth(source) && !Integrations.inDuelArena(event.getEntity().getLocation())) {
             event.setCancelled(true);
             // A cancelled prime leaves the primed TNT behind, still live.
             event.getEntity().remove();
@@ -277,7 +282,7 @@ public final class ServerSettingsModule implements Module, Listener {
     public void onEntityExplode(EntityExplodeEvent event) {
         Source source = Source.of(event.getEntity());
         if (source != null) {
-            explosion(source, event, event.blockList());
+            explosion(source, event, event.blockList(), event.getLocation());
         }
     }
 
@@ -285,14 +290,14 @@ public final class ServerSettingsModule implements Module, Listener {
     public void onBlockExplode(BlockExplodeEvent event) {
         Source source = Source.of(explodedState(event));
         if (source != null) {
-            explosion(source, event, event.blockList());
+            explosion(source, event, event.blockList(), event.getBlock().getLocation());
         }
     }
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onEntityDamage(EntityDamageByEntityEvent event) {
         Source source = Source.of(event.getDamager());
-        if (source != null) {
+        if (source != null && !duelFighter(event.getEntity())) {
             rule(source.entities).apply(event);
         }
     }
@@ -300,9 +305,13 @@ public final class ServerSettingsModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onBlockDamage(EntityDamageByBlockEvent event) {
         Source source = Source.of(damagerState(event));
-        if (source != null) {
+        if (source != null && !duelFighter(event.getEntity())) {
             rule(source.entities).apply(event);
         }
+    }
+
+    private static boolean duelFighter(Entity entity) {
+        return entity instanceof Player player && Integrations.inDuelMatch(player);
     }
 
     /**
