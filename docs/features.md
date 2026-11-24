@@ -247,16 +247,19 @@ With OpenDuels installed, OpenDonut leaves duels to it. OpenDuels saves a
 player's survival state before a match, spectating session or kit editor and gives it back
 afterwards; meanwhile OpenDonut treats them as away from survival:
 
-- Duel hits don't combat-tag, and pacifism, team friendly fire and the server explosion rules
-  don't stop duel damage. Explosions inside an arena ignore the server explosion rules.
-- Respawn-to-spawn, respawn RTP, the chainmail respawn kit and double jump are off.
+- Duel hits don't combat-tag. God mode, pacifism (`/togglepvp`), team friendly fire, the server
+  explosion rules and `/explosiontoggle` don't stop duel damage; explosions inside an arena
+  ignore the explosion rules.
+- Respawn-to-spawn, respawn RTP, the chainmail respawn kit and double jump are off, and staff
+  `/fly` is not re-granted (OpenDuels gives the flight flag back afterwards).
+- Auto gg and auto wb never speak for a dueling player, and duel deaths earn no gg karma.
 - /back never leads into an arena: duel deaths and teleports out of an arena are not recorded.
 - Inventory backups are not taken (the player holds kit items or inventory copies).
 - Duel kills claim no bounties, earn no karma, progression, collections, slayer or community
   goal progress, and don't count toward the kills and deaths stats.
 - OpenDonut teleports (homes, warps, spawn, TPA, RTP) refuse dueling players
   (	eleport.duel-blocked) and destinations inside an arena. A warmup still running when a
-  match starts is dropped.
+  match starts is dropped. TPA requests to dueling players are refused (`tpa.target-dueling`).
 
 Players waiting in an OpenDuels queue are still playing survival and are treated as such.
 ## Allow, deny and unset
