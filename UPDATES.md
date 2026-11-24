@@ -8,8 +8,10 @@
 + /god, /fly and /notarget now toggle offline players too.
 + Works alongside OpenDuels without interfering with duels.
   + Duel hits no longer combat-tag players.
-  + Pacifism, teams and explosion rules allow duel damage.
+  + God mode, /togglepvp, teams and explosion toggles allow duel damage.
   + Duel respawns stay in the arena, without spawn or RTP.
+  + Staff /fly and double jump stay off during duels.
+  + Auto gg never speaks for dueling players.
   + /back never sends players into a duel arena.
-  + Duel kills skip bounties, karma, progression and kill stats.
-  + Teleports refuse dueling players and arena destinations.
+  + Duels earn no bounties, karma, progression or stats.
+  + Teleports and TPA requests refuse dueling players.
