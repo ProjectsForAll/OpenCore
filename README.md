@@ -30,7 +30,7 @@ inventory backups, 54-slot ender chests, aliases, and more.
    Both editions are the plugin `OpenDonut` with the same data folder and tables, so a
    server can switch between them. `OpenDonut-Libs` is optional; neither edition needs it.
 3. Optional: Vault, PlaceholderAPI, LuckPerms, WorldGuard (double jump regions),
-   packetevents (anti health indicator).
+   packetevents (anti health indicator), OpenDuels (keeps survival features out of duels).
 4. Start once, then edit `plugins/OpenDonut/config.yml` and restart (most settings reload
    with `/opendonut reload`).
 

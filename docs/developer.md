@@ -62,6 +62,11 @@ for WorldEdit, `ffa.WorldEditSelections`)
 that are loaded when the plugin is present. Holograms go through `hologram.TextHologram`, which
 picks FancyHolograms or a plain text display.
 
+OpenDuels is not published to a repository, so `integration.OpenDuelsHook` reads it by reflection
+(`getProfiles().get(uuid).getState()`, `getArenas().arenaAt(location)`). Features ask
+`Integrations.inDuels(player)` (match, spectating or kit editor), `inDuelMatch(player)` (fighting)
+or `inDuelArena(location)`; a new survival feature that touches deaths, damage, respawns, or inventories should check them.
+
 ## Jars
 
 `build` produces `OpenDonut-Simple-<version>.jar` and `OpenDonut-Essentials-<version>.jar`

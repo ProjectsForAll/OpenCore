@@ -241,6 +241,24 @@ after being knocked out through a region's side, dies at once. A fall that start
 still counts as in that region until the player lands.
 `/ffa region set-void-y unset` turns it off.
 
+## OpenDuels
+
+With OpenDuels installed, OpenDonut leaves duels to it. OpenDuels saves a
+player's survival state before a match, spectating session or kit editor and gives it back
+afterwards; meanwhile OpenDonut treats them as away from survival:
+
+- Duel hits don't combat-tag, and pacifism, team friendly fire and the server explosion rules
+  don't stop duel damage. Explosions inside an arena ignore the server explosion rules.
+- Respawn-to-spawn, respawn RTP, the chainmail respawn kit and double jump are off.
+- /back never leads into an arena: duel deaths and teleports out of an arena are not recorded.
+- Inventory backups are not taken (the player holds kit items or inventory copies).
+- Duel kills claim no bounties, earn no karma, progression, collections, slayer or community
+  goal progress, and don't count toward the kills and deaths stats.
+- OpenDonut teleports (homes, warps, spawn, TPA, RTP) refuse dueling players
+  (	eleport.duel-blocked) and destinations inside an arena. A warmup still running when a
+  match starts is dropped.
+
+Players waiting in an OpenDuels queue are still playing survival and are treated as such.
 ## Allow, deny and unset
 
 Server settings and FFA region settings share these meanings: **deny** blocks the action,
