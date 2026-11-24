@@ -15,3 +15,5 @@
   + /back never sends players into a duel arena.
   + Duels earn no bounties, karma, progression or stats.
   + Teleports and TPA requests refuse dueling players.
++ All menu, item and prompt text is editable in messages.yml.
+  + Find it under the new menus: section.
