@@ -26,3 +26,4 @@
   + Ten goals like mining cobblestone or walking.
 + Added /collectionshop to spend collection points.
   + Buy money, armor trims, sniffer eggs and XP bottles.
++ Clearer /togglepvp messages showing the PVP change.
