@@ -5,2267 +5,2267 @@
 #  %placeholders% are filled in by the plugin; each message lists what it gets.
 # ============================================================================
 
-menus:
-  # Shared by every menu.
-  common:
-    missing-item: '&cMissing menu item'
-    enabled: '#00FC88Enabled'
-    disabled: '#FF5555Disabled'
-    nobody-yet: '#FF5555Nobody here yet'
-    back:
-      name: '#00FC88ʙᴀᴄᴋ'
-      lore:
-        - '#FFFFFFClick to go back'
-    previous-page:
-      name: '#00FC88ᴘʀᴇᴠɪᴏᴜѕ ᴘᴀɢᴇ'
-      lore:
-        - '#AAAAAAPage %page%'
-    next-page:
-      name: '#00FC88ɴᴇxᴛ ᴘᴀɢᴇ'
-      lore:
-        - '#AAAAAAPage %page%'
-    close:
-      name: '&c&lClose'
-      lore:
-        - '&7Close this GUI.'
-  # Asking a player to type something in chat.
-  chat-prompt:
-    hint: '#AAAAAAType it in chat, or #FFFFFFcancel #AAAAAAto stop.'
-    cancelled: '#FF5555Cancelled.'
-  # /serversettings
-  server-settings:
-    hub-title: '#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ'
-    settings-title: '#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ'
-    toggles-title: '#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ'
-    hub-settings:
-      name: '#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ'
-      lore:
-        - '#AAAAAATrampling, withers, explosions,'
-        - '#AAAAAAfire, whitelist and maintenance'
-        - ''
-        - '#FFFFFFClick to open'
-    hub-toggles:
-      name: '#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ'
-      lore:
-        - '#AAAAAAEvery on/off switch under'
-        - '#AAAAAAfeatures: and commands: in config.yml'
-        - ''
-        - '#FFFFFFClick to open'
-    # An allow/deny/unset setting. %setting% %description% %value% %default%
-    rule:
-      name: '#FFD700%setting%'
-      lore:
-        - '#AAAAAA%description%'
-        - '#AAAAAAValue: %value%'
-        - '#AAAAAADefault: %default%'
-        - ''
-        - '#FFFFFFLeft-click: next #AAAAAA(allow → deny → unset)'
-        - '#FFFFFFRight-click: previous'
-    # An on/off setting. %setting% %description% %state%
-    switch:
-      name-on: '#00FC88%setting%'
-      name-off: '#FF5555%setting%'
-      lore:
-        - '#AAAAAA%description%'
-        - '%state%'
-        - ''
-        - '#FFFFFFClick to toggle'
-    # A features:/commands: switch from config.yml. %toggle% %path% %state%
-    toggle:
-      name-on: '#00FC88%toggle%'
-      name-off: '#FF5555%toggle%'
-      lore:
-        - '#AAAAAA%path%'
-        - '%state%'
-        - ''
-        - '#FFFFFFClick to toggle'
-    descriptions:
-      allow-trample: Trampling farmland
-      wither-toggle: Building withers
-      tnt-block-damage: TNT breaking blocks
-      tnt-entity-damage: TNT hurting players and mobs
-      crystal-block-damage: End crystals breaking blocks
-      crystal-entity-damage: End crystals hurting players and mobs
-      bed-block-damage: Exploding beds breaking blocks
-      bed-entity-damage: Exploding beds hurting players and mobs
-      anchor-block-damage: Respawn anchors breaking blocks
-      anchor-entity-damage: Respawn anchors hurting players and mobs
-      light-fire-near-players: Lighting fire within 2 blocks of another player
-      whitelist: The server whitelist
-      maintenance: Maintenance mode
-      progression-sync-stats: Progression counts players' vanilla statistics
-      collections-sync-stats: Collections count players' vanilla statistics
-      slayer-sync-stats: Slayer counts players' vanilla kill statistics
-  # /donutinvs (inventory backups)
-  backups:
-    list-title: '#38C1FCʙᴀᴄᴋᴜᴘѕ » %player%'
-    preview-title: '#38C1FC%time%'
-    empty: '#FF5555No backups'
-    # %time% %trigger% %world% %level%
-    snapshot:
-      name: '#38C1FC%time%'
-      lore:
-        - '#AAAAAATrigger: &f%trigger%'
-        - '#AAAAAAWorld: &f%world%'
-        - '#AAAAAALevel: &f%level%'
-        - ''
-        - '#FFFFFFClick to preview'
-    restore:
-      name: '#00FC88ʀᴇѕᴛᴏʀᴇ'
-      lore:
-        - '#AAAAAAReplace %player%''s inventory'
-        - '#AAAAAAwith this snapshot (shift-click)'
-    copy:
-      name: '#FFED6Aɢɪᴠᴇ ᴍᴇ ᴀ ᴄᴏᴘʏ'
-      lore:
-        - '#AAAAAAPut copies in your inventory'
-  # /creditseditor
-  credits-editor:
-    title: '#FFED6Aᴄʀᴇᴅɪᴛѕ ᴇᴅɪᴛᴏʀ'
-    tag-list-title: '#38C1FCᴇᴅɪᴛᴏʀ » ᴛᴀɢѕ'
-    rank-list-title: '#55FFFFᴇᴅɪᴛᴏʀ » ʀᴀɴᴋѕ'
-    rank-title: '#55FFFFʀᴀɴᴋ » %rank%'
-    package-list-title: '#FFED6Aᴇᴅɪᴛᴏʀ » ᴘᴀᴄᴋᴀɢᴇѕ'
-    package-title: '#FFED6Aᴘᴀᴄᴋᴀɢᴇ » %package%'
-    for-sale: '#00FC88For sale'
-    not-for-sale: '#FF5555Not for sale'
-    prompt-tag-price: '#FFED6AType the price in credits for &f%tag%'
-    prompt-rank-group: '#FFED6AType the LuckPerms group this rank grants'
-    prompt-rank-name: '#FFED6AType the rank display name (colours allowed)'
-    prompt-price: '#FFED6AType the price in credits'
-    prompt-tier: '#FFED6AType the tier (a whole number, higher outranks lower)'
-    prompt-package-id: '#FFED6AType the new package id (letters, numbers, - and _)'
-    prompt-package-name: '#FFED6AType the package display name (colours allowed)'
-    prompt-command: '#FFED6AType the command to run (without a leading /)'
-    tags:
-      name: '#38C1FCᴛᴀɢ ᴏꜰꜰᴇʀѕ'
-      lore:
-        - '#AAAAAAPut tags on sale and set prices.'
-        - ''
-        - '#00FC88Click to open'
-    ranks:
-      name: '#55FFFFʀᴀɴᴋѕ'
-      lore:
-        - '#AAAAAASell LuckPerms groups as ranks.'
-        - ''
-        - '#00FC88Click to open'
-    packages:
-      name: '#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ'
-      lore:
-        - '#AAAAAABuild command packages.'
-        - ''
-        - '#00FC88Click to open'
-    # %id% %sale% %price%
-    tag:
-      lore:
-        - '#AAAAAAId: &f%id%'
-        - '%sale%'
-        - '#AAAAAAPrice: #FFD700%price%'
-        - ''
-        - '#00FC88Left-click: set price'
-        - '#FFED6ARight-click: toggle for sale'
-    add-rank:
-      name: '#00FC88ᴀᴅᴅ ʀᴀɴᴋ'
-      lore:
-        - '#AAAAAAClick, then type the LuckPerms'
-        - '#AAAAAAgroup name in chat'
-    # %group% %tier% %sale% %price%
-    rank:
-      lore:
-        - '#AAAAAAGroup: &f%group%'
-        - '#AAAAAATier: &f%tier%'
-        - '%sale%'
-        - '#AAAAAAPrice: #FFD700%price%'
-        - ''
-        - '#00FC88Click to edit'
-    icon-lore:
-      - '#AAAAAAHold an item and click'
-      - '#AAAAAAto use it as the icon'
-    rename:
-      name: '#FFED6Aʀᴇɴᴀᴍᴇ'
-      lore:
-        - '#AAAAAACurrent: %current%'
-    price:
-      name: '#FFD700ᴘʀɪᴄᴇ: %price%'
-      lore:
-        - '#AAAAAAClick to change'
-    tier:
-      name: '#55FFFFᴛɪᴇʀ: %tier%'
-      lore:
-        - '#AAAAAAHigher tiers outrank lower ones:'
-        - '#AAAAAAa player with a higher rank'
-        - '#AAAAAAcannot be sold a lower one.'
-        - ''
-        - '#AAAAAAClick to change'
-    sale-toggle:
-      name-on: '#00FC88ꜰᴏʀ ѕᴀʟᴇ'
-      name-off: '#FF5555ɴᴏᴛ ꜰᴏʀ ѕᴀʟᴇ'
-      lore:
-        - '#AAAAAAClick to toggle'
-    delete-rank:
-      name: '#FF5555ᴅᴇʟᴇᴛᴇ ʀᴀɴᴋ'
-      lore:
-        - '#AAAAAAShift-right-click to delete'
-    create-package:
-      name: '#00FC88ᴄʀᴇᴀᴛᴇ ᴘᴀᴄᴋᴀɢᴇ'
-      lore:
-        - '#AAAAAAClick, then type an id in chat'
-    # %id% %sale% %price% %commands%
-    package:
-      lore:
-        - '#AAAAAAId: &f%id%'
-        - '%sale%'
-        - '#AAAAAAPrice: #FFD700%price%'
-        - '#AAAAAACommands: &f%commands%'
-        - ''
-        - '#00FC88Click to edit'
-    add-command:
-      name: '#00FC88ᴀᴅᴅ ᴄᴏᴍᴍᴀɴᴅ'
-      lore:
-        - '#AAAAAAClick, then type a console command'
-        - '#AAAAAAUse %player% for the buyer'
-    delete-package:
-      name: '#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ'
-      lore:
-        - '#AAAAAAShift-right-click to delete'
-    # %command%
-    command:
-      name: '#FFED6A/%command%'
-      lore:
-        - '#AAAAAAShift-left: move up'
-        - '#AAAAAAShift-right: move down'
-        - '#FF5555Right-click: delete'
-  # /creditshop
-  credit-shop:
-    title: '#FFD700ᴄʀᴇᴅɪᴛ ѕʜᴏᴘ'
-    tags-title: '#38C1FCᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ᴛᴀɢѕ'
-    ranks-title: '#55FFFFᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ʀᴀɴᴋѕ'
-    packages-title: '#FFED6Aᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ᴘᴀᴄᴋᴀɢᴇѕ'
-    owned: '#00FC88Owned'
-    click-to-buy: '#00FC88Click to buy'
-    # Also shown in /gift. %balance%
-    balance:
-      name: '#FFD700ʏᴏᴜʀ ᴄʀᴇᴅɪᴛѕ'
-      lore:
-        - '#AAAAAABalance: #FFD700%balance%'
-    tags:
-      name: '#38C1FCᴛᴀɢѕ'
-      lore:
-        - '#AAAAAABuy chat tags with credits.'
-        - ''
-        - '#00FC88Click to browse'
-    ranks:
-      name: '#55FFFFʀᴀɴᴋѕ'
-      lore:
-        - '#AAAAAABuy ranks with credits.'
-        - ''
-        - '#00FC88Click to browse'
-    packages:
-      name: '#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ'
-      lore:
-        - '#AAAAAABuy packages with credits.'
-        - ''
-        - '#00FC88Click to browse'
-    # A tag, rank or package for sale. %price% %action%
-    offer-lore:
-      - '#AAAAAAPrice: #FFD700%price% credits'
-      - ''
-      - '%action%'
-  # /gift
-  gift:
-    title: '#FF77FFɢɪꜰᴛ » %player%'
-    ranks-title: '#55FFFFɢɪꜰᴛ » ʀᴀɴᴋѕ'
-    tags-title: '#38C1FCɢɪꜰᴛ » ᴛᴀɢѕ'
-    confirm-title: '#FF77FFᴄᴏɴꜰɪʀᴍ ɢɪꜰᴛ'
-    cancel: '#FF5555ᴄᴀɴᴄᴇʟ'
-    click-to-gift: '#00FC88Click to gift'
-    already-has-rank: '#FF5555%player% already has this rank'
-    already-has-tag: '#FF5555%player% already has this tag'
-    recipient:
-      name: '#FF77FF%player%'
-      lore:
-        - '#AAAAAAYou are choosing a gift'
-        - '#AAAAAAfor this player.'
-    ranks:
-      name: '#55FFFFʀᴀɴᴋѕ'
-      lore:
-        - '#AAAAAAGift a rank with credits.'
-        - ''
-        - '#00FC88Click to browse'
-    tags:
-      name: '#38C1FCᴛᴀɢѕ'
-      lore:
-        - '#AAAAAAGift a chat tag with credits.'
-        - ''
-        - '#00FC88Click to browse'
-    # %total% %ranks% %tags%
-    stats:
-      name: '#FF77FFʏᴏᴜʀ ɢɪꜰᴛѕ'
-      lore:
-        - '#AAAAAAGifts sent: #FFFFFF%total%'
-        - '#AAAAAARanks gifted: #FFFFFF%ranks%'
-        - '#AAAAAATags gifted: #FFFFFF%tags%'
-    # %price% %gifted% %action%
-    offer-lore:
-      - '#AAAAAAPrice: #FFD700%price% credits'
-      - '#AAAAAAGifted by you: #FFFFFF%gifted%'
-      - ''
-      - '%action%'
-    # %item% %player% %price%
-    confirm:
-      name: '#00FC88ᴄᴏɴꜰɪʀᴍ'
-      lore:
-        - '#AAAAAAGift %item% #AAAAAAto #FF77FF%player%'
-        - '#AAAAAAfor #FFD700%price% #AAAAAAcredits.'
-    # %price% %player%
-    summary-lore:
-      - '#AAAAAAPrice: #FFD700%price% credits'
-      - '#AAAAAARecipient: #FF77FF%player%'
-  homes:
-    # %location%
-    own-lore:
-      - '#AAAAAA%location%'
-      - ''
-      - '#FFFFFFLeft-click: teleport'
-      - '#FFFFFFShift-click: rename'
-      - '#FF5555Right-click: delete'
-    # /homes <player> and CMI homes. %location%
-    other-lore:
-      - '#AAAAAA%location%'
-      - ''
-      - '#00FC88Click to teleport'
-    other-title: '#37A2FFʜᴏᴍᴇѕ: #FFFFFF%player%'
-    none: '#FF5555No homes'
-    cmi-title: '#37A2FFᴄᴍɪ ʜᴏᴍᴇѕ: #FFFFFF%player%'
-    cmi-none: '#FF5555No CMI homes'
-    cmi-bed-name: '#FF5555Bed Home'
-    cmi-name: '#37A2FF%home%'
-  warps:
-    title: '#54C0F4ᴡᴀʀᴘѕ'
-    # %warp% %location%
-    warp:
-      name: '#54C0F4%warp%'
-      lore:
-        - '#AAAAAA%location%'
-        - ''
-        - '#FFFFFFClick to warp'
-  # /tags
-  tags:
-    title: '#38C1FCᴄʜᴀᴛ ᴛᴀɢѕ'
-    active: '#00FC88Currently active'
-    click-to-activate: '#38C1FCClick to activate'
-    # %id% %action%
-    tag-lore:
-      - '#AAAAAAId: &f%id%'
-      - ''
-      - '%action%'
-    none:
-      name: '#FF5555No tags available'
-      lore:
-        - '#AAAAAAEarn or buy tags in #FFD700/creditshop#AAAAAA.'
-    clear:
-      name: '#FF5555ᴄʟᴇᴀʀ ᴛᴀɢ'
-      lore:
-        - '#AAAAAAClick to remove your active tag'
-  # /team menu and /team info
-  team:
-    pvp-on: '&aon'
-    pvp-off: '&coff'
-    online: '#00FC88Online'
-    offline: '#FF5555Offline'
-    click-to-toggle: '#FFFFFFClick to toggle'
-    prompt-search: '#00FC88Type a member name to search for'
-    prompt-invite: '#00FC88Type the name of the player to invite'
-    search-lore:
-      - '#FFFFFFClick to search'
-    # %search%
-    searching-lore:
-      - '#AAAAAASearching: &f%search%'
-      - '#FFFFFFClick to clear'
-    # %sort%
-    sort-lore:
-      - '#AAAAAASorted by: &f%sort%'
-      - '#FFFFFFClick to change'
-    sort-role: role
-    sort-name: name
-    sort-online: online
-    # %state% %action%
-    pvp-lore:
-      - '#AAAAAAFriendly fire: %state%'
-      - '%action%'
-    # %player% %role% %status%
-    member:
-      name: '#00FC88%player%'
-      lore:
-        - '#AAAAAARole: &f%role%'
-        - '%status%'
-      manage-lore:
-        - ''
-        - '#FFFFFFClick to manage'
-    manage-title: '#00FC88%player%'
-    promote: '#00FC88ᴘʀᴏᴍᴏᴛᴇ'
-    demote: '#FFED6Aᴅᴇᴍᴏᴛᴇ'
-    make-leader:
-      name: '#FFD700ᴍᴀᴋᴇ ʟᴇᴀᴅᴇʀ'
-      lore:
-        - '#AAAAAAShift-click to hand over the team'
-    kick:
-      name: '#FF5555ᴋɪᴄᴋ'
-      lore:
-        - '#AAAAAAShift-click to remove %player%'
-    # Member names in /team info. %player%
-    info-member-online: '&a%player%'
-    info-member-offline: '&7%player%'
-    info-member-separator: '&7, '
-  # /profile
-  profile:
-    title: '#00FC88ᴘʀᴏꜰɪʟᴇ » %player%'
-    head:
-      name: '#00FC88%player%'
-      # %first%
-      online-lore:
-        - '#00FC88Online'
-        - '#AAAAAAFirst joined: &f%first%'
-      # %last% %first%
-      offline-lore:
-        - '#FF5555Offline #AAAAAA(last seen %last%)'
-        - '#AAAAAAFirst joined: &f%first%'
-    # %value%
-    money:
-      name: '#00FC88ᴍᴏɴᴇʏ'
-      lore:
-        - '#FFFFFF%value%'
-    shards:
-      name: '#A503FCѕʜᴀʀᴅѕ'
-      lore:
-        - '#FFFFFF%value%'
-    kills:
-      name: '#FF0000ᴋɪʟʟѕ'
-      lore:
-        - '#FFFFFF%value%'
-    deaths:
-      name: '#FC7703ᴅᴇᴀᴛʜѕ'
-      lore:
-        - '#FFFFFF%value%'
-    playtime:
-      name: '#FFE600ᴘʟᴀʏᴛɪᴍᴇ'
-      lore:
-        - '#FFFFFF%value%'
-    team:
-      name: '#00A6FFᴛᴇᴀᴍ'
-      none-lore:
-        - '#AAAAAANo team'
-      # %team% %members%
-      lore:
-        - '#FFFFFF%team%'
-        - '#AAAAAA%members% members'
-    homes:
-      name: '#37A2FFʜᴏᴍᴇѕ'
-      count: '#FFFFFF%count% home(s)'
-      # %home% %location%
-      home: '#AAAAAA%home% &8- &7%location%'
-      more: '#AAAAAA...'
-  # /playtime
-  playtime:
-    title: '#FFE600ᴘʟᴀʏᴛɪᴍᴇ » %player%'
-    head:
-      name: '#00FC88%player%'
-      lore:
-        - '#AAAAAAFirst joined: &f%first%'
-    # %total% %active% %afk%
-    time:
-      name: '#FFE600ᴘʟᴀʏᴛɪᴍᴇ'
-      lore:
-        - '#AAAAAATotal: &f%total%'
-        - '#AAAAAAActive: &f%active%'
-        - '#AAAAAAAFK: &f%afk%'
-    rank:
-      name: '#FFD700ʀᴀɴᴋ'
-      ranked: '#%rank%'
-      unranked: Unranked
-      # %rank%
-      lore:
-        - '#FFFFFF%rank%'
-        - ''
-        - '#AAAAAAClick for the top list'
-  # /leaderboards
-  leaderboards:
-    title: '#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ'
-    nobody-yet: '&7Nobody yet'
-    # %player% %value%
-    leader: '&f%player% &7(%value%)'
-    rank: '#%rank%'
-    unranked: unranked
-    not-top: Not in the top %size%
-    # %leader% %rank%
-    board-lore:
-      - '#AAAAAA#1: %leader%'
-      - '#AAAAAAYour rank: &f%rank%'
-      - ''
-      - '#FFFFFFClick to view'
-    your-rank:
-      name: '#00FC88ʏᴏᴜʀ ʀᴀɴᴋ'
-      lore:
-        - '#FFFFFF%rank%'
-    # %position% %player% %board% %value%
-    entry:
-      name: '#FFD700#%position% #FFFFFF%player%'
-      lore:
-        - '#AAAAAA%board%: #00FC88%value%'
-    boards:
-      money: '#00FF00ᴍᴏɴᴇʏ'
-      shards: '#A503FCѕʜᴀʀᴅѕ'
-      gems: '#00FFAAɢᴇᴍѕ'
-      credits: '#FFAA00ᴄʀᴇᴅɪᴛѕ'
-      kills: '#FF0000ᴋɪʟʟѕ'
-      deaths: '#FC7703ᴅᴇᴀᴛʜѕ'
-      playtime: '#FFE600ᴘʟᴀʏᴛɪᴍᴇ'
-      mob_kills: '#00FC88ᴍᴏʙ ᴋɪʟʟѕ'
-      ffa_kills: '#FF5555ꜰꜰᴀ ᴋɪʟʟѕ'
-      blocks_broken: '#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ'
-      blocks_placed: '#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ'
-      stars: '#FFD700ѕᴛᴀʀѕ'
-  # /recipes
-  recipes:
-    title: '#FFED6Aʀᴇᴄɪᴘᴇѕ'
-    # %count%
-    station-lore:
-      - '#AAAAAA%count% recipes'
-      - ''
-      - '#FFFFFFClick to browse'
-    recipe-lore:
-      - ''
-      - '#FFFFFFClick to view'
-    stations:
-      crafting: '#FFED6Aᴄʀᴀꜰᴛɪɴɢ'
-      furnace: '#FF7F27ꜰᴜʀɴᴀᴄᴇ'
-      blasting: '#AAAAAAʙʟᴀѕᴛ ꜰᴜʀɴᴀᴄᴇ'
-      smoking: '#8B5A2Bѕᴍᴏᴋᴇʀ'
-      campfire: '#FFAA00ᴄᴀᴍᴘꜰɪʀᴇ'
-      stonecutting: '#BBBBBBѕᴛᴏɴᴇᴄᴜᴛᴛᴇʀ'
-      smithing: '#38C1FCѕᴍɪᴛʜɪɴɢ'
-  # /reports
-  reports:
-    title: '#FF5555ʀᴇᴘᴏʀᴛѕ'
-    # %count%
-    summary:
-      name: '#FF5555%count% open report(s)'
-      lore:
-        - '#AAAAAALeft-click: teleport to player'
-        - '#AAAAAAShift-click: /invsee'
-        - '#AAAAAARight-click: close'
-    # %player% %reason% %reporter% %age% %location%
-    report:
-      name-online: '#FF5555%player% #00FC88(online)'
-      name-offline: '#FF5555%player% #AAAAAA(offline)'
-      location: '#AAAAAAAt: &f%location%'
-      lore:
-        - '#AAAAAAReason: &f%reason%'
-        - '#AAAAAABy: &f%reporter%'
-        - '#AAAAAA%age% ago'
-        - '%location%'
-  # /rtp quadrant buttons, used when guis/rtp.yml has no quadrants section.
-  # %world% %quadrant% %compass% %players% %ping%
-  rtp:
-    quadrant:
-      name: '#1FFD98%quadrant% &7(%compass%)'
-      lore:
-        - '&fClick to teleport to this quadrant'
-        - ''
-        - '&7Players: &b%players%'
-  selection-wand:
-    name: '#FFD700ѕᴇʟᴇᴄᴛɪᴏɴ ᴡᴀɴᴅ'
-    lore:
-      - '#AAAAAALeft-click: corner 1'
-      - '#AAAAAARight-click: corner 2'
-  # /mainspawnjoin
-  main-spawn-join:
-    title: ᴍᴀɪɴ ѕᴘᴀᴡɴ ᴏɴ ᴊᴏɪɴ
-    spawn:
-      name: '#38C1FCᴍᴀɪɴ ѕᴘᴀᴡɴ'
-      unset-lore:
-        - '#FF5555Not set — use /setmainspawn'
-      # %location%
-      lore:
-        - '#FFFFFF%location%'
-    toggle:
-      name-on: '#00FC88ѕᴇɴᴅ ᴏɴ ᴇᴠᴇʀʏ ᴊᴏɪɴ: ᴏɴ'
-      name-off: '#FF5555ѕᴇɴᴅ ᴏɴ ᴇᴠᴇʀʏ ᴊᴏɪɴ: ᴏꜰꜰ'
-      lore:
-        - '#AAAAAAWhen on, players are sent to the'
-        - '#AAAAAAmain spawn every time they join.'
-        - ''
-        - '#FFFFFFClick to toggle'
-  # /invsee
-  invsee:
-    title: '#38C1FCɪɴᴠѕᴇᴇ » %player%'
-    empty:
-      helmet: '#AAAAAANo helmet'
-      chestplate: '#AAAAAANo chestplate'
-      leggings: '#AAAAAANo leggings'
-      boots: '#AAAAAANo boots'
-      off-hand: '#AAAAAANothing in off hand'
-    ender-chest:
-      name: '#00FC88ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ'
-      lore:
-        - '#FFFFFFClick to open %player%''s ender chest'
-    location:
-      name: '#38C1FCʟᴏᴄᴀᴛɪᴏɴ'
-      last-seen: '%location% #AAAAAA(last seen)'
-      # %location%
-      lore:
-        - '#AAAAAA%location%'
-        - ''
-        - '#FFFFFFClick to teleport'
-    effects:
-      name: '#00FC88ᴘᴏᴛɪᴏɴ ᴇꜰꜰᴇᴄᴛѕ'
-      # %effect% %level% %time%
-      effect: '#FFFFFF%effect% %level% #AAAAAA(%time%)'
-      none-lore:
-        - '#AAAAAANo active effects'
-      offline-lore:
-        - '#AAAAAAPlayer is offline'
-    info:
-      name: '#00FC88%player%'
-      editable: '#00FC88You can edit'
-      view-only: '#FF5555View only'
-      flying-yes: 'yes'
-      flying-allowed: allowed
-      flying-no: 'no'
-      # %access%
-      offline-lore:
-        - '#FF5555Offline — edits apply when they join'
-        - '%access%'
-      # %health% %max_health% %food% %saturation% %level% %gamemode% %flying% %access%
-      lore:
-        - '#AAAAAAHealth: &f%health%/%max_health%'
-        - '#AAAAAAFood: &f%food% #AAAAAA(saturation %saturation%)'
-        - '#AAAAAALevel: &f%level%'
-        - '#AAAAAAGame mode: &f%gamemode%'
-        - '#AAAAAAFlying: &f%flying%'
-        - ''
-        - '%access%'
-  # /wipe
-  wipe:
-    title: '#FF5555ᴡɪᴘᴇ » %player%'
-    # %part%
-    part:
-      name: '#AAAAAA%part%'
-      name-selected: '#FF5555%part%'
-      selected: '#FF5555Will be wiped'
-      click-to-select: '#AAAAAAClick to select'
-    # %count%
-    confirm:
-      name: '#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ'
-      lore:
-        - '#AAAAAA%count% selected'
-        - '#FF5555Shift-click to confirm'
-    parts:
-      money: ᴍᴏɴᴇʏ
-      shards: ѕʜᴀʀᴅѕ
-      credits: ᴄʀᴇᴅɪᴛѕ
-      homes: ʜᴏᴍᴇѕ
-      team: ᴛᴇᴀᴍ
-      inventory: ɪɴᴠᴇɴᴛᴏʀʏ
-      ender-chest: ᴇxᴛʀᴀ ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ
-      stats: ѕᴛᴀᴛѕ
-      tags: ᴛᴀɢѕ
-      nickname: ɴɪᴄᴋɴᴀᴍᴇ
-      settings: ѕᴇᴛᴛɪɴɢѕ
-      back-locations: ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ
-      staff-states: ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ
-      inventory-backups: ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ
-      orders: ᴏʀᴅᴇʀѕ (ʀᴇꜰᴜɴᴅᴇᴅ)
-      bounty: ʙᴏᴜɴᴛʏ
-      collections: ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ
-      community-goals: ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ ѕᴄᴏʀᴇѕ
-      karma: ᴋᴀʀᴍᴀ
-      pvp-toggle: ᴘᴠᴘ ᴛᴏɢɢʟᴇ
-      slayer: ѕʟᴀʏᴇʀ
-  crates:
-    # A reward stack larger than its maximum spells the amount out. %color% %amount%
-    amount: '#AAAAAAAmount: %color%%amount%'
-    # Used when crates.yml has no info-book name.
-    info-book: '#38C1FCHow Crates Work'
-  # Names and lore of the sharded items. Changing them only affects newly made items.
-  sharded-items:
-    veinmining_book:
-      name: '#5CE1E6Veinmining Book'
-      lore:
-        - '#AAAAAADrag onto an axe, pickaxe, shears,'
-        - '#AAAAAAshovel or hoe to apply it.'
-        - ''
-        - '#FFFFFFMines a whole vein at once:'
-        - '#AAAAAA• Logs (axe): up to #FFFFFF128'
-        - '#AAAAAA• Ores (pickaxe): up to #FFFFFF64'
-        - '#AAAAAA• Leaves (shears): up to #FFFFFF64'
-        - '#AAAAAA• Dirt, sand, gravel, clay (shovel): up to #FFFFFF16'
-        - '#AAAAAA• Grown crops (hoe): up to #FFFFFF25'
-        - ''
-        - '#AAAAAAWears off after #5CE1E6%uses% #AAAAAAblocks.'
-    replanting_book:
-      name: '#5CE1E6Replanting Book'
-      lore:
-        - '#AAAAAADrag onto a hoe to apply it.'
-        - ''
-        - '#FFFFFFCrops you break are replanted'
-        - '#FFFFFFautomatically, using one seed.'
-        - ''
-        - '#AAAAAAWears off after #5CE1E6%uses% #AAAAAAcrops.'
-    bore_pickaxe:
-      name: '#5CE1E6Bore Pickaxe'
-    bore_shovel:
-      name: '#5CE1E6Bore Shovel'
-    healplate_helmet:
-      name: '#FF7A59Healplate Helmet'
-    healplate_chestplate:
-      name: '#FF7A59Healplate Chestplate'
-    healplate_leggings:
-      name: '#FF7A59Healplate Leggings'
-    healplate_boots:
-      name: '#FF7A59Healplate Boots'
-  # Healplate lore, rewritten whenever its charges change.
-  healplate:
-    charges-color: '#FFFFFF'
-    charges-empty-color: '#FF5555'
-    # %regen% %cooldown% %color% %charges% %max%
-    lore:
-      - '#FFFFFFGetting hit gives you Regeneration'
-      - '#FFFFFFfor %regen% seconds #AAAAAA(%cooldown% second cooldown).'
-      - ''
-      - '#AAAAAA1-2 pieces: #FFFFFFRegeneration I'
-      - '#AAAAAA3 pieces: #FFFFFFRegeneration II'
-      - '#AAAAAA4 pieces: #FFFFFFRegeneration III'
-      - ''
-      - '#AAAAAACharges: %color%%charges%#AAAAAA/%max%'
-      - '#AAAAAAEach regeneration uses one charge.'
-      - '#AAAAAARecharge with #FF7A59/healplate#AAAAAA.'
-      - ''
-      - '#FF5555Lost if a player kills you while worn.'
-  # Leaderboard holograms. %board% / %position% %player% %value%
-  leaderboard-holograms:
-    title: '%board% &7ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ'
-    entry: '#FFD700#%position% &f%player% &7- #00FC88%value%'
-    empty: '#FFD700#%position% &7---'
-  recipe-detail:
-    title: '#FFED6Aʀᴇᴄɪᴘᴇ'
-    arrow: '#AAAAAA→'
-    # %seconds% / %xp%
-    cooking:
-      name: '#FF7F27%seconds%s'
-      lore:
-        - '#AAAAAA%xp% xp'
-  spawns:
-    # Used when guis/spawns.yml has no spawn-item. %id%
-    fallback-name: ѕᴘᴀᴡɴ %id%
-  # /kill confirmation. %player%
-  kill-confirm:
-    title: '#FF5555ᴋɪʟʟ %player%?'
-    cancel: '#FF0000ᴄᴀɴᴄᴇʟ'
-    target: '#FFFFFF%player%'
-    confirm: '#00FF00ᴄᴏɴꜰɪʀᴍ'
-  stats:
-    # %player%
-    head: '#00FC88%player%'
-  # /collections
-  collections:
-    title: '#FFED6A&lCollections'
-    categories:
-      farming:
-        name: Farming
-        accent: '#FFCC00'
-      mining:
-        name: Mining
-        accent: '#C0C0C0'
-      combat:
-        name: Combat
-        accent: '#FF5555'
-      foraging:
-        name: Foraging
-        accent: '#55FF55'
-      fishing:
-        name: Fishing
-        accent: '#55FFFF'
-      miscellaneous:
-        name: Miscellaneous
-        accent: '#D17BFF'
-    progress:
-      name: '#FFED6A&lCollection Progress'
-      viewing-lore:
-        - '#AAAAAAViewing: #FFFFFF%player%'
-        - ''
-      # %percent% %tiers% %levels% %maxed% %count%
-      lore:
-        - '#AAAAAATier Progress: #00FC88%percent%%'
-        - '#AAAAAATiers: #00FC88%tiers%#AAAAAA/#FFFFFF%levels%'
-        - '#AAAAAAMaxed: #00FC88%maxed%#AAAAAA/#FFFFFF%count%'
-      waiting-one: '#00FC88%count% reward waiting to claim!'
-      waiting-many: '#00FC88%count% rewards waiting to claim!'
-      footer-lore:
-        - ''
-        - '#AAAAAAClick a category below to view collections.'
-    category:
-      # %accent% %category%
-      title: '%accent%&l%category% Collections'
-      name: '%accent%&l%category%'
-      # %tiers% %levels% %percent% %maxed% %count%
-      lore:
-        - '#AAAAAAProgress: #FFFFFF%tiers%/%levels% #AAAAAA(%percent%%)'
-        - '#AAAAAAMaxed: #FFFFFF%maxed%/%count%'
-      redeemable-lore:
-        - ''
-        - '#00FC88You have collections you can redeem!'
-      footer-lore:
-        - ''
-        - '#38C1FCClick to view %category% collections!'
-
-    entry:
-      # %name% %tier% (a roman numeral with a leading space, or nothing)
-      name: '#FFFFFF%name%%tier%'
-      maxed: '#00FC88MAXED OUT'
-      next: '#AAAAAANext tier at: #FFFFFF%next%'
-      # %amount% %tier% %levels% %percent% %next%
-      lore:
-        - '#AAAAAACollected: #FFFFFF%amount%'
-        - '#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)'
-        - '%next%'
-      ready-one: '#00FC88%count% reward ready to claim!'
-      ready-many: '#00FC88%count% rewards ready to claim!'
-      footer-lore:
-        - ''
-        - '#38C1FCClick to view details!'
-    detail:
-      title: '#FFFFFF&l%name%'
-      name: '#FFED6A&l%name%'
-      player-lore:
-        - '#AAAAAAPlayer: #FFFFFF%player%'
-        - ''
-      # %amount% %tier% %levels% %percent%
-      lore:
-        - '#AAAAAACollected: #FFFFFF%amount%'
-        - '#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)'
-      ready-one: '#00FC88%count% reward ready to claim'
-      ready-many: '#00FC88%count% rewards ready to claim'
-      maxed: '#00FC88MAXED OUT'
-      next: '#AAAAAANext tier: #FFFFFF%next%'
-    top:
-      name: '#FFD700&lTop Collectors'
-      # %name%
-      header-lore:
-        - '#AAAAAATop 10 for %name%'
-        - ''
-      empty-lore:
-        - '#AAAAAANo entries yet.'
-      # %position% %player% %amount%
-      entry: '#FFD700#%position% #FFFFFF%player% #AAAAAA- #FFFFFF%amount%'
-    level:
-      # %level% %roman%
-      name: '#FFFFFFLevel %level% #AAAAAA(%roman%)'
-      name-claimable: '#00FC88&lLevel %level% #AAAAAA(%roman%)'
-      # %amount%
-      requirement: '#AAAAAARequirement: #FFFFFF%amount%'
-      # %karma%
-      reward: '#AAAAAAReward: #FFFFFF%karma% karma'
-      status-claimable: '#00FC88Ready to claim (+%karma% karma)'
-      status-claimed: '#AAAAAAClaimed'
-      status-completed: '#00FC88Completed'
-      status-current: '#FFED6ACurrent Goal'
-      status-locked: '#FF5555Locked'
-      hint-claimable: '#bbff6aClick to claim reward'
-      hint-claimed: '#bdc8c9Already claimed'
-
-  # /slayer
-  slayer:
-    title: '#FF5555&lSlayer'
-    categories:
-      monsters:
-        name: Monsters
-        accent: '#FF5555'
-      nether:
-        name: Nether
-        accent: '#FF8C3A'
-      aquatic:
-        name: Aquatic
-        accent: '#55FFFF'
-      passive:
-        name: Passive
-        accent: '#55FF55'
-      pets:
-        name: Pets
-        accent: '#FFCC00'
-      bosses:
-        name: Bosses
-        accent: '#D17BFF'
-    # /slayeradmin reset without a mob
-    every-mob: every mob
-    progress:
-      name: '#FF5555&lSlayer Progress'
-      viewing-lore:
-        - '#AAAAAAViewing: #FFFFFF%player%'
-        - ''
-      # %kills% %percent% %tiers% %levels% %maxed% %count%
-      lore:
-        - '#AAAAAATotal Kills: #FFFFFF%kills%'
-        - '#AAAAAATier Progress: #00FC88%percent%%'
-        - '#AAAAAATiers: #00FC88%tiers%#AAAAAA/#FFFFFF%levels%'
-        - '#AAAAAAMaxed: #00FC88%maxed%#AAAAAA/#FFFFFF%count%'
-      waiting-one: '#00FC88%count% reward waiting to claim!'
-      waiting-many: '#00FC88%count% rewards waiting to claim!'
-      footer-lore:
-        - ''
-        - '#AAAAAAClick a category below to view mobs.'
-    category:
-      # %accent% %category%
-      title: '%accent%&l%category% Slayer'
-      name: '%accent%&l%category%'
-      # %kills% %tiers% %levels% %percent% %maxed% %count%
-      lore:
-        - '#AAAAAAKills: #FFFFFF%kills%'
-        - '#AAAAAAProgress: #FFFFFF%tiers%/%levels% #AAAAAA(%percent%%)'
-        - '#AAAAAAMaxed: #FFFFFF%maxed%/%count%'
-      redeemable-lore:
-        - ''
-        - '#00FC88You have slayer rewards you can redeem!'
-      footer-lore:
-        - ''
-        - '#38C1FCClick to view %category% mobs!'
-
-    entry:
-      # %name% %tier% (a roman numeral with a leading space, or nothing)
-      name: '#FFFFFF%name%%tier%'
-      maxed: '#00FC88MAXED OUT'
-      next: '#AAAAAANext tier at: #FFFFFF%next%'
-      # %kills% %tier% %levels% %percent% %next%
-      lore:
-        - '#AAAAAAKills: #FFFFFF%kills%'
-        - '#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)'
-        - '%next%'
-      ready-one: '#00FC88%count% reward ready to claim!'
-      ready-many: '#00FC88%count% rewards ready to claim!'
-      footer-lore:
-        - ''
-        - '#38C1FCClick to view details!'
-    detail:
-      title: '#FFFFFF&l%name% Slayer'
-      name: '#FF5555&l%name%'
-      player-lore:
-        - '#AAAAAAPlayer: #FFFFFF%player%'
-        - ''
-      # %kills% %tier% %levels% %percent%
-      lore:
-        - '#AAAAAAKills: #FFFFFF%kills%'
-        - '#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)'
-      ready-one: '#00FC88%count% reward ready to claim'
-      ready-many: '#00FC88%count% rewards ready to claim'
-      maxed: '#00FC88MAXED OUT'
-      next: '#AAAAAANext tier: #FFFFFF%next%'
-    top:
-      name: '#FFD700&lTop Slayers'
-      # %name%
-      header-lore:
-        - '#AAAAAATop 10 for %name%'
-        - ''
-      empty-lore:
-        - '#AAAAAANo entries yet.'
-      # %position% %player% %kills%
-      entry: '#FFD700#%position% #FFFFFF%player% #AAAAAA- #FFFFFF%kills%'
-    level:
-      # %level% %roman%
-      name: '#FFFFFFLevel %level% #AAAAAA(%roman%)'
-      name-claimable: '#00FC88&lLevel %level% #AAAAAA(%roman%)'
-      # %amount%
-      requirement: '#AAAAAARequirement: #FFFFFF%amount% kills'
-      # %karma%
-      reward: '#AAAAAAReward: #FFFFFF%karma% karma'
-      status-claimable: '#00FC88Ready to claim (+%karma% karma)'
-      status-claimed: '#AAAAAAClaimed'
-      status-completed: '#00FC88Completed'
-      status-current: '#FFED6ACurrent Goal'
-      status-locked: '#FF5555Locked'
-      hint-claimable: '#bbff6aClick to claim reward'
-      hint-claimed: '#bdc8c9Already claimed'
-  collection-leaderboards:
-    title: '#FFED6A&lCollections Leaderboards'
-    overall-title: '#FFED6A&lOverall Collections'
-    # %accent% %category%
-    category-title: '%accent%&l%category% Leaderboards'
-    category-total-title: '%accent%&l%category% Total'
-    # %accent% %name%
-    entry-title: '%accent%&l%name% LB'
-    overall:
-      name: '#FFED6A&lOverall'
-      lore:
-        - '#AAAAAATotal items collected across every collection.'
-        - ''
-        - '#bdc8c9Click: #bbff6aView leaderboard'
-    category:
-      name: '%accent%&l%category%'
-      lore:
-        - '#AAAAAABrowse this category''s leaderboards.'
-        - ''
-        - '#bdc8c9Click: #bbff6aOpen'
-    category-total:
-      name: '%accent%&lAll %category%'
-      lore:
-        - '#AAAAAACombined totals for this category.'
-        - ''
-        - '#bdc8c9Click: #bbff6aView leaderboard'
-    entry:
-      name: '%accent%&l%name%'
-      lore:
-        - '#AAAAAASpecific collection leaderboard.'
-        - ''
-        - '#bdc8c9Click: #bbff6aView'
-    # %amount%
-    ranked-lore:
-      - '#AAAAAACollected: #00FC88%amount%'
-
-  slayer-leaderboards:
-    title: '#FF5555&lSlayer Leaderboards'
-    overall-title: '#FF5555&lOverall Slayer'
-    # %accent% %category%
-    category-title: '%accent%&l%category% Leaderboards'
-    category-total-title: '%accent%&l%category% Total'
-    # %accent% %name%
-    entry-title: '%accent%&l%name% LB'
-    overall:
-      name: '#FF5555&lOverall'
-      lore:
-        - '#AAAAAATotal mobs slain across every category.'
-        - ''
-        - '#bdc8c9Click: #bbff6aView leaderboard'
-    category:
-      name: '%accent%&l%category%'
-      lore:
-        - '#AAAAAABrowse this category''s leaderboards.'
-        - ''
-        - '#bdc8c9Click: #bbff6aOpen'
-    category-total:
-      name: '%accent%&lAll %category%'
-      lore:
-        - '#AAAAAACombined kills for this category.'
-        - ''
-        - '#bdc8c9Click: #bbff6aView leaderboard'
-    entry:
-      name: '%accent%&l%name%'
-      lore:
-        - '#AAAAAAKills of this mob.'
-        - ''
-        - '#bdc8c9Click: #bbff6aView'
-    # %kills%
-    ranked-lore:
-      - '#AAAAAAKills: #00FC88%kills%'
-  # /progression
-  progression:
-    title: '#FFD700ᴘʀᴏɢʀᴇѕѕɪᴏɴ'
-    hub-title: '#FFD700ᴘʀᴏɢʀᴇѕѕɪᴏɴ ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ'
-    # The progress bar: ten characters, filled then empty.
-    bar-filled: '#38C1FC'
-    bar-empty: '#555555'
-    bar-character: █
-    # %player% %stars% %total% %bar% %into% %cost% %percent%
-    stars:
-      name: '#FFD700%player%''s Stars'
-      lore:
-        - '#AAAAAACurrent stars: #00FC88%stars%'
-        - '#AAAAAATotal weighted XP: #FFFFFF%total%'
-        - ''
-        - '#AAAAAAProgress to next star'
-        - '%bar%'
-        - '#AAAAAA%into% / %cost% XP (#FFFFFF%percent%%#AAAAAA)'
-        - ''
-        - '#38C1FCCosmetic progression only'
-        - '#AAAAAANo combat or loot bonuses'
-    # %category% %amount% %weight% %xp%
-    category:
-      name: '#00FC88%category%'
-      lore:
-        - '#AAAAAAAmount: #FFFFFF%amount%'
-        - '#AAAAAAWeight: #FFFFFF%weight%x'
-        - '#AAAAAAWeighted XP: #38C1FC%xp%'
-    leaderboards:
-      name: '#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ'
-      lore:
-        - '#FFFFFFClick to view'
-    hub-stars:
-      name: '#FFD700ѕᴛᴀʀѕ'
-      lore:
-        - '#AAAAAAOverall star ranks.'
-        - ''
-        - '#FFFFFFClick to view'
-    hub-own:
-      name: '#00FC88ᴠɪᴇᴡ ᴏᴡɴ ѕᴛᴀᴛѕ'
-      lore:
-        - '#AAAAAAYour stars, categories and XP.'
-        - ''
-        - '#FFFFFFClick to view'
-    hub-total:
-      name: '#38C1FCᴛᴏᴛᴀʟ ᴇxᴘᴇʀɪᴇɴᴄᴇ'
-      lore:
-        - '#AAAAAAWeighted total of every category.'
-        - ''
-        - '#FFFFFFClick to view'
-    # %category% (lower case) %weight%
-    hub-category:
-      lore:
-        - '#AAAAAATop players by %category%.'
-        - '#AAAAAAWeight: #FFFFFF%weight%x'
-        - ''
-        - '#FFFFFFClick to view'
-    # %rank%
-    your-rank-lore:
-      - '#FFFFFF%rank%'
-      - ''
-      - '#FFFFFFClick to view own stats'
-    ranked-stars: '#FFD700★ %stars%'
-    ranked-xp: '%xp% XP'
-    categories:
-      broken_blocks: Broken Blocks
-      placed_blocks: Placed Blocks
-      kills: Player Kills
-      mob_kills: Mob Kills
-      fish_caught: Fish Caught
-      items_enchanted: Items Enchanted
-      chat_messages: Chat Messages
-      items_crafted: Items Crafted
-      joins: Joins
-      leaves: Leaves
-      elytra_flight: Elytra Flight
-      walking: Walking
-      swimming: Swimming
-      items_picked_up: Items Picked Up
-      items_dropped: Items Dropped
-  # /communitygoal
-  community-goals:
-    info-title: '#00FC88ɢᴏᴀʟ ɪɴꜰᴏ: %goal%'
-    ranking-title: '#00FC88ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ: %goal%'
-    no-points: '#FF5555Nobody has points yet'
-    goal:
-      name: '#00FC88%goal%'
-      not-started: Not started
-      no-time-limit: No time limit
-      # %type% %status% %started% %ends%
-      lore:
-        - '#AAAAAAType: #FFFFFF%type%'
-        - '#AAAAAAStatus: #FFFFFF%status%'
-        - '#AAAAAAStarted: #FFFFFF%started%'
-        - '#AAAAAAEnds: #FFFFFF%ends%'
-      ended: '#AAAAAAEnded: #FFFFFF%ended%'
-      # %points%
-      footer-lore:
-        - ''
-        - '#AAAAAAYour points: #00FC88%points%'
-        - '#FFFFFFClick for the leaderboard'
-    no-targets:
-      name: '#FF5555No targets yet'
-      lore:
-        - '#AAAAAAThis goal has no point rules.'
-    # %target% %points%
-    target:
-      name: '#FFFFFF%target%'
-      block-lore:
-        - '#AAAAAABlock: #FFFFFF%target%'
-        - '#AAAAAAPoints: #00FC88%points%'
-        - ''
-        - '#AAAAAAEarned when this is broken.'
-      entity-lore:
-        - '#AAAAAAEntity: #FFFFFF%target%'
-        - '#AAAAAAPoints: #00FC88%points%'
-        - ''
-        - '#AAAAAAEarned when this is killed.'
-    your-points:
-      name: '#00FC88ʏᴏᴜʀ ᴘᴏɪɴᴛѕ'
-      lore:
-        - '#FFFFFF%points%'
-    ranked-lore:
-      - '#AAAAAAPoints: #00FC88%points%'
-  # /progressionadmin sync and /collectionsadmin sync confirmation
-  stats-sync:
-    # %label%
-    title: '#FFD700ѕʏɴᴄ %label%?'
-    every-player: every player
-    cancel: '#FF5555Cancel'
-    # %target% %label%
-    confirm:
-      name: '#00FC88Confirm'
-      lore:
-        - '#AAAAAARaise %target%''s %label%'
-        - '#AAAAAAto their vanilla statistics.'
-        - ''
-        - '#FFFFFFClick to sync'
-    info:
-      name: '#FFD700%label% sync'
-      lore:
-        - '#AAAAAATarget: #FFFFFF%target%'
-        - '#AAAAAAAmounts only go up: anything already'
-        - '#AAAAAAhigher than the statistics is kept.'
-    labels:
-      progression: Progression
-      collections: Collections
-  bounty:
-    # A bounty target's head in /bounty. %player%
-    head: '#FF5555%player%'
 general:
-  no-permission: '&cYou don''t have permission to do this.'
-  invalid-player: '&cPlayer not found.'
-  players-only: '#FF5555Only players can use this command.'
-  command-disabled: '&cThis command is currently disabled.'
-  error: '#FF5555Something went wrong. Please tell a staff member.'
-  reload-success: '&fConfiguration reloaded.'
+  no-permission: "&cYou don't have permission to do this."
+  invalid-player: "&cPlayer not found."
+  players-only: "#FF5555Only players can use this command."
+  command-disabled: "&cThis command is currently disabled."
+  error: "#FF5555Something went wrong. Please tell a staff member."
+  reload-success: "&fConfiguration reloaded."
 
 teleport:
-  duel-blocked: '#FF5555You cannot teleport while dueling!'
-  countdown: '&7Teleporting in #2399FF%seconds%s' # %seconds%
-  cancelled: '&cTeleport cancelled because you moved.'
-  cancelled-actionbar: '&cCancelled'
-  destination-unavailable: '#FF5555That location is not available right now.'
-  combat-blocked: '#FF5555You cannot teleport while in combat!'
-  teleported-spawn: '&7You teleported to spawn.' # %id%
-  teleported-main-spawn: '&7You teleported to spawn.'
-  teleported-home: '&7You teleported to your home' # %home%
-  teleported-warp: '&7You were warped to #54C0F4%name%&7.'
-  teleported-rtp: '&7You teleported to a random location.'
-  teleported-team-home: '&7You teleported to team home.'
+  countdown: "&7Teleporting in #2399FF%seconds%s"            # %seconds%
+  cancelled: "&cTeleport cancelled because you moved."
+  cancelled-actionbar: "&cCancelled"
+  destination-unavailable: "#FF5555That location is not available right now."
+  combat-blocked: "#FF5555You cannot teleport while in combat!"
+  duel-blocked: "#FF5555You cannot teleport while dueling!"
+  teleported-spawn: "&7You teleported to spawn."              # %id%
+  teleported-main-spawn: "&7You teleported to spawn."
+  teleported-home: "&7You teleported to your home"            # %home%
+  teleported-warp: "&7You were warped to #54C0F4%name%&7."
+  teleported-rtp: "&7You teleported to a random location."
+  teleported-team-home: "&7You teleported to team home."
 
 selection:
-  pos1: '&aPosition 1 set! &7(%coords%)'
-  pos2: '&aPosition 2 set! &7(%coords%)'
-  missing: '#FF5555Select both corners with the wand first (/donutcorewand).'
-  wand-given: '#00FC88You received the selection wand.'
+  pos1: "&aPosition 1 set! &7(%coords%)"
+  pos2: "&aPosition 2 set! &7(%coords%)"
+  missing: "#FF5555Select both corners with the wand first (/donutcorewand)."
+  wand-given: "#00FC88You received the selection wand."
 
 back:
-  usage: '#FF5555Usage: /back (<player> (target)|<n> <player> (target))'
-  usage-dback: '#FF5555Usage: /dback (<player> (target))'
-  no-location: '#FF5555You have no location to go back to.'
-  no-death-location: '#FF5555You have no death location to return to.'
-  teleported: '#00FC88Teleported to your previous location.'
-  teleported-death: '#00FC88Teleported to your last death location.'
-  teleported-to-other: '#00FC88You were teleported to #38C1FC%player%#00FC88''s previous
-    location.'
-  teleported-other: '#00FC88Teleported #38C1FC%target%#00FC88 to #38C1FC%player%#00FC88''s
-    previous location.'
-  world-unavailable: '#FF5555That world is not loaded.'
+  usage: "#FF5555Usage: /back (<player> (target)|<n> <player> (target))"
+  usage-dback: "#FF5555Usage: /dback (<player> (target))"
+  no-location: "#FF5555You have no location to go back to."
+  no-death-location: "#FF5555You have no death location to return to."
+  teleported: "#00FC88Teleported to your previous location."
+  teleported-death: "#00FC88Teleported to your last death location."
+  teleported-to-other: "#00FC88You were teleported to #38C1FC%player%#00FC88's previous location."
+  teleported-other: "#00FC88Teleported #38C1FC%target%#00FC88 to #38C1FC%player%#00FC88's previous location."
+  world-unavailable: "#FF5555That world is not loaded."
 
 homes:
-  usage-homes: '&cUsage: /homes (player)'
-  usage-home: '&cUsage: /home <number|name>'
-  usage-homeother: '&cUsage: /homeother <player> <number|name>'
-  set: '&7Home #37A2FF%number% &7set'
-  set-named: '&7Home set as #37A2FF%name%'
-  deleted: '&7Home #37A2FF%home% &7deleted'
-  limit-reached: '&cYou reached your home limit.'
-  usage-delhome: '&cUsage: /delhome <number|name>'
-  not-exist-name: '&cHome &f%name%&c does not exist!'
-  invalid-name: '&cHome names use letters, numbers, spaces, - and _ (max %max%), and
-    can''t be only a number.'
-  world-not-loaded: '&cThat home''s world is not loaded on this server!'
-  rename-prompt: '&7Type the new home name in chat'
-  renamed: '&7You renamed your home to #37A2FF%name%'
-  team-home-set: '&7Team home set'
-  team-home-deleted: '&7Team home deleted.'
-  cmi-unavailable: '#FF5555No CMI database found at #FFFFFF%path%#FF5555.'
-  cmi-none: '#FF5555No CMI homes found for #FFFFFF%player%#FF5555.'
-  cmi-usage: '#FF5555Usage: /cmihomes import <player|all>'
-  cmi-importing: '#AAAAAAImporting CMI homes...'
-  donuthomes-usage: '#FF5555Usage: /donuthomes import cmi (<player>|all)'
-  cmi-imported: '#00FC88Imported #FFFFFF%homes% #00FC88home(s) from #FFFFFF%players%
-    #00FC88CMI player(s).'
+  set: "&7Home #37A2FF%number% &7set"
+  set-named: "&7Home set as #37A2FF%name%"
+  deleted: "&7Home #37A2FF%home% &7deleted"
+  limit-reached: "&cYou reached your home limit."
+  usage-delhome: "&cUsage: /delhome <number|name>"
+  usage-homes: "&cUsage: /homes (player)"
+  usage-home: "&cUsage: /home <number|name>"
+  usage-homeother: "&cUsage: /homeother <player> <number|name>"
+  not-exist-name: "&cHome &f%name%&c does not exist!"
+  invalid-name: "&cHome names use letters, numbers, spaces, - and _ (max %max%), and can't be only a number."
+  world-not-loaded: "&cThat home's world is not loaded on this server!"
+  rename-prompt: "&7Type the new home name in chat"
+  renamed: "&7You renamed your home to #37A2FF%name%"
+  team-home-set: "&7Team home set"
+  team-home-deleted: "&7Team home deleted."
+  cmi-unavailable: "#FF5555No CMI database found at #FFFFFF%path%#FF5555."
+  cmi-none: "#FF5555No CMI homes found for #FFFFFF%player%#FF5555."
+  cmi-usage: "#FF5555Usage: /cmihomes import <player|all>"
+  cmi-importing: "#AAAAAAImporting CMI homes..."
+  donuthomes-usage: "#FF5555Usage: /donuthomes import cmi (<player>|all)"
+  cmi-imported: "#00FC88Imported #FFFFFF%homes% #00FC88home(s) from #FFFFFF%players% #00FC88CMI player(s)."
 
 spawn:
-  no-spawns: '&cNo spawns have been set yet!'
-  unknown: '#FF5555There is no spawn called #FFFFFF%id%#FF5555.'
-  usage: '#FF5555Usage: /setspawn <location|wand|region|max|remove|list> (spawn-id)
-    (amount)'
-  set: '#00FC88Spawn #FFFFFF%id% #00FC88set to your location.'
-  region-set: '#00FC88Spawn #FFFFFF%id% #00FC88area set to #FFFFFF%region%#00FC88.'
-  max-set: '#00FC88Spawn #FFFFFF%id% #00FC88capacity set to #FFFFFF%max%#00FC88.'
-  removed: '#00FC88Spawn #FFFFFF%id% #00FC88removed.'
-  list: '#AAAAAASpawns: #FFFFFF%spawns%'
-  main-not-set: '&cThe main spawn has not been set yet!'
-  main-set: '#00FC88Main spawn set to #FFFFFF%location%#00FC88.'
-  main-join-enabled: '#00FC88Players will now be sent to the main spawn on every join.'
-  main-join-disabled: '#FF5555Players will no longer be sent to the main spawn on
-    join.'
+  no-spawns: "&cNo spawns have been set yet!"
+  unknown: "#FF5555There is no spawn called #FFFFFF%id%#FF5555."
+  usage: "#FF5555Usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)"
+  set: "#00FC88Spawn #FFFFFF%id% #00FC88set to your location."
+  region-set: "#00FC88Spawn #FFFFFF%id% #00FC88area set to #FFFFFF%region%#00FC88."
+  max-set: "#00FC88Spawn #FFFFFF%id% #00FC88capacity set to #FFFFFF%max%#00FC88."
+  removed: "#00FC88Spawn #FFFFFF%id% #00FC88removed."
+  list: "#AAAAAASpawns: #FFFFFF%spawns%"
+  main-not-set: "&cThe main spawn has not been set yet!"
+  main-set: "#00FC88Main spawn set to #FFFFFF%location%#00FC88."
+  main-join-enabled: "#00FC88Players will now be sent to the main spawn on every join."
+  main-join-disabled: "#FF5555Players will no longer be sent to the main spawn on join."
 
 warps:
-  none: '#FF5555There are no warps yet.'
-  unknown: '#FF5555There is no warp called #FFFFFF%name%#FF5555.'
-  usage-set: '#FF5555Usage: /setwarp <name> (permission)  — names use a-z, 0-9, -
-    and _'
-  set: '#00FC88Warp #54C0F4%name% #00FC88saved. Hold an item while setting to use
-    it as the icon.'
-  deleted: '#00FC88Warp #54C0F4%name% #00FC88deleted.'
+  none: "#FF5555There are no warps yet."
+  unknown: "#FF5555There is no warp called #FFFFFF%name%#FF5555."
+  usage-set: "#FF5555Usage: /setwarp <name> (permission)  — names use a-z, 0-9, - and _"
+  set: "#00FC88Warp #54C0F4%name% #00FC88saved. Hold an item while setting to use it as the icon."
+  deleted: "#00FC88Warp #54C0F4%name% #00FC88deleted."
 
 tpa:
-  target-dueling: '&c%player% is dueling right now.'
-  usage: '#FF5555Usage: /%command% <player>'
-  self: '#FF5555You can''t send a request to yourself.'
-  sent-request: '#AAAAAAYou sent #38C1FC%player% #AAAAAAa %type% request.'
-  sent-request-actionbar: '#AAAAAAYou sent a %type% request.'
-  request-received-line1: '#00A6FF%player% #AAAAAAsent you a %type% request.'
-  request-received-click: '#00A6FF[CLICK] #AAAAAAor type #00A6FF/tpaccept %player%'
-  request-received-hover: '#00A6FF[CLICK TO ACCEPT]'
-  requests-disabled: '&c%player% has disabled %type% requests.'
-  accepted: '&aTeleport request accepted!'
-  accepted-tpahere: '&7You accepted the tpahere request. &f%player% &7is teleporting
-    you.'
-  tpa-accepted-by: '&a%player% &7accepted your tpa request!'
-  tpahere-accepted-by: '&a%player% &7accepted your tpahere request! They are teleporting
-    to you.'
-  teleported: '&aTeleported to #2399FF%player%&a.'
-  no-pending: '&cYou have no pending requests.'
-  request-expired: '&cRequest expired or player offline.'
-  request-expired-from: '&cTPA request from &f%player% &chas expired.'
-  expired: '&7Your teleport request expired.'
-  you-denied-from: '&7You denied the TPA request from &f%player%'
-  denied-by: '&c%player% &7denied your TPA request.'
-  cancelled-by: '&7%player% &ccancelled their teleport request.'
-  cancelled: '&7Cancelled &f%count% &7request(s).'
-  nothing-to-cancel: '&cYou have no outgoing requests.'
-  auto-enabled: '#00FC88TPA auto-accept enabled.'
-  auto-disabled: '#FF5555TPA auto-accept disabled.'
+  usage: "#FF5555Usage: /%command% <player>"
+  self: "#FF5555You can't send a request to yourself."
+  sent-request: "#AAAAAAYou sent #38C1FC%player% #AAAAAAa %type% request."
+  sent-request-actionbar: "#AAAAAAYou sent a %type% request."
+  request-received-line1: "#00A6FF%player% #AAAAAAsent you a %type% request."
+  request-received-click: "#00A6FF[CLICK] #AAAAAAor type #00A6FF/tpaccept %player%"
+  request-received-hover: "#00A6FF[CLICK TO ACCEPT]"
+  requests-disabled: "&c%player% has disabled %type% requests."
+  target-dueling: "&c%player% is dueling right now."
+  accepted: "&aTeleport request accepted!"
+  accepted-tpahere: "&7You accepted the tpahere request. &f%player% &7is teleporting you."
+  tpa-accepted-by: "&a%player% &7accepted your tpa request!"
+  tpahere-accepted-by: "&a%player% &7accepted your tpahere request! They are teleporting to you."
+  teleported: "&aTeleported to #2399FF%player%&a."
+  no-pending: "&cYou have no pending requests."
+  request-expired: "&cRequest expired or player offline."
+  request-expired-from: "&cTPA request from &f%player% &chas expired."
+  expired: "&7Your teleport request expired."
+  you-denied-from: "&7You denied the TPA request from &f%player%"
+  denied-by: "&c%player% &7denied your TPA request."
+  cancelled-by: "&7%player% &ccancelled their teleport request."
+  cancelled: "&7Cancelled &f%count% &7request(s)."
+  nothing-to-cancel: "&cYou have no outgoing requests."
+  auto-enabled: "#00FC88TPA auto-accept enabled."
+  auto-disabled: "#FF5555TPA auto-accept disabled."
 
 rtp:
-  searching: '&7Searching for a safe location in the &f%quadrant% &7quadrant...'
-  failed: '&cCould not find a safe location. Please try again.'
-  cooldown: '&cPlease wait &f%time% &cbefore using RTP again.'
-  first-join-failed: '#FF5555Could not find a safe location. Use /rtp to try again.'
-  respawn-failed: '#FF5555Teleport failed. Please try /rtp.'
-  world-not-exist: '&cThat RTP destination does not exist!'
-  quadrant-not-exist: '&cUnknown quadrant! Use &f+x+z&c, &f+x-z&c, &f-x-z &cor &f-x+z&c.'
-  world-disabled: '&cYou cannot RTP to that world right now!'
-  zone-usage: '#FF5555Usage: /rtpzone <create <id> (destination)|delete <id>|list|info|reload|wand>'
-  zone-created: '#00FC88RTP zone #FFFFFF%id% #00FC88created: #FFFFFF%region%'
-  zone-deleted: '#00FC88RTP zone #FFFFFF%id% #00FC88deleted.'
-  zone-unknown: '#FF5555No RTP zone called #FFFFFF%id%#FF5555.'
-  zone-none: '#AAAAAANo RTP zones yet.'
-  zone-entry: '#AAAAAA- #FFFFFF%id% #AAAAAA%region% → #FFFFFF%destination%'
+  searching: "&7Searching for a safe location in the &f%quadrant% &7quadrant..."
+  failed: "&cCould not find a safe location. Please try again."
+  cooldown: "&cPlease wait &f%time% &cbefore using RTP again."
+  first-join-failed: "#FF5555Could not find a safe location. Use /rtp to try again."
+  respawn-failed: "#FF5555Teleport failed. Please try /rtp."
+  world-not-exist: "&cThat RTP destination does not exist!"
+  quadrant-not-exist: "&cUnknown quadrant! Use &f+x+z&c, &f+x-z&c, &f-x-z &cor &f-x+z&c."
+  world-disabled: "&cYou cannot RTP to that world right now!"
+  zone-usage: "#FF5555Usage: /rtpzone <create <id> (destination)|delete <id>|list|info|reload|wand>"
+  zone-created: "#00FC88RTP zone #FFFFFF%id% #00FC88created: #FFFFFF%region%"
+  zone-deleted: "#00FC88RTP zone #FFFFFF%id% #00FC88deleted."
+  zone-unknown: "#FF5555No RTP zone called #FFFFFF%id%#FF5555."
+  zone-none: "#AAAAAANo RTP zones yet."
+  zone-entry: "#AAAAAA- #FFFFFF%id% #AAAAAA%region% → #FFFFFF%destination%"
 
 teams:
   help:
-    - '#00FC88&lᴛᴇᴀᴍѕ'
-    - '#AAAAAA/team create <name> #FFFFFF- start a team'
-    - '#AAAAAA/team invite <player> #FFFFFF- invite a player'
-    - '#AAAAAA/team join <team> #FFFFFF- accept an invite'
-    - '#AAAAAA/team leave #FFFFFF- leave your team'
-    - '#AAAAAA/team kick|promote|demote|transfer <player>'
-    - '#AAAAAA/team home|sethome|delhome #FFFFFF- the team home'
-    - '#AAAAAA/team pvp #FFFFFF- toggle friendly fire'
-    - '#AAAAAA/team chat (message) #FFFFFF- team chat'
-    - '#AAAAAA/team info (team) #FFFFFF| /team list'
-  created: '&aTeam &f%name% &acreated!'
-  usage-create: '#FF5555Usage: /team create <name>'
-  usage-join: '#FF5555Usage: /team join <team>'
-  bad-name: '#FF5555Team names are %min%-%max% letters, numbers or _.'
-  name-taken: '#FF5555That team name is taken.'
-  already-in-team: '#FF5555You are already in a team.'
-  not-in-team: '&cYou are not in a team.'
-  not-leader: '&cOnly the team leader can do this.'
-  no-rank: '#FF5555Your team rank can''t do that.'
-  unknown: '#FF5555Team not found.'
-  disband-confirm: '#FF5555Type #FFFFFF/team disband confirm #FF5555to delete your
-    team.'
-  disbanded: '&7Your team has been disbanded.'
-  invited: '&aYou invited &f%player% &ato your team.'
-  invite-received: '#00A6FF%player% #AAAAAAinvited you to #FFFFFF%team%#AAAAAA. It
-    expires in %time%.'
-  invite-click: '#00FC88[CLICK TO JOIN] #AAAAAAor type #00FC88/team join %team%'
-  invite-denied: '&7You denied the invite from &f%name%&7.'
-  invites-disabled: '#FF5555%player% is not accepting team invites.'
-  no-invites: '#FF5555You have no team invites.'
-  target-in-team: '#FF5555%player% is already in a team.'
-  full: '#FF5555The team is full.'
-  joined: '&aYou joined team &f%name%'
-  member-joined: '#00FC88%player% joined the team.'
-  left: '&7You left the team.'
-  member-left: '#FF5555%player% left the team.'
-  leader-leave: '#FF5555Transfer leadership or disband the team before leaving.'
-  kicked: '&cYou have been kicked from the team.'
-  member-kicked: '#FF5555%player% was kicked from the team.'
-  not-a-member: '#FF5555%player% is not in your team.'
-  role-changed: '#00FC88%player% is now %role%#00FC88.'
-  role-leader: '#FFD700Leader'
-  role-manager: '#00A6FFManager'
-  role-member: '#FFFFFFMember'
-  transferred: '#FFD700%player% is now the team leader.'
-  renamed: '#00FC88The team is now called %name%#00FC88.'
-  rename-same-name: '#FF5555A rename can only change colours and capitals, not the
-    name itself.'
-  no-home: '#FF5555Your team has no home.'
-  pvp-on: '#FF5555Friendly fire is now on.'
-  pvp-off: '#00FC88Friendly fire is now off.'
-  chat-on: '#00FC88Team chat on: your messages go to your team.'
-  chat-off: '#FF5555Team chat off: your messages go to public chat.'
-  chat-format: '#00FC88[TEAM] #FFFFFF%player% #AAAAAA» #FFFFFF%message%'
+    - "#00FC88&lᴛᴇᴀᴍѕ"
+    - "#AAAAAA/team create <name> #FFFFFF- start a team"
+    - "#AAAAAA/team invite <player> #FFFFFF- invite a player"
+    - "#AAAAAA/team join <team> #FFFFFF- accept an invite"
+    - "#AAAAAA/team leave #FFFFFF- leave your team"
+    - "#AAAAAA/team kick|promote|demote|transfer <player>"
+    - "#AAAAAA/team home|sethome|delhome #FFFFFF- the team home"
+    - "#AAAAAA/team pvp #FFFFFF- toggle friendly fire"
+    - "#AAAAAA/team chat (message) #FFFFFF- team chat"
+    - "#AAAAAA/team info (team) #FFFFFF| /team list"
+  created: "&aTeam &f%name% &acreated!"
+  usage-create: "#FF5555Usage: /team create <name>"
+  usage-join: "#FF5555Usage: /team join <team>"
+  bad-name: "#FF5555Team names are %min%-%max% letters, numbers or _."
+  name-taken: "#FF5555That team name is taken."
+  already-in-team: "#FF5555You are already in a team."
+  not-in-team: "&cYou are not in a team."
+  not-leader: "&cOnly the team leader can do this."
+  no-rank: "#FF5555Your team rank can't do that."
+  unknown: "#FF5555Team not found."
+  disband-confirm: "#FF5555Type #FFFFFF/team disband confirm #FF5555to delete your team."
+  disbanded: "&7Your team has been disbanded."
+  invited: "&aYou invited &f%player% &ato your team."
+  invite-received: "#00A6FF%player% #AAAAAAinvited you to #FFFFFF%team%#AAAAAA. It expires in %time%."
+  invite-click: "#00FC88[CLICK TO JOIN] #AAAAAAor type #00FC88/team join %team%"
+  invite-denied: "&7You denied the invite from &f%name%&7."
+  invites-disabled: "#FF5555%player% is not accepting team invites."
+  no-invites: "#FF5555You have no team invites."
+  target-in-team: "#FF5555%player% is already in a team."
+  full: "#FF5555The team is full."
+  joined: "&aYou joined team &f%name%"
+  member-joined: "#00FC88%player% joined the team."
+  left: "&7You left the team."
+  member-left: "#FF5555%player% left the team."
+  leader-leave: "#FF5555Transfer leadership or disband the team before leaving."
+  kicked: "&cYou have been kicked from the team."
+  member-kicked: "#FF5555%player% was kicked from the team."
+  not-a-member: "#FF5555%player% is not in your team."
+  role-changed: "#00FC88%player% is now %role%#00FC88."
+  role-leader: "#FFD700Leader"
+  role-manager: "#00A6FFManager"
+  role-member: "#FFFFFFMember"
+  transferred: "#FFD700%player% is now the team leader."
+  renamed: "#00FC88The team is now called %name%#00FC88."
+  rename-same-name: "#FF5555A rename can only change colours and capitals, not the name itself."
+  no-home: "#FF5555Your team has no home."
+  pvp-on: "#FF5555Friendly fire is now on."
+  pvp-off: "#00FC88Friendly fire is now off."
+  chat-on: "#00FC88Team chat on: your messages go to your team."
+  chat-off: "#FF5555Team chat off: your messages go to public chat."
+  chat-format: "#00FC88[TEAM] #FFFFFF%player% #AAAAAA» #FFFFFF%message%"
   info:
-    - '#00FC88&lᴛᴇᴀᴍ %name%'
-    - '#AAAAAALeader: #FFFFFF%leader%'
-    - '#AAAAAAMembers (%count%/%max%): %members%'
-    - '#AAAAAAFriendly fire: %pvp%'
-  list-header: '#00FC88&lᴛᴇᴀᴍѕ #AAAAAA(page %page%/%pages%)'
-  list-entry: '#AAAAAA- #FFFFFF%name% #AAAAAA(%count% members)'
+    - "#00FC88&lᴛᴇᴀᴍ %name%"
+    - "#AAAAAALeader: #FFFFFF%leader%"
+    - "#AAAAAAMembers (%count%/%max%): %members%"
+    - "#AAAAAAFriendly fire: %pvp%"
+  list-header: "#00FC88&lᴛᴇᴀᴍѕ #AAAAAA(page %page%/%pages%)"
+  list-entry: "#AAAAAA- #FFFFFF%name% #AAAAAA(%count% members)"
   # Shown by %opendonut_team% for players without a team.
-  no-team: None
+  no-team: "None"
 
 economy:
-  unavailable: '#FF5555The economy is not available.'
-  balance: '#AAAAAAYou have #00FF00%amount%#AAAAAA.' # %amount%
-  balance-other: '#00A6FF%player% #AAAAAAhas #00FF00%amount%#AAAAAA.' # %player% %amount%
-  usage-pay: '#FF5555Usage: /pay <player> <amount>'
-  pay-self: '#FF5555You can''t pay yourself.'
-  invalid-amount: '#FF5555Invalid amount! Use numbers like 1000, 1K, 1M, 1B'
-  payments-disabled: '#FF5555%player% is not accepting payments.'
-  insufficient: '#FF5555You don''t have enough funds to do this.'
-  pay-success: '#AAAAAAYou paid #00A6FF%player% #00FF00%amount%#AAAAAA.' # %player% %amount%
-  pay-received: '#AAAAAAYou received #00FF00%amount% #AAAAAAfrom #00A6FF%player%#AAAAAA.'
-  usage-eco: '#FF5555Usage: /eco <give|take|set|reset> <player> (amount)'
-  eco-success: '#00FC88Updated #00A6FF%player%#00FC88''s balance. New balance: #00FF00%amount%'
-  eco-failed: '#FF5555Could not update #00A6FF%player%#FF5555''s balance.'
-  baltop-unavailable: '#FF5555Balance top is only available when OpenDonut provides
-    the economy.'
-  baltop-header: '#00FF00&lʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ #AAAAAA(page %page%)' # %page%
-  baltop-entry: '#AAAAAA#%rank% #FFFFFF%player% #AAAAAA- #00FF00%amount%' # %rank% %player% %amount%
-  baltop-empty: '#AAAAAANobody here yet.'
+  unavailable: "#FF5555The economy is not available."
+  balance: "#AAAAAAYou have #00FF00%amount%#AAAAAA."                             # %amount%
+  balance-other: "#00A6FF%player% #AAAAAAhas #00FF00%amount%#AAAAAA."            # %player% %amount%
+  usage-pay: "#FF5555Usage: /pay <player> <amount>"
+  pay-self: "#FF5555You can't pay yourself."
+  invalid-amount: "#FF5555Invalid amount! Use numbers like 1000, 1K, 1M, 1B"
+  payments-disabled: "#FF5555%player% is not accepting payments."
+  insufficient: "#FF5555You don't have enough funds to do this."
+  pay-success: "#AAAAAAYou paid #00A6FF%player% #00FF00%amount%#AAAAAA."          # %player% %amount%
+  pay-received: "#AAAAAAYou received #00FF00%amount% #AAAAAAfrom #00A6FF%player%#AAAAAA."
+  usage-eco: "#FF5555Usage: /eco <give|take|set|reset> <player> (amount)"
+  eco-success: "#00FC88Updated #00A6FF%player%#00FC88's balance. New balance: #00FF00%amount%"
+  eco-failed: "#FF5555Could not update #00A6FF%player%#FF5555's balance."
+  baltop-unavailable: "#FF5555Balance top is only available when OpenDonut provides the economy."
+  baltop-header: "#00FF00&lʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ #AAAAAA(page %page%)"                       # %page%
+  baltop-entry: "#AAAAAA#%rank% #FFFFFF%player% #AAAAAA- #00FF00%amount%"            # %rank% %player% %amount%
+  baltop-empty: "#AAAAAANobody here yet."
 
 gems:
-  balance: '#AAAAAAYou have #8FDCFF%amount% #AAAAAAgems.'
-  balance-other: '#FFFFFF%player% #AAAAAAhas #8FDCFF%amount% #AAAAAAgems.'
-  usage: '#FF5555Usage: /gems (<target> (get|<add|set|remove> <amount>))'
-  invalid-amount: '#FF5555Invalid amount.'
-  admin-success: '#00FC88Updated #FFFFFF%player%#00FC88''s gems. New balance: #8FDCFF%amount%'
-  admin-failed: '#FF5555Could not update #FFFFFF%player%#FF5555''s gems.'
-  earned: '#AAAAAAYou earned #8FDCFF%amount% gem(s) #AAAAAAfor being AFK.'
+  balance: "#AAAAAAYou have #8FDCFF%amount% #AAAAAAgems."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #8FDCFF%amount% #AAAAAAgems."
+  usage: "#FF5555Usage: /gems (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's gems. New balance: #8FDCFF%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's gems."
+  earned: "#AAAAAAYou earned #8FDCFF%amount% gem(s) #AAAAAAfor being AFK."
 
 vote-credits:
-  balance: '#AAAAAAYou have #38C1FC%amount% #AAAAAAvote credits.'
-  balance-other: '#FFFFFF%player% #AAAAAAhas #38C1FC%amount% #AAAAAAvote credits.'
-  usage: '#FF5555Usage: /votecredits (<target> (get|<add|set|remove> <amount>))'
-  invalid-amount: '#FF5555Invalid amount.'
-  admin-success: '#00FC88Updated #FFFFFF%player%#00FC88''s vote credits. New balance:
-    #38C1FC%amount%'
-  admin-failed: '#FF5555Could not update #FFFFFF%player%#FF5555''s vote credits.'
+  balance: "#AAAAAAYou have #38C1FC%amount% #AAAAAAvote credits."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #38C1FC%amount% #AAAAAAvote credits."
+  usage: "#FF5555Usage: /votecredits (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's vote credits. New balance: #38C1FC%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's vote credits."
 
 crates:
-  usage-set: '#FF5555Usage: /setcrate <vote|gem|shard> <crate-name>'
-  unknown: '#FF5555There is no %type% crate called #FFFFFF%crate%#FF5555.'
-  select-block: '#00FC88Break or click a block to make it a #FFFFFF%crate% #00FC88crate.'
-  select-delete: '#00FC88Break or click a crate block to remove it.'
-  set: '#00FC88Placed a #FFFFFF%crate% #00FC88crate at #FFFFFF%location%#00FC88.'
-  already-crate: '#FF5555That block is already a #FFFFFF%crate% #FF5555crate.'
-  deleted: '#00FC88Removed the #FFFFFF%crate% #00FC88crate at #FFFFFF%location%#00FC88.'
-  not-a-crate: '#FF5555That block is not a crate.'
-  disabled: '#FF5555This crate is disabled.'
-  bought: '#00FC88You bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% %currency%#00FC88.'
-  token-bought: '#00FC88Token bought! You now have #FFFFFF%tokens% %currency%#00FC88.'
-  token-usage: '#FF5555Usage: /cratetoken <gem|shard> <add|remove|get> (<amount> (player)|<player>
-    (amount))'
-  token-unknown-type: '#FF5555Unknown crate token type #FFFFFF%type%#FF5555. Options:
-    #FFFFFFgem, shard' # %type%
-  token-invalid-amount: '#FF5555Give a whole number of tokens above 0.'
-  token-balance: '#FFFFFF%player% #AAAAAAhas #FFFFFF%tokens% %currency%#AAAAAA.' # %player% %tokens% %currency%
-  token-updated: '#00FC88Updated #FFFFFF%player%#00FC88. They now have #FFFFFF%tokens%
-    %currency%#00FC88.' # %player% %tokens% %currency%
-  token-failed: '#FFFFFF%player% #FF5555doesn''t have that many %currency%.' # %player% %currency%
+  usage-set: "#FF5555Usage: /setcrate <vote|gem|shard> <crate-name>"
+  unknown: "#FF5555There is no %type% crate called #FFFFFF%crate%#FF5555."
+  select-block: "#00FC88Break or click a block to make it a #FFFFFF%crate% #00FC88crate."
+  select-delete: "#00FC88Break or click a crate block to remove it."
+  set: "#00FC88Placed a #FFFFFF%crate% #00FC88crate at #FFFFFF%location%#00FC88."
+  already-crate: "#FF5555That block is already a #FFFFFF%crate% #FF5555crate."
+  deleted: "#00FC88Removed the #FFFFFF%crate% #00FC88crate at #FFFFFF%location%#00FC88."
+  not-a-crate: "#FF5555That block is not a crate."
+  disabled: "#FF5555This crate is disabled."
+  bought: "#00FC88You bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% %currency%#00FC88."
 
 customenchant:
-  usage: '#FF5555Usage: /customenchant <custom-enchantment> <get|apply|remove> (level)'
-  unknown: '#FF5555Unknown custom enchant #FFFFFF%enchant%#FF5555. Options: #FFFFFF%options%'
-  bad-level: '#FF5555%enchant% goes from level 1 to %max%.'
-  cannot-apply: '#FF5555%enchant% can''t go on the item in your hand.'
-  applied: '#00FC88Applied #5CE1E6%enchant% #00FC88to the item in your hand.'
-  removed: '#00FC88Removed #5CE1E6%enchant% #00FC88from the item in your hand.'
-  not-present: '#FF5555The item in your hand doesn''t have #5CE1E6%enchant%#FF5555.'
-  given: '#00FC88You got a #5CE1E6%enchant% #00FC88book.'
+  usage: "#FF5555Usage: /customenchant <custom-enchantment> <get|apply|remove> (level)"
+  unknown: "#FF5555Unknown custom enchant #FFFFFF%enchant%#FF5555. Options: #FFFFFF%options%"
+  bad-level: "#FF5555%enchant% goes from level 1 to %max%."
+  cannot-apply: "#FF5555%enchant% can't go on the item in your hand."
+  applied: "#00FC88Applied #5CE1E6%enchant% #00FC88to the item in your hand."
+  removed: "#00FC88Removed #5CE1E6%enchant% #00FC88from the item in your hand."
+  not-present: "#FF5555The item in your hand doesn't have #5CE1E6%enchant%#FF5555."
+  given: "#00FC88You got a #5CE1E6%enchant% #00FC88book."
 
 sharded:
-  applied: '#00FC88Applied #5CE1E6%item% #00FC88to your tool.'
-  already-applied: '#FF5555This tool already has #5CE1E6%item%#FF5555.'
-  enchant-worn: '&c#5CE1E6%enchant% &con your tool has worn off after #5CE1E6%uses%
-    &cuses.' # %enchant% %uses%
-  bore-worn: '&cYour #5CE1E6%item% &cwore out after #5CE1E6%uses% &cuses and is now
-    a plain netherite tool.' # %item% %uses%
-  healplate-empty: '&cYour #FF7A59%item% &cis out of charges. Recharge it with #FF7A59/healplate&c.' # %item%
+  applied: "#00FC88Applied #5CE1E6%item% #00FC88to your tool."
+  already-applied: "#FF5555This tool already has #5CE1E6%item%#FF5555."
+  enchant-worn: "&c#5CE1E6%enchant% &con your tool has worn off after #5CE1E6%uses% &cuses."   # %enchant% %uses%
+  bore-worn: "&cYour #5CE1E6%item% &cwore out after #5CE1E6%uses% &cuses and is now a plain netherite tool."   # %item% %uses%
+  healplate-empty: "&cYour #FF7A59%item% &cis out of charges. Recharge it with #FF7A59/healplate&c."   # %item%
 
 healplate:
-  recharged: '#00FC88Recharged your #FF7A59%item% #00FC88for #FFFFFF%cost% shards#00FC88.' # %item% %cost%
-  recharged-all: '#00FC88Recharged #FFFFFF%pieces% #00FC88healplate piece(s) for #FFFFFF%cost%
-    shards#00FC88.' # %pieces% %cost%
-  already-full: '#FF5555Your #FF7A59%item% #FF5555is already fully charged.' # %item%
-  nothing-to-charge: '#FF5555None of the healplate armor you''re wearing needs charging.'
-  not-enough-shards: '#FF5555You need #FFFFFF%cost% shards #FF5555but have #FFFFFF%shards%#FF5555.' # %cost% %shards%
+  recharged: "#00FC88Recharged your #FF7A59%item% #00FC88for #FFFFFF%cost% shards#00FC88."   # %item% %cost%
+  recharged-all: "#00FC88Recharged #FFFFFF%pieces% #00FC88healplate piece(s) for #FFFFFF%cost% shards#00FC88."   # %pieces% %cost%
+  already-full: "#FF5555Your #FF7A59%item% #FF5555is already fully charged."   # %item%
+  nothing-to-charge: "#FF5555None of the healplate armor you're wearing needs charging."
+  not-enough-shards: "#FF5555You need #FFFFFF%cost% shards #FF5555but have #FFFFFF%shards%#FF5555."   # %cost% %shards%
 
 shards:
-  balance: '&7Your shards: &d%amount%'
-  balance-other: '&f%player% &7has &d%amount% &7shards.'
-  usage: '#FF5555Usage: /shards (player) | /shards pay <player> <amount>'
-  pay-self: '#FF5555You can''t pay yourself.'
-  invalid-amount: '#FF5555Invalid amount.'
-  insufficient: '&cYou don''t have enough shards!'
-  pay-success: '&aYou sent &d%amount% shards &ato &f%player%'
-  pay-received: '&aYou received &d%amount% shards &afrom &f%player%'
-  admin-success: '#00FC88Updated #00A6FF%player%#00FC88''s shards. New balance: &d%amount%'
-  admin-failed: '#FF5555Could not update #00A6FF%player%#FF5555''s shards.'
-  playtime-earned: '#AAAAAAYou earned &d%amount% shards #AAAAAAfor playing.'
+  balance: "&7Your shards: &d%amount%"
+  balance-other: "&f%player% &7has &d%amount% &7shards."
+  usage: "#FF5555Usage: /shards (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #00A6FF%player%#00FC88's shards. New balance: &d%amount%"
+  admin-failed: "#FF5555Could not update #00A6FF%player%#FF5555's shards."
+  playtime-earned: "#AAAAAAYou earned &d%amount% shards #AAAAAAfor playing."
 
 bounty:
-  usage: '#FF5555Usage: /bounty (<player>|add <player> <amount>)'
-  invalid-amount: '#FF5555Invalid amount.'
-  self: '#FF5555You can''t place a bounty on yourself.'
-  no-economy: '#FF5555Bounties need an economy, and none is set up.'
-  insufficient: '#FF5555You don''t have enough money!'
-  placed: '#00FC88You placed #FFFFFF%amount% #00FC88on #FFFFFF%target%#00FC88. Their
-    bounty is now #FFFFFF%total%#00FC88.'
-  placed-broadcast: '#FFFFFF%player% #AAAAAAplaced #00FC88%amount% #AAAAAAon #FFFFFF%target%#AAAAAA.
-    Bounty: #00FC88%total%'
-  claimed: '#00FC88You claimed #FFFFFF%target%#00FC88''s bounty of #FFFFFF%amount%#00FC88!'
-  claimed-broadcast: '#FFFFFF%player% #AAAAAAclaimed #FFFFFF%target%#AAAAAA''s bounty
-    of #00FC88%amount%#AAAAAA!'
-  info: '#FFFFFF%player% #AAAAAAhas a bounty of #00FC88%amount%#AAAAAA.'
-  none: '#FFFFFF%player% #AAAAAAhas no bounty.'
-  removed: '#00FC88Removed #FFFFFF%player%#00FC88''s bounty.'
-  menu-title: '#FF5555ʙᴏᴜɴᴛɪᴇѕ'
+  usage: "#FF5555Usage: /bounty (<player>|add <player> <amount>)"
+  invalid-amount: "#FF5555Invalid amount."
+  self: "#FF5555You can't place a bounty on yourself."
+  no-economy: "#FF5555Bounties need an economy, and none is set up."
+  insufficient: "#FF5555You don't have enough money!"
+  placed: "#00FC88You placed #FFFFFF%amount% #00FC88on #FFFFFF%target%#00FC88. Their bounty is now #FFFFFF%total%#00FC88."
+  placed-broadcast: "#FFFFFF%player% #AAAAAAplaced #00FC88%amount% #AAAAAAon #FFFFFF%target%#AAAAAA. Bounty: #00FC88%total%"
+  claimed: "#00FC88You claimed #FFFFFF%target%#00FC88's bounty of #FFFFFF%amount%#00FC88!"
+  claimed-broadcast: "#FFFFFF%player% #AAAAAAclaimed #FFFFFF%target%#AAAAAA's bounty of #00FC88%amount%#AAAAAA!"
+  info: "#FFFFFF%player% #AAAAAAhas a bounty of #00FC88%amount%#AAAAAA."
+  none: "#FFFFFF%player% #AAAAAAhas no bounty."
+  removed: "#00FC88Removed #FFFFFF%player%#00FC88's bounty."
+  menu-title: "#FF5555ʙᴏᴜɴᴛɪᴇѕ"
   menu-lore:
-    - '#AAAAAABounty: #00FC88%amount%'
-    - ''
-    - '#AAAAAAKill them to claim it.'
-  menu-empty: '#AAAAAANo open bounties'
+    - "#AAAAAABounty: #00FC88%amount%"
+    - ""
+    - "#AAAAAAKill them to claim it."
+  menu-empty: "#AAAAAANo open bounties"
 
 pacifism:
-  enabled: '#00FC88PVP &c✘ &7➡ &a✔ &7(Others &acan &7PVP you.)'
-  disabled: '#00FC88PVP &a✔ &7➡ &c✘ &7(Others &ccannot &7PVP you.)'
-  enabled-other: '&d%player%&78: #00FC88PVP &c✘ &7➡ &a✔'
-  disabled-other: '&d%player%&78: #00FC88PVP &a✔ &7➡ &c✘'
-  enabled-by: '#00FC88PVP &c✘ &7➡ &a✔ &7by an &c&lAdmin &7(Others &acan &7PVP you.)'
-  disabled-by: '#00FC88PVP &a✔ &7➡ &c✘ &7by an &c&lAdmin &7(Others &ccannot &7PVP you.)'
-  in-combat: '#FF5555You cannot toggle PVP while in combat! (#FFFFFF%seconds%s#FF5555
-    left)'
-  cooldown: '#FF5555You must wait #FFFFFF%seconds%s #FF5555before toggling your PVP again!'
-  self-protected: '#FF5555You have PVP disabled! You cannot hurt other players.'
-  target-protected: '#FF5555That player has PVP disabled! You cannot hurt them.'
-  ignite-blocked: '#FF5555You cannot ignite blocks near a pacifist player.'
+  enabled: "#00FC88PVP enabled#AAAAAA — you can fight and be fought."
+  disabled: "#00FC88PVP disabled#AAAAAA — you are a pacifist."
+  enabled-other: "#00FC88Enabled PVP for #FFFFFF%player%#00FC88."
+  disabled-other: "#00FC88Disabled PVP for #FFFFFF%player%#00FC88."
+  enabled-by: "#00FC88Your PVP was enabled by #FFFFFF%player%#00FC88."
+  disabled-by: "#00FC88Your PVP was disabled by #FFFFFF%player%#00FC88."
+  in-combat: "#FF5555You cannot toggle PVP while in combat (#FFFFFF%seconds%s#FF5555 left)."
+  cooldown: "#FF5555You must wait #FFFFFF%seconds%s #FF5555before toggling PVP again."
+  self-protected: "#FF5555You have PVP disabled! You cannot hurt other players."
+  target-protected: "#FF5555That player has PVP disabled! You cannot hurt them."
+  ignite-blocked: "#FF5555You cannot ignite blocks near a pacifist player."
 
 toggles:
-  invalid-duration: '#FF5555Invalid duration. Use e.g. 30t, 10s, 5m, 2h, 1d.'
+  invalid-duration: "#FF5555Invalid duration. Use e.g. 30t, 10s, 5m, 2h, 1d."
   wither:
-    usage: '#FF5555Usage: /withertoggle <on|off|status|temp> (duration)'
-    turned-on: '#00FC88Wither toggle is now #FFFFFFON#00FC88 — wither spawning is
-      disabled.'
-    turned-off: '#00FC88Wither toggle is now #FFFFFFOFF#00FC88 — wither spawning is
-      allowed.'
-    temp: '#00FC88Wither toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 —
-      wither spawning is disabled.'
-    status: '#AAAAAAWither toggle: #FFFFFF%status%#AAAAAA.'
-    blocked: '#FF5555Spawning withers is currently disabled. Ask an admin to enable
-      it for you.'
+    usage: "#FF5555Usage: /withertoggle <on|off|status|temp> (duration)"
+    turned-on: "#00FC88Wither toggle is now #FFFFFFON#00FC88 — wither spawning is disabled."
+    turned-off: "#00FC88Wither toggle is now #FFFFFFOFF#00FC88 — wither spawning is allowed."
+    temp: "#00FC88Wither toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 — wither spawning is disabled."
+    status: "#AAAAAAWither toggle: #FFFFFF%status%#AAAAAA."
+    blocked: "#FF5555Spawning withers is currently disabled. Ask an admin to enable it for you."
   explosion:
-    usage: '#FF5555Usage: /explosiontoggle <on|off|status|temp> (duration)'
-    turned-on: '#00FC88Explosion toggle is now #FFFFFFON#00FC88 — explosions are disabled.'
-    turned-off: '#00FC88Explosion toggle is now #FFFFFFOFF#00FC88 — explosions are
-      allowed.'
-    temp: '#00FC88Explosion toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88
-      — explosions are disabled.'
-    status: '#AAAAAAExplosion toggle: #FFFFFF%status%#AAAAAA.'
+    usage: "#FF5555Usage: /explosiontoggle <on|off|status|temp> (duration)"
+    turned-on: "#00FC88Explosion toggle is now #FFFFFFON#00FC88 — explosions are disabled."
+    turned-off: "#00FC88Explosion toggle is now #FFFFFFOFF#00FC88 — explosions are allowed."
+    temp: "#00FC88Explosion toggle is #FFFFFFON#00FC88 for #FFFFFF%duration%#00FC88 — explosions are disabled."
+    status: "#AAAAAAExplosion toggle: #FFFFFF%status%#AAAAAA."
 
 credits:
-  balance: '#AAAAAAYou have #FFD700%amount% #AAAAAAcredits.'
-  balance-other: '#00A6FF%player% #AAAAAAhas #FFD700%amount% #AAAAAAcredits.'
-  usage: '#FF5555Usage: /credits (get <player>|pay <player> <amount>|ask <player>
-    <amount>|accept|deny)'
-  self: '#FF5555You can''t do that with yourself.'
-  invalid-amount: '#FF5555Invalid amount.'
-  insufficient: '#FF5555You don''t have enough credits.'
-  pay-success: '#AAAAAAYou paid #00A6FF%player% #FFD700%amount% #AAAAAAcredits.'
-  pay-received: '#AAAAAAYou received #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA.'
-  admin-success: '#00FC88Updated #00A6FF%player%#00FC88''s credits. New balance: #FFD700%amount%'
-  admin-failed: '#FF5555Failed to update credits.'
-  ask-sent: '#AAAAAAYou requested #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA.'
-  ask-received: '#00A6FF%player% #AAAAAAis requesting #FFD700%amount% #AAAAAAcredits
-    from you.'
-  ask-accept-button: '#00FC88[Accept]'
-  ask-deny-button: '#FF5555[Deny]'
-  ask-accept-hover: '#00FC88Click to pay the request'
-  ask-deny-hover: '#FF5555Click to deny the request'
-  ask-accepted-target: '#AAAAAAYou paid #FFD700%amount% #AAAAAAcredits to #00A6FF%player%#AAAAAA.'
-  ask-accepted-sender: '#AAAAAAYou received #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA.'
-  ask-denied-target: '#FF5555You denied the credit request.'
-  ask-denied-sender: '#FF5555%player% denied your credit request.'
-  no-pending-request: '#FF5555You have no pending credit requests.'
-  request-sender-offline: '#FF5555The player who sent that request is no longer online.'
-  request-failed: '#FF5555That payment request could not be completed.'
-  request-expired: '#FF5555A credit request expired.'
-  purchase-success: '#00FC88Purchased #FFD700%item% #00FC88for #FFD700%price% #00FC88credits.' # %item% %price%
-  purchase-owned: '#FF5555You already own that.'
-  purchase-unavailable: '#FF5555That item is not for sale.'
-  editor-tag-enabled: '#00FC88Tag put on sale.'
-  editor-tag-disabled: '#FF5555Tag taken off sale.'
-  editor-invalid-package: '#FF5555That package id is invalid or already used.'
-  editor-invalid-rank: '#FF5555That group name is invalid or already a rank.'
-  editor-command-deleted: '#00FC88Command deleted.'
+  balance: "#AAAAAAYou have #FFD700%amount% #AAAAAAcredits."
+  balance-other: "#00A6FF%player% #AAAAAAhas #FFD700%amount% #AAAAAAcredits."
+  usage: "#FF5555Usage: /credits (<target> (get|<add|set|remove> <amount>)|pay <player> <amount>|ask <player> <amount>|accept|deny)"
+  self: "#FF5555You can't do that with yourself."
+  invalid-amount: "#FF5555Invalid amount."
+  insufficient: "#FF5555You don't have enough credits."
+  pay-success: "#AAAAAAYou paid #00A6FF%player% #FFD700%amount% #AAAAAAcredits."
+  pay-received: "#AAAAAAYou received #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA."
+  admin-success: "#00FC88Updated #00A6FF%player%#00FC88's credits. New balance: #FFD700%amount%"
+  admin-failed: "#FF5555Failed to update credits."
+  ask-sent: "#AAAAAAYou requested #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA."
+  ask-received: "#00A6FF%player% #AAAAAAis requesting #FFD700%amount% #AAAAAAcredits from you."
+  ask-accept-button: "#00FC88[Accept]"
+  ask-deny-button: "#FF5555[Deny]"
+  ask-accept-hover: "#00FC88Click to pay the request"
+  ask-deny-hover: "#FF5555Click to deny the request"
+  ask-accepted-target: "#AAAAAAYou paid #FFD700%amount% #AAAAAAcredits to #00A6FF%player%#AAAAAA."
+  ask-accepted-sender: "#AAAAAAYou received #FFD700%amount% #AAAAAAcredits from #00A6FF%player%#AAAAAA."
+  ask-denied-target: "#FF5555You denied the credit request."
+  ask-denied-sender: "#FF5555%player% denied your credit request."
+  no-pending-request: "#FF5555You have no pending credit requests."
+  request-sender-offline: "#FF5555The player who sent that request is no longer online."
+  request-failed: "#FF5555That payment request could not be completed."
+  request-expired: "#FF5555A credit request expired."
+  purchase-success: "#00FC88Purchased #FFD700%item% #00FC88for #FFD700%price% #00FC88credits."   # %item% %price%
+  purchase-owned: "#FF5555You already own that."
+  purchase-unavailable: "#FF5555That item is not for sale."
+  editor-tag-enabled: "#00FC88Tag put on sale."
+  editor-tag-disabled: "#FF5555Tag taken off sale."
+  editor-invalid-package: "#FF5555That package id is invalid or already used."
+  editor-invalid-rank: "#FF5555That group name is invalid or already a rank."
+  editor-command-deleted: "#00FC88Command deleted."
 
 gift:
-  usage: '#FF5555Usage: /gift <player>'
-  self: '#FF5555You can''t gift yourself. Use #FFD700/creditshop #FF5555instead.'
-  owned: '#FF5555%player% already has that.'
-  recipient-offline: '#FF5555%player% is no longer online.'
-  sent: '#FF77FFYou gifted %item% #FF77FFto #00A6FF%player% #FF77FFfor #FFD700%price%
-    #FF77FFcredits.' # %player% %item% %price%
-  received: '#FF77FF#00A6FF%player% #FF77FFgifted you %item%#FF77FF!' # %player% %item%
-  broadcast: '#00A6FF%sender% #FF77FFgifted %item% #FF77FFto #00A6FF%player%#FF77FF!' # %sender% %player% %item%
+  usage: "#FF5555Usage: /gift <player>"
+  self: "#FF5555You can't gift yourself. Use #FFD700/creditshop #FF5555instead."
+  owned: "#FF5555%player% already has that."
+  recipient-offline: "#FF5555%player% is no longer online."
+  sent: "#FF77FFYou gifted %item% #FF77FFto #00A6FF%player% #FF77FFfor #FFD700%price% #FF77FFcredits."   # %player% %item% %price%
+  received: "#FF77FF#00A6FF%player% #FF77FFgifted you %item%#FF77FF!"   # %player% %item%
+  broadcast: "#00A6FF%sender% #FF77FFgifted %item% #FF77FFto #00A6FF%player%#FF77FF!"   # %sender% %player% %item%
 
 tags:
-  selected: '#00FC88Active tag set to %tag%'
-  cleared: '#00FC88Your chat tag has been cleared.'
-  no-access: '#FF5555You no longer have access to that tag.'
-  received: '#00FC88You received a new chat tag. Use &f/tags #00FC88to equip it.'
+  selected: "#00FC88Active tag set to %tag%"
+  cleared: "#00FC88Your chat tag has been cleared."
+  no-access: "#FF5555You no longer have access to that tag."
+  received: "#00FC88You received a new chat tag. Use &f/tags #00FC88to equip it."
   usage:
-    - '#FF5555Tag admin commands:'
-    - '#AAAAAA/tag create <id> <display>'
-    - '#AAAAAA/tag set <id> <display>'
-    - '#AAAAAA/tag remove <id>'
-    - '#AAAAAA/tag grant|revoke <player> <id>'
-    - '#AAAAAA/tag list'
-    - '#AAAAAA/tag group create <group>'
-    - '#AAAAAA/tag group add|remove <group> <id>'
-    - '#AAAAAA/tag group grant <player> <group>'
+    - "#FF5555Tag admin commands:"
+    - "#AAAAAA/tag create <id> <display>"
+    - "#AAAAAA/tag set <id> <display>"
+    - "#AAAAAA/tag remove <id>"
+    - "#AAAAAA/tag grant|revoke <player> <id>"
+    - "#AAAAAA/tag list"
+    - "#AAAAAA/tag group create <group>"
+    - "#AAAAAA/tag group add|remove <group> <id>"
+    - "#AAAAAA/tag group grant <player> <group>"
   list:
-    - '#AAAAAATags: &f%tags%'
-    - '#AAAAAAGroups: &f%groups%'
-  invalid-id: '#FF5555Ids use lowercase letters, numbers, underscores or hyphens.'
-  unknown: '#FF5555Unknown tag id.'
-  exists: '#FF5555A tag with that id already exists.'
-  created: '#00FC88Created tag &f%id% #00FC88as %tag%'
-  updated: '#00FC88Tag &f%id% #00FC88now shows %tag%'
-  removed: '#00FC88Removed tag &f%id%'
-  granted: '#00FC88Granted tag &f%id% #00FC88to &f%player%'
-  revoked: '#00FC88Revoked tag &f%id% #00FC88from &f%player%'
-  already-granted: '#FFAA00That player already has that tag.'
-  group-exists: '#FF5555A group with that id already exists.'
-  group-unknown: '#FF5555Unknown tag group.'
-  group-created: '#00FC88Created tag group &f%group%'
-  group-added: '#00FC88Added tag &f%id% #00FC88to group &f%group%'
-  group-removed: '#00FC88Removed tag &f%id% #00FC88from group &f%group%'
-  group-granted: '#00FC88Granted &f%count% #00FC88tag(s) from &f%group% #00FC88to
-    &f%player%'
-  no-change: '#FFAA00No change made.'
+    - "#AAAAAATags: &f%tags%"
+    - "#AAAAAAGroups: &f%groups%"
+  invalid-id: "#FF5555Ids use lowercase letters, numbers, underscores or hyphens."
+  unknown: "#FF5555Unknown tag id."
+  exists: "#FF5555A tag with that id already exists."
+  created: "#00FC88Created tag &f%id% #00FC88as %tag%"
+  updated: "#00FC88Tag &f%id% #00FC88now shows %tag%"
+  removed: "#00FC88Removed tag &f%id%"
+  granted: "#00FC88Granted tag &f%id% #00FC88to &f%player%"
+  revoked: "#00FC88Revoked tag &f%id% #00FC88from &f%player%"
+  already-granted: "#FFAA00That player already has that tag."
+  group-exists: "#FF5555A group with that id already exists."
+  group-unknown: "#FF5555Unknown tag group."
+  group-created: "#00FC88Created tag group &f%group%"
+  group-added: "#00FC88Added tag &f%id% #00FC88to group &f%group%"
+  group-removed: "#00FC88Removed tag &f%id% #00FC88from group &f%group%"
+  group-granted: "#00FC88Granted &f%count% #00FC88tag(s) from &f%group% #00FC88to &f%player%"
+  no-change: "#FFAA00No change made."
 
 chat:
   # The card shown when hovering a player's name in chat.
   # %prefix% %player% %money% %kills% %deaths% %playtime% %shards%
   hover:
-    - '&7%prefix%%player%'
-    - '&7&m------------'
-    - '#3AFF00&l$ &fMoney #3AFF00%money%'
-    - '#FF1D1D🗡 &fKills #FF1D1D%kills%'
-    - '#e4f00c⌚ &fPlaytime #e4f00c%playtime%'
-    - '#fa6502☠ &fDeaths #fa6502%deaths%'
-    - '#8500FF⭐ &fShards #8500FF%shards%'
-    - '&7&m------------'
-    - '&7Click to message'
+    - "&7%prefix%%player%"
+    - "&7&m------------"
+    - "#3AFF00&l$ &fMoney #3AFF00%money%"
+    - "#FF1D1D🗡 &fKills #FF1D1D%kills%"
+    - "#e4f00c⌚ &fPlaytime #e4f00c%playtime%"
+    - "#fa6502☠ &fDeaths #fa6502%deaths%"
+    - "#8500FF⭐ &fShards #8500FF%shards%"
+    - "&7&m------------"
+    - "&7Click to message"
 
 msg:
-  format-to-sender: '#00A6FFYOU #A4ABB7-> #00A6FF%target%: #FFFFFF%message%'
-  format-to-target: '#00A6FF%sender% #A4ABB7-> #00A6FFYOU: #FFFFFF%message%'
-  spy-format: '#555555[SPY] #AAAAAA%sender% -> %target%: %message%'
-  player-not-found: '#FF5555That player is not online.'
-  self-message: '#FF5555You can''t message yourself.'
-  disabled: '#FF5555%player% is not accepting private messages.'
-  no-reply-target: '#FF5555You have no one to reply to.'
-  usage-msg: '#FF5555Usage: /msg <player> <message>'
-  usage-reply: '#FF5555Usage: /r <message>'
+  format-to-sender: "#00A6FFYOU #A4ABB7-> #00A6FF%target%: #FFFFFF%message%"
+  format-to-target: "#00A6FF%sender% #A4ABB7-> #00A6FFYOU: #FFFFFF%message%"
+  spy-format: "#555555[SPY] #AAAAAA%sender% -> %target%: %message%"
+  player-not-found: "#FF5555That player is not online."
+  self-message: "#FF5555You can't message yourself."
+  disabled: "#FF5555%player% is not accepting private messages."
+  no-reply-target: "#FF5555You have no one to reply to."
+  usage-msg: "#FF5555Usage: /msg <player> <message>"
+  usage-reply: "#FF5555Usage: /r <message>"
 
 nick:
-  usage: '#FF5555Usage: /nick <display> (player) | /nick reset (player)'
-  invalid: '#FF5555Nicknames are 1-%max% letters, numbers, spaces, _ . or -.'
-  taken: '#FF5555That is another player''s name.'
-  set: '#00FC88Nickname set to %nick%#00FC88.'
-  set-other: '#00FC88Set #38C1FC%player%#00FC88''s nickname to %nick%#00FC88.'
-  cleared: '#00FC88Your nickname has been cleared.'
-  cleared-other: '#00FC88Cleared #38C1FC%player%#00FC88''s nickname.'
+  usage: "#FF5555Usage: /nick <display> (player) | /nick reset (player)"
+  invalid: "#FF5555Nicknames are 1-%max% letters, numbers, spaces, _ . or -."
+  taken: "#FF5555That is another player's name."
+  set: "#00FC88Nickname set to %nick%#00FC88."
+  set-other: "#00FC88Set #38C1FC%player%#00FC88's nickname to %nick%#00FC88."
+  cleared: "#00FC88Your nickname has been cleared."
+  cleared-other: "#00FC88Cleared #38C1FC%player%#00FC88's nickname."
 
 combat:
-  actionbar-timer: '&7Combat: #2399FF%seconds%&7s'
-  ended: '#00FC88You are no longer in combat.'
-  command-blocked: '&cYou cannot use commands during combat!'
-  log-broadcast: '&c%player% logged out during combat and died!'
+  actionbar-timer: "&7Combat: #2399FF%seconds%&7s"
+  ended: "#00FC88You are no longer in combat."
+  command-blocked: "&cYou cannot use commands during combat!"
+  log-broadcast: "&c%player% logged out during combat and died!"
 
 afk:
-  enabled: '#AAAAAAYou are now #FFE600AFK#AAAAAA.'
-  auto-enabled: '#AAAAAAYou are now #FFE600AFK #AAAAAA(idle).'
-  disabled: '#AAAAAAYou are no longer #00FC88AFK#AAAAAA.'
+  enabled: "#AAAAAAYou are now #FFE600AFK#AAAAAA."
+  auto-enabled: "#AAAAAAYou are now #FFE600AFK #AAAAAA(idle)."
+  disabled: "#AAAAAAYou are no longer #00FC88AFK#AAAAAA."
   # Appended to the tab-list name while AFK, and returned by %opendonut_afk%.
-  tab-suffix: ' &7[AFK]'
-  placeholder: AFK
+  tab-suffix: " &7[AFK]"
+  placeholder: "AFK"
 
 
 progression:
-  usage: '#FF5555Usage: /progression (gui|stars get (player)|exp <get|set|add|remove>
-    ...|skills (player))'
-  star-up: '#FFFFFF&lLEVEL UP#AAAAAA! #AAAAAA&oYou are now #FFD700★ #00FC88%stars%
-    #AAAAAA&o!'
+  usage: "#FF5555Usage: /progression (gui|stars get (player)|exp <get|set|add|remove> ...|skills (player))"
+  star-up: "#FFFFFF&lLEVEL UP#AAAAAA! #AAAAAA&oYou are now #FFD700★ #00FC88%stars% #AAAAAA&o!"
   # What %stars% in chat.format becomes; here %stars% is the star level.
-  chat-prefix: '#FFD700★ %stars% '
-  star-emoji: '#FFD700★'
-  stars-get: '#FFFFFF%player% #FFD700has #00FC88%stars% #FFD700stars#AAAAAA.'
-  stars-usage: '#FF5555Usage: /progression stars get (player)'
-  stars-derived: '#FF5555Stars are calculated from total experience and cannot be
-    set directly. #AAAAAAUse #FFFFFF/progression exp <set|add|remove> #AAAAAAinstead.'
-  exp-usage: '#FF5555Usage: /progression exp get <category> (player) #AAAAAAor #FF5555/progression
-    exp <set|add|remove> <amount> <player> <category>'
-  exp-get: '#FFFFFF%player% #AAAAAA%category%: #00FC88%amount%'
-  exp-changed: '#FFD700%player%#AAAAAA''s %category% is now #00FC88%amount%#AAAAAA.'
-  unknown-category: '#FF5555Unknown category: #FFFFFF%category%'
-  invalid-amount: '#FF5555Invalid amount: #FFFFFF%amount%'
-  skills-header: '#38C1FC&lSkills for #FFFFFF%player%'
-  skills-entry: '#AAAAAA- #FFFFFF%skill%#AAAAAA: #00FC88Level %level% #AAAAAA(#FFFFFF%xp%
-    XP#AAAAAA)'
-  console-player: '#FF5555Name a player when running this from the console.'
-  admin-usage: '#FF5555Usage: /progressionadmin sync <all|<player>>'
+  chat-prefix: "#FFD700★ %stars% "
+  star-emoji: "#FFD700★"
+  stars-get: "#FFFFFF%player% #FFD700has #00FC88%stars% #FFD700stars#AAAAAA."
+  stars-usage: "#FF5555Usage: /progression stars get (player)"
+  stars-derived: "#FF5555Stars are calculated from total experience and cannot be set directly. #AAAAAAUse #FFFFFF/progression exp <set|add|remove> #AAAAAAinstead."
+  exp-usage: "#FF5555Usage: /progression exp get <category> (player) #AAAAAAor #FF5555/progression exp <set|add|remove> <amount> <player> <category>"
+  exp-get: "#FFFFFF%player% #AAAAAA%category%: #00FC88%amount%"
+  exp-changed: "#FFD700%player%#AAAAAA's %category% is now #00FC88%amount%#AAAAAA."
+  unknown-category: "#FF5555Unknown category: #FFFFFF%category%"
+  invalid-amount: "#FF5555Invalid amount: #FFFFFF%amount%"
+  skills-header: "#38C1FC&lSkills for #FFFFFF%player%"
+  skills-entry: "#AAAAAA- #FFFFFF%skill%#AAAAAA: #00FC88Level %level% #AAAAAA(#FFFFFF%xp% XP#AAAAAA)"
+  console-player: "#FF5555Name a player when running this from the console."
+  admin-usage: "#FF5555Usage: /progressionadmin sync <all|<player>>"
   # %target% (a player name, or "all players")
-  sync-started: '#AAAAAASyncing progression for #FFFFFF%target% #AAAAAAwith their
-    vanilla statistics...'
+  sync-started: "#AAAAAASyncing progression for #FFFFFF%target% #AAAAAAwith their vanilla statistics..."
   # %count% players synced, %missing% with no stats file, %target%
-  sync-done: '#00FC88Synced progression for #FFFFFF%count% #00FC88player(s)#AAAAAA;
-    #FFFFFF%missing% #AAAAAAhad no stats file.'
-  sync-no-folder: '#FF5555No vanilla stats folder was found in the main world, so
-    nothing was synced.'
+  sync-done: "#00FC88Synced progression for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
+  sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
 
 leaderboards:
-  usage: '#FF5555Usage: /leaderboard (spawn <board> (id)|remove (id)|refresh|info|holotp
-    <id>)'
-  hologram-spawned: '#00FC88Leaderboard hologram #FFFFFF%id% #00FC88(%board%) created.'
-  hologram-removed: '#00FC88Removed hologram #FFFFFF%id%#00FC88.'
-  hologram-unknown: '#FF5555No hologram called #FFFFFF%id%#FF5555.'
-  hologram-none: '#AAAAAANo leaderboard holograms yet.'
-  hologram-entry: '#AAAAAA- #FFFFFF%id% #AAAAAA(%board%) at %location%'
-  refreshed: '#00FC88Leaderboards refreshed.'
+  usage: "#FF5555Usage: /leaderboard (spawn <board> (id)|remove (id)|refresh|info|holotp <id>)"
+  hologram-spawned: "#00FC88Leaderboard hologram #FFFFFF%id% #00FC88(%board%) created."
+  hologram-removed: "#00FC88Removed hologram #FFFFFF%id%#00FC88."
+  hologram-unknown: "#FF5555No hologram called #FFFFFF%id%#FF5555."
+  hologram-none: "#AAAAAANo leaderboard holograms yet."
+  hologram-entry: "#AAAAAA- #FFFFFF%id% #AAAAAA(%board%) at %location%"
+  refreshed: "#00FC88Leaderboards refreshed."
 
 enderchest:
-  no-data: '#FF5555No saved ender chest for %player%.'
+  no-data: "#FF5555No saved ender chest for %player%."
 
 staff:
-  players-only: '#FF5555Only players can use this command.'
-  online-only: '#FF5555That player must be online for this command.'
-  offline-applied: '#AAAAAAChanges for offline player #38C1FC%player%#AAAAAA will
-    apply when they join.'
-  offline-location-unavailable: '#FF5555Could not find that player''s location.'
-  heal-self: '#00FC88You have been healed.'
-  heal-other: '#00FC88You healed #38C1FC%player%#00FC88.'
-  heal-target: '#00FC88You were healed by staff.'
-  feed-self: '#00FC88You have been fed.'
-  feed-other: '#00FC88You fed #38C1FC%player%#00FC88.'
-  feed-target: '#00FC88You were fed by staff.'
-  extinguish-self: '#00FC88You have been extinguished.'
-  extinguish-other: '#00FC88You extinguished #38C1FC%player%#00FC88.'
-  extinguish-target: '#00FC88A staff member extinguished you.'
-  air-self: '#00FC88Your air has been restored.'
-  air-other: '#00FC88Restored air for #38C1FC%player%#00FC88.'
-  air-target: '#00FC88A staff member restored your air.'
-  fly-enabled-self: '#00FC88Flight enabled.'
-  fly-enabled-other: '#00FC88You enabled flight for #38C1FC%player%#00FC88.'
-  fly-enabled-target: '#00FC88A staff member enabled your flight.'
-  fly-disabled-self: '#FF5555Flight disabled.'
-  fly-disabled-other: '#FF5555You disabled flight for #38C1FC%player%#FF5555.'
-  fly-disabled-target: '#FF5555A staff member disabled your flight.'
-  flyspeed-usage: '#FF5555Usage: /flyspeed <1-10> (player)'
-  flyspeed-range: '#FF5555Fly speed must be between 1 and 10.'
-  flyspeed-self: '#00FC88Fly speed set to #38C1FC%speed%#00FC88.'
-  flyspeed-other: '#00FC88Set #38C1FC%player%#00FC88''s fly speed to #38C1FC%speed%#00FC88.'
-  flyspeed-target: '#00FC88Your fly speed was set to #38C1FC%speed%#00FC88.'
-  god-enabled-self: '#00FC88God mode enabled.'
-  god-enabled-other: '#00FC88You enabled god mode for #38C1FC%player%#00FC88.'
-  god-enabled-target: '#00FC88A staff member enabled your god mode.'
-  god-disabled-self: '#FF5555God mode disabled.'
-  god-disabled-other: '#FF5555You disabled god mode for #38C1FC%player%#FF5555.'
-  god-disabled-target: '#FF5555A staff member disabled your god mode.'
-  notarget-enabled-self: '#00FC88Mobs will no longer target you.'
-  notarget-enabled-other: '#00FC88Mobs will no longer target #38C1FC%player%#00FC88.'
-  notarget-enabled-target: '#00FC88A staff member made mobs stop targeting you.'
-  notarget-disabled-self: '#FF5555Mobs can target you again.'
-  notarget-disabled-other: '#FF5555Mobs can target #38C1FC%player% #FF5555again.'
-  notarget-disabled-target: '#FF5555A staff member let mobs target you again.'
-  gamemode-self: '#00FC88Gamemode set to #38C1FC%mode%#00FC88.'
-  gamemode-other: '#00FC88Set #38C1FC%player%#00FC88''s gamemode to #38C1FC%mode%#00FC88.'
-  gamemode-target: '#00FC88Your gamemode was set to #38C1FC%mode%#00FC88.'
-  tp-usage: '#FF5555Usage: /tp <target> (player) | /tp <x> <y> <z> (yaw) (pitch)'
-  tp-self: '#00FC88Teleported to #38C1FC%player%#00FC88.'
-  tp-other: '#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%target%#00FC88.'
-  tp-target: '#AAAAAAA staff member teleported you to #38C1FC%target%#AAAAAA.'
-  tphere-usage: '#FF5555Usage: /tphere <player>'
-  tphere-staff: '#00FC88Teleported #38C1FC%player%#00FC88 to you.'
-  tphere-target: '#AAAAAAA staff member teleported you.'
-  tppos-usage: '#FF5555Usage: /tppos (player) <x> <y> <z> (yaw) (pitch)'
-  tppos-invalid: '#FF5555Invalid coordinates.'
-  tppos-self: '#00FC88Teleported to #38C1FC%coords%#00FC88.'
-  tppos-other: '#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%coords%#00FC88.'
-  tppos-target: '#AAAAAAA staff member teleported you to #38C1FC%coords%#AAAAAA.'
-  jump-success: '#00FC88Jumped to the block you were looking at.'
-  jump-no-block: '#FF5555No block in range.'
-  layer-success: '#00FC88Teleported.'
-  layer-none: '#FF5555There is no floor to move to.'
-  item-usage: '#FF5555Usage: /i <item> (amount) (player)'
-  item-unknown: '#FF5555Unknown item: #FFFFFF%item%'
-  item-self: '#00FC88Gave yourself #38C1FC%amount%x %item%#00FC88.'
-  item-other: '#00FC88Gave #38C1FC%player% %amount%x %item%#00FC88.'
-  item-target: '#AAAAAAA staff member gave you #38C1FC%amount%x %item%#AAAAAA.'
-  hat-empty: '#FF5555Hold the item you want to wear.'
-  hat-item: '#00FC88You put the item in your hand on your head.'
-  hat-self: '#00FC88You put your own head on.'
-  hat-other: '#00FC88You put #38C1FC%player%#00FC88''s head on.'
-  head-self: '#00FC88You received your own head.'
-  head-other: '#00FC88You received #38C1FC%player%#00FC88''s head.'
-  freeze-usage: '#FF5555Usage: /freeze <player>'
-  freeze-enabled-staff: '#00FC88You froze #38C1FC%player%#00FC88.'
-  freeze-disabled-staff: '#00FC88You unfroze #38C1FC%player%#00FC88.'
-  freeze-enabled-target: '#FF5555You have been frozen by staff. Please wait for a
-    staff member.'
-  freeze-disabled-target: '#00FC88You have been unfrozen.'
-  freeze-blocked: '#FF5555You are frozen and cannot use commands.'
-  sudo-usage: '#FF5555Usage: /sudo <player> <command...> #AAAAAAor #FFFFFF/sudo <player>
-    c:<message>'
-  sudo-chat: '#00FC88Made #38C1FC%player% #00FC88say: #FFFFFF%message%'
-  sudo-command: '#00FC88Made #38C1FC%player% #00FC88run: #FFFFFF/%command%'
-  broadcast-usage: '#FF5555Usage: /broadcast <message>'
-  broadcast-format: '#FF5555&l[Broadcast] #FFFFFF%message%'
-  near-none: '#AAAAAANo players within #FFFFFF%radius% #AAAAAAblocks.'
-  near-header: '#38C1FCPlayers within #FFFFFF%radius% #38C1FCblocks (#FFFFFF%count%#38C1FC):'
-  near-entry: '#AAAAAA- #FFFFFF%player% #AAAAAA(#00FC88%distance%m#AAAAAA)'
-  findplayer-usage: '#FF5555Usage: /findplayer <player>'
-  findplayer-online: '#38C1FC%player% #AAAAAAis at #FFFFFF%location% #AAAAAA(click
-    to teleport)'
-  findplayer-offline: '#38C1FC%player% #AAAAAAis offline; they logged out at #FFFFFF%location%'
-  kill-usage: '#FF5555Usage: /kill <player>'
-  killed: '#00FC88Killed #38C1FC%player%#00FC88.'
-  invsee-usage: '#FF5555Usage: /invsee <player>'
-  invsee-no-data: '#FF5555No saved inventory for %player%.'
-  invsee-self: '#FF5555You cannot open your own inventory with /invsee.'
-  wipe-usage: '#FF5555Usage: /wipe <player>'
-  wiped: '#00FC88Wiped %count% kind(s) of data for #38C1FC%player%#00FC88.'
+  players-only: "#FF5555Only players can use this command."
+  online-only: "#FF5555That player must be online for this command."
+  offline-applied: "#AAAAAAChanges for offline player #38C1FC%player%#AAAAAA will apply when they join."
+  offline-location-unavailable: "#FF5555Could not find that player's location."
+  heal-self: "#00FC88You have been healed."
+  heal-other: "#00FC88You healed #38C1FC%player%#00FC88."
+  heal-target: "#00FC88You were healed by staff."
+  feed-self: "#00FC88You have been fed."
+  feed-other: "#00FC88You fed #38C1FC%player%#00FC88."
+  feed-target: "#00FC88You were fed by staff."
+  extinguish-self: "#00FC88You have been extinguished."
+  extinguish-other: "#00FC88You extinguished #38C1FC%player%#00FC88."
+  extinguish-target: "#00FC88A staff member extinguished you."
+  air-self: "#00FC88Your air has been restored."
+  air-other: "#00FC88Restored air for #38C1FC%player%#00FC88."
+  air-target: "#00FC88A staff member restored your air."
+  fly-enabled-self: "#00FC88Flight enabled."
+  fly-enabled-other: "#00FC88You enabled flight for #38C1FC%player%#00FC88."
+  fly-enabled-target: "#00FC88A staff member enabled your flight."
+  fly-disabled-self: "#FF5555Flight disabled."
+  fly-disabled-other: "#FF5555You disabled flight for #38C1FC%player%#FF5555."
+  fly-disabled-target: "#FF5555A staff member disabled your flight."
+  flyspeed-usage: "#FF5555Usage: /flyspeed <1-10> (player)"
+  flyspeed-range: "#FF5555Fly speed must be between 1 and 10."
+  flyspeed-self: "#00FC88Fly speed set to #38C1FC%speed%#00FC88."
+  flyspeed-other: "#00FC88Set #38C1FC%player%#00FC88's fly speed to #38C1FC%speed%#00FC88."
+  flyspeed-target: "#00FC88Your fly speed was set to #38C1FC%speed%#00FC88."
+  god-enabled-self: "#00FC88God mode enabled."
+  god-enabled-other: "#00FC88You enabled god mode for #38C1FC%player%#00FC88."
+  god-enabled-target: "#00FC88A staff member enabled your god mode."
+  god-disabled-self: "#FF5555God mode disabled."
+  god-disabled-other: "#FF5555You disabled god mode for #38C1FC%player%#FF5555."
+  god-disabled-target: "#FF5555A staff member disabled your god mode."
+  notarget-enabled-self: "#00FC88Mobs will no longer target you."
+  notarget-enabled-other: "#00FC88Mobs will no longer target #38C1FC%player%#00FC88."
+  notarget-enabled-target: "#00FC88A staff member made mobs stop targeting you."
+  notarget-disabled-self: "#FF5555Mobs can target you again."
+  notarget-disabled-other: "#FF5555Mobs can target #38C1FC%player% #FF5555again."
+  notarget-disabled-target: "#FF5555A staff member let mobs target you again."
+  gamemode-self: "#00FC88Gamemode set to #38C1FC%mode%#00FC88."
+  gamemode-other: "#00FC88Set #38C1FC%player%#00FC88's gamemode to #38C1FC%mode%#00FC88."
+  gamemode-target: "#00FC88Your gamemode was set to #38C1FC%mode%#00FC88."
+  tp-usage: "#FF5555Usage: /tp <target> (player) | /tp <x> <y> <z> (yaw) (pitch)"
+  tp-self: "#00FC88Teleported to #38C1FC%player%#00FC88."
+  tp-other: "#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%target%#00FC88."
+  tp-target: "#AAAAAAA staff member teleported you to #38C1FC%target%#AAAAAA."
+  tphere-usage: "#FF5555Usage: /tphere <player>"
+  tphere-staff: "#00FC88Teleported #38C1FC%player%#00FC88 to you."
+  tphere-target: "#AAAAAAA staff member teleported you."
+  tppos-usage: "#FF5555Usage: /tppos (player) <x> <y> <z> (yaw) (pitch)"
+  tppos-invalid: "#FF5555Invalid coordinates."
+  tppos-self: "#00FC88Teleported to #38C1FC%coords%#00FC88."
+  tppos-other: "#00FC88Teleported #38C1FC%player%#00FC88 to #38C1FC%coords%#00FC88."
+  tppos-target: "#AAAAAAA staff member teleported you to #38C1FC%coords%#AAAAAA."
+  jump-success: "#00FC88Jumped to the block you were looking at."
+  jump-no-block: "#FF5555No block in range."
+  layer-success: "#00FC88Teleported."
+  layer-none: "#FF5555There is no floor to move to."
+  item-usage: "#FF5555Usage: /i <item> (amount) (player)"
+  item-unknown: "#FF5555Unknown item: #FFFFFF%item%"
+  item-self: "#00FC88Gave yourself #38C1FC%amount%x %item%#00FC88."
+  item-other: "#00FC88Gave #38C1FC%player% %amount%x %item%#00FC88."
+  item-target: "#AAAAAAA staff member gave you #38C1FC%amount%x %item%#AAAAAA."
+  hat-empty: "#FF5555Hold the item you want to wear."
+  hat-item: "#00FC88You put the item in your hand on your head."
+  hat-self: "#00FC88You put your own head on."
+  hat-other: "#00FC88You put #38C1FC%player%#00FC88's head on."
+  head-self: "#00FC88You received your own head."
+  head-other: "#00FC88You received #38C1FC%player%#00FC88's head."
+  freeze-usage: "#FF5555Usage: /freeze <player>"
+  freeze-enabled-staff: "#00FC88You froze #38C1FC%player%#00FC88."
+  freeze-disabled-staff: "#00FC88You unfroze #38C1FC%player%#00FC88."
+  freeze-enabled-target: "#FF5555You have been frozen by staff. Please wait for a staff member."
+  freeze-disabled-target: "#00FC88You have been unfrozen."
+  freeze-blocked: "#FF5555You are frozen and cannot use commands."
+  sudo-usage: "#FF5555Usage: /sudo <player> <command...> #AAAAAAor #FFFFFF/sudo <player> c:<message>"
+  sudo-chat: "#00FC88Made #38C1FC%player% #00FC88say: #FFFFFF%message%"
+  sudo-command: "#00FC88Made #38C1FC%player% #00FC88run: #FFFFFF/%command%"
+  broadcast-usage: "#FF5555Usage: /broadcast <message>"
+  broadcast-format: "#FF5555&l[Broadcast] #FFFFFF%message%"
+  near-none: "#AAAAAANo players within #FFFFFF%radius% #AAAAAAblocks."
+  near-header: "#38C1FCPlayers within #FFFFFF%radius% #38C1FCblocks (#FFFFFF%count%#38C1FC):"
+  near-entry: "#AAAAAA- #FFFFFF%player% #AAAAAA(#00FC88%distance%m#AAAAAA)"
+  findplayer-usage: "#FF5555Usage: /findplayer <player>"
+  findplayer-online: "#38C1FC%player% #AAAAAAis at #FFFFFF%location% #AAAAAA(click to teleport)"
+  findplayer-offline: "#38C1FC%player% #AAAAAAis offline; they logged out at #FFFFFF%location%"
+  kill-usage: "#FF5555Usage: /kill <player>"
+  killed: "#00FC88Killed #38C1FC%player%#00FC88."
+  invsee-usage: "#FF5555Usage: /invsee <player>"
+  invsee-no-data: "#FF5555No saved inventory for %player%."
+  invsee-self: "#FF5555You cannot open your own inventory with /invsee."
+  wipe-usage: "#FF5555Usage: /wipe <player>"
+  wiped: "#00FC88Wiped %count% kind(s) of data for #38C1FC%player%#00FC88."
 
 punishments:
-  usage-offend: '#FF5555Usage: /offend <player> <reason> (time|perm)'
-  usage-unban: '#FF5555Usage: /unban <player|banid>'
-  banned: '#00FC88Banned #38C1FC%player% #00FC88(%time%) for #FFFFFF%reason% #AAAAAA[%banid%]'
-  unbanned: '#00FC88Unbanned #38C1FC%target%#00FC88.'
-  not-banned: '#FF5555No active ban found for #FFFFFF%target%#FF5555.'
+  usage-offend: "#FF5555Usage: /offend <player> <reason> (time|perm)"
+  usage-unban: "#FF5555Usage: /unban <player|banid>"
+  banned: "#00FC88Banned #38C1FC%player% #00FC88(%time%) for #FFFFFF%reason% #AAAAAA[%banid%]"
+  unbanned: "#00FC88Unbanned #38C1FC%target%#00FC88."
+  not-banned: "#FF5555No active ban found for #FFFFFF%target%#FF5555."
 
 reports:
-  usage: '#FF5555Usage: /reports <player> <reason>'
-  self: '#FF5555You can''t report yourself.'
-  cooldown: '#FF5555Please wait %time% before reporting again.'
-  sent: '#00FC88Your report on #38C1FC%player% #00FC88was sent to staff.'
-  alert: '#FF5555[Report] #FFFFFF%reporter% #AAAAAAreported #FFFFFF%player%#AAAAAA:
-    #FFFFFF%reason% #AAAAAA(click to view)'
-  closed: '#00FC88Closed the report on #38C1FC%player%#00FC88.'
+  usage: "#FF5555Usage: /reports <player> <reason>"
+  self: "#FF5555You can't report yourself."
+  cooldown: "#FF5555Please wait %time% before reporting again."
+  sent: "#00FC88Your report on #38C1FC%player% #00FC88was sent to staff."
+  alert: "#FF5555[Report] #FFFFFF%reporter% #AAAAAAreported #FFFFFF%player%#AAAAAA: #FFFFFF%reason% #AAAAAA(click to view)"
+  closed: "#00FC88Closed the report on #38C1FC%player%#00FC88."
 
 backup:
-  usage: '#FF5555Usage: /donutinvs restore <player>'
-  restored: '#00FC88Restored #38C1FC%player%#00FC88''s inventory.'
-  copied: '#00FC88Copies of the items were put in your inventory.'
+  usage: "#FF5555Usage: /donutinvs restore <player>"
+  restored: "#00FC88Restored #38C1FC%player%#00FC88's inventory."
+  copied: "#00FC88Copies of the items were put in your inventory."
 
 items:
-  hold-item: '#FF5555Hold an item first.'
-  repaired: '#00FC88Repaired #38C1FC%count% #00FC88item(s).'
-  repair-nothing: '#FF5555Nothing needed repairing.'
-  rename-usage: '#FF5555Usage: /rename <name> | /rename clear'
-  rename-invalid: '#FF5555Names are 1-50 characters.'
-  renamed: '#00FC88Item renamed to %name%#00FC88.'
-  rename-cleared: '#00FC88Item name cleared.'
-  enchant-usage: '#FF5555Usage: /enchant <enchantment> (level|remove)'
-  enchant-unknown: '#FF5555Unknown enchantment: #FFFFFF%enchant%'
-  enchant-level: '#FF5555Levels go from 1 to 255.'
-  enchant-max: '#FF5555The highest level of #FFFFFF%enchant% #FF5555is #FFFFFF%max%#FF5555.'
-  enchant-wrong-item: '#FF5555#FFFFFF%enchant% #FF5555can''t go on that item.'
-  enchanted: '#00FC88Applied #38C1FC%enchant% %level%#00FC88.'
-  enchant-removed: '#00FC88Removed #38C1FC%enchant%#00FC88.'
-  enchant-missing: '#FF5555Your item doesn''t have #FFFFFF%enchant%#FF5555.'
+  hold-item: "#FF5555Hold an item first."
+  repaired: "#00FC88Repaired #38C1FC%count% #00FC88item(s)."
+  repair-nothing: "#FF5555Nothing needed repairing."
+  rename-usage: "#FF5555Usage: /rename <name> | /rename clear"
+  rename-invalid: "#FF5555Names are 1-50 characters."
+  renamed: "#00FC88Item renamed to %name%#00FC88."
+  rename-cleared: "#00FC88Item name cleared."
+  enchant-usage: "#FF5555Usage: /enchant <enchantment> (level|remove)"
+  enchant-unknown: "#FF5555Unknown enchantment: #FFFFFF%enchant%"
+  enchant-level: "#FF5555Levels go from 1 to 255."
+  enchant-max: "#FF5555The highest level of #FFFFFF%enchant% #FF5555is #FFFFFF%max%#FF5555."
+  enchant-wrong-item: "#FF5555#FFFFFF%enchant% #FF5555can't go on that item."
+  enchanted: "#00FC88Applied #38C1FC%enchant% %level%#00FC88."
+  enchant-removed: "#00FC88Removed #38C1FC%enchant%#00FC88."
+  enchant-missing: "#FF5555Your item doesn't have #FFFFFF%enchant%#FF5555."
 
 utility:
-  workbench-unavailable: '#FF5555This server version cannot open that workstation
-    without a block.'
-  workbench-usage: '#FF5555Usage: /workbench <crafting|anvil|stonecutter|smithing|grindstone|loom|cartography|enchanting>'
-  trash-title: '#FF5555ᴛʀᴀѕʜ'
-  nv-on: '#00FC88Night vision on.'
-  nv-off: '#FF5555Night vision off.'
-  ping-self: '#AAAAAAYour ping: #00A6FF%ping%ms'
-  ping-other: '#00A6FF%player%#AAAAAA''s ping: #00A6FF%ping%ms'
+  workbench-usage: "#FF5555Usage: /workbench <crafting|anvil|stonecutter|smithing|grindstone|loom|cartography|enchanting>"
+  workbench-unavailable: "#FF5555This server version cannot open that workstation without a block."
+  trash-title: "#FF5555ᴛʀᴀѕʜ"
+  nv-on: "#00FC88Night vision on."
+  nv-off: "#FF5555Night vision off."
+  ping-self: "#AAAAAAYour ping: #00A6FF%ping%ms"
+  ping-other: "#00A6FF%player%#AAAAAA's ping: #00A6FF%ping%ms"
   discord:
-    - ''
-    - '   #2399FFᴊᴏɪɴ ᴛʜᴇ ᴅɪѕᴄᴏʀᴅ ᴄᴏᴍᴍᴜɴɪᴛʏ!'
-    - '   #2399FF● &f&n%link%'
-    - ''
+    - ""
+    - "   #2399FFᴊᴏɪɴ ᴛʜᴇ ᴅɪѕᴄᴏʀᴅ ᴄᴏᴍᴍᴜɴɪᴛʏ!"
+    - "   #2399FF● &f&n%link%"
+    - ""
 
 recipes:
-  refreshed: '#00FC88Recipes reloaded.'
+  refreshed: "#00FC88Recipes reloaded."
 
 streaming:
-  usage: '#FF5555Usage: /imlive <link> (streamer)'
-  usage-streamer: '#FF5555Usage: /streamer <add|remove|list> (player)'
-  invalid-link: '#FF5555That doesn''t look like a link (https://...).'
-  not-registered: '#FF5555%player% is not a registered streamer.'
-  cooldown: '#FF5555You can announce again in %time%.'
-  added: '#00FC88Added #38C1FC%player% #00FC88as a streamer.'
-  removed: '#00FC88Removed #38C1FC%player% #00FC88from the streamers.'
-  list: '#AAAAAAStreamers: #FFFFFF%streamers%'
+  usage: "#FF5555Usage: /imlive <link> (streamer)"
+  usage-streamer: "#FF5555Usage: /streamer <add|remove|list> (player)"
+  invalid-link: "#FF5555That doesn't look like a link (https://...)."
+  not-registered: "#FF5555%player% is not a registered streamer."
+  cooldown: "#FF5555You can announce again in %time%."
+  added: "#00FC88Added #38C1FC%player% #00FC88as a streamer."
+  removed: "#00FC88Removed #38C1FC%player% #00FC88from the streamers."
+  list: "#AAAAAAStreamers: #FFFFFF%streamers%"
   announcement:
-    - ''
-    - '#A503FC&l● LIVE #FFFFFF%player% #AAAAAAis live now!'
-    - '#38C1FC&n%link%'
-    - ''
+    - ""
+    - "#A503FC&l● LIVE #FFFFFF%player% #AAAAAAis live now!"
+    - "#38C1FC&n%link%"
+    - ""
 
 aliases:
+  usage: "#FF5555Usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)"
+  list: "#AAAAAAAliases: #FFFFFF%aliases%"
+  unknown: "#FF5555No alias called #FFFFFF%alias%#FF5555."
+  info: "#38C1FC/%alias% #AAAAAA(enabled: %enabled%, permission: %permission%)"
+  info-line: "#AAAAAA%number%. #FFFFFF%line%"
+  updated: "#00FC88Alias #38C1FC/%alias% #00FC88updated."
+  bad-line: "#FF5555That line number doesn't exist."
+  reloaded: "#00FC88Aliases reloaded (%count% active)."
+  removed: "#00FC88Alias #38C1FC/%alias% #00FC88removed."
+  # Shown by an alias line's ? modifier when its condition fails; %value% is the
+  # condition's value. Conditions without their own message use default.
   conditions:
-    default: '#FF5555You don''t meet the requirements for that.'
-    permission: '#FF5555You don''t have permission for that.'
-    money: '#FF5555You need #FFFFFF$%value% #FF5555for that.'
-    exp: '#FF5555You need #FFFFFF%value% experience #FF5555for that.'
-    item: '#FF5555You need #FFFFFF%value% #FF5555for that.'
-    world: '#FF5555You can''t do that in this world.'
-    empty: '#FF5555You need more free inventory space for that.'
-    cooldown: '#FF5555Wait #FFFFFF%seconds%s #FF5555before doing that again.'
-  busy: '#FF5555Wait for #38C1FC/%alias% #FF5555to finish first.'
-  usage: '#FF5555Usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set
-    <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab
-    <alias> <suggestions|none>|reload)'
-  list: '#AAAAAAAliases: #FFFFFF%aliases%'
-  unknown: '#FF5555No alias called #FFFFFF%alias%#FF5555.'
-  info: '#38C1FC/%alias% #AAAAAA(enabled: %enabled%, permission: %permission%)'
-  info-line: '#AAAAAA%number%. #FFFFFF%line%'
-  updated: '#00FC88Alias #38C1FC/%alias% #00FC88updated.'
-  bad-line: '#FF5555That line number doesn''t exist.'
-  reloaded: '#00FC88Aliases reloaded (%count% active).'
-  removed: '#00FC88Alias #38C1FC/%alias% #00FC88removed.'
+    default: "#FF5555You don't meet the requirements for that."
+    permission: "#FF5555You don't have permission for that."
+    money: "#FF5555You need #FFFFFF$%value% #FF5555for that."
+    exp: "#FF5555You need #FFFFFF%value% experience #FF5555for that."
+    item: "#FF5555You need #FFFFFF%value% #FF5555for that."
+    world: "#FF5555You can't do that in this world."
+    empty: "#FF5555You need more free inventory space for that."
+    cooldown: "#FF5555Wait #FFFFFF%seconds%s #FF5555before doing that again."
+  busy: "#FF5555Wait for #38C1FC/%alias% #FF5555to finish first."
   # The clickable /aliaseditor chat editor.
   editor:
-    header: '#555555------------------ #FFAA00%title% #555555------------------'
-    list-title: Aliases
-    commands-title: Commands
-    tabs-title: Tab suggestions
-    number: '#FFAA00%number%. '
-    alias: '#FFAA00/%alias%'
-    alias-hover: '#FFFF55Click to edit #FFAA00/%alias%'
-    no-commands: '#AAAAAANo commands yet'
-    line: '#FFFFFF%line%'
-    line-hover: '#FFFF55Click to change this line'
-    delete: '#FF5555[X]'
-    delete-hover: '#FF5555Remove #FFAA00%target%'
-    add: '#55FF55[+]'
-    add-hover: '#55FF55Add new'
-    up: '#AAAAAA⇑'
-    up-hover: '#AAAAAAMove up'
-    down: '#AAAAAA⇓'
-    down-hover: '#AAAAAAMove down'
-    back: '#AAAAAA« Back'
-    back-hover: '#AAAAAAGo back'
-    prev: '#555555----<< #AAAAAAPrev '
-    next: '#AAAAAA Next #555555>>----'
-    page: '#555555%page%#AAAAAA/#555555%pages%'
-    active: '#55FF55'
-    inactive: '#FF5555'
-    enabled: ' Enabled'
-    enabled-hover: '#AAAAAAClick to turn this alias on or off'
-    permission: ' Permission'
-    permission-on-hover: '#AAAAAARequires #FFAA00%permission%#AAAAAA. Click to let
-      everyone use it.'
-    permission-off-hover: '#AAAAAAEveryone can use it. Click to require #FFAA00donutalias.use.%alias%#AAAAAA.'
-    tabs: ' TabComplete'
-    tabs-hover: '#AAAAAAClick to edit the suggestions for the first argument'
-    confirm-delete: '#FFFF55Click to confirm removal of #FFAA00%target%'
-    confirm-hover: '#FFFF55Click'
-    paste: '#AAAAAA[Click to paste the current line]'
-    paste-hover: '#FFFF55Click to paste it into chat'
-    prompt-name: '#FFFF55Type the new alias''s name (letters, numbers, _ and -).'
-    prompt-line: '#FFFF55Type a command line for #FFAA00/%alias%#FFFF55. Start it
-      with #FFFFFFconsole: #FFFF55to run it as the console or #FFFFFFmsg: #FFFF55to
-      send a message; #FFFFFF$1#FFFF55, #FFFFFF$2- #FFFF55and #FFFFFF[playerName]
-      #FFFF55are filled in.'
-    prompt-edit: '#FFFF55Type the new text for line %number% of #FFAA00/%alias%#FFFF55,
-      or #FFFFFFremove #FFFF55to remove it.'
-    prompt-tab: '#FFFF55Type suggestions for the first argument of #FFAA00/%alias%#FFFF55,
-      separated by spaces.'
-    bad-name: '#FF5555Alias names may only use letters, numbers, _ and -.'
-    exists: '#FF5555/%alias% already exists.'
+    header: "#555555------------------ #FFAA00%title% #555555------------------"
+    list-title: "Aliases"
+    commands-title: "Commands"
+    tabs-title: "Tab suggestions"
+    number: "#FFAA00%number%. "
+    alias: "#FFAA00/%alias%"
+    alias-hover: "#FFFF55Click to edit #FFAA00/%alias%"
+    no-commands: "#AAAAAANo commands yet"
+    line: "#FFFFFF%line%"
+    line-hover: "#FFFF55Click to change this line"
+    delete: "#FF5555[X]"
+    delete-hover: "#FF5555Remove #FFAA00%target%"
+    add: "#55FF55[+]"
+    add-hover: "#55FF55Add new"
+    up: "#AAAAAA⇑"
+    up-hover: "#AAAAAAMove up"
+    down: "#AAAAAA⇓"
+    down-hover: "#AAAAAAMove down"
+    back: "#AAAAAA« Back"
+    back-hover: "#AAAAAAGo back"
+    prev: "#555555----<< #AAAAAAPrev "
+    next: "#AAAAAA Next #555555>>----"
+    page: "#555555%page%#AAAAAA/#555555%pages%"
+    active: "#55FF55"
+    inactive: "#FF5555"
+    enabled: " Enabled"
+    enabled-hover: "#AAAAAAClick to turn this alias on or off"
+    permission: " Permission"
+    permission-on-hover: "#AAAAAARequires #FFAA00%permission%#AAAAAA. Click to let everyone use it."
+    permission-off-hover: "#AAAAAAEveryone can use it. Click to require #FFAA00donutalias.use.%alias%#AAAAAA."
+    tabs: " TabComplete"
+    tabs-hover: "#AAAAAAClick to edit the suggestions for the first argument"
+    confirm-delete: "#FFFF55Click to confirm removal of #FFAA00%target%"
+    confirm-hover: "#FFFF55Click"
+    paste: "#AAAAAA[Click to paste the current line]"
+    paste-hover: "#FFFF55Click to paste it into chat"
+    prompt-name: "#FFFF55Type the new alias's name (letters, numbers, _ and -)."
+    prompt-line: "#FFFF55Type a command line for #FFAA00/%alias%#FFFF55. Lines run as you; CMI prefixes such as #FFFFFFasConsole!#FFFF55, #FFFFFFperm:<node>! #FFFF55and #FFFFFFdelay! <seconds> #FFFF55work, and #FFFFFF$1#FFFF55, #FFFFFF$2- #FFFF55and #FFFFFF[playerName] #FFFF55are filled in."
+    prompt-edit: "#FFFF55Type the new text for line %number% of #FFAA00/%alias%#FFFF55, or #FFFFFFremove #FFFF55to remove it."
+    prompt-tab: "#FFFF55Type suggestions for the first argument of #FFAA00/%alias%#FFFF55, separated by spaces."
+    bad-name: "#FF5555Alias names may only use letters, numbers, _ and -."
+    exists: "#FF5555/%alias% already exists."
 
 placeholders:
-  header: '#555555------------ #FFAA00Placeholders #AAAAAA(%count%, page %page%/%pages%)
-    #555555------------'
-  line: '#FFAA00%placeholder% #555555» #FFFFFF%value%' # %value% is your value; click a line to copy it
-  hover: '#FFFF55Click to copy. #AAAAAAAs written: #FFFFFF'
-  none: '#FF5555No placeholders match #FFFFFF%search%#FF5555.'
-  prev: '#555555----<< #AAAAAAPrev '
-  next: '#AAAAAA Next #555555>>----'
-  page: '#555555%page%#AAAAAA/#555555%pages%'
+  header: "#555555------------ #FFAA00Placeholders #AAAAAA(%count%, page %page%/%pages%) #555555------------"
+  line: "#FFAA00%placeholder% #555555» #FFFFFF%value%"     # %value% is your value; click a line to copy it
+  hover: "#FFFF55Click to copy. #AAAAAAAs written: #FFFFFF"
+  none: "#FF5555No placeholders match #FFFFFF%search%#FF5555."
+  prev: "#555555----<< #AAAAAAPrev "
+  next: "#AAAAAA Next #555555>>----"
+  page: "#555555%page%#AAAAAA/#555555%pages%"
 
 admin:
-  usage: '#FF5555Usage: /opendonut <reload|version>'
-  version: '#38C1FCOpenDonut #FFFFFF%version% #AAAAAA(database: %database%)'
-  toggled: '#00FC88%setting% is now #FFFFFF%state%#00FC88.'
+  usage: "#FF5555Usage: /opendonut <reload|version>"
+  version: "#38C1FCOpenDonut #FFFFFF%version% #AAAAAA(database: %database%)"
+  toggled: "#00FC88%setting% is now #FFFFFF%state%#00FC88."
 
 guis:
-  usage: '#FF5555Usage: /donutguis (list|reload|reset <all|<gui-id>>)'
-  list: '#38C1FCMenu layouts: #FFFFFF%guis%' # %guis%
-  reloaded: '#00FC88Reloaded #FFFFFF%count% #00FC88menu layout(s) from disk. Open
-    menus update when reopened.' # %count%
-  unknown: '#FF5555No bundled menu layout called #FFFFFF%gui%#FF5555. See /donutguis
-    list.' # %gui%
-  failed: '#FF5555Could not reset #FFFFFF%gui%#FF5555; see the console.' # %gui%
-  reset: '#00FC88Reset #FFFFFF%count% #00FC88menu layout(s): #FFFFFF%guis%#00FC88.
-    Old files were copied to #FFFFFF%backup%#00FC88.' # %count% %guis% %backup%
+  usage: "#FF5555Usage: /donutguis (list|reload|reset <all|<gui-id>>)"
+  list: "#38C1FCMenu layouts: #FFFFFF%guis%"                                   # %guis%
+  reloaded: "#00FC88Reloaded #FFFFFF%count% #00FC88menu layout(s) from disk. Open menus update when reopened."   # %count%
+  unknown: "#FF5555No bundled menu layout called #FFFFFF%gui%#FF5555. See /donutguis list."   # %gui%
+  failed: "#FF5555Could not reset #FFFFFF%gui%#FF5555; see the console."       # %gui%
+  reset: "#00FC88Reset #FFFFFF%count% #00FC88menu layout(s): #FFFFFF%guis%#00FC88. Old files were copied to #FFFFFF%backup%#00FC88."   # %count% %guis% %backup%
 
 strict-op:
-  warn-staff: '#FF5555[Strict OP] #FFFFFF%player% #FF5555was an operator without being
-    allowed. Action: #FFFFFF%action%' # %player% %action%
-  ban-reason: Unauthorized operator status
+  warn-staff: "#FF5555[Strict OP] #FFFFFF%player% #FF5555was an operator without being allowed. Action: #FFFFFF%action%"   # %player% %action%
+  ban-reason: "Unauthorized operator status"
+
+collection-points:
+  balance: "#AAAAAAYou have #00FC88%amount% #AAAAAAcollection points."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #00FC88%amount% #AAAAAAcollection points."
+  usage: "#FF5555Usage: /collectionpoints (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's collection points. New balance: #00FC88%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's collection points."
 
 karma:
-  balance: '#AAAAAAYou have #00FC88%amount% #AAAAAAkarma.'
-  balance-other: '#FFFFFF%player% #AAAAAAhas #00FC88%amount% #AAAAAAkarma.'
-  usage: '#FF5555Usage: /karma (<target> (get|<add|set|remove> <amount>))'
-  invalid-amount: '#FF5555Invalid amount.'
-  admin-success: '#00FC88Updated #FFFFFF%player%#00FC88''s karma. New total: #00FC88%amount%'
-  admin-failed: '#FF5555Could not update #FFFFFF%player%#FF5555''s karma.'
+  balance: "#AAAAAAYou have #00FC88%amount% #AAAAAAkarma."
+  balance-other: "#FFFFFF%player% #AAAAAAhas #00FC88%amount% #AAAAAAkarma."
+  usage: "#FF5555Usage: /karma (<target> (get|<add|set|remove> <amount>))"
+  invalid-amount: "#FF5555Invalid amount."
+  admin-success: "#00FC88Updated #FFFFFF%player%#00FC88's karma. New total: #00FC88%amount%"
+  admin-failed: "#FF5555Could not update #FFFFFF%player%#FF5555's karma."
   toggle:
-    usage: '#FF5555Usage: /%command% ((on|off) (player))'
-    'on': '#00FC88ON'
-    'off': '#FF5555OFF'
-    welcome-back: '#00FC88Auto welcome back is now %state%#00FC88.'
-    welcome-back-other: '#00FC88Set auto welcome back for #FFFFFF%player% #00FC88to
-      %state%#00FC88.'
-    welcome-back-title: '#00FC88Auto Welcome Back'
-    gg: '#00FC88Auto GG is now %state%#00FC88.'
-    gg-other: '#00FC88Set auto GG for #FFFFFF%player% #00FC88to %state%#00FC88.'
-    gg-title: '#00FC88Auto GG'
+    usage: "#FF5555Usage: /%command% ((on|off) (player))"
+    "on": "#00FC88ON"
+    "off": "#FF5555OFF"
+    welcome-back: "#00FC88Auto welcome back is now %state%#00FC88."
+    welcome-back-other: "#00FC88Set auto welcome back for #FFFFFF%player% #00FC88to %state%#00FC88."
+    welcome-back-title: "#00FC88Auto Welcome Back"
+    gg: "#00FC88Auto GG is now %state%#00FC88."
+    gg-other: "#00FC88Set auto GG for #FFFFFF%player% #00FC88to %state%#00FC88."
+    gg-title: "#00FC88Auto GG"
     button-lore:
-      - '#AAAAAAPlayer: #FFFFFF%player%'
-      - '#AAAAAAStatus: %state%'
-      - ''
-      - '#AAAAAAClick to turn %next%'
+      - "#AAAAAAPlayer: #FFFFFF%player%"
+      - "#AAAAAAStatus: %state%"
+      - ""
+      - "#AAAAAAClick to turn %next%"
 
 collections:
-  # %level% %collection% %id% %karma%. Inside <click>, colour with MiniMessage tags: a legacy code would reset the click.
-  level-complete: '#38C1FCYou completed Level #FFFFFF%level% #38C1FCof #FFED6A%collection%#38C1FC.
-    <click:run_command:''/collections open %id%''><hover:show_text:''<#AAAAAA>Claim
-    <#00FC88>%karma% karma''><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>'
-  # %count% %id% (the first collection with a level waiting)
-  remind: '#FFED6AYou still have #FFFFFF%count% #FFED6Acollection reward(s) waiting!
-    <click:run_command:''/collections open %id%''><hover:show_text:''<#FFFFFF>Open
-    collections to claim your karma rewards''><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>'
-  claimed: '#00FC88Claimed Level #FFFFFF%level% #00FC88of #FFED6A%collection% #00FC88(+#FFFFFF%karma%
-    karma#00FC88)'
-  already-claimed: '#AAAAAAThat reward was already claimed.'
-  rewards-disabled: '#FF5555Collection rewards are currently disabled.'
-  karma-unavailable: '#FF5555Karma rewards are unavailable right now.'
-  locked: '#FF5555You have not completed this level yet.'
-  unknown: '#FF5555Unknown collection: #FFFFFF%collection%'
-  admin-usage: '#FF5555Usage: /collectionsadmin sync <all|<player>>'
+  # %level% %collection% %id% %karma% %xp% %points%. Inside <click>, colour with MiniMessage tags: a legacy code would reset the click.
+  level-complete: "#38C1FCYou completed Level #FFFFFF%level% #38C1FCof #FFED6A%collection%#38C1FC. <click:run_command:'/collections open %id%'><hover:show_text:'<#AAAAAA>Claim <#00FC88>%karma% karma, %xp% XP and %points% collection points'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  # %count% %id% (the first collection with a level waiting, or daily)
+  remind: "#FFED6AYou still have #FFFFFF%count% #FFED6Acollection reward(s) waiting! <click:run_command:'/collections open %id%'><hover:show_text:'<#FFFFFF>Open collections to claim your rewards'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  # %level% %collection% %rewards% (from rewards: below) %karma% %xp% %points%
+  claimed: "#00FC88Claimed Level #FFFFFF%level% #00FC88of #FFED6A%collection% #00FC88(+%rewards%#00FC88)"
+  # What a claim paid, joined with separator into %rewards%. %amount%
+  rewards:
+    karma: "#FFFFFF%amount% karma"
+    xp: "#FFFFFF%amount% XP"
+    points: "#FFFFFF%amount% collection points"
+    separator: "#00FC88, "
+  # Shift right-click in /collections, or /collections collect. %count% %target% %rewards% %karma% %xp% %points%
+  collected: "#00FC88Collected #FFFFFF%count% #00FC88reward(s) from #FFED6A%target% #00FC88(+%rewards%#00FC88)"
+  # %target%
+  nothing-to-collect: "#AAAAAAThere are no completed rewards to collect in #FFFFFF%target%#AAAAAA."
+  collect-usage: "#FF5555Usage: /collections collect <all|daily|<category>|<collection> (tier)>"
+  # %target%
+  unknown-collect: "#FF5555Unknown collection or category: #FFFFFF%target%"
+  # %tier% %levels%
+  invalid-tier: "#FF5555Not a level: #FFFFFF%tier%#FF5555. Pick 1 to %levels%."
+  # %target% of /collections collect all
+  collect-all-target: "all collections"
+  # %target% of /collections collect <collection> <tier>. %collection% %level%
+  collect-level-target: "%collection% Level %level%"
+  # %goal% %karma% %xp% %points%. Inside <click>, colour with MiniMessage tags.
+  daily-complete: "#FFD24AYou completed the daily goal #FFFFFF%goal%#FFD24A! <click:run_command:'/collections open daily'><hover:show_text:'<#AAAAAA>Claim <#00FC88>%karma% karma, %xp% XP and %points% collection points'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  # %goal% %rewards% %karma% %xp% %points%
+  daily-claimed: "#00FC88Claimed the daily goal #FFD24A%goal% #00FC88(+%rewards%#00FC88)"
+  # Sent to everyone online when the daily goals change at midnight UTC.
+  daily-reset: "#FFD24AThe daily collection goals have changed! <click:run_command:'/collections open daily'><hover:show_text:'<#FFFFFF>Open the daily goals'><#00FC88><bold>[VIEW]</bold></hover></click>"
+  already-claimed: "#AAAAAAThat reward was already claimed."
+  rewards-disabled: "#FF5555Collection rewards are currently disabled."
+  locked: "#FF5555You have not completed this level yet."
+  unknown: "#FF5555Unknown collection: #FFFFFF%collection%"
+  shop:
+    # %amount% %item% %price% %points% (left)
+    bought: "#00FC88Bought #FFFFFF%amount%x %item% #00FC88for #FFFFFF%price% #00FC88collection points. #AAAAAA(%points% left)"
+    # %price% (points spent) %money% %points% (left)
+    exchanged: "#00FC88Exchanged #FFFFFF%price% #00FC88collection points for #FFFFFF%money%#00FC88. #AAAAAA(%points% left)"
+    # %points%
+    insufficient: "#FF5555You don't have enough collection points. #AAAAAA(You have %points%)"
+    no-space: "#FF5555You don't have room in your inventory for that."
+    unavailable: "#FF5555That isn't available right now."
+    disabled: "#FF5555The collection shop is currently disabled."
+  admin-usage: "#FF5555Usage: /collectionsadmin sync <all|<player>>"
   # %target% (a player name, or "all players")
-  sync-started: '#AAAAAASyncing collections for #FFFFFF%target% #AAAAAAwith their
-    vanilla statistics...'
+  sync-started: "#AAAAAASyncing collections for #FFFFFF%target% #AAAAAAwith their vanilla statistics..."
   # %count% players synced, %missing% with no stats file, %target%
-  sync-done: '#00FC88Synced collections for #FFFFFF%count% #00FC88player(s)#AAAAAA;
-    #FFFFFF%missing% #AAAAAAhad no stats file.'
-  sync-no-folder: '#FF5555No vanilla stats folder was found in the main world, so
-    nothing was synced.'
+  sync-done: "#00FC88Synced collections for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
+  sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
 
 slayer:
   # %level% %mob% %id% %karma%. Inside <click>, colour with MiniMessage tags: a legacy code would reset the click.
-  level-complete: '#FF5555You completed Slayer Level #FFFFFF%level% #FF5555for #FFED6A%mob%#FF5555.
-    <click:run_command:''/slayer open %id%''><hover:show_text:''<#AAAAAA>Claim <#00FC88>%karma%
-    karma''><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>'
+  level-complete: "#FF5555You completed Slayer Level #FFFFFF%level% #FF5555for #FFED6A%mob%#FF5555. <click:run_command:'/slayer open %id%'><hover:show_text:'<#AAAAAA>Claim <#00FC88>%karma% karma'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
   # %count% %id% (the first mob with a level waiting)
-  remind: '#FFED6AYou still have #FFFFFF%count% #FFED6Aslayer reward(s) waiting! <click:run_command:''/slayer
-    open %id%''><hover:show_text:''<#FFFFFF>Open slayer to claim your karma rewards''><#00FC88><bold>[CLICK
-    HERE TO CLAIM]</bold></hover></click>'
-  claimed: '#00FC88Claimed Slayer Level #FFFFFF%level% #00FC88for #FFED6A%mob% #00FC88(+#FFFFFF%karma%
-    karma#00FC88)'
-  already-claimed: '#AAAAAAThat reward was already claimed.'
-  rewards-disabled: '#FF5555Slayer rewards are currently disabled.'
-  karma-unavailable: '#FF5555Karma rewards are unavailable right now.'
-  locked: '#FF5555You have not completed this level yet.'
-  unknown: '#FF5555Unknown mob: #FFFFFF%mob%'
-  admin-usage: '#FF5555Usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all>
-    <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset
-    <player> (mob))'
-  admin-invalid-amount: '#FF5555Not a valid kill count: #FFFFFF%amount%'
+  remind: "#FFED6AYou still have #FFFFFF%count% #FFED6Aslayer reward(s) waiting! <click:run_command:'/slayer open %id%'><hover:show_text:'<#FFFFFF>Open slayer to claim your karma rewards'><#00FC88><bold>[CLICK HERE TO CLAIM]</bold></hover></click>"
+  claimed: "#00FC88Claimed Slayer Level #FFFFFF%level% #00FC88for #FFED6A%mob% #00FC88(+#FFFFFF%karma% karma#00FC88)"
+  already-claimed: "#AAAAAAThat reward was already claimed."
+  rewards-disabled: "#FF5555Slayer rewards are currently disabled."
+  karma-unavailable: "#FF5555Karma rewards are unavailable right now."
+  locked: "#FF5555You have not completed this level yet."
+  unknown: "#FF5555Unknown mob: #FFFFFF%mob%"
+  admin-usage: "#FF5555Usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all> <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset <player> (mob))"
+  admin-invalid-amount: "#FF5555Not a valid kill count: #FFFFFF%amount%"
   # %player% %mob% %amount%
-  admin-set: '#00FC88Set #FFFFFF%player%#00FC88''s #FFED6A%mob% #00FC88kills to #FFFFFF%amount%#00FC88.'
-  admin-add: '#00FC88Added #FFFFFF%amount% #FFED6A%mob% #00FC88kills to #FFFFFF%player%#00FC88.'
-  admin-remove: '#00FC88Removed #FFFFFF%amount% #FFED6A%mob% #00FC88kills from #FFFFFF%player%#00FC88.'
+  admin-set: "#00FC88Set #FFFFFF%player%#00FC88's #FFED6A%mob% #00FC88kills to #FFFFFF%amount%#00FC88."
+  admin-add: "#00FC88Added #FFFFFF%amount% #FFED6A%mob% #00FC88kills to #FFFFFF%player%#00FC88."
+  admin-remove: "#00FC88Removed #FFFFFF%amount% #FFED6A%mob% #00FC88kills from #FFFFFF%player%#00FC88."
   # %player% %mob%
-  admin-reset: '#00FC88Reset #FFFFFF%player%#00FC88''s slayer progress for #FFED6A%mob%#00FC88.'
+  admin-reset: "#00FC88Reset #FFFFFF%player%#00FC88's slayer progress for #FFED6A%mob%#00FC88."
   # %target% (a player name, or "all players")
-  sync-started: '#AAAAAASyncing slayer kills for #FFFFFF%target% #AAAAAAwith their
-    vanilla statistics...'
+  sync-started: "#AAAAAASyncing slayer kills for #FFFFFF%target% #AAAAAAwith their vanilla statistics..."
   # %count% players synced, %missing% with no stats file, %target%
-  sync-done: '#00FC88Synced slayer kills for #FFFFFF%count% #00FC88player(s)#AAAAAA;
-    #FFFFFF%missing% #AAAAAAhad no stats file.'
-  sync-no-folder: '#FF5555No vanilla stats folder was found in the main world, so
-    nothing was synced.'
+  sync-done: "#00FC88Synced slayer kills for #FFFFFF%count% #00FC88player(s)#AAAAAA; #FFFFFF%missing% #AAAAAAhad no stats file."
+  sync-no-folder: "#FF5555No vanilla stats folder was found in the main world, so nothing was synced."
 
 community:
-  usage: '#FFAA00/community (list|info <id>|leaderboard <id>)'
-  usage-admin: '#FFAA00/community create <id> <MINING|KILLING|BOTH> #AAAAAA| #FFAA00setup
-    <id> set (<mining|killing>) <target> <points> #AAAAAA| #FFAA00start <id> #AAAAAA|
-    #FFAA00timed <id> <duration> #AAAAAA| #FFAA00finish <id> #AAAAAA| #FFAA00cancel
-    <id> #AAAAAA| #FFAA00announce <id> <message>'
-  usage-info: '#FF5555Usage: /community info <id>'
-  usage-leaderboard: '#FF5555Usage: /community leaderboard <id>'
-  usage-create: '#FF5555Usage: /community create <id> <MINING|KILLING|BOTH>'
-  usage-setup: '#FF5555Usage: /community setup <id> set (<mining|killing>) <block/entity>
-    <points>'
-  usage-start: '#FF5555Usage: /community start <id>'
-  usage-timed: '#FF5555Usage: /community timed <id> <duration> #AAAAAA(for example
-    10d)'
-  usage-finish: '#FF5555Usage: /community finish <id>'
-  usage-cancel: '#FF5555Usage: /community cancel <id>'
-  usage-announce: '#FF5555Usage: /community announce <id> <message>'
-  none-running: '#AAAAAANo community goals are currently running.'
-  running-header: '#00FC88Running community goals:'
-  running-line: '#FFFFFF- %id% #AAAAAA(%type%) — /community leaderboard %id%'
-  leaderboard-header: '#00FC88Community goal #FFFFFF%id% #00FC88leaderboard:'
-  leaderboard-empty: '#AAAAAANobody has earned points yet.'
-  leaderboard-line: '#AAAAAA%rank%. #FFFFFF%player% #AAAAAA— #00FC88%points% points'
-  unknown: '#FF5555That community goal does not exist.'
-  was-cancelled: '#FF5555That community goal was cancelled.'
-  bad-id: '#FF5555Goal IDs must be 1-32 characters using lowercase letters, numbers,
-    _ or -.'
-  bad-type: '#FF5555Goal type must be MINING, KILLING, or BOTH.'
-  exists: '#FF5555A community goal with that ID already exists.'
-  created: '#00FC88Created #FFFFFF%id% #00FC88(%type%). Set its points, then start
-    it.'
-  not-draft: '#FF5555Only draft community goals can be configured.'
-  needs-activity: '#FF5555Combined goals need a mining or killing category.'
-  bad-activity: '#FF5555This goal is %type%; configure a supported mining or killing
-    target.'
-  bad-points: '#FF5555Point amount must be a whole number greater than zero.'
-  bad-target: '#FF5555That is not a valid %kind% target.'
-  points-set: '#00FC88Set #FFFFFF%points% #00FC88point(s) per %target% for #FFFFFF%id%#00FC88.'
-  not-draft-start: '#FF5555Only draft community goals can be started.'
-  bad-duration: '#FF5555Duration must be a positive time such as 30m, 12h, 10d or
-    2w.'
-  no-rules: '#FF5555Configure at least one of its %targets% before starting this goal.'
-  started: '#00FC88Started community goal #FFFFFF%id%#00FC88.'
-  started-timed: '#00FC88Started timed community goal #FFFFFF%id%#00FC88. It ends
-    at #FFFFFF%end%#00FC88.'
-  not-running: '#FF5555Only running community goals can be finished.'
-  finished: '#00FC88Finished community goal #FFFFFF%id%#00FC88.'
-  finished-broadcast: '#00FC88Community goal #FFFFFF%id% #00FC88has finished! See
-    the final leaderboard with #FFFFFF/community leaderboard %id%#00FC88.'
-  not-cancellable: '#FF5555Only draft or running community goals can be cancelled.'
-  cancelled: '#FFAA00Cancelled community goal #FFFFFF%id%#FFAA00.'
-  cancelled-broadcast: '#FFAA00Community goal #FFFFFF%id% #FFAA00has been cancelled.'
-  empty-announcement: '#FF5555Announcement message cannot be empty.'
-  announced: '#00FC88Announcement sent for #FFFFFF%id%#00FC88.'
+  usage: "#FFAA00/community (list|info <id>|leaderboard <id>)"
+  usage-admin: "#FFAA00/community create <id> <MINING|KILLING|BOTH> #AAAAAA| #FFAA00setup <id> set (<mining|killing>) <target> <points> #AAAAAA| #FFAA00start <id> #AAAAAA| #FFAA00timed <id> <duration> #AAAAAA| #FFAA00finish <id> #AAAAAA| #FFAA00cancel <id> #AAAAAA| #FFAA00announce <id> <message>"
+  usage-info: "#FF5555Usage: /community info <id>"
+  usage-leaderboard: "#FF5555Usage: /community leaderboard <id>"
+  usage-create: "#FF5555Usage: /community create <id> <MINING|KILLING|BOTH>"
+  usage-setup: "#FF5555Usage: /community setup <id> set (<mining|killing>) <block/entity> <points>"
+  usage-start: "#FF5555Usage: /community start <id>"
+  usage-timed: "#FF5555Usage: /community timed <id> <duration> #AAAAAA(for example 10d)"
+  usage-finish: "#FF5555Usage: /community finish <id>"
+  usage-cancel: "#FF5555Usage: /community cancel <id>"
+  usage-announce: "#FF5555Usage: /community announce <id> <message>"
+  none-running: "#AAAAAANo community goals are currently running."
+  running-header: "#00FC88Running community goals:"
+  running-line: "#FFFFFF- %id% #AAAAAA(%type%) — /community leaderboard %id%"
+  leaderboard-header: "#00FC88Community goal #FFFFFF%id% #00FC88leaderboard:"
+  leaderboard-empty: "#AAAAAANobody has earned points yet."
+  leaderboard-line: "#AAAAAA%rank%. #FFFFFF%player% #AAAAAA— #00FC88%points% points"
+  unknown: "#FF5555That community goal does not exist."
+  was-cancelled: "#FF5555That community goal was cancelled."
+  bad-id: "#FF5555Goal IDs must be 1-32 characters using lowercase letters, numbers, _ or -."
+  bad-type: "#FF5555Goal type must be MINING, KILLING, or BOTH."
+  exists: "#FF5555A community goal with that ID already exists."
+  created: "#00FC88Created #FFFFFF%id% #00FC88(%type%). Set its points, then start it."
+  not-draft: "#FF5555Only draft community goals can be configured."
+  needs-activity: "#FF5555Combined goals need a mining or killing category."
+  bad-activity: "#FF5555This goal is %type%; configure a supported mining or killing target."
+  bad-points: "#FF5555Point amount must be a whole number greater than zero."
+  bad-target: "#FF5555That is not a valid %kind% target."
+  points-set: "#00FC88Set #FFFFFF%points% #00FC88point(s) per %target% for #FFFFFF%id%#00FC88."
+  not-draft-start: "#FF5555Only draft community goals can be started."
+  bad-duration: "#FF5555Duration must be a positive time such as 30m, 12h, 10d or 2w."
+  no-rules: "#FF5555Configure at least one of its %targets% before starting this goal."
+  started: "#00FC88Started community goal #FFFFFF%id%#00FC88."
+  started-timed: "#00FC88Started timed community goal #FFFFFF%id%#00FC88. It ends at #FFFFFF%end%#00FC88."
+  not-running: "#FF5555Only running community goals can be finished."
+  finished: "#00FC88Finished community goal #FFFFFF%id%#00FC88."
+  finished-broadcast: "#00FC88Community goal #FFFFFF%id% #00FC88has finished! See the final leaderboard with #FFFFFF/community leaderboard %id%#00FC88."
+  not-cancellable: "#FF5555Only draft or running community goals can be cancelled."
+  cancelled: "#FFAA00Cancelled community goal #FFFFFF%id%#FFAA00."
+  cancelled-broadcast: "#FFAA00Community goal #FFFFFF%id% #FFAA00has been cancelled."
+  empty-announcement: "#FF5555Announcement message cannot be empty."
+  announced: "#00FC88Announcement sent for #FFFFFF%id%#00FC88."
 
 orders:
-  usage: '#FF5555Usage: /order (create (<amount> <price each> (item))|mine)'
-  no-item: '#FF5555Hold the item you want to order, or name it.'
-  no-economy: '#FF5555Orders need an economy, and none is available.'
-  bad-amount: '#FF5555The amount must be a whole number from 1 to %max%.'
-  bad-price: '#FF5555The price each must be at least %min%.'
-  limit-reached: '#FF5555You already have %limit% active orders.'
-  insufficient: '#FF5555You need %total% to post this order.'
-  failed: '#FF5555That didn''t go through; nothing was lost. Please try again.'
-  created: '#00FC88Ordered #FFFFFF%amount%x %item% #00FC88at #FFFFFF%price% #00FC88each;
-    #FFFFFF%total% #00FC88is held until it is delivered.'
-  own-order: '#FF5555You can''t deliver to your own order. Collect it from #FFFFFF/order
-    mine#FF5555.'
-  closed: '#FF5555That order is no longer taking deliveries.'
-  returned-extra: '#AAAAAAThe order only needed part of it; #FFFFFF%amount% #AAAAAAwere
-    returned.'
-  delivered: '#00FC88Delivered #FFFFFF%amount%x %item% #00FC88to #FFFFFF%owner% #00FC88for
-    #FFFFFF%money%#00FC88.'
-  delivery-notification: '#FFFFFF%player% #00FC88delivered #FFFFFF%amount%x %item%
-    #00FC88to your order #AAAAAA(%delivered%/%total%)#00FC88.'
-  collected: '#00FC88Collected #FFFFFF%amount%x %item%#00FC88.'
-  inventory-full: '#FF5555Make room in your inventory to collect this.'
-  nothing-to-collect: '#AAAAAANothing to collect from this order.'
-  cancelled: '#00FC88Order cancelled; #FFFFFF%money% #00FC88was refunded.'
-  not-active: '#FF5555That order is not active.'
-  expired: '#FFAA00Your order for #FFFFFF%item% #FFAA00expired; #FFFFFF%money% #FFAA00was
-    refunded. Collect any delivered items from #FFFFFF/order mine#FFAA00.'
-  no-match: '#FF5555No item matches #FFFFFF%query%#FF5555.'
-  prompt-item: '#00FC88Type the item you want to order, e.g. #FFFFFFdiamond#00FC88.'
-  prompt-amount: '#00FC88How many #FFFFFF%item% #00FC88do you want?'
-  prompt-price: '#00FC88How much will you pay for each #FFFFFF%item%#00FC88?'
+  usage: "#FF5555Usage: /order (create (<amount> <price each> (item))|mine)"
+  no-item: "#FF5555Hold the item you want to order, or name it."
+  no-economy: "#FF5555Orders need an economy, and none is available."
+  bad-amount: "#FF5555The amount must be a whole number from 1 to %max%."
+  bad-price: "#FF5555The price each must be at least %min%."
+  limit-reached: "#FF5555You already have %limit% active orders."
+  insufficient: "#FF5555You need %total% to post this order."
+  failed: "#FF5555That didn't go through; nothing was lost. Please try again."
+  created: "#00FC88Ordered #FFFFFF%amount%x %item% #00FC88at #FFFFFF%price% #00FC88each; #FFFFFF%total% #00FC88is held until it is delivered."
+  own-order: "#FF5555You can't deliver to your own order. Collect it from #FFFFFF/order mine#FF5555."
+  closed: "#FF5555That order is no longer taking deliveries."
+  returned-extra: "#AAAAAAThe order only needed part of it; #FFFFFF%amount% #AAAAAAwere returned."
+  delivered: "#00FC88Delivered #FFFFFF%amount%x %item% #00FC88to #FFFFFF%owner% #00FC88for #FFFFFF%money%#00FC88."
+  delivery-notification: "#FFFFFF%player% #00FC88delivered #FFFFFF%amount%x %item% #00FC88to your order #AAAAAA(%delivered%/%total%)#00FC88."
+  collected: "#00FC88Collected #FFFFFF%amount%x %item%#00FC88."
+  inventory-full: "#FF5555Make room in your inventory to collect this."
+  nothing-to-collect: "#AAAAAANothing to collect from this order."
+  cancelled: "#00FC88Order cancelled; #FFFFFF%money% #00FC88was refunded."
+  not-active: "#FF5555That order is not active."
+  expired: "#FFAA00Your order for #FFFFFF%item% #FFAA00expired; #FFFFFF%money% #FFAA00was refunded. Collect any delivered items from #FFFFFF/order mine#FFAA00."
+  no-match: "#FF5555No item matches #FFFFFF%query%#FF5555."
+  prompt-item: "#00FC88Type the item you want to order, e.g. #FFFFFFdiamond#00FC88."
+  prompt-amount: "#00FC88How many #FFFFFF%item% #00FC88do you want?"
+  prompt-price: "#00FC88How much will you pay for each #FFFFFF%item%#00FC88?"
 
 ffa:
-  usage: '#FF5555Usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)'
-  region-usage: '#FF5555Usage: /ffa region <wand|pos1 (region-id)|pos2 (region-id)|create
-    <region-id>|redefine <region-id>|delete <region-id>|select <region-id>|edit <region-id>
-    setting <setting> <value>|info <region-id>|list|set-void-y <void-y>>'
-  setting-usage: '#FF5555Usage: /ffa region edit <region-id> setting <setting> <value>.
-    Settings: #FFFFFF%settings%' # %settings%
-  setting-invalid: '#FF5555%setting% takes one of: #FFFFFF%values%' # %setting% %values%
-  setting-set: '#00FC88%region%: #FFFFFF%setting% #00FC88is now #FFFFFF%value%#00FC88.' # %region% %setting% %value%
-  invalid-id: '#FF5555Spawn ids are whole numbers starting at 1.'
-  none: '#FF5555No FFA spawns have been set yet.'
-  teleported: '#00FC88Teleported to the FFA arena. Good luck!'
-  spawn-set: '#00FC88FFA spawn #FFFFFF%id% #00FC88set to your location.' # %id%
-  spawn-removed: '#00FC88Removed FFA spawn #FFFFFF%id%#00FC88; the spawns after it
-    moved down one.' # %id%
-  spawn-unknown: '#FF5555There is no FFA spawn #FFFFFF%id%#FF5555.' # %id%
-  spawn-teleported: '#00FC88Teleported to FFA spawn #FFFFFF%id%#00FC88.' # %id%
-  spawn-entry: '#AAAAAA%id%. #FFFFFF%location%' # %id% %location%
-  region-created: '#00FC88Created FFA region #FFFFFF%region%#00FC88: #FFFFFF%area%' # %region% %area%
-  region-redefined: '#00FC88FFA region #FFFFFF%region% #00FC88now covers #FFFFFF%area%' # %region% %area%
-  region-deleted: '#00FC88Deleted FFA region #FFFFFF%region%#00FC88.' # %region%
-  region-exists: '#FF5555FFA region #FFFFFF%region% #FF5555already exists; use /ffa
-    region redefine.' # %region%
-  region-unknown: '#FF5555There is no FFA region #FFFFFF%region%#FF5555.' # %region%
-  region-other-world: '#FF5555FFA region #FFFFFF%region% #FF5555is in another world.' # %region%
-  region-selected: '#00FC88Selected FFA region #FFFFFF%region% #00FC88with the selection
-    wand.' # %region%
-  region-selected-worldedit: '#00FC88Selected FFA region #FFFFFF%region% #00FC88as
-    your WorldEdit and wand selection.' # %region%
-  world-not-loaded: '#FF5555That region''s world isn''t loaded.'
-  region-none: '#FF5555No FFA regions have been made yet.'
-  region-entry: '#FFFFFF%region% #AAAAAA%area%' # %region% %area%
-  region-info: '#38C1FCFFA region #FFFFFF%region% #AAAAAA%area%' # %region% %area%
-  region-setting-entry: '#AAAAAA- #FFFFFF%setting%#AAAAAA: #FFFFFF%value%#AAAAAA%default%' # %setting% %value% %default%
-  void-y-usage: '#FF5555Usage: /ffa region set-void-y <void-y|unset>. Currently: #FFFFFF%current%' # %current%
-  void-y-set: '#00FC88Players at or below #FFFFFFy=%y% #00FC88in or under an FFA region
-    now die instantly.' # %y%
-  void-y-cleared: '#00FC88The FFA void-y is unset.'
+  usage: "#FF5555Usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)"
+  region-usage: "#FF5555Usage: /ffa region <wand|pos1 (region-id)|pos2 (region-id)|create <region-id>|redefine <region-id>|delete <region-id>|select <region-id>|edit <region-id> setting <setting> <value>|info <region-id>|list|set-void-y <void-y>>"
+  setting-usage: "#FF5555Usage: /ffa region edit <region-id> setting <setting> <value>. Settings: #FFFFFF%settings%"   # %settings%
+  setting-invalid: "#FF5555%setting% takes one of: #FFFFFF%values%"   # %setting% %values%
+  setting-set: "#00FC88%region%: #FFFFFF%setting% #00FC88is now #FFFFFF%value%#00FC88."   # %region% %setting% %value%
+  invalid-id: "#FF5555Spawn ids are whole numbers starting at 1."
+  none: "#FF5555No FFA spawns have been set yet."
+  teleported: "#00FC88Teleported to the FFA arena. Good luck!"
+  spawn-set: "#00FC88FFA spawn #FFFFFF%id% #00FC88set to your location."   # %id%
+  spawn-removed: "#00FC88Removed FFA spawn #FFFFFF%id%#00FC88; the spawns after it moved down one."   # %id%
+  spawn-unknown: "#FF5555There is no FFA spawn #FFFFFF%id%#FF5555."   # %id%
+  spawn-teleported: "#00FC88Teleported to FFA spawn #FFFFFF%id%#00FC88."   # %id%
+  spawn-entry: "#AAAAAA%id%. #FFFFFF%location%"   # %id% %location%
+  region-created: "#00FC88Created FFA region #FFFFFF%region%#00FC88: #FFFFFF%area%"   # %region% %area%
+  region-redefined: "#00FC88FFA region #FFFFFF%region% #00FC88now covers #FFFFFF%area%"   # %region% %area%
+  region-deleted: "#00FC88Deleted FFA region #FFFFFF%region%#00FC88."   # %region%
+  region-exists: "#FF5555FFA region #FFFFFF%region% #FF5555already exists; use /ffa region redefine."   # %region%
+  region-unknown: "#FF5555There is no FFA region #FFFFFF%region%#FF5555."   # %region%
+  region-other-world: "#FF5555FFA region #FFFFFF%region% #FF5555is in another world."   # %region%
+  region-selected: "#00FC88Selected FFA region #FFFFFF%region% #00FC88with the selection wand."   # %region%
+  region-selected-worldedit: "#00FC88Selected FFA region #FFFFFF%region% #00FC88as your WorldEdit and wand selection."   # %region%
+  world-not-loaded: "#FF5555That region's world isn't loaded."
+  region-none: "#FF5555No FFA regions have been made yet."
+  region-entry: "#FFFFFF%region% #AAAAAA%area%"   # %region% %area%
+  region-info: "#38C1FCFFA region #FFFFFF%region% #AAAAAA%area%"   # %region% %area%
+  region-setting-entry: "#AAAAAA- #FFFFFF%setting%#AAAAAA: #FFFFFF%value%#AAAAAA%default%"   # %setting% %value% %default%
+  void-y-usage: "#FF5555Usage: /ffa region set-void-y <void-y|unset>. Currently: #FFFFFF%current%"   # %current%
+  void-y-set: "#00FC88Players at or below #FFFFFFy=%y% #00FC88in or under an FFA region now die instantly."   # %y%
+  void-y-cleared: "#00FC88The FFA void-y is unset."
 
 server-settings:
-  wither-blocked: '#FF5555Building withers is disabled on this server.'
-  fire-blocked: '#FF5555You can''t light fire this close to another player.'
+  wither-blocked: "#FF5555Building withers is disabled on this server."
+  fire-blocked: "#FF5555You can't light fire this close to another player."
 
 maintenance:
-  usage: '#FF5555Usage: /maintenance <on (kick message)|off|status|users <add|remove>
-    <player-name|player-uuid>>'
-  users-usage: '#FF5555Usage: /maintenance users <add|remove> <player-name|player-uuid>'
-  turned-on: '#00FC88Maintenance mode is #FFFFFFon#00FC88. Players not allowed in
-    were kicked.'
-  turned-off: '#00FC88Maintenance mode is #FFFFFFoff#00FC88.'
-  status: '#38C1FCMaintenance is #FFFFFF%state%#38C1FC. Allowed: #FFFFFF%users%' # %state% %users%
-  user-added: '#00FC88Added #FFFFFF%user% #00FC88to the maintenance allow list.' # %user%
-  user-already: '#FF5555%user% is already on the maintenance allow list.' # %user%
-  user-removed: '#00FC88Removed #FFFFFF%user% #00FC88from the maintenance allow list.' # %user%
-  user-unknown: '#FF5555%user% isn''t on the maintenance allow list.' # %user%
+  usage: "#FF5555Usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>"
+  users-usage: "#FF5555Usage: /maintenance users <add|remove> <player-name|player-uuid>"
+  turned-on: "#00FC88Maintenance mode is #FFFFFFon#00FC88. Players not allowed in were kicked."
+  turned-off: "#00FC88Maintenance mode is #FFFFFFoff#00FC88."
+  status: "#38C1FCMaintenance is #FFFFFF%state%#38C1FC. Allowed: #FFFFFF%users%"   # %state% %users%
+  user-added: "#00FC88Added #FFFFFF%user% #00FC88to the maintenance allow list."   # %user%
+  user-already: "#FF5555%user% is already on the maintenance allow list."   # %user%
+  user-removed: "#00FC88Removed #FFFFFF%user% #00FC88from the maintenance allow list."   # %user%
+  user-unknown: "#FF5555%user% isn't on the maintenance allow list."   # %user%
 
 time:
-  usage: '#FF5555Usage: /time <get|set|add|remove> ...'
-  get-usage: '#FF5555Usage: /time get (days|12hr|24hr|ticks|full)'
-  set-usage: '#FF5555Usage: /time set <noon|midnight|day|dawn|morning|sundown|dusk|<time><AM|PM>|<amount><t|d|s|m|h|S|M|H>>
-    (-s|-f|-sf|-fs)'
-  add-usage: '#FF5555Usage: /time add <amount><t|d|s|m|h|S|M|H> (-s|-f|-sf|-fs)'
-  remove-usage: '#FF5555Usage: /time remove <amount><t|d|s|m|h|S|M|H> (-s|-f|-sf|-fs)'
-  invalid: '#FF5555Not a time: #FFFFFF%input%'
+  usage: "#FF5555Usage: /time <get|set|add|remove> ..."
+  get-usage: "#FF5555Usage: /time get (days|12hr|24hr|ticks|full)"
+  set-usage: "#FF5555Usage: /time set <noon|midnight|day|dawn|morning|sundown|dusk|<time><AM|PM>|<amount><t|d|s|m|h|S|M|H>> (-s|-f|-sf|-fs)"
+  add-usage: "#FF5555Usage: /time add <amount><t|d|s|m|h|S|M|H> (-s|-f|-sf|-fs)"
+  remove-usage: "#FF5555Usage: /time remove <amount><t|d|s|m|h|S|M|H> (-s|-f|-sf|-fs)"
+  invalid: "#FF5555Not a time: #FFFFFF%input%"
   # %world% %input% %time% (the new time, 12-hour) %ticks% %days% %mode%
-  set: '#00FC88Time in #FFFFFF%world% #00FC88set to #FFD700%time% #AAAAAA(%ticks%
-    ticks)%mode%'
-  add: '#00FC88Added #FFFFFF%input% #00FC88in #FFFFFF%world%#00FC88: now #FFD700%time%
-    #AAAAAA(%ticks% ticks)%mode%'
-  remove: '#00FC88Removed #FFFFFF%input% #00FC88in #FFFFFF%world%#00FC88: now #FFD700%time%
-    #AAAAAA(%ticks% ticks)%mode%'
-  mode-smooth: ' #AAAAAA&o(smoothly)'
-  mode-skip: ''
+  set: "#00FC88Time in #FFFFFF%world% #00FC88set to #FFD700%time% #AAAAAA(%ticks% ticks)%mode%"
+  add: "#00FC88Added #FFFFFF%input% #00FC88in #FFFFFF%world%#00FC88: now #FFD700%time% #AAAAAA(%ticks% ticks)%mode%"
+  remove: "#00FC88Removed #FFFFFF%input% #00FC88in #FFFFFF%world%#00FC88: now #FFD700%time% #AAAAAA(%ticks% ticks)%mode%"
+  mode-smooth: " #AAAAAA&o(smoothly)"
+  mode-skip: ""
   # %world% %time% %time24% %days% %ticks% %daytime%
-  get-12hr: '&7This world''s time is #FFD700%time%&7.'
-  get-24hr: '&7This world''s time is #FFD700%time%&7.'
-  get-days: '&7This world is on day #FFD700%days%&7.'
-  get-ticks: '&7This world''s time is #FFD700%ticks% &7ticks (#FFD700%daytime%&7 into
-    day #FFD700%days%&7).'
-  get-full: '&7This world''s time is #FFD700%time% &7on day #FFD700%days% &7(%ticks%
-    ticks).'
+  get-12hr: "&7This world's time is #FFD700%time%&7."
+  get-24hr: "&7This world's time is #FFD700%time%&7."
+  get-days: "&7This world is on day #FFD700%days%&7."
+  get-ticks: "&7This world's time is #FFD700%ticks% &7ticks (#FFD700%daytime%&7 into day #FFD700%days%&7)."
+  get-full: "&7This world's time is #FFD700%time% &7on day #FFD700%days% &7(%ticks% ticks)."
+
+# ---- menus ---------------------------------------------------------------------------
+# Text inside menus, items, holograms and chat prompts. Lore entries are lists; a line set
+# to "" stays as an empty line. Placeholders are listed above the message that uses them.
+menus:
+  # Shared by every menu.
+  common:
+    missing-item: "&cMissing menu item"
+    enabled: "#00FC88Enabled"
+    disabled: "#FF5555Disabled"
+    nobody-yet: "#FF5555Nobody here yet"
+    back:
+      name: "#00FC88ʙᴀᴄᴋ"
+      lore:
+        - "#FFFFFFClick to go back"
+    previous-page:
+      name: "#00FC88ᴘʀᴇᴠɪᴏᴜѕ ᴘᴀɢᴇ"
+      lore:
+        - "#AAAAAAPage %page%"
+    next-page:
+      name: "#00FC88ɴᴇxᴛ ᴘᴀɢᴇ"
+      lore:
+        - "#AAAAAAPage %page%"
+    close:
+      name: "&c&lClose"
+      lore:
+        - "&7Close this GUI."
+  # Asking a player to type something in chat.
+  chat-prompt:
+    hint: "#AAAAAAType it in chat, or #FFFFFFcancel #AAAAAAto stop."
+    cancelled: "#FF5555Cancelled."
+  # /serversettings
+  server-settings:
+    hub-title: "#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ"
+    settings-title: "#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ"
+    toggles-title: "#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ"
+    hub-settings:
+      name: "#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ"
+      lore:
+        - "#AAAAAATrampling, withers, explosions,"
+        - "#AAAAAAfire, whitelist and maintenance"
+        - ""
+        - "#FFFFFFClick to open"
+    hub-toggles:
+      name: "#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ"
+      lore:
+        - "#AAAAAAEvery on/off switch under"
+        - "#AAAAAAfeatures: and commands: in config.yml"
+        - ""
+        - "#FFFFFFClick to open"
+    # An allow/deny/unset setting. %setting% %description% %value% %default%
+    rule:
+      name: "#FFD700%setting%"
+      lore:
+        - "#AAAAAA%description%"
+        - "#AAAAAAValue: %value%"
+        - "#AAAAAADefault: %default%"
+        - ""
+        - "#FFFFFFLeft-click: next #AAAAAA(allow → deny → unset)"
+        - "#FFFFFFRight-click: previous"
+    # An on/off setting. %setting% %description% %state%
+    switch:
+      name-on: "#00FC88%setting%"
+      name-off: "#FF5555%setting%"
+      lore:
+        - "#AAAAAA%description%"
+        - "%state%"
+        - ""
+        - "#FFFFFFClick to toggle"
+    # A features:/commands: switch from config.yml. %toggle% %path% %state%
+    toggle:
+      name-on: "#00FC88%toggle%"
+      name-off: "#FF5555%toggle%"
+      lore:
+        - "#AAAAAA%path%"
+        - "%state%"
+        - ""
+        - "#FFFFFFClick to toggle"
+    descriptions:
+      allow-trample: "Trampling farmland"
+      wither-toggle: "Building withers"
+      tnt-block-damage: "TNT breaking blocks"
+      tnt-entity-damage: "TNT hurting players and mobs"
+      crystal-block-damage: "End crystals breaking blocks"
+      crystal-entity-damage: "End crystals hurting players and mobs"
+      bed-block-damage: "Exploding beds breaking blocks"
+      bed-entity-damage: "Exploding beds hurting players and mobs"
+      anchor-block-damage: "Respawn anchors breaking blocks"
+      anchor-entity-damage: "Respawn anchors hurting players and mobs"
+      light-fire-near-players: "Lighting fire within 2 blocks of another player"
+      whitelist: "The server whitelist"
+      maintenance: "Maintenance mode"
+      progression-sync-stats: "Progression counts players' vanilla statistics"
+      collections-sync-stats: "Collections count players' vanilla statistics"
+      slayer-sync-stats: "Slayer counts players' vanilla kill statistics"
+  # /donutinvs (inventory backups)
+  backups:
+    list-title: "#38C1FCʙᴀᴄᴋᴜᴘѕ » %player%"
+    preview-title: "#38C1FC%time%"
+    empty: "#FF5555No backups"
+    # %time% %trigger% %world% %level%
+    snapshot:
+      name: "#38C1FC%time%"
+      lore:
+        - "#AAAAAATrigger: &f%trigger%"
+        - "#AAAAAAWorld: &f%world%"
+        - "#AAAAAALevel: &f%level%"
+        - ""
+        - "#FFFFFFClick to preview"
+    restore:
+      name: "#00FC88ʀᴇѕᴛᴏʀᴇ"
+      lore:
+        - "#AAAAAAReplace %player%'s inventory"
+        - "#AAAAAAwith this snapshot (shift-click)"
+    copy:
+      name: "#FFED6Aɢɪᴠᴇ ᴍᴇ ᴀ ᴄᴏᴘʏ"
+      lore:
+        - "#AAAAAAPut copies in your inventory"
+  # /creditseditor
+  credits-editor:
+    title: "#FFED6Aᴄʀᴇᴅɪᴛѕ ᴇᴅɪᴛᴏʀ"
+    tag-list-title: "#38C1FCᴇᴅɪᴛᴏʀ » ᴛᴀɢѕ"
+    rank-list-title: "#55FFFFᴇᴅɪᴛᴏʀ » ʀᴀɴᴋѕ"
+    rank-title: "#55FFFFʀᴀɴᴋ » %rank%"
+    package-list-title: "#FFED6Aᴇᴅɪᴛᴏʀ » ᴘᴀᴄᴋᴀɢᴇѕ"
+    package-title: "#FFED6Aᴘᴀᴄᴋᴀɢᴇ » %package%"
+    for-sale: "#00FC88For sale"
+    not-for-sale: "#FF5555Not for sale"
+    prompt-tag-price: "#FFED6AType the price in credits for &f%tag%"
+    prompt-rank-group: "#FFED6AType the LuckPerms group this rank grants"
+    prompt-rank-name: "#FFED6AType the rank display name (colours allowed)"
+    prompt-price: "#FFED6AType the price in credits"
+    prompt-tier: "#FFED6AType the tier (a whole number, higher outranks lower)"
+    prompt-package-id: "#FFED6AType the new package id (letters, numbers, - and _)"
+    prompt-package-name: "#FFED6AType the package display name (colours allowed)"
+    prompt-command: "#FFED6AType the command to run (without a leading /)"
+    tags:
+      name: "#38C1FCᴛᴀɢ ᴏꜰꜰᴇʀѕ"
+      lore:
+        - "#AAAAAAPut tags on sale and set prices."
+        - ""
+        - "#00FC88Click to open"
+    ranks:
+      name: "#55FFFFʀᴀɴᴋѕ"
+      lore:
+        - "#AAAAAASell LuckPerms groups as ranks."
+        - ""
+        - "#00FC88Click to open"
+    packages:
+      name: "#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ"
+      lore:
+        - "#AAAAAABuild command packages."
+        - ""
+        - "#00FC88Click to open"
+    # %id% %sale% %price%
+    tag:
+      lore:
+        - "#AAAAAAId: &f%id%"
+        - "%sale%"
+        - "#AAAAAAPrice: #FFD700%price%"
+        - ""
+        - "#00FC88Left-click: set price"
+        - "#FFED6ARight-click: toggle for sale"
+    add-rank:
+      name: "#00FC88ᴀᴅᴅ ʀᴀɴᴋ"
+      lore:
+        - "#AAAAAAClick, then type the LuckPerms"
+        - "#AAAAAAgroup name in chat"
+    # %group% %tier% %sale% %price%
+    rank:
+      lore:
+        - "#AAAAAAGroup: &f%group%"
+        - "#AAAAAATier: &f%tier%"
+        - "%sale%"
+        - "#AAAAAAPrice: #FFD700%price%"
+        - ""
+        - "#00FC88Click to edit"
+    icon-lore:
+      - "#AAAAAAHold an item and click"
+      - "#AAAAAAto use it as the icon"
+    rename:
+      name: "#FFED6Aʀᴇɴᴀᴍᴇ"
+      lore:
+        - "#AAAAAACurrent: %current%"
+    price:
+      name: "#FFD700ᴘʀɪᴄᴇ: %price%"
+      lore:
+        - "#AAAAAAClick to change"
+    tier:
+      name: "#55FFFFᴛɪᴇʀ: %tier%"
+      lore:
+        - "#AAAAAAHigher tiers outrank lower ones:"
+        - "#AAAAAAa player with a higher rank"
+        - "#AAAAAAcannot be sold a lower one."
+        - ""
+        - "#AAAAAAClick to change"
+    sale-toggle:
+      name-on: "#00FC88ꜰᴏʀ ѕᴀʟᴇ"
+      name-off: "#FF5555ɴᴏᴛ ꜰᴏʀ ѕᴀʟᴇ"
+      lore:
+        - "#AAAAAAClick to toggle"
+    delete-rank:
+      name: "#FF5555ᴅᴇʟᴇᴛᴇ ʀᴀɴᴋ"
+      lore:
+        - "#AAAAAAShift-right-click to delete"
+    create-package:
+      name: "#00FC88ᴄʀᴇᴀᴛᴇ ᴘᴀᴄᴋᴀɢᴇ"
+      lore:
+        - "#AAAAAAClick, then type an id in chat"
+    # %id% %sale% %price% %commands%
+    package:
+      lore:
+        - "#AAAAAAId: &f%id%"
+        - "%sale%"
+        - "#AAAAAAPrice: #FFD700%price%"
+        - "#AAAAAACommands: &f%commands%"
+        - ""
+        - "#00FC88Click to edit"
+    add-command:
+      name: "#00FC88ᴀᴅᴅ ᴄᴏᴍᴍᴀɴᴅ"
+      lore:
+        - "#AAAAAAClick, then type a console command"
+        - "#AAAAAAUse %player% for the buyer"
+    delete-package:
+      name: "#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ"
+      lore:
+        - "#AAAAAAShift-right-click to delete"
+    # %command%
+    command:
+      name: "#FFED6A/%command%"
+      lore:
+        - "#AAAAAAShift-left: move up"
+        - "#AAAAAAShift-right: move down"
+        - "#FF5555Right-click: delete"
+  # /creditshop
+  credit-shop:
+    title: "#FFD700ᴄʀᴇᴅɪᴛ ѕʜᴏᴘ"
+    tags-title: "#38C1FCᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ᴛᴀɢѕ"
+    ranks-title: "#55FFFFᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ʀᴀɴᴋѕ"
+    packages-title: "#FFED6Aᴄʀᴇᴅɪᴛ ѕʜᴏᴘ » ᴘᴀᴄᴋᴀɢᴇѕ"
+    owned: "#00FC88Owned"
+    click-to-buy: "#00FC88Click to buy"
+    # Also shown in /gift. %balance%
+    balance:
+      name: "#FFD700ʏᴏᴜʀ ᴄʀᴇᴅɪᴛѕ"
+      lore:
+        - "#AAAAAABalance: #FFD700%balance%"
+    tags:
+      name: "#38C1FCᴛᴀɢѕ"
+      lore:
+        - "#AAAAAABuy chat tags with credits."
+        - ""
+        - "#00FC88Click to browse"
+    ranks:
+      name: "#55FFFFʀᴀɴᴋѕ"
+      lore:
+        - "#AAAAAABuy ranks with credits."
+        - ""
+        - "#00FC88Click to browse"
+    packages:
+      name: "#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ"
+      lore:
+        - "#AAAAAABuy packages with credits."
+        - ""
+        - "#00FC88Click to browse"
+    # A tag, rank or package for sale. %price% %action%
+    offer-lore:
+      - "#AAAAAAPrice: #FFD700%price% credits"
+      - ""
+      - "%action%"
+  # /gift
+  gift:
+    title: "#FF77FFɢɪꜰᴛ » %player%"
+    ranks-title: "#55FFFFɢɪꜰᴛ » ʀᴀɴᴋѕ"
+    tags-title: "#38C1FCɢɪꜰᴛ » ᴛᴀɢѕ"
+    confirm-title: "#FF77FFᴄᴏɴꜰɪʀᴍ ɢɪꜰᴛ"
+    cancel: "#FF5555ᴄᴀɴᴄᴇʟ"
+    click-to-gift: "#00FC88Click to gift"
+    already-has-rank: "#FF5555%player% already has this rank"
+    already-has-tag: "#FF5555%player% already has this tag"
+    recipient:
+      name: "#FF77FF%player%"
+      lore:
+        - "#AAAAAAYou are choosing a gift"
+        - "#AAAAAAfor this player."
+    ranks:
+      name: "#55FFFFʀᴀɴᴋѕ"
+      lore:
+        - "#AAAAAAGift a rank with credits."
+        - ""
+        - "#00FC88Click to browse"
+    tags:
+      name: "#38C1FCᴛᴀɢѕ"
+      lore:
+        - "#AAAAAAGift a chat tag with credits."
+        - ""
+        - "#00FC88Click to browse"
+    # %total% %ranks% %tags%
+    stats:
+      name: "#FF77FFʏᴏᴜʀ ɢɪꜰᴛѕ"
+      lore:
+        - "#AAAAAAGifts sent: #FFFFFF%total%"
+        - "#AAAAAARanks gifted: #FFFFFF%ranks%"
+        - "#AAAAAATags gifted: #FFFFFF%tags%"
+    # %price% %gifted% %action%
+    offer-lore:
+      - "#AAAAAAPrice: #FFD700%price% credits"
+      - "#AAAAAAGifted by you: #FFFFFF%gifted%"
+      - ""
+      - "%action%"
+    # %item% %player% %price%
+    confirm:
+      name: "#00FC88ᴄᴏɴꜰɪʀᴍ"
+      lore:
+        - "#AAAAAAGift %item% #AAAAAAto #FF77FF%player%"
+        - "#AAAAAAfor #FFD700%price% #AAAAAAcredits."
+    # %price% %player%
+    summary-lore:
+      - "#AAAAAAPrice: #FFD700%price% credits"
+      - "#AAAAAARecipient: #FF77FF%player%"
+  homes:
+    # %location%
+    own-lore:
+      - "#AAAAAA%location%"
+      - ""
+      - "#FFFFFFLeft-click: teleport"
+      - "#FFFFFFShift-click: rename"
+      - "#FF5555Right-click: delete"
+    # /homes <player> and CMI homes. %location%
+    other-lore:
+      - "#AAAAAA%location%"
+      - ""
+      - "#00FC88Click to teleport"
+    other-title: "#37A2FFʜᴏᴍᴇѕ: #FFFFFF%player%"
+    none: "#FF5555No homes"
+    cmi-title: "#37A2FFᴄᴍɪ ʜᴏᴍᴇѕ: #FFFFFF%player%"
+    cmi-none: "#FF5555No CMI homes"
+    cmi-bed-name: "#FF5555Bed Home"
+    cmi-name: "#37A2FF%home%"
+  warps:
+    title: "#54C0F4ᴡᴀʀᴘѕ"
+    # %warp% %location%
+    warp:
+      name: "#54C0F4%warp%"
+      lore:
+        - "#AAAAAA%location%"
+        - ""
+        - "#FFFFFFClick to warp"
+  # /tags
+  tags:
+    title: "#38C1FCᴄʜᴀᴛ ᴛᴀɢѕ"
+    active: "#00FC88Currently active"
+    click-to-activate: "#38C1FCClick to activate"
+    # %id% %action%
+    tag-lore:
+      - "#AAAAAAId: &f%id%"
+      - ""
+      - "%action%"
+    none:
+      name: "#FF5555No tags available"
+      lore:
+        - "#AAAAAAEarn or buy tags in #FFD700/creditshop#AAAAAA."
+    clear:
+      name: "#FF5555ᴄʟᴇᴀʀ ᴛᴀɢ"
+      lore:
+        - "#AAAAAAClick to remove your active tag"
+  # /team menu and /team info
+  team:
+    pvp-on: "&aon"
+    pvp-off: "&coff"
+    online: "#00FC88Online"
+    offline: "#FF5555Offline"
+    click-to-toggle: "#FFFFFFClick to toggle"
+    prompt-search: "#00FC88Type a member name to search for"
+    prompt-invite: "#00FC88Type the name of the player to invite"
+    search-lore:
+      - "#FFFFFFClick to search"
+    # %search%
+    searching-lore:
+      - "#AAAAAASearching: &f%search%"
+      - "#FFFFFFClick to clear"
+    # %sort%
+    sort-lore:
+      - "#AAAAAASorted by: &f%sort%"
+      - "#FFFFFFClick to change"
+    sort-role: "role"
+    sort-name: "name"
+    sort-online: "online"
+    # %state% %action%
+    pvp-lore:
+      - "#AAAAAAFriendly fire: %state%"
+      - "%action%"
+    # %player% %role% %status%
+    member:
+      name: "#00FC88%player%"
+      lore:
+        - "#AAAAAARole: &f%role%"
+        - "%status%"
+      manage-lore:
+        - ""
+        - "#FFFFFFClick to manage"
+    manage-title: "#00FC88%player%"
+    promote: "#00FC88ᴘʀᴏᴍᴏᴛᴇ"
+    demote: "#FFED6Aᴅᴇᴍᴏᴛᴇ"
+    make-leader:
+      name: "#FFD700ᴍᴀᴋᴇ ʟᴇᴀᴅᴇʀ"
+      lore:
+        - "#AAAAAAShift-click to hand over the team"
+    kick:
+      name: "#FF5555ᴋɪᴄᴋ"
+      lore:
+        - "#AAAAAAShift-click to remove %player%"
+    # Member names in /team info. %player%
+    info-member-online: "&a%player%"
+    info-member-offline: "&7%player%"
+    info-member-separator: "&7, "
+  # /profile
+  profile:
+    title: "#00FC88ᴘʀᴏꜰɪʟᴇ » %player%"
+    head:
+      name: "#00FC88%player%"
+      # %first%
+      online-lore:
+        - "#00FC88Online"
+        - "#AAAAAAFirst joined: &f%first%"
+      # %last% %first%
+      offline-lore:
+        - "#FF5555Offline #AAAAAA(last seen %last%)"
+        - "#AAAAAAFirst joined: &f%first%"
+    # %value%
+    money:
+      name: "#00FC88ᴍᴏɴᴇʏ"
+      lore:
+        - "#FFFFFF%value%"
+    shards:
+      name: "#A503FCѕʜᴀʀᴅѕ"
+      lore:
+        - "#FFFFFF%value%"
+    kills:
+      name: "#FF0000ᴋɪʟʟѕ"
+      lore:
+        - "#FFFFFF%value%"
+    deaths:
+      name: "#FC7703ᴅᴇᴀᴛʜѕ"
+      lore:
+        - "#FFFFFF%value%"
+    playtime:
+      name: "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"
+      lore:
+        - "#FFFFFF%value%"
+    team:
+      name: "#00A6FFᴛᴇᴀᴍ"
+      none-lore:
+        - "#AAAAAANo team"
+      # %team% %members%
+      lore:
+        - "#FFFFFF%team%"
+        - "#AAAAAA%members% members"
+    homes:
+      name: "#37A2FFʜᴏᴍᴇѕ"
+      count: "#FFFFFF%count% home(s)"
+      # %home% %location%
+      home: "#AAAAAA%home% &8- &7%location%"
+      more: "#AAAAAA..."
+  # /playtime
+  playtime:
+    title: "#FFE600ᴘʟᴀʏᴛɪᴍᴇ » %player%"
+    head:
+      name: "#00FC88%player%"
+      lore:
+        - "#AAAAAAFirst joined: &f%first%"
+    # %total% %active% %afk%
+    time:
+      name: "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"
+      lore:
+        - "#AAAAAATotal: &f%total%"
+        - "#AAAAAAActive: &f%active%"
+        - "#AAAAAAAFK: &f%afk%"
+    rank:
+      name: "#FFD700ʀᴀɴᴋ"
+      ranked: "#%rank%"
+      unranked: "Unranked"
+      # %rank%
+      lore:
+        - "#FFFFFF%rank%"
+        - ""
+        - "#AAAAAAClick for the top list"
+  # /leaderboards
+  leaderboards:
+    title: "#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ"
+    nobody-yet: "&7Nobody yet"
+    # %player% %value%
+    leader: "&f%player% &7(%value%)"
+    rank: "#%rank%"
+    unranked: "unranked"
+    not-top: "Not in the top %size%"
+    # %leader% %rank%
+    board-lore:
+      - "#AAAAAA#1: %leader%"
+      - "#AAAAAAYour rank: &f%rank%"
+      - ""
+      - "#FFFFFFClick to view"
+    your-rank:
+      name: "#00FC88ʏᴏᴜʀ ʀᴀɴᴋ"
+      lore:
+        - "#FFFFFF%rank%"
+    # %position% %player% %board% %value%
+    entry:
+      name: "#FFD700#%position% #FFFFFF%player%"
+      lore:
+        - "#AAAAAA%board%: #00FC88%value%"
+    boards:
+      money: "#00FF00ᴍᴏɴᴇʏ"
+      shards: "#A503FCѕʜᴀʀᴅѕ"
+      gems: "#00FFAAɢᴇᴍѕ"
+      credits: "#FFAA00ᴄʀᴇᴅɪᴛѕ"
+      kills: "#FF0000ᴋɪʟʟѕ"
+      deaths: "#FC7703ᴅᴇᴀᴛʜѕ"
+      playtime: "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"
+      mob_kills: "#00FC88ᴍᴏʙ ᴋɪʟʟѕ"
+      ffa_kills: "#FF5555ꜰꜰᴀ ᴋɪʟʟѕ"
+      blocks_broken: "#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ"
+      blocks_placed: "#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ"
+      stars: "#FFD700ѕᴛᴀʀѕ"
+  # /recipes
+  recipes:
+    title: "#FFED6Aʀᴇᴄɪᴘᴇѕ"
+    # %count%
+    station-lore:
+      - "#AAAAAA%count% recipes"
+      - ""
+      - "#FFFFFFClick to browse"
+    recipe-lore:
+      - ""
+      - "#FFFFFFClick to view"
+    stations:
+      crafting: "#FFED6Aᴄʀᴀꜰᴛɪɴɢ"
+      furnace: "#FF7F27ꜰᴜʀɴᴀᴄᴇ"
+      blasting: "#AAAAAAʙʟᴀѕᴛ ꜰᴜʀɴᴀᴄᴇ"
+      smoking: "#8B5A2Bѕᴍᴏᴋᴇʀ"
+      campfire: "#FFAA00ᴄᴀᴍᴘꜰɪʀᴇ"
+      stonecutting: "#BBBBBBѕᴛᴏɴᴇᴄᴜᴛᴛᴇʀ"
+      smithing: "#38C1FCѕᴍɪᴛʜɪɴɢ"
+  # /reports
+  reports:
+    title: "#FF5555ʀᴇᴘᴏʀᴛѕ"
+    # %count%
+    summary:
+      name: "#FF5555%count% open report(s)"
+      lore:
+        - "#AAAAAALeft-click: teleport to player"
+        - "#AAAAAAShift-click: /invsee"
+        - "#AAAAAARight-click: close"
+    # %player% %reason% %reporter% %age% %location%
+    report:
+      name-online: "#FF5555%player% #00FC88(online)"
+      name-offline: "#FF5555%player% #AAAAAA(offline)"
+      location: "#AAAAAAAt: &f%location%"
+      lore:
+        - "#AAAAAAReason: &f%reason%"
+        - "#AAAAAABy: &f%reporter%"
+        - "#AAAAAA%age% ago"
+        - "%location%"
+  # /rtp quadrant buttons, used when guis/rtp.yml has no quadrants section.
+  # %world% %quadrant% %compass% %players% %ping%
+  rtp:
+    quadrant:
+      name: "#1FFD98%quadrant% &7(%compass%)"
+      lore:
+        - "&fClick to teleport to this quadrant"
+        - ""
+        - "&7Players: &b%players%"
+  selection-wand:
+    name: "#FFD700ѕᴇʟᴇᴄᴛɪᴏɴ ᴡᴀɴᴅ"
+    lore:
+      - "#AAAAAALeft-click: corner 1"
+      - "#AAAAAARight-click: corner 2"
+  # /mainspawnjoin
+  main-spawn-join:
+    title: "ᴍᴀɪɴ ѕᴘᴀᴡɴ ᴏɴ ᴊᴏɪɴ"
+    spawn:
+      name: "#38C1FCᴍᴀɪɴ ѕᴘᴀᴡɴ"
+      unset-lore:
+        - "#FF5555Not set — use /setmainspawn"
+      # %location%
+      lore:
+        - "#FFFFFF%location%"
+    toggle:
+      name-on: "#00FC88ѕᴇɴᴅ ᴏɴ ᴇᴠᴇʀʏ ᴊᴏɪɴ: ᴏɴ"
+      name-off: "#FF5555ѕᴇɴᴅ ᴏɴ ᴇᴠᴇʀʏ ᴊᴏɪɴ: ᴏꜰꜰ"
+      lore:
+        - "#AAAAAAWhen on, players are sent to the"
+        - "#AAAAAAmain spawn every time they join."
+        - ""
+        - "#FFFFFFClick to toggle"
+  # /invsee
+  invsee:
+    title: "#38C1FCɪɴᴠѕᴇᴇ » %player%"
+    empty:
+      helmet: "#AAAAAANo helmet"
+      chestplate: "#AAAAAANo chestplate"
+      leggings: "#AAAAAANo leggings"
+      boots: "#AAAAAANo boots"
+      off-hand: "#AAAAAANothing in off hand"
+    ender-chest:
+      name: "#00FC88ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ"
+      lore:
+        - "#FFFFFFClick to open %player%'s ender chest"
+    location:
+      name: "#38C1FCʟᴏᴄᴀᴛɪᴏɴ"
+      last-seen: "%location% #AAAAAA(last seen)"
+      # %location%
+      lore:
+        - "#AAAAAA%location%"
+        - ""
+        - "#FFFFFFClick to teleport"
+    effects:
+      name: "#00FC88ᴘᴏᴛɪᴏɴ ᴇꜰꜰᴇᴄᴛѕ"
+      # %effect% %level% %time%
+      effect: "#FFFFFF%effect% %level% #AAAAAA(%time%)"
+      none-lore:
+        - "#AAAAAANo active effects"
+      offline-lore:
+        - "#AAAAAAPlayer is offline"
+    info:
+      name: "#00FC88%player%"
+      editable: "#00FC88You can edit"
+      view-only: "#FF5555View only"
+      flying-yes: "yes"
+      flying-allowed: "allowed"
+      flying-no: "no"
+      # %access%
+      offline-lore:
+        - "#FF5555Offline — edits apply when they join"
+        - "%access%"
+      # %health% %max_health% %food% %saturation% %level% %gamemode% %flying% %access%
+      lore:
+        - "#AAAAAAHealth: &f%health%/%max_health%"
+        - "#AAAAAAFood: &f%food% #AAAAAA(saturation %saturation%)"
+        - "#AAAAAALevel: &f%level%"
+        - "#AAAAAAGame mode: &f%gamemode%"
+        - "#AAAAAAFlying: &f%flying%"
+        - ""
+        - "%access%"
+  # /wipe
+  wipe:
+    title: "#FF5555ᴡɪᴘᴇ » %player%"
+    # %part%
+    part:
+      name: "#AAAAAA%part%"
+      name-selected: "#FF5555%part%"
+      selected: "#FF5555Will be wiped"
+      click-to-select: "#AAAAAAClick to select"
+    # %count%
+    confirm:
+      name: "#FF0000ᴡɪᴘᴇ ѕᴇʟᴇᴄᴛᴇᴅ"
+      lore:
+        - "#AAAAAA%count% selected"
+        - "#FF5555Shift-click to confirm"
+    parts:
+      money: "ᴍᴏɴᴇʏ"
+      shards: "ѕʜᴀʀᴅѕ"
+      credits: "ᴄʀᴇᴅɪᴛѕ"
+      homes: "ʜᴏᴍᴇѕ"
+      team: "ᴛᴇᴀᴍ"
+      inventory: "ɪɴᴠᴇɴᴛᴏʀʏ"
+      ender-chest: "ᴇxᴛʀᴀ ᴇɴᴅᴇʀ ᴄʜᴇѕᴛ"
+      stats: "ѕᴛᴀᴛѕ"
+      tags: "ᴛᴀɢѕ"
+      nickname: "ɴɪᴄᴋɴᴀᴍᴇ"
+      settings: "ѕᴇᴛᴛɪɴɢѕ"
+      back-locations: "ʙᴀᴄᴋ ʟᴏᴄᴀᴛɪᴏɴѕ"
+      staff-states: "ɢᴏᴅ / ꜰʟʏ / ꜰʀᴇᴇᴢᴇ"
+      inventory-backups: "ɪɴᴠᴇɴᴛᴏʀʏ ʙᴀᴄᴋᴜᴘѕ"
+      orders: "ᴏʀᴅᴇʀѕ (ʀᴇꜰᴜɴᴅᴇᴅ)"
+      bounty: "ʙᴏᴜɴᴛʏ"
+      collections: "ᴄᴏʟʟᴇᴄᴛɪᴏɴѕ"
+      community-goals: "ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ ѕᴄᴏʀᴇѕ"
+      karma: "ᴋᴀʀᴍᴀ"
+      pvp-toggle: "ᴘᴠᴘ ᴛᴏɢɢʟᴇ"
+      slayer: "ѕʟᴀʏᴇʀ"
+  crates:
+    # A reward stack larger than its maximum spells the amount out. %color% %amount%
+    amount: "#AAAAAAAmount: %color%%amount%"
+    # Used when crates.yml has no info-book name.
+    info-book: "#38C1FCHow Crates Work"
+  # Names and lore of the sharded items. Changing them only affects newly made items.
+  sharded-items:
+    veinmining_book:
+      name: "#5CE1E6Veinmining Book"
+      lore:
+        - "#AAAAAADrag onto an axe, pickaxe, shears,"
+        - "#AAAAAAshovel or hoe to apply it."
+        - ""
+        - "#FFFFFFMines a whole vein at once:"
+        - "#AAAAAA• Logs (axe): up to #FFFFFF128"
+        - "#AAAAAA• Ores (pickaxe): up to #FFFFFF64"
+        - "#AAAAAA• Leaves (shears): up to #FFFFFF64"
+        - "#AAAAAA• Dirt, sand, gravel, clay (shovel): up to #FFFFFF16"
+        - "#AAAAAA• Grown crops (hoe): up to #FFFFFF25"
+        - ""
+        - "#AAAAAAWears off after #5CE1E6%uses% #AAAAAAblocks."
+    replanting_book:
+      name: "#5CE1E6Replanting Book"
+      lore:
+        - "#AAAAAADrag onto a hoe to apply it."
+        - ""
+        - "#FFFFFFCrops you break are replanted"
+        - "#FFFFFFautomatically, using one seed."
+        - ""
+        - "#AAAAAAWears off after #5CE1E6%uses% #AAAAAAcrops."
+    bore_pickaxe:
+      name: "#5CE1E6Bore Pickaxe"
+    bore_shovel:
+      name: "#5CE1E6Bore Shovel"
+    healplate_helmet:
+      name: "#FF7A59Healplate Helmet"
+    healplate_chestplate:
+      name: "#FF7A59Healplate Chestplate"
+    healplate_leggings:
+      name: "#FF7A59Healplate Leggings"
+    healplate_boots:
+      name: "#FF7A59Healplate Boots"
+  # Healplate lore, rewritten whenever its charges change.
+  healplate:
+    charges-color: "#FFFFFF"
+    charges-empty-color: "#FF5555"
+    # %regen% %cooldown% %color% %charges% %max%
+    lore:
+      - "#FFFFFFGetting hit gives you Regeneration"
+      - "#FFFFFFfor %regen% seconds #AAAAAA(%cooldown% second cooldown)."
+      - ""
+      - "#AAAAAA1-2 pieces: #FFFFFFRegeneration I"
+      - "#AAAAAA3 pieces: #FFFFFFRegeneration II"
+      - "#AAAAAA4 pieces: #FFFFFFRegeneration III"
+      - ""
+      - "#AAAAAACharges: %color%%charges%#AAAAAA/%max%"
+      - "#AAAAAAEach regeneration uses one charge."
+      - "#AAAAAARecharge with #FF7A59/healplate#AAAAAA."
+      - ""
+      - "#FF5555Lost if a player kills you while worn."
+  # Leaderboard holograms. %board% / %position% %player% %value%
+  leaderboard-holograms:
+    title: "%board% &7ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ"
+    entry: "#FFD700#%position% &f%player% &7- #00FC88%value%"
+    empty: "#FFD700#%position% &7---"
+  recipe-detail:
+    title: "#FFED6Aʀᴇᴄɪᴘᴇ"
+    arrow: "#AAAAAA→"
+    # %seconds% / %xp%
+    cooking:
+      name: "#FF7F27%seconds%s"
+      lore:
+        - "#AAAAAA%xp% xp"
+  spawns:
+    # Used when guis/spawns.yml has no spawn-item. %id%
+    fallback-name: "ѕᴘᴀᴡɴ %id%"
+  # /kill confirmation. %player%
+  kill-confirm:
+    title: "#FF5555ᴋɪʟʟ %player%?"
+    cancel: "#FF0000ᴄᴀɴᴄᴇʟ"
+    target: "#FFFFFF%player%"
+    confirm: "#00FF00ᴄᴏɴꜰɪʀᴍ"
+  stats:
+    # %player%
+    head: "#00FC88%player%"
+  # /collections
+  collections:
+    title: "#FFED6A&lCollections"
+    categories:
+      farming: {name: "Farming", accent: "#FFCC00"}
+      mining: {name: "Mining", accent: "#C0C0C0"}
+      combat: {name: "Combat", accent: "#FF5555"}
+      foraging: {name: "Foraging", accent: "#55FF55"}
+      fishing: {name: "Fishing", accent: "#55FFFF"}
+      miscellaneous: {name: "Miscellaneous", accent: "#D17BFF"}
+    progress:
+      name: "#FFED6A&lCollection Progress"
+      viewing-lore:
+        - "#AAAAAAViewing: #FFFFFF%player%"
+        - ""
+      # %percent% %tiers% %levels% %maxed% %count%
+      lore:
+        - "#AAAAAATier Progress: #00FC88%percent%%"
+        - "#AAAAAATiers: #00FC88%tiers%#AAAAAA/#FFFFFF%levels%"
+        - "#AAAAAAMaxed: #00FC88%maxed%#AAAAAA/#FFFFFF%count%"
+      # %points%
+      points: "#AAAAAACollection Points: #00FC88%points%"
+      waiting-one: "#00FC88%count% reward waiting to claim!"
+      waiting-many: "#00FC88%count% rewards waiting to claim!"
+      footer-lore:
+        - ""
+        - "#AAAAAAClick a category below to view collections."
+    category:
+      # %accent% %category%
+      title: "%accent%&l%category% Collections"
+      name: "%accent%&l%category%"
+      # %tiers% %levels% %percent% %maxed% %count%
+      lore:
+        - "#AAAAAAProgress: #FFFFFF%tiers%/%levels% #AAAAAA(%percent%%)"
+        - "#AAAAAAMaxed: #FFFFFF%maxed%/%count%"
+      redeemable-lore:
+        - ""
+        - "#00FC88You have collections you can redeem!"
+      footer-lore:
+        - ""
+        - "#38C1FCClick to view %category% collections!"
+      # Under categories (and the daily goals) with rewards waiting.
+      collect-lore:
+        - "#00FC88Shift right-click to collect all rewards!"
+
+    entry:
+      # %name% %tier% (a roman numeral with a leading space, or nothing)
+      name: "#FFFFFF%name%%tier%"
+      maxed: "#00FC88MAXED OUT"
+      next: "#AAAAAANext tier at: #FFFFFF%next%"
+      # %amount% %tier% %levels% %percent% %next%
+      lore:
+        - "#AAAAAACollected: #FFFFFF%amount%"
+        - "#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)"
+        - "%next%"
+      ready-one: "#00FC88%count% reward ready to claim!"
+      ready-many: "#00FC88%count% rewards ready to claim!"
+      footer-lore:
+        - ""
+        - "#38C1FCClick to view details!"
+      collect-lore:
+        - "#00FC88Shift right-click to collect all rewards!"
+    detail:
+      title: "#FFFFFF&l%name%"
+      name: "#FFED6A&l%name%"
+      player-lore:
+        - "#AAAAAAPlayer: #FFFFFF%player%"
+        - ""
+      # %amount% %tier% %levels% %percent%
+      lore:
+        - "#AAAAAACollected: #FFFFFF%amount%"
+        - "#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)"
+      ready-one: "#00FC88%count% reward ready to claim"
+      ready-many: "#00FC88%count% rewards ready to claim"
+      maxed: "#00FC88MAXED OUT"
+      next: "#AAAAAANext tier: #FFFFFF%next%"
+      collect-lore:
+        - ""
+        - "#00FC88Shift right-click to collect all rewards!"
+    top:
+      name: "#FFD700&lTop Collectors"
+      # %name%
+      header-lore:
+        - "#AAAAAATop 10 for %name%"
+        - ""
+      empty-lore:
+        - "#AAAAAANo entries yet."
+      # %position% %player% %amount%
+      entry: "#FFD700#%position% #FFFFFF%player% #AAAAAA- #FFFFFF%amount%"
+    level:
+      # %level% %roman%
+      name: "#FFFFFFLevel %level% #AAAAAA(%roman%)"
+      name-claimable: "#00FC88&lLevel %level% #AAAAAA(%roman%)"
+      # %amount%
+      requirement: "#AAAAAARequirement: #FFFFFF%amount%"
+      # %rewards% %karma% %xp% %points%
+      reward: "#AAAAAAReward: %rewards%"
+      status-claimable: "#00FC88Ready to claim"
+      status-claimed: "#AAAAAAClaimed"
+      status-completed: "#00FC88Completed"
+      status-current: "#FFED6ACurrent Goal"
+      status-locked: "#FF5555Locked"
+      hint-claimable: "#bbff6aClick to claim reward"
+      hint-claimed: "#bdc8c9Already claimed"
+    shop-button:
+      name: "#00FC88&lCollection Shop"
+      # %points%
+      lore:
+        - "#AAAAAASpend collection points on money,"
+        - "#AAAAAAarmor trims, sniffer eggs and more."
+        - ""
+        - "#AAAAAAYou have: #00FC88%points% points"
+        - ""
+        - "#38C1FCClick to open the shop!"
+    daily:
+      title: "#FFD24A&lDaily Collections"
+      # %target% of collect messages for the daily goals
+      target: "the daily goals"
+      # A pool goal without its own name. %amount% %collection%
+      goal-name: "Collect %amount% %collection%"
+      button:
+        name: "#FFD24A&lDaily Collections"
+        # %done% %count% %reset%
+        lore:
+          - "#AAAAAANew goals every day at midnight UTC."
+          - ""
+          - "#AAAAAACompleted: #FFFFFF%done%/%count%"
+          - "#AAAAAAResets in: #FFFFFF%reset%"
+        waiting-one: "#00FC88%count% reward waiting to claim!"
+        waiting-many: "#00FC88%count% rewards waiting to claim!"
+        footer-lore:
+          - ""
+          - "#38C1FCClick to view today's goals!"
+      info:
+        name: "#FFD24A&lToday's Goals"
+        # %reset% %rewards%
+        lore:
+          - "#AAAAAAGather what a goal asks for today"
+          - "#AAAAAAto complete it, then click it to claim."
+          - ""
+          - "#AAAAAAEach goal pays: %rewards%"
+          - "#AAAAAAResets in: #FFFFFF%reset% #AAAAAA(unclaimed goals expire)"
+        # %count%
+        collect-lore:
+          - ""
+          - "#00FC88%count% ready! Shift right-click to collect all."
+      goal:
+        # %goal%
+        name: "#FFFFFF%goal%"
+        name-claimable: "#00FC88&l%goal%"
+        # %amount% %target% %percent% %collection% %status% %rewards%
+        lore:
+          - "#AAAAAAProgress: #FFFFFF%amount%/%target% #AAAAAA(%percent%%)"
+          - "%status%"
+          - "#AAAAAAReward: %rewards%"
+        status-progress: "#FFED6AIn progress"
+        status-completed: "#00FC88Completed"
+        status-claimable: "#00FC88Ready to claim"
+        status-claimed: "#AAAAAAClaimed"
+    shop:
+      title: "#00FC88&lCollection Shop"
+      balance:
+        name: "#00FC88&lYour Collection Points"
+        # %points% %rate% (points per 1 money)
+        lore:
+          - "#AAAAAAYou have: #00FC88%points% points"
+          - ""
+          - "#AAAAAAEarn points by claiming collection"
+          - "#AAAAAAlevels and daily goals."
+          - "#AAAAAA%rate% points = #FFFFFF1 money"
+      exchange:
+        # %price% (points) %money% %rate%
+        name: "#FFD24AExchange %price% points"
+        lore:
+          - "#AAAAAAGet: #FFFFFF%money%"
+          - ""
+          - "#38C1FCClick to exchange!"
+      exchange-all:
+        name: "#FFD24A&lExchange all points"
+        lore:
+          - "#AAAAAASpend: #FFFFFF%price% points"
+          - "#AAAAAAGet: #FFFFFF%money%"
+          - ""
+          - "#38C1FCClick to exchange!"
+      item:
+        # %price% %amount%
+        lore:
+          - ""
+          - "#AAAAAAPrice: #00FC88%price% points"
+        affordable: "#38C1FCClick to buy!"
+        # %points%
+        unaffordable: "#FF5555Not enough points #AAAAAA(you have %points%)"
+        # %bulk% (purchases) %total% (items) %price% (total)
+        bulk-lore:
+          - "#38C1FCShift-click to buy %total% for %price% points!"
+
+  # /slayer
+  slayer:
+    title: "#FF5555&lSlayer"
+    categories:
+      monsters: {name: "Monsters", accent: "#FF5555"}
+      nether: {name: "Nether", accent: "#FF8C3A"}
+      aquatic: {name: "Aquatic", accent: "#55FFFF"}
+      passive: {name: "Passive", accent: "#55FF55"}
+      pets: {name: "Pets", accent: "#FFCC00"}
+      bosses: {name: "Bosses", accent: "#D17BFF"}
+    # /slayeradmin reset without a mob
+    every-mob: "every mob"
+    progress:
+      name: "#FF5555&lSlayer Progress"
+      viewing-lore:
+        - "#AAAAAAViewing: #FFFFFF%player%"
+        - ""
+      # %kills% %percent% %tiers% %levels% %maxed% %count%
+      lore:
+        - "#AAAAAATotal Kills: #FFFFFF%kills%"
+        - "#AAAAAATier Progress: #00FC88%percent%%"
+        - "#AAAAAATiers: #00FC88%tiers%#AAAAAA/#FFFFFF%levels%"
+        - "#AAAAAAMaxed: #00FC88%maxed%#AAAAAA/#FFFFFF%count%"
+      waiting-one: "#00FC88%count% reward waiting to claim!"
+      waiting-many: "#00FC88%count% rewards waiting to claim!"
+      footer-lore:
+        - ""
+        - "#AAAAAAClick a category below to view mobs."
+    category:
+      # %accent% %category%
+      title: "%accent%&l%category% Slayer"
+      name: "%accent%&l%category%"
+      # %kills% %tiers% %levels% %percent% %maxed% %count%
+      lore:
+        - "#AAAAAAKills: #FFFFFF%kills%"
+        - "#AAAAAAProgress: #FFFFFF%tiers%/%levels% #AAAAAA(%percent%%)"
+        - "#AAAAAAMaxed: #FFFFFF%maxed%/%count%"
+      redeemable-lore:
+        - ""
+        - "#00FC88You have slayer rewards you can redeem!"
+      footer-lore:
+        - ""
+        - "#38C1FCClick to view %category% mobs!"
+
+    entry:
+      # %name% %tier% (a roman numeral with a leading space, or nothing)
+      name: "#FFFFFF%name%%tier%"
+      maxed: "#00FC88MAXED OUT"
+      next: "#AAAAAANext tier at: #FFFFFF%next%"
+      # %kills% %tier% %levels% %percent% %next%
+      lore:
+        - "#AAAAAAKills: #FFFFFF%kills%"
+        - "#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)"
+        - "%next%"
+      ready-one: "#00FC88%count% reward ready to claim!"
+      ready-many: "#00FC88%count% rewards ready to claim!"
+      footer-lore:
+        - ""
+        - "#38C1FCClick to view details!"
+    detail:
+      title: "#FFFFFF&l%name% Slayer"
+      name: "#FF5555&l%name%"
+      player-lore:
+        - "#AAAAAAPlayer: #FFFFFF%player%"
+        - ""
+      # %kills% %tier% %levels% %percent%
+      lore:
+        - "#AAAAAAKills: #FFFFFF%kills%"
+        - "#AAAAAATier: #FFFFFF%tier%/%levels% #AAAAAA(%percent%%)"
+      ready-one: "#00FC88%count% reward ready to claim"
+      ready-many: "#00FC88%count% rewards ready to claim"
+      maxed: "#00FC88MAXED OUT"
+      next: "#AAAAAANext tier: #FFFFFF%next%"
+    top:
+      name: "#FFD700&lTop Slayers"
+      # %name%
+      header-lore:
+        - "#AAAAAATop 10 for %name%"
+        - ""
+      empty-lore:
+        - "#AAAAAANo entries yet."
+      # %position% %player% %kills%
+      entry: "#FFD700#%position% #FFFFFF%player% #AAAAAA- #FFFFFF%kills%"
+    level:
+      # %level% %roman%
+      name: "#FFFFFFLevel %level% #AAAAAA(%roman%)"
+      name-claimable: "#00FC88&lLevel %level% #AAAAAA(%roman%)"
+      # %amount%
+      requirement: "#AAAAAARequirement: #FFFFFF%amount% kills"
+      # %karma%
+      reward: "#AAAAAAReward: #FFFFFF%karma% karma"
+      status-claimable: "#00FC88Ready to claim (+%karma% karma)"
+      status-claimed: "#AAAAAAClaimed"
+      status-completed: "#00FC88Completed"
+      status-current: "#FFED6ACurrent Goal"
+      status-locked: "#FF5555Locked"
+      hint-claimable: "#bbff6aClick to claim reward"
+      hint-claimed: "#bdc8c9Already claimed"
+  collection-leaderboards:
+    title: "#FFED6A&lCollections Leaderboards"
+    overall-title: "#FFED6A&lOverall Collections"
+    # %accent% %category%
+    category-title: "%accent%&l%category% Leaderboards"
+    category-total-title: "%accent%&l%category% Total"
+    # %accent% %name%
+    entry-title: "%accent%&l%name% LB"
+    overall:
+      name: "#FFED6A&lOverall"
+      lore:
+        - "#AAAAAATotal items collected across every collection."
+        - ""
+        - "#bdc8c9Click: #bbff6aView leaderboard"
+    category:
+      name: "%accent%&l%category%"
+      lore:
+        - "#AAAAAABrowse this category's leaderboards."
+        - ""
+        - "#bdc8c9Click: #bbff6aOpen"
+    category-total:
+      name: "%accent%&lAll %category%"
+      lore:
+        - "#AAAAAACombined totals for this category."
+        - ""
+        - "#bdc8c9Click: #bbff6aView leaderboard"
+    entry:
+      name: "%accent%&l%name%"
+      lore:
+        - "#AAAAAASpecific collection leaderboard."
+        - ""
+        - "#bdc8c9Click: #bbff6aView"
+    # %amount%
+    ranked-lore:
+      - "#AAAAAACollected: #00FC88%amount%"
+
+  slayer-leaderboards:
+    title: "#FF5555&lSlayer Leaderboards"
+    overall-title: "#FF5555&lOverall Slayer"
+    # %accent% %category%
+    category-title: "%accent%&l%category% Leaderboards"
+    category-total-title: "%accent%&l%category% Total"
+    # %accent% %name%
+    entry-title: "%accent%&l%name% LB"
+    overall:
+      name: "#FF5555&lOverall"
+      lore:
+        - "#AAAAAATotal mobs slain across every category."
+        - ""
+        - "#bdc8c9Click: #bbff6aView leaderboard"
+    category:
+      name: "%accent%&l%category%"
+      lore:
+        - "#AAAAAABrowse this category's leaderboards."
+        - ""
+        - "#bdc8c9Click: #bbff6aOpen"
+    category-total:
+      name: "%accent%&lAll %category%"
+      lore:
+        - "#AAAAAACombined kills for this category."
+        - ""
+        - "#bdc8c9Click: #bbff6aView leaderboard"
+    entry:
+      name: "%accent%&l%name%"
+      lore:
+        - "#AAAAAAKills of this mob."
+        - ""
+        - "#bdc8c9Click: #bbff6aView"
+    # %kills%
+    ranked-lore:
+      - "#AAAAAAKills: #00FC88%kills%"
+  # /progression
+  progression:
+    title: "#FFD700ᴘʀᴏɢʀᴇѕѕɪᴏɴ"
+    hub-title: "#FFD700ᴘʀᴏɢʀᴇѕѕɪᴏɴ ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ"
+    # The progress bar: ten characters, filled then empty.
+    bar-filled: "#38C1FC"
+    bar-empty: "#555555"
+    bar-character: "█"
+    # %player% %stars% %total% %bar% %into% %cost% %percent%
+    stars:
+      name: "#FFD700%player%'s Stars"
+      lore:
+        - "#AAAAAACurrent stars: #00FC88%stars%"
+        - "#AAAAAATotal weighted XP: #FFFFFF%total%"
+        - ""
+        - "#AAAAAAProgress to next star"
+        - "%bar%"
+        - "#AAAAAA%into% / %cost% XP (#FFFFFF%percent%%#AAAAAA)"
+        - ""
+        - "#38C1FCCosmetic progression only"
+        - "#AAAAAANo combat or loot bonuses"
+    # %category% %amount% %weight% %xp%
+    category:
+      name: "#00FC88%category%"
+      lore:
+        - "#AAAAAAAmount: #FFFFFF%amount%"
+        - "#AAAAAAWeight: #FFFFFF%weight%x"
+        - "#AAAAAAWeighted XP: #38C1FC%xp%"
+    leaderboards:
+      name: "#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ"
+      lore:
+        - "#FFFFFFClick to view"
+    hub-stars:
+      name: "#FFD700ѕᴛᴀʀѕ"
+      lore:
+        - "#AAAAAAOverall star ranks."
+        - ""
+        - "#FFFFFFClick to view"
+    hub-own:
+      name: "#00FC88ᴠɪᴇᴡ ᴏᴡɴ ѕᴛᴀᴛѕ"
+      lore:
+        - "#AAAAAAYour stars, categories and XP."
+        - ""
+        - "#FFFFFFClick to view"
+    hub-total:
+      name: "#38C1FCᴛᴏᴛᴀʟ ᴇxᴘᴇʀɪᴇɴᴄᴇ"
+      lore:
+        - "#AAAAAAWeighted total of every category."
+        - ""
+        - "#FFFFFFClick to view"
+    # %category% (lower case) %weight%
+    hub-category:
+      lore:
+        - "#AAAAAATop players by %category%."
+        - "#AAAAAAWeight: #FFFFFF%weight%x"
+        - ""
+        - "#FFFFFFClick to view"
+    # %rank%
+    your-rank-lore:
+      - "#FFFFFF%rank%"
+      - ""
+      - "#FFFFFFClick to view own stats"
+    ranked-stars: "#FFD700★ %stars%"
+    ranked-xp: "%xp% XP"
+    categories:
+      broken_blocks: "Broken Blocks"
+      placed_blocks: "Placed Blocks"
+      kills: "Player Kills"
+      mob_kills: "Mob Kills"
+      fish_caught: "Fish Caught"
+      items_enchanted: "Items Enchanted"
+      chat_messages: "Chat Messages"
+      items_crafted: "Items Crafted"
+      joins: "Joins"
+      leaves: "Leaves"
+      elytra_flight: "Elytra Flight"
+      walking: "Walking"
+      swimming: "Swimming"
+      items_picked_up: "Items Picked Up"
+      items_dropped: "Items Dropped"
+  # /communitygoal
+  community-goals:
+    info-title: "#00FC88ɢᴏᴀʟ ɪɴꜰᴏ: %goal%"
+    ranking-title: "#00FC88ᴄᴏᴍᴍᴜɴɪᴛʏ ɢᴏᴀʟ: %goal%"
+    no-points: "#FF5555Nobody has points yet"
+    goal:
+      name: "#00FC88%goal%"
+      not-started: "Not started"
+      no-time-limit: "No time limit"
+      # %type% %status% %started% %ends%
+      lore:
+        - "#AAAAAAType: #FFFFFF%type%"
+        - "#AAAAAAStatus: #FFFFFF%status%"
+        - "#AAAAAAStarted: #FFFFFF%started%"
+        - "#AAAAAAEnds: #FFFFFF%ends%"
+      ended: "#AAAAAAEnded: #FFFFFF%ended%"
+      # %points%
+      footer-lore:
+        - ""
+        - "#AAAAAAYour points: #00FC88%points%"
+        - "#FFFFFFClick for the leaderboard"
+    no-targets:
+      name: "#FF5555No targets yet"
+      lore:
+        - "#AAAAAAThis goal has no point rules."
+    # %target% %points%
+    target:
+      name: "#FFFFFF%target%"
+      block-lore:
+        - "#AAAAAABlock: #FFFFFF%target%"
+        - "#AAAAAAPoints: #00FC88%points%"
+        - ""
+        - "#AAAAAAEarned when this is broken."
+      entity-lore:
+        - "#AAAAAAEntity: #FFFFFF%target%"
+        - "#AAAAAAPoints: #00FC88%points%"
+        - ""
+        - "#AAAAAAEarned when this is killed."
+    your-points:
+      name: "#00FC88ʏᴏᴜʀ ᴘᴏɪɴᴛѕ"
+      lore:
+        - "#FFFFFF%points%"
+    ranked-lore:
+      - "#AAAAAAPoints: #00FC88%points%"
+  # /progressionadmin sync and /collectionsadmin sync confirmation
+  stats-sync:
+    # %label%
+    title: "#FFD700ѕʏɴᴄ %label%?"
+    every-player: "every player"
+    cancel: "#FF5555Cancel"
+    # %target% %label%
+    confirm:
+      name: "#00FC88Confirm"
+      lore:
+        - "#AAAAAARaise %target%'s %label%"
+        - "#AAAAAAto their vanilla statistics."
+        - ""
+        - "#FFFFFFClick to sync"
+    info:
+      name: "#FFD700%label% sync"
+      lore:
+        - "#AAAAAATarget: #FFFFFF%target%"
+        - "#AAAAAAAmounts only go up: anything already"
+        - "#AAAAAAhigher than the statistics is kept."
+    labels:
+      progression: "Progression"
+      collections: "Collections"
+  bounty:
+    # A bounty target's head in /bounty. %player%
+    head: "#FF5555%player%"
