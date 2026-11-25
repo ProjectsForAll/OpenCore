@@ -17,3 +17,5 @@
   + Teleports and TPA requests refuse dueling players.
 + All menu, item and prompt text is editable in messages.yml.
   + Find it under the new menus: section.
++ Database settings moved to their own database-config.yml.
+  + Existing servers have them moved over automatically.
