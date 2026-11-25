@@ -122,9 +122,10 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         new CurrencyCommand("collectionpoints", "collections", this::getPoints, "collection-points", ADMIN);
         new StatsSyncCommand("collectionsadmin", "collections", ADMIN, "collections", "Collections",
                 this::sync, this::syncAll);
+        // Only cached (online) balances: an offline read would block the main thread on the database.
         plugin.getValues().addResolver(() -> List.of("collection_points"),
-                (player, key) -> key.equals("collection_points") && player != null
-                        ? Numbers.grouped((long) points.get(player.getUniqueId())) : null);
+                (player, key) -> !key.equals("collection_points") || player == null ? null
+                        : points.isCached(player.getUniqueId()) ? Numbers.grouped((long) points.get(player.getUniqueId())) : "0");
         plugin.getServerSettings().offer(ServerSetting.COLLECTIONS_SYNC_STATS);
         StatsSync.once("v3:collections-stats-sync", this::syncing, this::syncAll);
         plugin.getStaff().addWipePart(Material.BOOKSHELF, "collections", player -> wipe(player.getUniqueId()));
