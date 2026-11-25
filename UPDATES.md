@@ -26,6 +26,9 @@
   + Ten goals like mining cobblestone or walking.
 + Added /collectionshop to spend collection points.
   + Buy money, armor trims, sniffer eggs and XP bottles.
+  + Armor trims cost 500, 1,000 or 2,000 points.
++ Collection settings moved to their own collections.yml.
+  + Existing servers have them moved over automatically.
 + Clearer /togglepvp messages showing the PVP change.
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
