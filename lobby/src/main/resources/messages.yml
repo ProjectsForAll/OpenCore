@@ -668,7 +668,7 @@ database:
   target-has-data: "#FF5555Your #FFFFFF%to% #FF5555database already has OpenDonut data. Run #FFFFFF/donutdb migrate %type% overwrite #FF5555to replace it."
   failed: "#FF5555The migration failed, staying on #FFFFFF%from%#FF5555: %error%"
   skipped: "#FFAA00Not copied (no matching %to% table): #FFFFFF%tables%"
-  done: "#00FC88Copied #FFFFFF%rows% #00FC88rows in #FFFFFF%tables% #00FC88tables to #FFFFFF%to%#00FC88. Restart the server to start using it."
+  done: "#00FC88Copied #FFFFFF%rows% #00FC88rows in #FFFFFF%tables% #00FC88tables to #FFFFFF%to%#00FC88. OpenDonut now uses it."
 
 guis:
   usage: "#FF5555Usage: /donutguis (list|reload|reset <all|<gui-id>>)"

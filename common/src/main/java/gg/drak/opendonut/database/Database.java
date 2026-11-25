@@ -36,12 +36,18 @@ import org.bukkit.configuration.ConfigurationSection;
  * on a single background thread. One thread keeps writes in submission order, and it
  * matches SQLite's single-connection pool. Reads that feed a login or a menu call the
  * blocking methods directly from whatever async thread already owns that work.
+ *
+ * <p>The connection pool behind it can be replaced while the server runs ({@link #adopt}),
+ * so every module keeps the same {@code Database} and its next statement goes to the new
+ * pool. SQL is built per call from {@link #isMysql()}, so it follows the new dialect.
  */
 public final class Database {
     private final OpenDonut plugin = OpenDonut.getInstance();
-    private final Operator operator;
+    private volatile Operator operator;
     @Getter
-    private final boolean mysql;
+    private volatile boolean mysql;
+    /** Set once another database has taken over this one's pool, so shutting down leaves it open. */
+    private volatile boolean adopted;
     private final String prefix;
     private volatile Thread databaseThread;
     private final ExecutorService executor;
@@ -282,14 +288,28 @@ public final class Database {
      */
     public void replaySchema(Database target) {
         for (String statement : schemaLog) {
-            String translated = statement;
-            if (mysql && !target.mysql) {
-                translated = MYSQL_KEY.matcher(statement).replaceAll(m -> target.autoIncrementKey(m.group(1)));
-            } else if (!mysql && target.mysql) {
-                translated = SQLITE_KEY.matcher(statement).replaceAll(m -> target.autoIncrementKey(m.group(1)));
-            }
+            // Both dialects are rewritten: after an adopt, the log holds statements written for the old pool.
+            String translated = MYSQL_KEY.matcher(statement).replaceAll(m -> target.autoIncrementKey(m.group(1)));
+            translated = SQLITE_KEY.matcher(translated).replaceAll(m -> target.autoIncrementKey(m.group(1)));
             target.tryStatement(translated);
         }
+    }
+
+    /**
+     * Switches this database to {@code other}'s connection pool and dialect, then closes the
+     * old pool after a short grace period so statements already running on it can finish.
+     * {@code other} gives up its pool: its own shutdown then only stops its thread.
+     *
+     * <p>Call it on this database's thread, so queued writes land in the old pool first.
+     */
+    public void adopt(Database other) {
+        Operator old = operator;
+        operator = other.operator;
+        mysql = other.mysql;
+        other.adopted = true;
+        other.executor.shutdown();
+        CompletableFuture.runAsync(() -> DBOperator.threadedShutdown(old),
+                CompletableFuture.delayedExecutor(10, TimeUnit.SECONDS));
     }
 
     /** Every table in this database that carries the configured prefix. */
@@ -442,7 +462,9 @@ public final class Database {
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
         }
-        DBOperator.threadedShutdown(operator);
+        if (!adopted) {
+            DBOperator.threadedShutdown(operator);
+        }
     }
 
     private Connection connection() throws SQLException {

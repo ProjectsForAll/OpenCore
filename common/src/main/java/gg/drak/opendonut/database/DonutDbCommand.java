@@ -18,8 +18,9 @@ import org.bukkit.configuration.MemoryConfiguration;
  * {@code database-config.yml} with the other {@code type}, then sets that type in the file.
  *
  * <p>The copy runs on the main database's own thread, so writes queued before the command
- * land in the source first. The plugin keeps using the source until the next restart: the
- * database is read once on startup, and every module holds it.
+ * land in the source first. Once every table is copied, the main database adopts the
+ * target's connection pool on that same thread, so the server uses the new database right
+ * away and writes queued during the copy follow it there.
  */
 public final class DonutDbCommand extends OdCommand {
     private static final List<String> TYPES = List.of("sqlite", "mysql");
@@ -112,8 +113,9 @@ public final class DonutDbCommand extends OdCommand {
                 copied++;
             }
             plugin.getDatabaseConf().setMainType(type);
+            source.adopt(target);
             plugin.logInfo("Migrated " + rows + " rows in " + copied + " tables from " + source.typeName()
-                    + " to " + targetName + "; database-config.yml now uses " + type + ".");
+                    + " to " + targetName + "; now using " + targetName + " (database-config.yml set to " + type + ").");
             if (!skipped.isEmpty()) {
                 plugin.logWarning("Not migrated (no matching table in " + targetName + "): " + String.join(", ", skipped));
                 msg(sender, "database.skipped", "to", targetName, "tables", String.join(", ", skipped));
@@ -123,6 +125,7 @@ public final class DonutDbCommand extends OdCommand {
             plugin.logSevere("Database migration to " + targetName + " failed", throwable);
             msg(sender, "database.failed", "from", source.typeName(), "error", String.valueOf(throwable.getMessage()));
         } finally {
+            // After an adopt this only stops the migration thread; the pool stays in use.
             target.shutdown();
         }
     }
