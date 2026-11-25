@@ -32,4 +32,4 @@
 + Clearer /togglepvp messages showing the PVP change.
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
-  + Restart afterwards to use the new database.
+  + Switches over right away, no restart needed.
