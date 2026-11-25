@@ -142,9 +142,18 @@ commands:
     permission: donutsmpcore.progression.admin
     aliases: [progadmin]
   collections:
-    description: Open the collections menu
-    usage: /collections ((player)|open <collection>)
+    description: Open the collections menu, collect completed rewards, or open the collection shop
+    usage: /collections ((player)|open <daily|<collection>>|collect <all|daily|<category>|<collection> (tier)>|shop)
     aliases: [collection, col]
+  collectionshop:
+    description: Spend collection points on money and items
+    usage: /collectionshop
+    permission: donutsmpcore.collections.shop
+    aliases: [colshop, cshop, collectionsshop]
+  collectionpoints:
+    description: View collection points, or manage a player's collection points
+    usage: /collectionpoints (<target> (get|<add|set|remove> <amount>))
+    aliases: [cpoints, colpoints]
   collectionsleaderboard:
     description: Open collections leaderboards (overall, category, or one collection)
     usage: /collectionsleaderboard (overall|<category> (total|<collection>)|<collection>)
@@ -667,8 +676,11 @@ permissions:
   donutsmpcore.collections.others:
     description: View another player's collections
     default: true
+  donutsmpcore.collections.shop:
+    description: Open the collection shop
+    default: true
   donutsmpcore.collections.admin:
-    description: Sync players' collections with /collectionsadmin
+    description: Sync players' collections with /collectionsadmin, and change collection points
     default: op
   donutsmpcore.slayer:
     description: Open the slayer menu

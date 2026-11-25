@@ -465,14 +465,108 @@ collections:
   count-placed-blocks: false
   # Changed amounts are written this often (and on quit).
   save-interval-seconds: 60
-  # Completed levels are claimed by clicking them in the collection's menu.
+  # Completed levels are claimed by clicking them in the collection's menu. Shift right-click
+  # a category, a collection or the daily goals (or use /collections collect) to claim
+  # everything completed there at once.
   tier-rewards:
     enabled: true
-    # Karma for claiming levels 1 through 10.
+    # Each list pays for claiming levels 1 through 10; levels past the list pay its last entry.
+    # Karma (nothing while karma is turned off).
     karma-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    # Experience points, not levels.
+    xp-per-level: [10, 25, 50, 100, 175, 275, 400, 600, 900, 1500]
+    # Collection points, spent in /collectionshop.
+    points-per-level: [2, 4, 6, 10, 15, 20, 30, 40, 55, 75]
     remind-on-join: true
     # Reminds online players with unclaimed levels this often; 0 turns it off.
     remind-interval-minutes: 60
+  # Daily goals: a new set of `count` goals drawn from `pool` every day at midnight UTC.
+  # A goal counts what its collection gains that day (stat syncs don't count). Each
+  # completed goal pays `rewards` once; goals not claimed by midnight expire.
+  daily:
+    enabled: true
+    count: 10
+    rewards:
+      karma: 25
+      xp: 50
+      points: 10
+    # <collection id>: <amount>, or {amount, name} to word the goal; %amount% and %collection% fill in.
+    # Without a name a goal reads like menus.collections.daily.goal-name in messages.yml.
+    pool:
+      cobble: {amount: 250, name: "Mine %amount% Cobblestone"}
+      coal: {amount: 64, name: "Mine %amount% Coal Ore"}
+      iron: {amount: 32, name: "Mine %amount% Iron Ore"}
+      gold: {amount: 16, name: "Mine %amount% Gold Ore"}
+      copper: {amount: 48, name: "Mine %amount% Copper Ore"}
+      diamond: {amount: 8, name: "Mine %amount% Diamond Ore"}
+      redstone: {amount: 32, name: "Mine %amount% Redstone Ore"}
+      lapis: {amount: 16, name: "Mine %amount% Lapis Ore"}
+      quartz: {amount: 48, name: "Mine %amount% Nether Quartz Ore"}
+      netherrack: {amount: 500, name: "Mine %amount% Netherrack"}
+      sand: {amount: 128, name: "Dig %amount% Sand"}
+      gravel: {amount: 64, name: "Dig %amount% Gravel"}
+      dirt: {amount: 250, name: "Dig %amount% Dirt"}
+      obsidian: {amount: 16, name: "Mine %amount% Obsidian"}
+      end_stone: {amount: 250, name: "Mine %amount% End Stone"}
+      wheat: {amount: 128, name: "Harvest %amount% Wheat"}
+      carrot: {amount: 128, name: "Harvest %amount% Carrots"}
+      potato: {amount: 128, name: "Harvest %amount% Potatoes"}
+      sugar_cane: {amount: 128, name: "Harvest %amount% Sugar Cane"}
+      pumpkin: {amount: 32, name: "Harvest %amount% Pumpkins"}
+      melon: {amount: 32, name: "Harvest %amount% Melons"}
+      nether_wart: {amount: 64, name: "Harvest %amount% Nether Wart"}
+      leather: {amount: 16, name: "Get %amount% Leather"}
+      feather: {amount: 32, name: "Get %amount% Feathers"}
+      rotten_flesh: {amount: 64, name: "Get %amount% Rotten Flesh"}
+      bone: {amount: 64, name: "Get %amount% Bones"}
+      string: {amount: 48, name: "Get %amount% String"}
+      gunpowder: {amount: 50, name: "Get %amount% Gunpowder"}
+      spider_eye: {amount: 24, name: "Get %amount% Spider Eyes"}
+      ender_pearl: {amount: 16, name: "Get %amount% Ender Pearls"}
+      blaze_rod: {amount: 16, name: "Get %amount% Blaze Rods"}
+      slime_ball: {amount: 32, name: "Get %amount% Slimeballs"}
+      oak_log: {amount: 128, name: "Chop %amount% Oak Logs"}
+      birch_log: {amount: 128, name: "Chop %amount% Birch Logs"}
+      spruce_log: {amount: 128, name: "Chop %amount% Spruce Logs"}
+      dark_oak_log: {amount: 128, name: "Chop %amount% Dark Oak Logs"}
+      cod: {amount: 16, name: "Catch %amount% Cod"}
+      salmon: {amount: 12, name: "Catch %amount% Salmon"}
+      walk_distance: {amount: 1000, name: "Walk %amount% blocks"}
+      sprint_distance: {amount: 2500, name: "Sprint %amount% blocks"}
+      swim_distance: {amount: 250, name: "Swim %amount% blocks"}
+      jumps: {amount: 500, name: "Jump %amount% times"}
+  # The collection shop (/collectionshop, or the emerald in /collections).
+  shop:
+    enabled: true
+    # Collection points that buy 1 of money.
+    points-per-money: 5
+    # Points spent by each money exchange button; another button exchanges every point.
+    money-exchanges: [50, 500, 5000]
+    # Items for sale: material, amount per purchase (default 1), price in collection points,
+    # and bulk: how many purchases a shift-click makes at once (default 1). Materials this
+    # server version doesn't have are left out.
+    items:
+      experience-bottle: {material: EXPERIENCE_BOTTLE, price: 5, bulk: 64}
+      sniffer-egg: {material: SNIFFER_EGG, price: 200}
+      # Armor trims, priced by rarity: uncommon 250, rare 500, epic 1000.
+      coast-trim: {material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      dune-trim: {material: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      wild-trim: {material: WILD_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      sentry-trim: {material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      tide-trim: {material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      snout-trim: {material: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      rib-trim: {material: RIB_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      wayfinder-trim: {material: WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      shaper-trim: {material: SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      raiser-trim: {material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      host-trim: {material: HOST_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      flow-trim: {material: FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      bolt-trim: {material: BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, price: 250}
+      ward-trim: {material: WARD_ARMOR_TRIM_SMITHING_TEMPLATE, price: 500}
+      eye-trim: {material: EYE_ARMOR_TRIM_SMITHING_TEMPLATE, price: 500}
+      vex-trim: {material: VEX_ARMOR_TRIM_SMITHING_TEMPLATE, price: 500}
+      spire-trim: {material: SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, price: 500}
+      silence-trim: {material: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, price: 1000}
 
 # Slayer: every mob a player kills counts toward that mob's track (/slayer, /slayerlb).
 # Kills in creative or spectator mode don't count.

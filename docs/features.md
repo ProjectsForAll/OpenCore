@@ -180,6 +180,25 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
   `donutsmpcore.orders.admin` cancels anyone's order (shift-right-click). Delivery alerts
   are the `order_notifications` setting in `/settings`.
 
+## Collections (essentials)
+
+- **Collections** (`collections-enabled`): `/collections` tracks what each player gathers,
+  with ten levels per collection. Claiming a level pays karma, experience points and
+  collection points (`collections.tier-rewards`). Shift right-click a category, a collection
+  or the daily goals to claim everything completed there, or use
+  `/collections collect <all|daily|<category>|<collection> (tier)>`.
+- **Daily goals** (`collections.daily`): `collections.daily.count` goals (10 by default)
+  drawn from `collections.daily.pool` each day at midnight UTC, such as mining 250
+  cobblestone or walking 1,000 blocks. A goal counts what its collection gains that day and
+  pays `collections.daily.rewards` once; unclaimed goals expire at midnight. Every server
+  sharing a config draws the same goals.
+- **Collection shop** (`/collectionshop`, or `/collections shop`; `collections.shop`):
+  collection points buy money (5 points = 1 by default) and the items in
+  `collections.shop.items`: bottles o' enchanting, sniffer eggs and armor trims priced by
+  rarity. Items whose material the server version lacks are left out.
+  `/collectionpoints <target> <add|set|remove> <amount>` (`donutsmpcore.collections.admin`)
+  changes a player's points; `%opendonut_collection_points%` shows them.
+
 ## Staff
 
 - Strict OP (`strict-op:`): only players listed under `only-allow` (names or UUIDs) may be

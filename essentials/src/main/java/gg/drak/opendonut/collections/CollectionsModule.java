@@ -1,16 +1,18 @@
 package gg.drak.opendonut.collections;
 
-import gg.drak.opendonut.integration.Integrations;
-import org.bukkit.Material;
-import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.OpenDonutEssentials;
+import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
+import gg.drak.opendonut.currency.CurrencyCommand;
 import gg.drak.opendonut.database.Database;
+import gg.drak.opendonut.economy.BalanceStore;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.server.ServerSetting;
 import gg.drak.opendonut.stats.VanillaStats;
 import gg.drak.opendonut.statsync.StatsSync;
 import gg.drak.opendonut.statsync.StatsSyncCommand;
+import gg.drak.opendonut.util.Numbers;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
@@ -28,6 +30,7 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Ageable;
@@ -44,8 +47,9 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * Hypixel-style collections: how much of each item a player has gathered, with ten levels
- * per collection. Claiming a completed level in the menu pays karma
- * ({@code collections.tier-rewards}).
+ * per collection. Claiming a completed level pays karma, experience and collection points
+ * ({@code collections.tier-rewards}); points are spent in the collection shop. A daily set of
+ * goals ({@link DailyCollections}) pays its own reward per completed goal.
  *
  * <p>Online players' amounts live in memory. Changed amounts are written every
  * {@code collections.save-interval-seconds} and on quit, so breaking blocks never costs a
@@ -56,41 +60,71 @@ import org.bukkit.inventory.ItemStack;
  * every collection is also raised to what the player's vanilla statistics hold, on join and
  * at each save, using 2.x's mapping: blocks mined, drops and catches picked up, buckets
  * used. A sync never lowers an amount, so anything counted here beyond vanilla is kept.
+ * Daily goals count only what {@link #add} adds, never a sync.
  */
 public final class CollectionsModule implements Module, PlayerLifecycle.PlayerData, Listener {
     private static final long BOARD_CACHE_MILLIS = 60_000L;
     public static final String ADMIN = "donutsmpcore.collections.admin";
     public static final int BOARD_SIZE = 100;
+    /** The id {@code /collections collect} and {@code /collections open} use for the daily goals. */
+    public static final String DAILY = "daily";
+    /** Daily progress older than this many days is deleted on startup. */
+    private static final long DAILY_KEEP_DAYS = 7L;
 
     private final OpenDonutEssentials plugin = OpenDonutEssentials.get();
     private final Map<UUID, Progress> online = new ConcurrentHashMap<>();
     private final Map<String, CachedBoard> boards = new ConcurrentHashMap<>();
     private final PlacedBlocks placed = new PlacedBlocks();
+    @Getter
+    private final DailyCollections daily = new DailyCollections();
+    @Getter
+    private final CollectionShop shop = new CollectionShop(this);
+    /** Collection points, earned by claiming levels and daily goals. */
+    @Getter
+    private BalanceStore points;
     private String amounts;
     private String claims;
+    private String dailyTable;
     private MyScheduledTask saveTask;
     private MyScheduledTask remindTask;
+    private MyScheduledTask dayTask;
+    private long currentDay = DailyCollections.today();
 
     @Override
     public void enable() {
         Database db = plugin.getDatabase();
         amounts = db.table("collections");
         claims = db.table("collection_claims");
+        dailyTable = db.table("collection_daily");
         db.schema(
                 "CREATE TABLE IF NOT EXISTS " + amounts + " (uuid VARCHAR(36) NOT NULL, collection_id VARCHAR(64) NOT NULL, "
                         + "name VARCHAR(16), amount BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (uuid, collection_id))",
                 "CREATE TABLE IF NOT EXISTS " + claims + " (uuid VARCHAR(36) NOT NULL, collection_id VARCHAR(64) NOT NULL, "
                         + "tier INT NOT NULL, claimed_at BIGINT NOT NULL, karma BIGINT NOT NULL DEFAULT 0, "
-                        + "PRIMARY KEY (uuid, collection_id, tier))");
+                        + "PRIMARY KEY (uuid, collection_id, tier))",
+                "CREATE TABLE IF NOT EXISTS " + dailyTable + " (uuid VARCHAR(36) NOT NULL, day BIGINT NOT NULL, "
+                        + "collection_id VARCHAR(64) NOT NULL, amount BIGINT NOT NULL DEFAULT 0, claimed INT NOT NULL DEFAULT 0, "
+                        + "PRIMARY KEY (uuid, day, collection_id))");
         db.tryStatement("CREATE INDEX " + amounts + "_board ON " + amounts + " (collection_id, amount)");
+        long cutoff = DailyCollections.today() - DAILY_KEEP_DAYS;
+        db.run(() -> db.update("DELETE FROM " + dailyTable + " WHERE day < ?", cutoff));
+        points = new BalanceStore("collection_points", 0, true);
+        points.createTable();
+        // The points store comes first, so a claim made while quitting still finds the balance cached.
+        plugin.getLifecycle().register(points);
         plugin.getLifecycle().register(this);
         plugin.registerListener(this);
         plugin.registerListener(placed);
         startTasks();
         new CollectionsCommand();
         new CollectionsLeaderboardCommand();
+        new CollectionShopCommand();
+        new CurrencyCommand("collectionpoints", "collections", this::getPoints, "collection-points", ADMIN);
         new StatsSyncCommand("collectionsadmin", "collections", ADMIN, "collections", "Collections",
                 this::sync, this::syncAll);
+        plugin.getValues().addResolver(() -> List.of("collection_points"),
+                (player, key) -> key.equals("collection_points") && player != null
+                        ? Numbers.grouped((long) points.get(player.getUniqueId())) : null);
         plugin.getServerSettings().offer(ServerSetting.COLLECTIONS_SYNC_STATS);
         StatsSync.once("v3:collections-stats-sync", this::syncing, this::syncAll);
         plugin.getStaff().addWipePart(Material.BOOKSHELF, "collections", player -> wipe(player.getUniqueId()));
@@ -104,6 +138,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     @Override
     public void reload() {
         stopTasks();
+        daily.reload();
         startTasks();
     }
 
@@ -124,17 +159,48 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
                 }
             }, period, period);
         }
+        // The daily goals change at midnight UTC; checked every 20 seconds.
+        dayTask = TaskManager.runTaskTimer(this::checkDay, 400L, 400L);
     }
 
     private void stopTasks() {
-        if (saveTask != null) {
-            saveTask.cancel();
-            saveTask = null;
+        for (MyScheduledTask task : new MyScheduledTask[]{saveTask, remindTask, dayTask}) {
+            if (task != null) {
+                task.cancel();
+            }
         }
-        if (remindTask != null) {
-            remindTask.cancel();
-            remindTask = null;
+        saveTask = null;
+        remindTask = null;
+        dayTask = null;
+    }
+
+    /** Moves every online player onto a new day's goals once midnight UTC passes. Main thread. */
+    private void checkDay() {
+        long today = DailyCollections.today();
+        if (today == currentDay) {
+            return;
         }
+        currentDay = today;
+        for (Progress progress : online.values()) {
+            rollDay(progress, today);
+        }
+        if (plugin.getConf().feature("collections") && daily.enabled()) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                plugin.getMessages().send(player, "collections.daily-reset");
+            }
+        }
+    }
+
+    /** Saves the old day's daily progress and starts {@code day} with none. */
+    private void rollDay(Progress progress, long day) {
+        if (progress.getDailyDay() == day) {
+            return;
+        }
+        save(progress);
+        progress.getDailyAmounts().clear();
+        progress.getDailyClaimed().clear();
+        progress.getDailyDirty().clear();
+        progress.setDailyDay(day);
     }
 
     // ---- player data ---------------------------------------------------------------------
@@ -172,14 +238,23 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         }
     }
 
-    /** Reads a player's amounts and claims. Blocking; call on the database thread. */
+    /** Reads a player's amounts, claims and today's daily progress. Blocking; call on the database thread. */
     private Progress read(UUID uuid, String name) {
         Progress progress = new Progress(uuid, name);
+        long today = DailyCollections.today();
+        progress.setDailyDay(today);
         Database db = plugin.getDatabase();
         db.query("SELECT collection_id, amount FROM " + amounts + " WHERE uuid = ?",
                 row -> progress.getAmounts().put(row.getString(1), row.getLong(2)), uuid);
         db.query("SELECT collection_id, tier FROM " + claims + " WHERE uuid = ?",
                 row -> progress.getClaimed().add(claimKey(row.getString(1), row.getInt(2))), uuid);
+        db.query("SELECT collection_id, amount, claimed FROM " + dailyTable + " WHERE uuid = ? AND day = ?", row -> {
+            progress.getDailyAmounts().put(row.getString(1), row.getLong(2));
+            if (row.getInt(3) != 0) {
+                progress.getDailyClaimed().add(row.getString(1));
+            }
+            return null;
+        }, uuid, today);
         return progress;
     }
 
@@ -190,27 +265,39 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     public CompletableFuture<Progress> progress(UUID uuid, String name) {
         Progress live = online.get(uuid);
         if (live != null) {
+            rollDay(live, DailyCollections.today());
             return CompletableFuture.completedFuture(live);
         }
         return plugin.getDatabase().supply(() -> read(uuid, name));
     }
 
-    /** Queues writes for every amount that changed since the last save. */
+    /** Queues writes for every amount and daily goal that changed since the last save. */
     private void save(Progress progress) {
         List<String> changed = new ArrayList<>(progress.getDirty());
-        if (changed.isEmpty()) {
+        List<String> dailyChanged = new ArrayList<>(progress.getDailyDirty());
+        if (changed.isEmpty() && dailyChanged.isEmpty()) {
             return;
         }
         progress.getDirty().removeAll(changed);
+        progress.getDailyDirty().removeAll(dailyChanged);
         Database db = plugin.getDatabase();
         String sql = db.upsert(amounts, new String[]{"uuid", "collection_id"}, new String[]{"name", "amount"});
         List<Object[]> rows = new ArrayList<>(changed.size());
         for (String id : changed) {
             rows.add(new Object[]{progress.getUuid(), id, progress.getName(), progress.amount(id)});
         }
+        String dailySql = db.upsert(dailyTable, new String[]{"uuid", "day", "collection_id"}, new String[]{"amount", "claimed"});
+        List<Object[]> dailyRows = new ArrayList<>(dailyChanged.size());
+        for (String id : dailyChanged) {
+            dailyRows.add(new Object[]{progress.getUuid(), progress.getDailyDay(), id, progress.dailyAmount(id),
+                    progress.getDailyClaimed().contains(id) ? 1 : 0});
+        }
         db.run(() -> {
             for (Object[] row : rows) {
                 db.update(sql, row);
+            }
+            for (Object[] row : dailyRows) {
+                db.update(dailySql, row);
             }
         });
     }
@@ -219,18 +306,23 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         online.values().forEach(this::save);
     }
 
-    /** Removes a player's collections and claims (used by {@code /wipe}). */
+    /** Removes a player's collections, claims, daily progress and collection points (used by {@code /wipe}). */
     public void wipe(UUID uuid) {
         Progress progress = online.get(uuid);
         if (progress != null) {
             progress.getAmounts().clear();
             progress.getDirty().clear();
             progress.getClaimed().clear();
+            progress.getDailyAmounts().clear();
+            progress.getDailyClaimed().clear();
+            progress.getDailyDirty().clear();
         }
+        points.set(uuid, 0);
         boards.clear();
         plugin.getDatabase().run(() -> {
             plugin.getDatabase().update("DELETE FROM " + amounts + " WHERE uuid = ?", uuid);
             plugin.getDatabase().update("DELETE FROM " + claims + " WHERE uuid = ?", uuid);
+            plugin.getDatabase().update("DELETE FROM " + dailyTable + " WHERE uuid = ?", uuid);
         });
     }
 
@@ -304,7 +396,10 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         }
     }
 
-    /** Adds to a player's collection and announces every level the amount just completed. */
+    /**
+     * Adds to a player's collection and today's matching daily goal, announcing every
+     * collection level and daily goal the amount just completed.
+     */
     public void add(Player player, String id, long delta) {
         CollectionDefinition definition = CollectionCatalog.get(id);
         Progress progress = online.get(player.getUniqueId());
@@ -314,12 +409,34 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         long before = progress.amount(id);
         long after = progress.getAmounts().merge(id, delta, Long::sum);
         progress.getDirty().add(id);
+        addDaily(player, progress, id, delta);
         if (!rewardsEnabled()) {
             return;
         }
         for (int level = definition.tier(before) + 1; level <= definition.tier(after); level++) {
+            Reward reward = rewardFor(level);
             plugin.getMessages().send(player, "collections.level-complete", "level", level,
-                    "collection", definition.displayName(), "id", id, "karma", karmaFor(level));
+                    "collection", definition.displayName(), "id", id,
+                    "karma", reward.karma(), "xp", reward.xp(), "points", reward.points());
+        }
+    }
+
+    private void addDaily(Player player, Progress progress, String id, long delta) {
+        if (!daily.enabled()) {
+            return;
+        }
+        rollDay(progress, DailyCollections.today());
+        DailyCollections.Goal goal = daily.goal(progress.getDailyDay(), id);
+        if (goal == null) {
+            return;
+        }
+        long before = progress.dailyAmount(id);
+        long after = progress.getDailyAmounts().merge(id, delta, Long::sum);
+        progress.getDailyDirty().add(id);
+        if (before < goal.amount() && after >= goal.amount()) {
+            Reward reward = daily.reward();
+            plugin.getMessages().send(player, "collections.daily-complete", "goal", goal.name(),
+                    "karma", reward.karma(), "xp", reward.xp(), "points", reward.points());
         }
     }
 
@@ -466,17 +583,66 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         return plugin.getConf().bool("collections.tier-rewards.enabled", true);
     }
 
+    private static final long[] DEFAULT_KARMA = {10L, 25L, 50L, 100L, 175L, 275L, 400L, 600L, 900L, 1500L};
+    private static final long[] DEFAULT_XP = {10L, 25L, 50L, 100L, 175L, 275L, 400L, 600L, 900L, 1500L};
+    private static final long[] DEFAULT_POINTS = {2L, 4L, 6L, 10L, 15L, 20L, 30L, 40L, 55L, 75L};
+
     /** Karma for claiming {@code level} (1-based); levels past the configured list pay the last entry. */
     public long karmaFor(int level) {
-        List<Long> list = plugin.getConf().yaml().getLongList("collections.tier-rewards.karma-per-level");
-        long[] defaults = {10L, 25L, 50L, 100L, 175L, 275L, 400L, 600L, 900L, 1500L};
+        return perLevel("karma-per-level", DEFAULT_KARMA, level);
+    }
+
+    /** What claiming {@code level} (1-based) of any collection pays. */
+    public Reward rewardFor(int level) {
+        return new Reward(karmaFor(level), perLevel("xp-per-level", DEFAULT_XP, level),
+                perLevel("points-per-level", DEFAULT_POINTS, level));
+    }
+
+    private long perLevel(String key, long[] defaults, int level) {
         if (level < 1) {
             return 0L;
         }
-        if (!list.isEmpty()) {
-            return Math.max(0L, list.get(Math.min(level, list.size()) - 1));
+        String path = "collections.tier-rewards." + key;
+        if (plugin.getConf().yaml().isList(path)) {
+            List<Long> list = plugin.getConf().yaml().getLongList(path);
+            return list.isEmpty() ? 0L : Math.max(0L, list.get(Math.min(level, list.size()) - 1));
         }
         return defaults[Math.min(level, defaults.length) - 1];
+    }
+
+    /** Whether karma can be paid right now; without it, claims pay their other rewards. */
+    private boolean karmaAvailable() {
+        return plugin.getKarma() != null && plugin.getConf().feature("karma");
+    }
+
+    /** Pays {@code reward} to an online player and returns what was actually paid. Main thread. */
+    private Reward pay(Player player, Reward reward) {
+        long karma = karmaAvailable() ? reward.karma() : 0L;
+        if (karma > 0) {
+            plugin.getKarma().add(player.getUniqueId(), karma);
+        }
+        if (reward.xp() > 0) {
+            player.giveExp((int) Math.min(Integer.MAX_VALUE, reward.xp()));
+        }
+        if (reward.points() > 0) {
+            points.deposit(player.getUniqueId(), reward.points());
+        }
+        return new Reward(karma, reward.xp(), reward.points());
+    }
+
+    /** The reward as text, such as {@code 50 karma, 50 XP, 6 collection points}; empty when it pays nothing. */
+    public static String describe(Reward reward) {
+        List<String> parts = new ArrayList<>();
+        if (reward.karma() > 0) {
+            parts.add(Lang.text("collections.rewards.karma", "amount", Numbers.grouped(reward.karma())));
+        }
+        if (reward.xp() > 0) {
+            parts.add(Lang.text("collections.rewards.xp", "amount", Numbers.grouped(reward.xp())));
+        }
+        if (reward.points() > 0) {
+            parts.add(Lang.text("collections.rewards.points", "amount", Numbers.grouped(reward.points())));
+        }
+        return String.join(Lang.text("collections.rewards.separator"), parts);
     }
 
     public int unclaimed(Progress progress, CollectionDefinition definition) {
@@ -492,24 +658,47 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         return count;
     }
 
-    public int unclaimed(Progress progress) {
+    public int unclaimed(Progress progress, Collection<CollectionDefinition> definitions) {
         int count = 0;
-        for (CollectionDefinition definition : CollectionCatalog.getDefinitions().values()) {
+        for (CollectionDefinition definition : definitions) {
             count += unclaimed(progress, definition);
         }
         return count;
     }
 
+    /** Completed daily goals not yet claimed today. */
+    public int unclaimedDaily(Progress progress) {
+        if (!daily.enabled() || progress.getDailyDay() != DailyCollections.today()) {
+            return 0;
+        }
+        int count = 0;
+        for (DailyCollections.Goal goal : daily.goals(progress.getDailyDay())) {
+            if (dailyClaimable(progress, goal)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public boolean dailyClaimable(Progress progress, DailyCollections.Goal goal) {
+        return progress.dailyAmount(goal.id()) >= goal.amount() && !progress.getDailyClaimed().contains(goal.id());
+    }
+
+    public int unclaimed(Progress progress) {
+        return unclaimed(progress, CollectionCatalog.getDefinitions().values()) + unclaimedDaily(progress);
+    }
+
     private void remind(Player player) {
         Progress progress = online.get(player.getUniqueId());
-        if (progress == null || !plugin.getConf().feature("collections") || !rewardsEnabled()) {
+        if (progress == null || !plugin.getConf().feature("collections")) {
             return;
         }
+        rollDay(progress, DailyCollections.today());
         int waiting = unclaimed(progress);
         if (waiting <= 0) {
             return;
         }
-        String first = "";
+        String first = DAILY;
         for (CollectionDefinition definition : CollectionCatalog.getDefinitions().values()) {
             if (unclaimed(progress, definition) > 0) {
                 first = definition.id();
@@ -520,36 +709,143 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     }
 
     public enum ClaimResult {
-        CLAIMED, DISABLED, LOCKED, ALREADY_CLAIMED, KARMA_OFF
+        CLAIMED, DISABLED, LOCKED, ALREADY_CLAIMED
     }
 
-    /** Claims a completed level for an online player and pays its karma. Main thread. */
+    /** Claims one completed level for an online player and pays its reward. Main thread. */
     public ClaimResult claim(Player player, CollectionDefinition definition, int level) {
         Progress progress = online.get(player.getUniqueId());
         if (!rewardsEnabled()) {
             return ClaimResult.DISABLED;
         }
-        if (plugin.getKarma() == null || !plugin.getConf().feature("karma")) {
-            return ClaimResult.KARMA_OFF;
-        }
         if (progress == null || level < 1 || level > definition.levels()
                 || progress.amount(definition.id()) < definition.threshold(level)) {
             return ClaimResult.LOCKED;
         }
-        // The in-memory set is the guard: a second click finds the key already present.
-        if (!progress.getClaimed().add(claimKey(definition.id(), level))) {
+        if (progress.isClaimed(definition.id(), level)) {
             return ClaimResult.ALREADY_CLAIMED;
         }
-        long karma = karmaFor(level);
-        Database db = plugin.getDatabase();
-        UUID uuid = player.getUniqueId();
-        String sql = db.upsert(claims, new String[]{"uuid", "collection_id", "tier"}, new String[]{"claimed_at", "karma"});
-        long now = System.currentTimeMillis();
-        db.run(() -> db.update(sql, uuid, definition.id(), level, now, karma));
-        plugin.getKarma().add(uuid, karma);
+        Reward paid = claimLevels(player, progress, List.of(new Level(definition, level)));
         plugin.getMessages().send(player, "collections.claimed", "level", level,
-                "collection", definition.displayName(), "karma", karma);
+                "collection", definition.displayName(), "rewards", describe(paid),
+                "karma", paid.karma(), "xp", paid.xp(), "points", paid.points());
         return ClaimResult.CLAIMED;
+    }
+
+    /**
+     * Marks {@code levels} claimed, records them in one database task and pays their summed
+     * reward. Levels already claimed (a second click finds the key present) are skipped.
+     */
+    private Reward claimLevels(Player player, Progress progress, List<Level> levels) {
+        List<Object[]> rows = new ArrayList<>();
+        Reward total = Reward.NONE;
+        long now = System.currentTimeMillis();
+        boolean karma = karmaAvailable();
+        for (Level entry : levels) {
+            // The in-memory set is the guard: a second claim finds the key already present.
+            if (!progress.getClaimed().add(claimKey(entry.definition().id(), entry.level()))) {
+                continue;
+            }
+            Reward reward = rewardFor(entry.level());
+            total = total.plus(reward);
+            rows.add(new Object[]{player.getUniqueId(), entry.definition().id(), entry.level(), now, karma ? reward.karma() : 0L});
+        }
+        if (!rows.isEmpty()) {
+            Database db = plugin.getDatabase();
+            String sql = db.upsert(claims, new String[]{"uuid", "collection_id", "tier"}, new String[]{"claimed_at", "karma"});
+            db.run(() -> {
+                for (Object[] row : rows) {
+                    db.update(sql, row);
+                }
+            });
+        }
+        return pay(player, total);
+    }
+
+    /**
+     * Claims every completed, unclaimed level of {@code definitions}, and today's completed
+     * daily goals when {@code withDaily}, paying the total once. Main thread.
+     *
+     * @return how many levels and goals were claimed and what they paid
+     */
+    public Collected collect(Player player, Collection<CollectionDefinition> definitions, boolean withDaily) {
+        Progress progress = online.get(player.getUniqueId());
+        if (progress == null) {
+            return Collected.NONE;
+        }
+        List<Level> levels = new ArrayList<>();
+        if (rewardsEnabled()) {
+            for (CollectionDefinition definition : definitions) {
+                for (int level = 1; level <= definition.tier(progress.amount(definition.id())); level++) {
+                    if (!progress.isClaimed(definition.id(), level)) {
+                        levels.add(new Level(definition, level));
+                    }
+                }
+            }
+        }
+        int count = 0;
+        Reward paid = Reward.NONE;
+        if (!levels.isEmpty()) {
+            paid = claimLevels(player, progress, levels);
+            count += levels.size();
+        }
+        if (withDaily) {
+            rollDay(progress, DailyCollections.today());
+            List<DailyCollections.Goal> goals = new ArrayList<>();
+            if (daily.enabled()) {
+                for (DailyCollections.Goal goal : daily.goals(progress.getDailyDay())) {
+                    if (dailyClaimable(progress, goal)) {
+                        goals.add(goal);
+                    }
+                }
+            }
+            if (!goals.isEmpty()) {
+                paid = paid.plus(claimDaily(player, progress, goals));
+                count += goals.size();
+            }
+        }
+        return new Collected(count, paid);
+    }
+
+    /** Claims one completed, unclaimed level of {@code definition}; nothing when it is locked or claimed. */
+    public Collected collect(Player player, CollectionDefinition definition, int level) {
+        Progress progress = online.get(player.getUniqueId());
+        if (!rewardsEnabled() || progress == null || level < 1 || level > definition.levels()
+                || progress.amount(definition.id()) < definition.threshold(level) || progress.isClaimed(definition.id(), level)) {
+            return Collected.NONE;
+        }
+        return new Collected(1, claimLevels(player, progress, List.of(new Level(definition, level))));
+    }
+
+    /** Claims one completed daily goal for an online player. Main thread. */
+    public ClaimResult claimDaily(Player player, DailyCollections.Goal goal) {
+        Progress progress = online.get(player.getUniqueId());
+        if (progress == null || !daily.enabled()) {
+            return ClaimResult.DISABLED;
+        }
+        rollDay(progress, DailyCollections.today());
+        if (daily.goal(progress.getDailyDay(), goal.id()) == null || progress.dailyAmount(goal.id()) < goal.amount()) {
+            return ClaimResult.LOCKED;
+        }
+        if (progress.getDailyClaimed().contains(goal.id())) {
+            return ClaimResult.ALREADY_CLAIMED;
+        }
+        Reward paid = claimDaily(player, progress, List.of(goal));
+        plugin.getMessages().send(player, "collections.daily-claimed", "goal", goal.name(), "rewards", describe(paid),
+                "karma", paid.karma(), "xp", paid.xp(), "points", paid.points());
+        return ClaimResult.CLAIMED;
+    }
+
+    private Reward claimDaily(Player player, Progress progress, List<DailyCollections.Goal> goals) {
+        Reward total = Reward.NONE;
+        for (DailyCollections.Goal goal : goals) {
+            if (progress.getDailyClaimed().add(goal.id())) {
+                progress.getDailyDirty().add(goal.id());
+                total = total.plus(daily.reward());
+            }
+        }
+        save(progress);
+        return pay(player, total);
     }
 
     // ---- leaderboards --------------------------------------------------------------------
@@ -595,6 +891,23 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     public record Ranked(UUID uuid, String name, long amount) {
     }
 
+    /** Karma, experience points and collection points. */
+    public record Reward(long karma, long xp, long points) {
+        public static final Reward NONE = new Reward(0L, 0L, 0L);
+
+        public Reward plus(Reward other) {
+            return new Reward(karma + other.karma, xp + other.xp, points + other.points);
+        }
+    }
+
+    /** What a bulk claim took: how many levels and daily goals, and their total reward. */
+    public record Collected(int count, Reward reward) {
+        public static final Collected NONE = new Collected(0, Reward.NONE);
+    }
+
+    private record Level(CollectionDefinition definition, int level) {
+    }
+
     @Getter
     @RequiredArgsConstructor
     private static final class CachedBoard {
@@ -602,7 +915,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         private final List<Ranked> rows;
     }
 
-    /** One player's amounts and claimed levels. */
+    /** One player's amounts, claimed levels and today's daily progress. */
     @Getter
     @RequiredArgsConstructor
     public static final class Progress {
@@ -613,9 +926,20 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         private final Set<String> dirty = ConcurrentHashMap.newKeySet();
         /** Each miscellaneous collection's statistic when last counted, while online. */
         private final Map<String, Long> baselines = new ConcurrentHashMap<>();
+        /** The UTC epoch day the daily maps below belong to. */
+        @lombok.Setter
+        private volatile long dailyDay;
+        /** Amounts gathered toward each of the day's goals, by collection id. */
+        private final Map<String, Long> dailyAmounts = new ConcurrentHashMap<>();
+        private final Set<String> dailyClaimed = ConcurrentHashMap.newKeySet();
+        private final Set<String> dailyDirty = ConcurrentHashMap.newKeySet();
 
         public long amount(String id) {
             return amounts.getOrDefault(id, 0L);
+        }
+
+        public long dailyAmount(String id) {
+            return dailyAmounts.getOrDefault(id, 0L);
         }
 
         public boolean isClaimed(String id, int level) {
