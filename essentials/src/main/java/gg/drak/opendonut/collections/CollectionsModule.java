@@ -48,11 +48,11 @@ import org.bukkit.inventory.ItemStack;
 /**
  * Hypixel-style collections: how much of each item a player has gathered, with ten levels
  * per collection. Claiming a completed level pays karma, experience and collection points
- * ({@code collections.tier-rewards}); points are spent in the collection shop. A daily set of
- * goals ({@link DailyCollections}) pays its own reward per completed goal.
+ * ({@code tier-rewards} in {@code collections.yml}); points are spent in the collection shop.
+ * A daily set of goals ({@link DailyCollections}) pays its own reward per completed goal.
  *
  * <p>Online players' amounts live in memory. Changed amounts are written every
- * {@code collections.save-interval-seconds} and on quit, so breaking blocks never costs a
+ * {@code save-interval-seconds} and on quit, so breaking blocks never costs a
  * database write each. Leaderboards write pending amounts first, then read the table.
  *
  * <p>The miscellaneous collections follow a vanilla statistic: what it gained since the
@@ -144,14 +144,14 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     }
 
     private void startTasks() {
-        long save = Math.max(10, plugin.getConf().integer("collections.save-interval-seconds", 60)) * 20L;
+        long save = Math.max(10, CollectionsConfig.yaml().getInt("save-interval-seconds", 60)) * 20L;
         saveTask = TaskManager.runTaskTimer(() -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 refresh(player);
             }
             saveAll();
         }, save, save);
-        int minutes = plugin.getConf().integer("collections.tier-rewards.remind-interval-minutes", 60);
+        int minutes = CollectionsConfig.yaml().getInt("tier-rewards.remind-interval-minutes", 60);
         if (minutes > 0) {
             long period = minutes * 60L * 20L;
             remindTask = TaskManager.runTaskTimer(() -> {
@@ -221,7 +221,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
                 raise(progress, fromVanilla(stats));
             }
         }
-        if (plugin.getConf().bool("collections.tier-rewards.remind-on-join", true)) {
+        if (CollectionsConfig.yaml().getBoolean("tier-rewards.remind-on-join", true)) {
             TaskManager.runTaskLater(player, () -> {
                 if (player.isOnline()) {
                     remind(player);
@@ -331,7 +331,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     private boolean tracking(Player player, String toggle) {
         return player != null && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
-                && plugin.getConf().feature("collections") && plugin.getConf().bool("collections." + toggle, true)
+                && plugin.getConf().feature("collections") && CollectionsConfig.yaml().getBoolean(toggle, true)
                 && !Integrations.inDuels(player);
     }
 
@@ -352,7 +352,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
             if (block.getBlockData() instanceof Ageable crop && crop.getAge() < crop.getMaximumAge()) {
                 return;
             }
-        } else if (playerPlaced && !plugin.getConf().bool("collections.count-placed-blocks", false)) {
+        } else if (playerPlaced && !CollectionsConfig.yaml().getBoolean("count-placed-blocks", false)) {
             return;
         }
         add(event.getPlayer(), id, 1L);
@@ -581,7 +581,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
     // ---- rewards -------------------------------------------------------------------------
 
     public boolean rewardsEnabled() {
-        return plugin.getConf().bool("collections.tier-rewards.enabled", true);
+        return CollectionsConfig.yaml().getBoolean("tier-rewards.enabled", true);
     }
 
     private static final long[] DEFAULT_KARMA = {10L, 25L, 50L, 100L, 175L, 275L, 400L, 600L, 900L, 1500L};
@@ -603,9 +603,9 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         if (level < 1) {
             return 0L;
         }
-        String path = "collections.tier-rewards." + key;
-        if (plugin.getConf().yaml().isList(path)) {
-            List<Long> list = plugin.getConf().yaml().getLongList(path);
+        String path = "tier-rewards." + key;
+        if (CollectionsConfig.yaml().isList(path)) {
+            List<Long> list = CollectionsConfig.yaml().getLongList(path);
             return list.isEmpty() ? 0L : Math.max(0L, list.get(Math.min(level, list.size()) - 1));
         }
         return defaults[Math.min(level, defaults.length) - 1];

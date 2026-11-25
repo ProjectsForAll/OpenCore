@@ -15,18 +15,18 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-/** The shipped {@code collections.daily} and {@code collections.shop} settings, and the daily draw. */
+/** The shipped {@code daily} and {@code shop} settings of {@code collections.yml}, and the daily draw. */
 class CollectionsConfigTest {
     private static final YamlConfiguration CONFIG =
-            YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+            YamlConfiguration.loadConfiguration(new File("src/main/resources/collections.yml"));
     private static final java.util.Set<String> NEWER =
             java.util.Set.of("FLOW_ARMOR_TRIM_SMITHING_TEMPLATE", "BOLT_ARMOR_TRIM_SMITHING_TEMPLATE");
 
     @Test
     void everyDailyPoolEntryIsACollection() {
-        ConfigurationSection pool = CONFIG.getConfigurationSection("collections.daily.pool");
+        ConfigurationSection pool = CONFIG.getConfigurationSection("daily.pool");
         assertNotNull(pool);
-        assertTrue(pool.getKeys(false).size() >= CONFIG.getInt("collections.daily.count"));
+        assertTrue(pool.getKeys(false).size() >= CONFIG.getInt("daily.count"));
         for (String id : pool.getKeys(false)) {
             assertNotNull(CollectionCatalog.get(id), "no collection " + id);
             assertTrue(pool.getLong(id + ".amount") > 0, id);
@@ -35,7 +35,7 @@ class CollectionsConfigTest {
 
     @Test
     void everyShopItemIsAMaterialAndNoNetheriteUpgrade() {
-        ConfigurationSection items = CONFIG.getConfigurationSection("collections.shop.items");
+        ConfigurationSection items = CONFIG.getConfigurationSection("shop.items");
         assertNotNull(items);
         for (String id : items.getKeys(false)) {
             String name = items.getString(id + ".material");
@@ -50,7 +50,10 @@ class CollectionsConfigTest {
         }
         assertEquals(5, items.getLong("experience-bottle.price"));
         assertEquals(200, items.getLong("sniffer-egg.price"));
-        assertEquals(5, CONFIG.getLong("collections.shop.points-per-money"));
+        assertEquals(500, items.getLong("coast-trim.price"));
+        assertEquals(1000, items.getLong("ward-trim.price"));
+        assertEquals(2000, items.getLong("silence-trim.price"));
+        assertEquals(5, CONFIG.getLong("shop.points-per-money"));
     }
 
     @Test

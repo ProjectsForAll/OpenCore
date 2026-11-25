@@ -14,8 +14,8 @@ import java.util.Random;
 import org.bukkit.configuration.ConfigurationSection;
 
 /**
- * The daily collection goals: {@code collections.daily.count} goals drawn from
- * {@code collections.daily.pool}, a new set every day at midnight UTC.
+ * The daily collection goals: {@code daily.count} goals drawn from
+ * {@code daily.pool} in {@code collections.yml}, a new set every day at midnight UTC.
  *
  * <p>The draw is seeded by the UTC day number, so every server sharing a config shows the
  * same goals and a restart never changes them. A goal counts what its collection gains
@@ -47,7 +47,7 @@ public final class DailyCollections {
     }
 
     public boolean enabled() {
-        return plugin.getConf().bool("collections.daily.enabled", true);
+        return CollectionsConfig.yaml().getBoolean("daily.enabled", true);
     }
 
     /** Forgets the drawn goals so the next look re-reads the pool. */
@@ -58,7 +58,7 @@ public final class DailyCollections {
     /** The goals of UTC day {@code day}, in menu order. */
     public synchronized List<Goal> goals(long day) {
         if (day != cachedDay) {
-            cached = draw(pool(), plugin.getConf().integer("collections.daily.count", 10), day);
+            cached = draw(pool(), CollectionsConfig.yaml().getInt("daily.count", 10), day);
             cachedDay = day;
         }
         return cached;
@@ -74,12 +74,12 @@ public final class DailyCollections {
         return null;
     }
 
-    /** What claiming one completed daily goal pays ({@code collections.daily.rewards}). */
+    /** What claiming one completed daily goal pays ({@code daily.rewards}). */
     public CollectionsModule.Reward reward() {
         return new CollectionsModule.Reward(
-                Math.max(0L, plugin.getConf().number("collections.daily.rewards.karma", 25L)),
-                Math.max(0L, plugin.getConf().number("collections.daily.rewards.xp", 50L)),
-                Math.max(0L, plugin.getConf().number("collections.daily.rewards.points", 10L)));
+                Math.max(0L, CollectionsConfig.yaml().getLong("daily.rewards.karma", 25L)),
+                Math.max(0L, CollectionsConfig.yaml().getLong("daily.rewards.xp", 50L)),
+                Math.max(0L, CollectionsConfig.yaml().getLong("daily.rewards.points", 10L)));
     }
 
     /**
@@ -93,12 +93,12 @@ public final class DailyCollections {
     }
 
     /**
-     * Every goal in {@code collections.daily.pool}: a collection id with either an amount
+     * Every goal in {@code daily.pool}: a collection id with either an amount
      * or a section holding {@code amount} and an optional {@code name}. Unknown collections
      * and amounts below 1 are skipped.
      */
     private List<Goal> pool() {
-        ConfigurationSection section = plugin.getConf().yaml().getConfigurationSection("collections.daily.pool");
+        ConfigurationSection section = CollectionsConfig.yaml().getConfigurationSection("daily.pool");
         List<Goal> goals = new ArrayList<>();
         if (section == null) {
             return goals;
@@ -106,7 +106,7 @@ public final class DailyCollections {
         for (String id : section.getKeys(false)) {
             CollectionDefinition definition = CollectionCatalog.get(id);
             if (definition == null) {
-                plugin.logWarning("collections.daily.pool names an unknown collection: " + id);
+                plugin.logWarning("collections.yml daily.pool names an unknown collection: " + id);
                 continue;
             }
             long amount;

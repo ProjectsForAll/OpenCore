@@ -161,7 +161,7 @@ public final class DatabaseConfig {
      * line, everything indented under it, and the comment lines directly above it, plus
      * one of the blank lines around it.
      */
-    static void cut(List<String> lines, String path) {
+    public static void cut(List<String> lines, String path) {
         String[] parts = path.split("\\.");
         int from = 0;
         int end = lines.size();

@@ -1,6 +1,7 @@
 package gg.drak.opendonut;
 
 import gg.drak.opendonut.bounty.BountyModule;
+import gg.drak.opendonut.collections.CollectionsConfig;
 import gg.drak.opendonut.collections.CollectionsModule;
 import gg.drak.opendonut.community.CommunityGoalsModule;
 import gg.drak.opendonut.karma.KarmaModule;
@@ -53,6 +54,11 @@ public final class OpenDonutEssentials extends OpenDonut {
         pacifism = add(new PacifismModule());
         toggles = add(new ServerTogglesModule());
         communityGoals = add(new CommunityGoalsModule());
+    }
+
+    @Override
+    protected void moveEditionConfigs() {
+        CollectionsConfig.migrate();
     }
 
     @Override

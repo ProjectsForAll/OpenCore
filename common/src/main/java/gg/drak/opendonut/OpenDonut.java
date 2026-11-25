@@ -176,6 +176,7 @@ public abstract class OpenDonut extends BetterPlugin {
         Text.enable(this);
         LegacyConfigs.moveAsideIfLegacy();
         ConfigFixer.fix();
+        moveEditionConfigs();
         // Ahead of CoreConfig: it moves the database settings out of config.yml, which
         // CoreConfig would otherwise hold in memory and write back on its next save.
         databaseConf = new DatabaseConfig();
@@ -309,6 +310,13 @@ public abstract class OpenDonut extends BetterPlugin {
      * shared module, in the order added.
      */
     protected abstract void addEditionModules();
+
+    /**
+     * Moves this edition's settings out of an older {@code config.yml} into their own files.
+     * Runs before {@code config.yml} is loaded, so the moved keys are not written back.
+     */
+    protected void moveEditionConfigs() {
+    }
 
     /** The 2.x data import, which an edition extends with steps for its own tables. */
     protected LegacyMigration legacyMigration() {

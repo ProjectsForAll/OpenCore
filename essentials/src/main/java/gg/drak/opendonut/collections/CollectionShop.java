@@ -18,7 +18,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * The collection shop ({@code /collectionshop}, {@code collections.shop}): collection points
+ * The collection shop ({@code /collectionshop}, {@code shop} in {@code collections.yml}): collection points
  * exchanged for money at {@code points-per-money}, and items for points.
  *
  * <p>Items are read by material name, so entries for materials this server version lacks
@@ -48,12 +48,12 @@ public final class CollectionShop {
     }
 
     public boolean enabled() {
-        return plugin.getConf().feature("collections") && plugin.getConf().bool("collections.shop.enabled", true);
+        return plugin.getConf().feature("collections") && CollectionsConfig.yaml().getBoolean("shop.enabled", true);
     }
 
     /** Points per 1 of money; at least 1. */
     long pointsPerMoney() {
-        return Math.max(1L, plugin.getConf().number("collections.shop.points-per-money", 5L));
+        return Math.max(1L, CollectionsConfig.yaml().getLong("shop.points-per-money", 5L));
     }
 
     /** Whether money can be paid out: OpenDonut's economy or another Vault provider, switched on. */
@@ -66,14 +66,14 @@ public final class CollectionShop {
     List<Entry> entries() {
         List<Entry> entries = new ArrayList<>();
         if (moneyAvailable()) {
-            for (Long points : plugin.getConf().yaml().getLongList("collections.shop.money-exchanges")) {
+            for (Long points : CollectionsConfig.yaml().getLongList("shop.money-exchanges")) {
                 if (points != null && points >= pointsPerMoney()) {
                     entries.add(new Exchange(points));
                 }
             }
             entries.add(new Exchange(0L));
         }
-        ConfigurationSection items = plugin.getConf().yaml().getConfigurationSection("collections.shop.items");
+        ConfigurationSection items = CollectionsConfig.yaml().getConfigurationSection("shop.items");
         if (items != null) {
             for (String id : items.getKeys(false)) {
                 ConfigurationSection item = items.getConfigurationSection(id);

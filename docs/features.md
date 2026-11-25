@@ -182,20 +182,24 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
 
 ## Collections (essentials)
 
+Collection settings live in `collections.yml`; only the `collections-enabled` switch stays in
+`config.yml`. Servers that kept them under `collections:` in `config.yml` have them moved over
+on startup.
+
 - **Collections** (`collections-enabled`): `/collections` tracks what each player gathers,
   with ten levels per collection. Claiming a level pays karma, experience points and
-  collection points (`collections.tier-rewards`). Shift right-click a category, a collection
+  collection points (`tier-rewards`). Shift right-click a category, a collection
   or the daily goals to claim everything completed there, or use
   `/collections collect <all|daily|<category>|<collection> (tier)>`.
-- **Daily goals** (`collections.daily`): `collections.daily.count` goals (10 by default)
-  drawn from `collections.daily.pool` each day at midnight UTC, such as mining 250
+- **Daily goals** (`daily`): `daily.count` goals (10 by default)
+  drawn from `daily.pool` each day at midnight UTC, such as mining 250
   cobblestone or walking 1,000 blocks. A goal counts what its collection gains that day and
-  pays `collections.daily.rewards` once; unclaimed goals expire at midnight. Every server
+  pays `daily.rewards` once; unclaimed goals expire at midnight. Every server
   sharing a config draws the same goals.
-- **Collection shop** (`/collectionshop`, or `/collections shop`; `collections.shop`):
+- **Collection shop** (`/collectionshop`, or `/collections shop`; `shop`):
   collection points buy money (5 points = 1 by default) and the items in
-  `collections.shop.items`: bottles o' enchanting, sniffer eggs and armor trims priced by
-  rarity. Items whose material the server version lacks are left out.
+  `shop.items`: bottles o' enchanting, sniffer eggs and armor trims priced by
+  rarity (500, 1,000 or 2,000 points). Items whose material the server version lacks are left out.
   `/collectionpoints <target> <add|set|remove> <amount>` (`donutsmpcore.collections.admin`)
   changes a player's points; `%opendonut_collection_points%` shows them.
 
