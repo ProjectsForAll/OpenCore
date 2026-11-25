@@ -1,0 +1,38 @@
+# ============================================================================
+#  OpenDonut database settings (lobby edition)
+#  Read once on startup: restart the server after changing them.
+# ============================================================================
+
+# Storage for this lobby's own data (settings, nicknames, tags, warps, punishments...).
+# SQLite needs no setup; use MySQL/MariaDB for a dedicated database server.
+database:
+  type: sqlite          # sqlite | mysql
+  table-prefix: "od_"
+  sqlite-file: "opendonut.db"   # stored in plugins/OpenDonut/storage/
+  mysql:
+    host: localhost
+    port: 3306
+    database: opendonut
+    username: root
+    password: ""
+
+# The survival servers' database (their od_player_stats table). With it,
+# /stats, the leaderboards and the money/kills/deaths/playtime placeholders show each
+# player's survival figures as of the survival server's last save, and nothing played in
+# the lobby is counted. Point it at the survival servers' main MySQL/MariaDB database,
+# with the same table-prefix.
+stats-database:
+  enabled: false
+  # false: only read the survival servers' figures. Leave this false on a lobby.
+  record: false
+  type: mysql         # mysql | sqlite (sqlite is only for testing: it cannot be shared)
+  table-prefix: "od_"
+  sqlite-file: "stats.db"
+  mysql:
+    host: localhost
+    port: 3306
+    database: opendonut
+    username: root
+    password: ""
+
+# Redis connection settings go in this file too, once OpenDonut supports Redis.

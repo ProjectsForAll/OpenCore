@@ -319,7 +319,7 @@ public final class Database {
     private Connection connection() throws SQLException {
         Connection connection = operator.getConnection();
         if (connection == null) {
-            throw new SQLException("No database connection is available (check the database section of config.yml).");
+            throw new SQLException("No database connection is available (check the database section of database-config.yml).");
         }
         return connection;
     }

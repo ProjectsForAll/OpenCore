@@ -9,19 +9,6 @@
 # moved into legacy-v2/ on startup.
 config-version: 4
 
-# Storage for this lobby's own data (settings, nicknames, tags, warps, punishments...).
-# SQLite needs no setup; use MySQL/MariaDB for a dedicated database server.
-database:
-  type: sqlite          # sqlite | mysql
-  table-prefix: "od_"
-  sqlite-file: "opendonut.db"   # stored in plugins/OpenDonut/storage/
-  mysql:
-    host: localhost
-    port: 3306
-    database: opendonut
-    username: root
-    password: ""
-
 # The lobby has no survival data to import from OpenDonut 2.x.
 legacy-migration:
   enabled: false
@@ -171,27 +158,10 @@ leaderboard-hologram:
   size: 10
 
 stats:
-  # How often online players' figures are re-read from the stats database (or, without
-  # one, how often their counters are written to the lobby's database).
+  # How often online players' figures are re-read from the stats database (stats-database
+  # in database-config.yml), or, without one, how often their counters are written to the
+  # lobby's database.
   save-interval-seconds: 300
-  # The survival servers' database (their od_player_stats table). With it,
-  # /stats, the leaderboards and the money/kills/deaths/playtime placeholders show each
-  # player's survival figures as of the survival server's last save, and nothing played in
-  # the lobby is counted. Point it at the survival servers' main MySQL/MariaDB database,
-  # with the same table-prefix.
-  database:
-    enabled: false
-    # false: only read the survival servers' figures. Leave this false on a lobby.
-    record: false
-    type: mysql         # mysql | sqlite (sqlite is only for testing: it cannot be shared)
-    table-prefix: "od_"
-    sqlite-file: "stats.db"
-    mysql:
-      host: localhost
-      port: 3306
-      database: opendonut
-      username: root
-      password: ""
 
 # ---------------------------------------------------------------------------
 # Staff & moderation

@@ -1,0 +1,20 @@
+# ============================================================================
+#  OpenDonut database settings
+#  Read once on startup: restart the server after changing them.
+# ============================================================================
+
+# Storage. SQLite needs no setup; use MySQL/MariaDB for a dedicated database server.
+# Tables are created with table-prefix, so they never clash with tables left by
+# older OpenDonut versions in the same database.
+database:
+  type: sqlite          # sqlite | mysql
+  table-prefix: "od_"
+  sqlite-file: "opendonut.db"   # stored in plugins/OpenDonut/storage/
+  mysql:
+    host: localhost
+    port: 3306
+    database: opendonut
+    username: root
+    password: ""
+
+# Redis connection settings go in this file too, once OpenDonut supports Redis.

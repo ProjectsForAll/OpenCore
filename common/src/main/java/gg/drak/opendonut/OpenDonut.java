@@ -11,6 +11,7 @@ import gg.drak.opendonut.combat.CombatModule;
 import gg.drak.opendonut.config.ConfigFiles;
 import gg.drak.opendonut.config.ConfigFixer;
 import gg.drak.opendonut.config.CoreConfig;
+import gg.drak.opendonut.config.DatabaseConfig;
 import gg.drak.opendonut.config.LegacyConfigs;
 import gg.drak.opendonut.migration.LegacyMigration;
 import gg.drak.opendonut.config.Messages;
@@ -89,6 +90,8 @@ public abstract class OpenDonut extends BetterPlugin {
 
     @Getter
     private CoreConfig conf;
+    @Getter
+    private DatabaseConfig databaseConf;
     @Getter
     private Messages messages;
     @Getter
@@ -173,12 +176,15 @@ public abstract class OpenDonut extends BetterPlugin {
         Text.enable(this);
         LegacyConfigs.moveAsideIfLegacy();
         ConfigFixer.fix();
+        // Ahead of CoreConfig: it moves the database settings out of config.yml, which
+        // CoreConfig would otherwise hold in memory and write back on its next save.
+        databaseConf = new DatabaseConfig();
         conf = new CoreConfig();
         messages = new Messages();
         files = new ConfigFiles();
-        database = new Database(conf.section("database"));
+        database = new Database(databaseConf.section("database"));
         if (!database.isUsable()) {
-            logSevere("The database is not reachable. Check the database section of config.yml; "
+            logSevere("The database is not reachable. Check the database section of database-config.yml; "
                     + "OpenDonut features will fail until it is fixed.");
         }
         lifecycle = new PlayerLifecycle();

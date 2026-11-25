@@ -9,20 +9,6 @@
 # moved into legacy-v2/ on startup.
 config-version: 4
 
-# Storage. SQLite needs no setup; use MySQL/MariaDB for a dedicated database server.
-# Tables are created with table-prefix, so they never clash with tables left by
-# older OpenDonut versions in the same database.
-database:
-  type: sqlite          # sqlite | mysql
-  table-prefix: "od_"
-  sqlite-file: "opendonut.db"   # stored in plugins/OpenDonut/storage/
-  mysql:
-    host: localhost
-    port: 3306
-    database: opendonut
-    username: root
-    password: ""
-
 # Imports the data of an OpenDonut 2.x install (its database.db or MySQL database, and
 # bans.json) into this version at startup. Each part runs once; results are written to
 # migration-v2-report.txt. The 2.x data is only read and is backed up first.

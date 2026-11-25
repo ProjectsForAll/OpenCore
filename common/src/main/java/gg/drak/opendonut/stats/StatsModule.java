@@ -36,8 +36,8 @@ import org.bukkit.event.block.BlockPlaceEvent;
  * with one query. Snapshots are written on quit and every {@code stats.save-interval-seconds}.
  *
  * <p>Survival editions keep the snapshots in the main database. A lobby keeps its own there
- * too, unless {@code stats.database} points at the survival servers' database: with
- * {@code stats.database.record} off it only reads that, and {@linkplain #isMirroring() mirrors}
+ * too, unless {@code stats-database} points at the survival servers' database: with
+ * {@code stats-database.record} off it only reads that, and {@linkplain #isMirroring() mirrors}
  * the figures the survival servers wrote, so it shows their stats and leaderboards without
  * its own play counting.
  */
@@ -86,7 +86,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
 
     /**
      * Whether this server reads its figures from other servers' records instead of counting
-     * its own players' play: a lobby with {@code stats.database} enabled and {@code record} off.
+     * its own players' play: a lobby with {@code stats-database} enabled and {@code record} off.
      */
     public boolean isMirroring() {
         return !recording;
@@ -94,15 +94,15 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
 
     @Override
     public void enable() {
-        ConfigurationSection separate = plugin.getConf().yaml().getConfigurationSection("stats.database");
+        ConfigurationSection separate = plugin.getDatabaseConf().section("stats-database");
         boolean separateEnabled = separate != null && separate.getBoolean("enabled", false);
         if (separateEnabled && plugin.survival()) {
-            plugin.logWarning("stats.database is only for lobbies; this server keeps its stats in the main database.");
+            plugin.logWarning("stats-database in database-config.yml is only for lobbies; this server keeps its stats in the main database.");
         }
         if (separateEnabled && !plugin.survival()) {
             shared = new Database(separate, "OpenDonut-Stats-Database");
             if (!shared.isUsable()) {
-                plugin.logSevere("The stats database is not reachable. Check stats.database in config.yml; "
+                plugin.logSevere("The stats database is not reachable. Check stats-database in database-config.yml; "
                         + "/stats and leaderboards will be empty until it is fixed.");
             }
             store = shared;

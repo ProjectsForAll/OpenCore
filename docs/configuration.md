@@ -4,7 +4,8 @@ All files live in `plugins/OpenDonut/`. `/opendonut reload` re-reads them.
 
 | File | What it holds |
 |---|---|
-| `config.yml` | Database, feature and command switches, and every feature's settings. Keys added in new versions are written in on startup. |
+| `config.yml` | Feature and command switches, and every feature's settings. Keys added in new versions are written in on startup. |
+| `database-config.yml` | Database connection settings (and, on a lobby, the survival servers' stats database under `stats-database`). Read only on startup. Older installs have theirs moved here from `config.yml` automatically. |
 | `messages.yml` | Every player-facing message. `""` switches a message off; a list sends several lines. The `menus:` section holds the text of menus, items, holograms and chat prompts (names, lore, titles), including names of server settings, leaderboards, recipe stations, `/wipe` parts, sharded items and collection, slayer and progression categories. Bore and tool-enchant lore stays fixed, since existing items are matched by it. New keys are written in on startup. |
 | `donutrtpconfig.yml` | RTP destinations (world, radii, shape, height range, biome filter). |
 | `leaderboards.yml` | LuckPerms group rewards for leaderboard positions. |
@@ -22,6 +23,8 @@ Anywhere text is shown: `&a` codes, `#RRGGBB` or `&#RRGGBB` hex, and MiniMessage
 
 ## Database
 
+In `database-config.yml`:
+
 ```yaml
 database:
   type: sqlite          # or mysql (MySQL/MariaDB)
@@ -37,7 +40,8 @@ database:
 
 With MySQL, create the database first; OpenDonut creates its tables. The connection pool,
 SQLite and MySQL drivers come from BukkitOfUtils. Writes are queued on one background
-thread, in order; `/opendonut version` shows which engine is in use.
+thread, in order; `/opendonut version` shows which engine is in use. Changes take effect
+after a restart, not on `/opendonut reload`.
 
 ## Menu item format
 
