@@ -19,3 +19,10 @@
   + Find it under the new menus: section.
 + Database settings moved to their own database-config.yml.
   + Existing servers have them moved over automatically.
++ Collection levels also pay XP and collection points.
++ Shift right-click to collect a category or collection's rewards.
+  + Or use /collections collect <all|daily|category|collection>.
++ Added daily collection goals, new each midnight UTC.
+  + Ten goals like mining cobblestone or walking.
++ Added /collectionshop to spend collection points.
+  + Buy money, armor trims, sniffer eggs and XP bottles.
