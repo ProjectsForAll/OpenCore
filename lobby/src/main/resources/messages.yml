@@ -659,6 +659,17 @@ admin:
   version: "#38C1FCOpenDonut #FFFFFF%version% #AAAAAA(database: %database%)"
   toggled: "#00FC88%setting% is now #FFFFFF%state%#00FC88."
 
+database:
+  usage: "#FF5555Usage: /donutdb migrate <sqlite|mysql> (overwrite)"
+  already-using: "#FF5555OpenDonut already uses #FFFFFF%type%#FF5555."
+  already-running: "#FF5555A database migration is already running."
+  started: "#38C1FCCopying OpenDonut data from #FFFFFF%from%#38C1FC to #FFFFFF%to%#38C1FC..."
+  not-configured: "&cYour &f%new-type% &cdatabase setup isn't configured properly. Staying on &f%old-type%&c."
+  target-has-data: "#FF5555Your #FFFFFF%to% #FF5555database already has OpenDonut data. Run #FFFFFF/donutdb migrate %type% overwrite #FF5555to replace it."
+  failed: "#FF5555The migration failed, staying on #FFFFFF%from%#FF5555: %error%"
+  skipped: "#FFAA00Not copied (no matching %to% table): #FFFFFF%tables%"
+  done: "#00FC88Copied #FFFFFF%rows% #00FC88rows in #FFFFFF%tables% #00FC88tables to #FFFFFF%to%#00FC88. Restart the server to start using it."
+
 guis:
   usage: "#FF5555Usage: /donutguis (list|reload|reset <all|<gui-id>>)"
   list: "#38C1FCMenu layouts: #FFFFFF%guis%"                                   # %guis%

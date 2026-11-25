@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.database.DonutDbCommand;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -26,7 +27,8 @@ import org.bukkit.inventory.ItemStack;
  * the server-wide {@link ServerSetting}s, and the feature toggles, which flip any on/off
  * switch under {@code features:} or {@code commands:} in {@code config.yml} and save it.
  * Features read their switch each time they run, so changes apply at once.
- * {@code /donutguis} resets menu layouts to the bundled copies.
+ * {@code /donutguis} resets menu layouts to the bundled copies, and {@code /donutdb} moves
+ * the data to the other database type.
  */
 public final class AdminModule implements Module {
     private final OpenDonut plugin = OpenDonut.getInstance();
@@ -36,6 +38,7 @@ public final class AdminModule implements Module {
         new CoreCommand();
         new ServerSettingsCommand();
         new GuiFilesCommand();
+        new DonutDbCommand();
     }
 
     /** {@code /opendonut} (aliases {@code /donutsmpcore}, {@code /dsc}) */

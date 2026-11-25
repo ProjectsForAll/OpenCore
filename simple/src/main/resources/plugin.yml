@@ -511,6 +511,10 @@ commands:
     usage: /opendonut <reload|version>
     aliases: [opendonut, dsc]
     permission: donutcore.admin
+  donutdb:
+    description: Move OpenDonut data to another database type
+    usage: /donutdb migrate <sqlite|mysql> (overwrite)
+    permission: donutcore.admin
   serversettings:
     description: Server settings and live feature toggles
     usage: /serversettings

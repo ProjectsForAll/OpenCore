@@ -52,6 +52,59 @@ public final class DatabaseConfig {
     }
 
     /**
+     * Sets {@code database.type} in the file on disk, keeping every other line and comment.
+     * Takes effect on the next startup, like every setting here.
+     */
+    public void setMainType(String type) throws IOException {
+        writeType(file.getFile(), "database", type);
+        file.reload();
+    }
+
+    /**
+     * Rewrites the value of {@code <section>.type} in a YAML file, keeping the line's
+     * trailing comment and every other line; appends the key to the section when it has none.
+     *
+     * @return whether the section was found
+     */
+    static boolean writeType(File target, String section, String type) throws IOException {
+        String text = Files.readString(target.toPath(), StandardCharsets.UTF_8);
+        String newline = text.contains("\r\n") ? "\r\n" : "\n";
+        List<String> lines = new ArrayList<>(Arrays.asList(text.split("\r?\n", -1)));
+        int at = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            if (indent(lines.get(i)) == 0 && lines.get(i).trim().startsWith(section + ":")) {
+                at = i;
+                break;
+            }
+        }
+        if (at < 0) {
+            return false;
+        }
+        int end = blockEnd(lines, at, 0);
+        boolean written = false;
+        for (int i = at + 1; i < end; i++) {
+            String line = lines.get(i);
+            if (indent(line) == 2 && line.trim().startsWith("type:")) {
+                int comment = line.indexOf(" #");
+                String value = "  type: " + type;
+                if (comment >= 0) {
+                    // Keeps the comment in its column when the new value fits before it.
+                    int pad = Math.max(1, comment + 1 - value.length());
+                    value = value + " ".repeat(pad) + line.substring(comment + 1);
+                }
+                lines.set(i, value);
+                written = true;
+                break;
+            }
+        }
+        if (!written) {
+            lines.add(at + 1, "  type: " + type);
+        }
+        Files.writeString(target.toPath(), String.join(newline, lines), StandardCharsets.UTF_8);
+        return true;
+    }
+
+    /**
      * Moves {@code database} and {@code stats.database} from {@code config.yml} into a new
      * {@code database-config.yml} seeded from the bundled copy.
      *

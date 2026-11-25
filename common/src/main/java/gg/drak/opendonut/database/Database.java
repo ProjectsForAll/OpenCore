@@ -19,7 +19,9 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
 import lombok.Getter;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -43,6 +45,11 @@ public final class Database {
     private final String prefix;
     private volatile Thread databaseThread;
     private final ExecutorService executor;
+    /**
+     * Every schema statement run through {@link #schema} or {@link #tryStatement}, in order,
+     * so {@link #replaySchema} can build the same tables in another database.
+     */
+    private final List<String> schemaLog = new CopyOnWriteArrayList<>();
 
     public Database(ConfigurationSection config) {
         this(config, "OpenDonut-Database");
@@ -117,6 +124,7 @@ public final class Database {
     /** Runs schema statements (such as {@code CREATE TABLE IF NOT EXISTS}) immediately. */
     public void schema(String... statements) {
         for (String statement : statements) {
+            schemaLog.add(statement);
             try (Connection connection = connection(); Statement stmt = connection.createStatement()) {
                 stmt.execute(statement);
             } catch (SQLException exception) {
@@ -127,6 +135,7 @@ public final class Database {
 
     /** Like {@link #schema(String...)} but silent on failure, for idempotent migrations. */
     public void tryStatement(String statement) {
+        schemaLog.add(statement);
         try (Connection connection = connection(); Statement stmt = connection.createStatement()) {
             stmt.execute(statement);
         } catch (SQLException ignored) {
@@ -247,6 +256,126 @@ public final class Database {
         } catch (SQLException exception) {
             throw new DataException("transaction", exception);
         }
+    }
+
+    /** Whether a connection opens and answers a trivial query. */
+    public boolean probe() {
+        try (Connection connection = connection(); Statement statement = connection.createStatement()) {
+            statement.execute("SELECT 1");
+            return true;
+        } catch (SQLException exception) {
+            return false;
+        }
+    }
+
+    public String typeName() {
+        return mysql ? "MySQL" : "SQLite";
+    }
+
+    private static final Pattern SQLITE_KEY = Pattern.compile("(\\w+) INTEGER PRIMARY KEY AUTOINCREMENT");
+    private static final Pattern MYSQL_KEY = Pattern.compile("(\\w+) BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY");
+
+    /**
+     * Runs this database's schema statements against {@code target}, rewriting the
+     * {@link #autoIncrementKey} columns into the target's dialect. Every statement is run
+     * leniently: the log holds idempotent migrations that are expected to fail once applied.
+     */
+    public void replaySchema(Database target) {
+        for (String statement : schemaLog) {
+            String translated = statement;
+            if (mysql && !target.mysql) {
+                translated = MYSQL_KEY.matcher(statement).replaceAll(m -> target.autoIncrementKey(m.group(1)));
+            } else if (!mysql && target.mysql) {
+                translated = SQLITE_KEY.matcher(statement).replaceAll(m -> target.autoIncrementKey(m.group(1)));
+            }
+            target.tryStatement(translated);
+        }
+    }
+
+    /** Every table in this database that carries the configured prefix. */
+    public List<String> prefixedTables() {
+        List<String> out = new ArrayList<>();
+        try (Connection connection = connection();
+             ResultSet tables = connection.getMetaData().getTables(connection.getCatalog(), null, "%", new String[]{"TABLE"})) {
+            while (tables.next()) {
+                String name = tables.getString("TABLE_NAME");
+                if (name != null && name.startsWith(prefix)) {
+                    out.add(name);
+                }
+            }
+        } catch (SQLException exception) {
+            throw new DataException("list tables", exception);
+        }
+        return out;
+    }
+
+    /** The column names of {@code table} (already prefixed), in table order. */
+    public List<String> columns(String table) {
+        List<String> out = new ArrayList<>();
+        try (Connection connection = connection();
+             ResultSet columns = connection.getMetaData().getColumns(connection.getCatalog(), null, table, "%")) {
+            while (columns.next()) {
+                out.add(columns.getString("COLUMN_NAME"));
+            }
+        } catch (SQLException exception) {
+            throw new DataException("list columns of " + table, exception);
+        }
+        return out;
+    }
+
+    /** Whether {@code table} (already prefixed) holds at least one row. */
+    public boolean hasRows(String table) {
+        return queryOne("SELECT 1 FROM " + table + " LIMIT 1", row -> Boolean.TRUE).isPresent();
+    }
+
+    /**
+     * Copies every row of {@code table} (already prefixed) into the same table of
+     * {@code target}, limited to {@code columns}, after emptying the target table. Runs as
+     * one transaction on the target, so a failure leaves the target table as it was.
+     *
+     * @return the number of rows copied
+     */
+    public long copyTable(String table, List<String> columns, Database target) {
+        String list = String.join(", ", columns);
+        String insert = "INSERT INTO " + table + " (" + list + ") VALUES ("
+                + String.join(", ", columns.stream().map(c -> "?").toList()) + ")";
+        long copied = 0;
+        try (Connection from = connection();
+             Statement select = from.createStatement();
+             Connection to = target.connection()) {
+            boolean autoCommit = to.getAutoCommit();
+            to.setAutoCommit(false);
+            try (Statement clear = to.createStatement(); PreparedStatement batch = to.prepareStatement(insert)) {
+                clear.executeUpdate("DELETE FROM " + table);
+                select.setFetchSize(500);
+                try (ResultSet rows = select.executeQuery("SELECT " + list + " FROM " + table)) {
+                    int pending = 0;
+                    while (rows.next()) {
+                        for (int i = 1; i <= columns.size(); i++) {
+                            batch.setObject(i, rows.getObject(i));
+                        }
+                        batch.addBatch();
+                        copied++;
+                        if (++pending == 500) {
+                            batch.executeBatch();
+                            pending = 0;
+                        }
+                    }
+                    if (pending > 0) {
+                        batch.executeBatch();
+                    }
+                }
+                to.commit();
+            } catch (SQLException exception) {
+                to.rollback();
+                throw exception;
+            } finally {
+                to.setAutoCommit(autoCommit);
+            }
+        } catch (SQLException exception) {
+            throw new DataException("copy " + table, exception);
+        }
+        return copied;
     }
 
     /**

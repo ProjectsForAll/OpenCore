@@ -91,4 +91,26 @@ class DatabaseConfigTest {
             throw new UncheckedIOException(exception);
         }
     }
+    @Test
+    void writesMainTypeKeepingComments() throws IOException {
+        Path file = folder.resolve(DatabaseConfig.FILE);
+        Files.writeString(file, String.join("\n",
+                "# Header.",
+                "database:",
+                "  type: sqlite          # sqlite | mysql",
+                "  table-prefix: \"od_\"",
+                "",
+                "stats-database:",
+                "  type: sqlite",
+                ""), StandardCharsets.UTF_8);
+        assertTrue(DatabaseConfig.writeType(file.toFile(), "database", "mysql"));
+
+        String text = Files.readString(file, StandardCharsets.UTF_8);
+        assertTrue(text.contains("  type: mysql           # sqlite | mysql"), text);
+        assertTrue(text.contains("# Header."));
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file.toFile());
+        assertEquals("mysql", yaml.getString("database.type"));
+        assertEquals("sqlite", yaml.getString("stats-database.type"));
+        assertEquals("od_", yaml.getString("database.table-prefix"));
+    }
 }
