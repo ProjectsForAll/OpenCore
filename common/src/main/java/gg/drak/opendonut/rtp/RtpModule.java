@@ -1,6 +1,5 @@
 package gg.drak.opendonut.rtp;
 
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -190,9 +189,8 @@ public final class RtpModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        // OpenDuels sets where a fighter respawns; the arena is not a survival death.
         if (!plugin.getConf().bool("respawn-rtp.enabled", false) || !plugin.getConf().feature("rtp")
-                || player.hasPermission(BYPASS_RESPAWN) || Integrations.inDuels(player)) {
+                || player.hasPermission(BYPASS_RESPAWN)) {
             return;
         }
         if (plugin.getConf().bool("respawn-rtp.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {

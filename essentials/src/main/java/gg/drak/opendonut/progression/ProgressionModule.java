@@ -1,6 +1,5 @@
 package gg.drak.opendonut.progression;
 
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.leaderboards.Board;
 import gg.drak.opendonut.leaderboards.LeaderboardsModule;
 import gg.drak.opendonut.OpenDonut;
@@ -518,8 +517,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
 
     private boolean counts(Player player) {
         return player != null && plugin.getConf().feature(FEATURE)
-                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
-                && !Integrations.inDuels(player);
+                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR;
     }
 
     @EventHandler(priority = EventPriority.NORMAL)

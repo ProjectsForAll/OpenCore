@@ -1,6 +1,5 @@
 package gg.drak.opendonut.gameplay;
 
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
@@ -93,8 +92,7 @@ public final class GameplayModule implements Module, Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
-        if (!plugin.getConf().feature("respawn-kit") || !plugin.getPlayerSettings().is(player, Setting.CHAINMAIL_ON_RESPAWN)
-                || Integrations.inDuels(player)) {
+        if (!plugin.getConf().feature("respawn-kit") || !plugin.getPlayerSettings().is(player, Setting.CHAINMAIL_ON_RESPAWN)) {
             return;
         }
         PlayerInventory inventory = player.getInventory();

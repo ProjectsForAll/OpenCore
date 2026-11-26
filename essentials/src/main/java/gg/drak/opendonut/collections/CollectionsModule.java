@@ -7,7 +7,6 @@ import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.currency.CurrencyCommand;
 import gg.drak.opendonut.database.Database;
 import gg.drak.opendonut.economy.BalanceStore;
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.server.ServerSetting;
 import gg.drak.opendonut.stats.VanillaStats;
 import gg.drak.opendonut.statsync.StatsSync;
@@ -331,8 +330,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
 
     private boolean tracking(Player player, String toggle) {
         return player != null && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
-                && plugin.getConf().feature("collections") && CollectionsConfig.yaml().getBoolean(toggle, true)
-                && !Integrations.inDuels(player);
+                && plugin.getConf().feature("collections") && CollectionsConfig.yaml().getBoolean(toggle, true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

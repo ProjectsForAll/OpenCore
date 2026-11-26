@@ -30,7 +30,6 @@ import gg.drak.opendonut.gameplay.AntiHealthIndicatorModule;
 import gg.drak.opendonut.gameplay.DoubleJumpModule;
 import gg.drak.opendonut.gameplay.GameplayModule;
 import gg.drak.opendonut.homes.HomesModule;
-import gg.drak.opendonut.integration.OpenDuelsListener;
 import gg.drak.opendonut.info.InfoMenusModule;
 import gg.drak.opendonut.items.CustomItems;
 import gg.drak.opendonut.items.ItemToolsModule;
@@ -193,7 +192,6 @@ public abstract class OpenDonut extends BetterPlugin {
         registerListener(lifecycle);
         registerListener(teleports);
         registerListener(new ChatPrompt());
-        registerListener(new OpenDuelsListener());
 
         playerSettings = add(new PlayerSettings());
         economy = addSurvival(EconomyModule::new);

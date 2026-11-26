@@ -2,7 +2,6 @@ package gg.drak.opendonut.combat;
 
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
@@ -108,10 +107,6 @@ public final class CombatModule implements Module, Listener {
         }
         Player attacker = attacker(event.getDamager());
         if (attacker == null || attacker.equals(victim)) {
-            return;
-        }
-        if (Integrations.inDuels(victim) || Integrations.inDuels(attacker)) {
-            // An OpenDuels fight is settled in the arena; a tag would follow both players back to survival.
             return;
         }
         boolean fresh = !isTagged(victim);

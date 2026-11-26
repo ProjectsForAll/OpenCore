@@ -1,6 +1,5 @@
 package gg.drak.opendonut.karma;
 
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Numbers;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -244,10 +243,6 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
             return;
         }
         Player victim = event.getEntity();
-        if (Integrations.inDuelMatch(victim)) {
-            // Repeated duels would otherwise farm gg karma.
-            return;
-        }
         Pending entry = new Pending(Kind.GG, victim.getUniqueId(),
                 System.currentTimeMillis() + seconds("karma.death-window-seconds", 60));
         add(entry);
@@ -313,7 +308,7 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
             List<Player> candidates = new ArrayList<>();
             for (Player online : Bukkit.getOnlinePlayers()) {
                 Row row = cache.get(online.getUniqueId());
-                if (row != null && !online.getUniqueId().equals(entry.getSubject()) && !Integrations.inDuels(online)
+                if (row != null && !online.getUniqueId().equals(entry.getSubject())
                         && (mode == Mode.WELCOME_BACK ? row.isAutoWb() : row.isAutoGg())) {
                     candidates.add(online);
                 }

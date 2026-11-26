@@ -1,6 +1,5 @@
 package gg.drak.opendonut.spawn;
 
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.config.YamlFile;
@@ -217,9 +216,7 @@ public final class SpawnModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onRespawn(PlayerRespawnEvent event) {
-        // OpenDuels sets where a fighter respawns; the arena is not a survival death.
-        if (!plugin.getConf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.getConf().feature("spawn")
-                || Integrations.inDuels(event.getPlayer())) {
+        if (!plugin.getConf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.getConf().feature("spawn")) {
             return;
         }
         if (plugin.getConf().bool("spawns.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {

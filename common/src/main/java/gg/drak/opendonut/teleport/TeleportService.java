@@ -1,6 +1,5 @@
 package gg.drak.opendonut.teleport;
 
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
@@ -61,11 +60,6 @@ public final class TeleportService implements Listener {
      * whether the teleport happened.
      */
     public void teleport(Player player, Supplier<Location> destination, Consumer<Boolean> after) {
-        if (Integrations.inDuels(player)) {
-            plugin.getMessages().send(player, "teleport.duel-blocked");
-            after.accept(false);
-            return;
-        }
         for (Function<Player, String> guard : guards) {
             String refusal = guard.apply(player);
             if (refusal != null) {
@@ -77,7 +71,7 @@ public final class TeleportService implements Listener {
         cancel(player, false);
         int seconds = player.hasPermission(BYPASS_WARMUP) ? 0 : plugin.getConf().integer("tpa.teleport-countdown", 5);
         if (seconds <= 0) {
-            go(player, destination, after, true);
+            go(player, destination, after);
             return;
         }
         Warmup warmup = new Warmup(Compat.blockLocation(player.getLocation()), seconds, after);
@@ -92,7 +86,7 @@ public final class TeleportService implements Listener {
             if (warmup.remaining <= 0) {
                 holder[0].cancel();
                 pending.remove(player.getUniqueId(), warmup);
-                go(player, destination, after, true);
+                go(player, destination, after);
                 return;
             }
             plugin.getMessages().actionBar(player, "teleport.countdown", "seconds", warmup.remaining);
@@ -104,7 +98,7 @@ public final class TeleportService implements Listener {
     /** Teleports now, skipping guards and warmup. */
     public void teleportNow(Player player, Location destination, Consumer<Boolean> after) {
         cancel(player, false);
-        go(player, () -> destination, after, false);
+        go(player, () -> destination, after);
     }
 
     public boolean isWarmingUp(Player player) {
@@ -126,23 +120,14 @@ public final class TeleportService implements Listener {
         warmup.after.accept(false);
     }
 
-    /**
-     * {@code guarded} teleports refuse players OpenDuels has taken out of survival (a warmup
-     * can outlast the start of a match) and destinations inside an OpenDuels arena (a TPA
-     * target may be fighting there by the time the warmup ends).
-     */
-    private void go(Player player, Supplier<Location> destination, Consumer<Boolean> after, boolean guarded) {
-        if (guarded && Integrations.inDuels(player)) {
-            after.accept(false);
-            return;
-        }
+    private void go(Player player, Supplier<Location> destination, Consumer<Boolean> after) {
         Location target;
         try {
             target = destination.get();
         } catch (RuntimeException exception) {
             target = null;
         }
-        if (target == null || target.getWorld() == null || guarded && Integrations.inDuelArena(target)) {
+        if (target == null || target.getWorld() == null) {
             plugin.getMessages().send(player, "teleport.destination-unavailable");
             after.accept(false);
             return;

@@ -6,7 +6,6 @@ import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.settings.Setting;
 import gg.drak.opendonut.util.Completions;
 import gg.drak.opendonut.util.StoredLocation;
@@ -75,10 +74,6 @@ public final class TpaModule implements Module, Listener {
     // ---- request flow ------------------------------------------------------------------
 
     private void send(Player sender, Player receiver, Type type) {
-        if (Integrations.inDuels(receiver)) {
-            plugin.getMessages().send(sender, "tpa.target-dueling", "player", receiver.getName());
-            return;
-        }
         Setting accepts = type == Type.TPA ? Setting.TPA_REQUESTS : Setting.TPA_HERE_REQUESTS;
         if (!plugin.getPlayerSettings().is(receiver, accepts)) {
             plugin.getMessages().send(sender, "tpa.requests-disabled", "player", receiver.getName(), "type", type.label);

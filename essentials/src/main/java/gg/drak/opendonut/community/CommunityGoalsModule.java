@@ -3,7 +3,6 @@ package gg.drak.opendonut.community;
 import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.database.Database;
-import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.util.Text;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
@@ -437,8 +436,7 @@ public final class CommunityGoalsModule implements Module, Listener {
 
     private boolean countable(Player player) {
         return plugin.getConf().feature("community-goals")
-                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR
-                && !Integrations.inDuels(player);
+                && player.getGameMode() != GameMode.CREATIVE && player.getGameMode() != GameMode.SPECTATOR;
     }
 
     // ---- text helpers --------------------------------------------------------------------------
