@@ -6,15 +6,6 @@
 + Crate currencies have singular and plural names.
   + Set them under types.<TYPE>.display in crates.yml.
 + /god, /fly and /notarget now toggle offline players too.
-+ Works alongside OpenDuels without interfering with duels.
-  + Duel hits no longer combat-tag players.
-  + God mode, /togglepvp, teams and explosion toggles allow duel damage.
-  + Duel respawns stay in the arena, without spawn or RTP.
-  + Staff /fly and double jump stay off during duels.
-  + Auto gg never speaks for dueling players.
-  + /back never sends players into a duel arena.
-  + Duels earn no bounties, karma, progression or stats.
-  + Teleports and TPA requests refuse dueling players.
 + All menu, item and prompt text is editable in messages.yml.
   + Find it under the new menus: section.
 + Database settings moved to their own database-config.yml.
