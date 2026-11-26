@@ -6,6 +6,8 @@
 + Crate currencies have singular and plural names.
   + Set them under types.<TYPE>.display in crates.yml.
 + /god, /fly and /notarget now toggle offline players too.
++ /god toggles again instead of WorldGuard's /god.
+  + Removed /ungod; /god turns it off.
 + All menu, item and prompt text is editable in messages.yml.
   + Find it under the new menus: section.
 + Database settings moved to their own database-config.yml.
@@ -24,3 +26,7 @@
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
   + Switches over right away, no restart needed.
++ Survival features stay out of DungeonQuest dungeons.
+  + God mode, flying and double jump are off.
+  + Teleports and TPA into or out of dungeons are refused.
+  + Dungeon deaths and kit items never reach /back or backups.
