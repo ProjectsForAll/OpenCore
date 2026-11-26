@@ -27,6 +27,6 @@
   + Copies all data, then updates database-config.yml.
   + Switches over right away, no restart needed.
 + Survival features stay out of DungeonQuest dungeons.
-  + God mode, flying and double jump are off.
+  + God mode, no-target, flying and double jump are off.
   + Teleports and TPA into or out of dungeons are refused.
   + Dungeon deaths and kit items never reach /back or backups.
