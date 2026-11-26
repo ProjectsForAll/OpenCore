@@ -2,6 +2,7 @@ package gg.drak.opendonut.teleport;
 
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.List;
@@ -60,6 +61,11 @@ public final class TeleportService implements Listener {
      * whether the teleport happened.
      */
     public void teleport(Player player, Supplier<Location> destination, Consumer<Boolean> after) {
+        if (Integrations.inDungeonWorld(player.getLocation())) {
+            plugin.getMessages().send(player, "teleport.dungeon-blocked");
+            after.accept(false);
+            return;
+        }
         for (Function<Player, String> guard : guards) {
             String refusal = guard.apply(player);
             if (refusal != null) {
@@ -71,7 +77,7 @@ public final class TeleportService implements Listener {
         cancel(player, false);
         int seconds = player.hasPermission(BYPASS_WARMUP) ? 0 : plugin.getConf().integer("tpa.teleport-countdown", 5);
         if (seconds <= 0) {
-            go(player, destination, after);
+            go(player, destination, after, true);
             return;
         }
         Warmup warmup = new Warmup(Compat.blockLocation(player.getLocation()), seconds, after);
@@ -86,7 +92,7 @@ public final class TeleportService implements Listener {
             if (warmup.remaining <= 0) {
                 holder[0].cancel();
                 pending.remove(player.getUniqueId(), warmup);
-                go(player, destination, after);
+                go(player, destination, after, true);
                 return;
             }
             plugin.getMessages().actionBar(player, "teleport.countdown", "seconds", warmup.remaining);
@@ -98,7 +104,7 @@ public final class TeleportService implements Listener {
     /** Teleports now, skipping guards and warmup. */
     public void teleportNow(Player player, Location destination, Consumer<Boolean> after) {
         cancel(player, false);
-        go(player, () -> destination, after);
+        go(player, () -> destination, after, false);
     }
 
     public boolean isWarmingUp(Player player) {
@@ -120,14 +126,23 @@ public final class TeleportService implements Listener {
         warmup.after.accept(false);
     }
 
-    private void go(Player player, Supplier<Location> destination, Consumer<Boolean> after) {
+    /**
+     * {@code guarded} teleports refuse players in DungeonQuest's dungeons world (a warmup can
+     * outlast the start of a run) and destinations inside it (a TPA target may have entered a
+     * run by the time the warmup ends). Players only enter and leave dungeons through DungeonQuest.
+     */
+    private void go(Player player, Supplier<Location> destination, Consumer<Boolean> after, boolean guarded) {
+        if (guarded && Integrations.inDungeonWorld(player.getLocation())) {
+            after.accept(false);
+            return;
+        }
         Location target;
         try {
             target = destination.get();
         } catch (RuntimeException exception) {
             target = null;
         }
-        if (target == null || target.getWorld() == null) {
+        if (target == null || target.getWorld() == null || guarded && Integrations.inDungeonWorld(target)) {
             plugin.getMessages().send(player, "teleport.destination-unavailable");
             after.accept(false);
             return;

@@ -2,6 +2,7 @@ package gg.drak.opendonut.spawn;
 
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.config.YamlFile;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.selection.Cuboid;
@@ -216,7 +217,9 @@ public final class SpawnModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onRespawn(PlayerRespawnEvent event) {
-        if (!plugin.getConf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.getConf().feature("spawn")) {
+        // DungeonQuest sets where a runner respawns, and where anyone who died in a finished run returns to.
+        if (!plugin.getConf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.getConf().feature("spawn")
+                || Integrations.inDungeonWorld(event.getPlayer().getLocation())) {
             return;
         }
         if (plugin.getConf().bool("spawns.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {

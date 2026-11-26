@@ -1,6 +1,7 @@
 package gg.drak.opendonut.enderchest;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
@@ -171,7 +172,9 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
     public void onOpenVanilla(InventoryOpenEvent event) {
         if (!plugin.getConf().feature("enderchest") || event.getInventory().getType() != InventoryType.ENDER_CHEST
                 || !(event.getPlayer() instanceof Player player)
-                || !event.getInventory().equals(player.getEnderChest())) {
+                || !event.getInventory().equals(player.getEnderChest()) || Integrations.inDungeonKit(player)) {
+            // A kit run keeps the vanilla ender chest, which DungeonQuest gives back as it was
+            // afterwards; the extra rows would let kit items out of the run.
             return;
         }
         event.setCancelled(true);
@@ -219,7 +222,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
             }
             boolean doubled = plugin.getConf().feature("enderchest");
             if (argCount(ctx) == 0 || arg(ctx, 0).equalsIgnoreCase(viewer.getName())) {
-                if (doubled) {
+                if (doubled && !Integrations.inDungeonKit(viewer)) {
                     open(viewer, viewer, true);
                 } else {
                     viewer.openInventory(viewer.getEnderChest());

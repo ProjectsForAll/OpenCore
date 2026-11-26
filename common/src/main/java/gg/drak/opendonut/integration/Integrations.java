@@ -4,6 +4,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
@@ -32,6 +33,38 @@ public class Integrations {
 
     public static boolean fancyHolograms() {
         return Bukkit.getPluginManager().isPluginEnabled("FancyHolograms");
+    }
+
+    public static boolean dungeonQuest() {
+        return Bukkit.getPluginManager().isPluginEnabled("DungeonQuest");
+    }
+
+    /**
+     * Whether the player is playing a DungeonQuest run: in a run and inside the dungeons world,
+     * dead there or spectating after running out of lives. Players whose party is still waiting
+     * for the map to load are standing where they were and still count as playing survival.
+     * A run is played under its own rules, so survival features leave them alone meanwhile.
+     */
+    public static boolean inDungeon(Player player) {
+        return player != null && dungeonQuest() && DungeonQuestHook.run(player.getUniqueId()) != null
+                && DungeonQuestHook.isDungeonWorld(player.getWorld());
+    }
+
+    /**
+     * Whether the player is playing a DungeonQuest run that set their inventory to a kit.
+     * DungeonQuest gives back their own inventory and ender chest afterwards, so nothing held
+     * meanwhile may be stored or backed up.
+     */
+    public static boolean inDungeonKit(Player player) {
+        if (player == null || !dungeonQuest() || !DungeonQuestHook.isDungeonWorld(player.getWorld())) {
+            return false;
+        }
+        return DungeonQuestHook.hasKit(DungeonQuestHook.run(player.getUniqueId()));
+    }
+
+    /** Whether a location is in DungeonQuest's dungeons world, which holds every run and edit instance. */
+    public static boolean inDungeonWorld(Location location) {
+        return location != null && dungeonQuest() && DungeonQuestHook.isDungeonWorld(location.getWorld());
     }
 
     /** Applies PlaceholderAPI placeholders when it is installed; otherwise returns the text unchanged. */

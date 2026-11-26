@@ -62,6 +62,15 @@ for WorldEdit, `ffa.WorldEditSelections`)
 that are loaded when the plugin is present. Holograms go through `hologram.TextHologram`, which
 picks FancyHolograms or a plain text display.
 
+DungeonQuest is not published to a repository either, so `integration.DungeonQuestHook` reads it
+by reflection (`getRuns().runOf(uuid)`, the run's `getKit()`, `getDungeonWorld().contains(world)`).
+Features ask `Integrations.inDungeon(player)` (in a run, inside the dungeons world),
+`inDungeonKit(player)` (in a run that set their inventory to a kit) or `inDungeonWorld(location)`;
+a new survival feature that touches flight, damage, respawns, teleports or inventories should check them.
+
+`staff.GodCommandClaim` points the bare `god` label at OpenDonut's command one tick after startup
+and removes other plugins' `ungod` (WorldGuard registers both before OpenDonut enables).
+
 ## Jars
 
 `build` produces `OpenDonut-Simple-<version>.jar` and `OpenDonut-Essentials-<version>.jar`

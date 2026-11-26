@@ -264,6 +264,27 @@ after being knocked out through a region's side, dies at once. A fall that start
 still counts as in that region until the player lands.
 `/ffa region set-void-y unset` turns it off.
 
+## DungeonQuest
+
+With DungeonQuest installed, OpenDonut leaves dungeon runs to it. A player counts as in a
+dungeon while they are in a run and inside DungeonQuest's dungeons world (playing, dead there
+or spectating after running out of lives); a party still waiting for its map to load is
+playing survival.
+
+- God mode does not stop damage or hunger in a run.
+- Nobody flies in a run in survival or adventure, whichever plugin granted flight. Staff
+  `/fly` is taken away on the way in and given back on the way out; `/fly` used inside a run
+  only changes what they get back.
+- Double jump, the chainmail respawn kit, respawn-to-spawn and respawn RTP are off
+  (DungeonQuest decides where runners respawn).
+- OpenDonut teleports (homes, warps, spawn, TPA, RTP) refuse players in the dungeons world
+  (`teleport.dungeon-blocked`) and destinations inside it. A warmup still running when a run
+  starts is dropped. TPA requests to players in the dungeons world are refused
+  (`tpa.target-in-dungeon`).
+- /back never leads into the dungeons world: deaths there and teleports out of it are not recorded.
+- In a run with a kit, inventory backups are not taken and the ender chest stays the vanilla
+  one (DungeonQuest gives both back as they were afterwards), so kit items never reach survival.
+
 ## Allow, deny and unset
 
 Server settings and FFA region settings share these meanings: **deny** blocks the action,

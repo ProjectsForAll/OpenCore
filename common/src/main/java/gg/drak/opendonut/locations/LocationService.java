@@ -2,6 +2,7 @@ package gg.drak.opendonut.locations;
 
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.util.StoredLocation;
@@ -97,6 +98,10 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
+        if (Integrations.inDungeonWorld(player.getLocation())) {
+            // A dungeon instance is cleared when its run ends; there is nothing to go /back to.
+            return;
+        }
         StoredLocation location = StoredLocation.of(player.getLocation());
         deaths.put(player.getUniqueId(), location);
         writeKind(player.getUniqueId(), DEATH, location);
@@ -110,6 +115,10 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
         }
         Location from = event.getFrom();
         Location to = event.getTo();
+        // /back never leads into DungeonQuest's dungeons world: its instances are cleared after each run.
+        if (Integrations.inDungeonWorld(from)) {
+            return;
+        }
         if (from.getWorld() == to.getWorld() && from.distanceSquared(to) < 4.0D) {
             return;
         }

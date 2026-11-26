@@ -1,6 +1,7 @@
 package gg.drak.opendonut.tpa;
 
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.Messages;
 import gg.drak.opendonut.core.Module;
@@ -77,6 +78,10 @@ public final class TpaModule implements Module, Listener {
         Setting accepts = type == Type.TPA ? Setting.TPA_REQUESTS : Setting.TPA_HERE_REQUESTS;
         if (!plugin.getPlayerSettings().is(receiver, accepts)) {
             plugin.getMessages().send(sender, "tpa.requests-disabled", "player", receiver.getName(), "type", type.label);
+            return;
+        }
+        if (Integrations.inDungeonWorld(receiver.getLocation())) {
+            plugin.getMessages().send(sender, "tpa.target-in-dungeon", "player", receiver.getName());
             return;
         }
         List<Request> list = incoming.computeIfAbsent(receiver.getUniqueId(), ignored -> new CopyOnWriteArrayList<>());

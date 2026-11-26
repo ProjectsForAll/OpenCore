@@ -4,6 +4,7 @@ import gg.drak.opendonut.OpenDonut;
 import gg.drak.opendonut.command.OdCommand;
 import gg.drak.opendonut.config.Lang;
 import gg.drak.opendonut.core.Module;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.gui.Items;
 import gg.drak.opendonut.gui.Menu;
 import gg.drak.opendonut.gui.PagedMenu;
@@ -52,8 +53,13 @@ public final class InventoryBackupModule implements Module, Listener {
         new RestoreCommand();
     }
 
+    /**
+     * Players in a DungeonQuest kit run hold kit items, never their own, so no snapshot is
+     * taken of them: restoring one would hand those items out in survival.
+     */
     private boolean active(Player player, String trigger) {
         return plugin.getConf().feature("inventory-backup")
+                && !Integrations.inDungeonKit(player)
                 && plugin.getConf().bool("inventory-backup.save-on-" + trigger, true)
                 && !plugin.getConf().yaml().getStringList("inventory-backup.world-blacklist").contains(player.getWorld().getName());
     }

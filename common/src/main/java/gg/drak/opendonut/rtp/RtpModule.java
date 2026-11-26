@@ -2,6 +2,7 @@ package gg.drak.opendonut.rtp;
 
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.core.Module;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
@@ -190,7 +191,8 @@ public final class RtpModule implements Module, Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         if (!plugin.getConf().bool("respawn-rtp.enabled", false) || !plugin.getConf().feature("rtp")
-                || player.hasPermission(BYPASS_RESPAWN)) {
+                || player.hasPermission(BYPASS_RESPAWN) || Integrations.inDungeonWorld(player.getLocation())) {
+            // DungeonQuest sets where a runner respawns, and where anyone who died in a finished run returns to.
             return;
         }
         if (plugin.getConf().bool("respawn-rtp.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {

@@ -18,6 +18,7 @@ teleport:
   cancelled: "&cTeleport cancelled because you moved."
   cancelled-actionbar: "&cCancelled"
   destination-unavailable: "#FF5555That location is not available right now."
+  dungeon-blocked: "#FF5555You cannot teleport while in a dungeon!"
   combat-blocked: "#FF5555You cannot teleport while in combat!"
   teleported-spawn: "&7You teleported to spawn."              # %id%
   teleported-main-spawn: "&7You teleported to spawn."
@@ -96,6 +97,7 @@ tpa:
   request-received-click: "#00A6FF[CLICK] #AAAAAAor type #00A6FF/tpaccept %player%"
   request-received-hover: "#00A6FF[CLICK TO ACCEPT]"
   requests-disabled: "&c%player% has disabled %type% requests."
+  target-in-dungeon: "&c%player% is in a dungeon right now."
   accepted: "&aTeleport request accepted!"
   accepted-tpahere: "&7You accepted the tpahere request. &f%player% &7is teleporting you."
   tpa-accepted-by: "&a%player% &7accepted your tpa request!"

@@ -2,6 +2,7 @@ package gg.drak.opendonut.staff;
 
 import gg.drak.opendonut.util.Compat;
 import gg.drak.opendonut.OpenDonut;
+import gg.drak.opendonut.integration.Integrations;
 import gg.drak.opendonut.core.Module;
 import gg.drak.opendonut.core.PlayerLifecycle;
 import gg.drak.opendonut.gameplay.StaffFlight;
@@ -272,7 +273,9 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player player && god.contains(player.getUniqueId())) {
+        // God mode is a survival protection; a dungeon run is played out under its own rules.
+        if (event.getEntity() instanceof Player player && god.contains(player.getUniqueId())
+                && !Integrations.inDungeon(player)) {
             event.setCancelled(true);
         }
     }
@@ -280,7 +283,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHunger(FoodLevelChangeEvent event) {
         if (event.getEntity() instanceof Player player && god.contains(player.getUniqueId())
-                && event.getFoodLevel() < player.getFoodLevel()) {
+                && event.getFoodLevel() < player.getFoodLevel() && !Integrations.inDungeon(player)) {
             event.setCancelled(true);
         }
     }
@@ -288,13 +291,13 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     // ---- flight ------------------------------------------------------------------------
 
     /**
-     * Grants or removes staff flight. Creative and spectator players fly by game mode, so
-     * only the remembered intent changes for them.
+     * Grants or removes staff flight. Creative and spectator players fly by game mode, and
+     * players in a dungeon run do not fly, so only the remembered intent changes for them.
      */
     void setFlight(Player player, boolean enabled) {
         StaffFlight.set(player.getUniqueId(), enabled);
         saveState(player.getUniqueId());
-        if (selfFlying(player)) {
+        if (selfFlying(player) || Integrations.inDungeon(player)) {
             return;
         }
         player.setAllowFlight(enabled);
@@ -306,11 +309,17 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
     /**
      * Re-applies remembered flight after join, world change or game mode change, and
      * drops it for a player who lost the permission. Players without staff flight are
-     * left alone: double jump manages their flight flags.
+     * left alone: double jump manages their flight flags. Staff flight is held back for a
+     * dungeon run (entering one changes world) and comes back when they leave it.
      */
     void reconcileFlight(Player player) {
         UUID uuid = player.getUniqueId();
         if (selfFlying(player) || !StaffFlight.has(uuid)) {
+            return;
+        }
+        if (Integrations.inDungeon(player)) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
             return;
         }
         if (player.hasPermission(FLY)) {
