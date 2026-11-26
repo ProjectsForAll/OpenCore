@@ -266,7 +266,9 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onTarget(EntityTargetEvent event) {
-        if (event.getTarget() instanceof Player player && untargetable(player.getUniqueId())) {
+        // Dungeon mobs hunt every runner; god mode and no-target only shield survival players.
+        if (event.getTarget() instanceof Player player && untargetable(player.getUniqueId())
+                && !Integrations.inDungeon(player)) {
             event.setCancelled(true);
         }
     }

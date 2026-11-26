@@ -271,8 +271,10 @@ dungeon while they are in a run and inside DungeonQuest's dungeons world (playin
 or spectating after running out of lives); a party still waiting for its map to load is
 playing survival.
 
-- God mode does not stop damage or hunger in a run.
-- Nobody flies in a run in survival or adventure, whichever plugin granted flight. Staff
+- God mode does not stop damage or hunger in a run, and mobs target players in god mode or
+  with `/notarget` on like any other runner.
+- Nobody flies in a run in survival or adventure, whichever plugin granted flight, and anyone flying
+  when the run lets them in is grounded. Staff
   `/fly` is taken away on the way in and given back on the way out; `/fly` used inside a run
   only changes what they get back.
 - Double jump, the chainmail respawn kit, respawn-to-spawn and respawn RTP are off
