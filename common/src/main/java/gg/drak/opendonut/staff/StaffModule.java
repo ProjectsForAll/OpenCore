@@ -82,6 +82,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
         invSee = new InvSee();
         plugin.registerListener(invSee);
         StaffCommands.register();
+        GodCommandClaim.schedule();
     }
 
     // ---- lifecycle ---------------------------------------------------------------------
