@@ -36,6 +36,8 @@
   + Configs are updated to the new placeholder prefix.
   + /opendonut still works as an alias of /opencore.
   + Custom items and placed blocks keep working after the rename.
+  + Item IDs opendonut:<id> still work alongside opencore:<id>.
 + Permissions are now opencore.*, old donut* permissions still work.
   + For example, donuthomes.5 is now opencore.homes.5.
   + Wildcards like donutsmpcore.* keep working too.
+  + Old negated permissions still block, e.g. -donutrtp.use.
