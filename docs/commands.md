@@ -162,9 +162,10 @@ rename still work, so existing LuckPerms groups need no changes:
 
 The second row covers `donutalias`, `donutback`, `donutcc`, `donutcredits`, `donuthomes`,
 `donutinvs`, `donutitems`, `donutlobby`, `donutpunishments`, `donutrtp` and `donuttags`.
-Wildcards such as `donutsmpcore.*` work too. A node set under its `opencore.` name wins over a
-former name. A former name counts only when it is granted or denied, so operators do not
-pick up `default: false` nodes through it.
+Wildcards such as `donutsmpcore.*` work too, and so do denials: a negated `donutrtp.use` still
+blocks `/rtp` even though `opencore.rtp.use` defaults to true. Otherwise a node set under its
+`opencore.` name wins over a former name. A former name counts only when it is granted or
+denied, so operators do not pick up `default: false` nodes through it.
 
 Declared defaults (anything not listed defaults to operators). `opencore.homes.<N>` grants N homes; the highest granted N up to 100 wins. `opencore.tags.tag.<id>` and `opencore.tags.group.<group>` unlock chat tags. `opencore.lobby.doublejump.max.<N>` sets double jumps per air time. `opencore.items.rename.color.<name>` / `opencore.items.rename.style.<name>` unlock rename formatting; `opencore.items.enchant.<name>` set to false blocks one enchantment.
 

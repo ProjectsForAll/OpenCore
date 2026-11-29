@@ -10,7 +10,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import org.bukkit.permissions.Permissible;
+import org.bukkit.permissions.PermissionDefault;
 import org.junit.jupiter.api.Test;
 
 class PermissionHelperTest {
@@ -101,10 +103,39 @@ class PermissionHelperTest {
     }
 
     @Test
+    void formerDenialTurnsOffADefaultGrant() {
+        // Bukkit reports a default: true node as set and granted for everyone.
+        withRegistry(Map.of("opencore.rtp.use", PermissionDefault.TRUE), () -> {
+            Permissible denied = permissible(Map.of("opencore.rtp.use", true, "donutrtp.use", false), false);
+            assertFalse(PermissionHelper.has(denied, "opencore.rtp.use"));
+            Permissible plain = permissible(Map.of("opencore.rtp.use", true), false);
+            assertTrue(PermissionHelper.has(plain, "opencore.rtp.use"));
+        });
+    }
+
+    @Test
+    void formerDenialLeavesANonDefaultGrantAlone() {
+        withRegistry(Map.of("opencore.staff.tp", PermissionDefault.FALSE), () -> {
+            Permissible who = permissible(Map.of("opencore.staff.tp", true, "donutsmpcore.staff.tp", false), false);
+            assertTrue(PermissionHelper.has(who, "opencore.staff.tp"));
+        });
+    }
+
+    @Test
     void isSetSeesFormerNames() {
         Permissible who = permissible(Map.of("donutitems.enchant.sharpness", false), false);
         assertTrue(PermissionHelper.isSet(who, "opencore.items.enchant.sharpness"));
         assertFalse(PermissionHelper.isSet(who, "opencore.items.enchant.unbreaking"));
+    }
+
+    private static void withRegistry(Map<String, PermissionDefault> defaults, Runnable test) {
+        Function<String, PermissionDefault> previous = PermissionHelper.defaults;
+        PermissionHelper.defaults = defaults::get;
+        try {
+            test.run();
+        } finally {
+            PermissionHelper.defaults = previous;
+        }
     }
 
     private static Permissible permissible(Map<String, Boolean> set, boolean op) {

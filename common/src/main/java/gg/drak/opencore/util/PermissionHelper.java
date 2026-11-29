@@ -5,6 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Function;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -28,7 +29,9 @@ import org.bukkit.plugin.java.JavaPlugin;
  *
  * <p>A node granted or denied explicitly wins, the {@code opencore} name first, then the
  * former names in the order {@link #legacy} lists them. Only when none of them is set does
- * the {@code opencore} node's default from {@code plugin.yml} decide. A former name counts
+ * the {@code opencore} node's default from {@code plugin.yml} decide, and a former name
+ * that is denied turns off a node the player would only get through that default (Bukkit
+ * cannot tell a default grant from an explicit one). A former name counts
  * only when it is actually set (directly, through a group or through a wildcard such as
  * {@code donutsmpcore.*}): Bukkit treats an unknown node as {@code default: op}, so a plain
  * {@code hasPermission} on it would hand operators every {@code default: false} node.
@@ -120,7 +123,11 @@ public class PermissionHelper {
         }
         String modern = modern(node);
         if (who.isPermissionSet(modern)) {
-            return who.hasPermission(modern);
+            boolean granted = who.hasPermission(modern);
+            // Bukkit and LuckPerms report a node granted by its plugin.yml default as set,
+            // so for those a denial under a former name, e.g. a negated donutrtp.use, is
+            // the only sign the owner wants it off.
+            return granted && !(grantedByDefault(who, modern) && deniedByFormerName(who, modern));
         }
         for (String former : legacy(modern)) {
             if (who.isPermissionSet(former)) {
@@ -128,6 +135,26 @@ public class PermissionHelper {
             }
         }
         return who.hasPermission(modern);
+    }
+
+    /** The default of a registered permission, or null; replaceable so tests run without a server. */
+    static Function<String, PermissionDefault> defaults = node -> {
+        Permission permission = Bukkit.getServer() == null ? null : Bukkit.getPluginManager().getPermission(node);
+        return permission == null ? null : permission.getDefault();
+    };
+
+    private static boolean grantedByDefault(Permissible who, String modern) {
+        PermissionDefault value = defaults.apply(modern);
+        return value != null && value.getValue(who.isOp());
+    }
+
+    private static boolean deniedByFormerName(Permissible who, String modern) {
+        for (String former : legacy(modern)) {
+            if (who.isPermissionSet(former) && !who.hasPermission(former)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Whether {@code node}, under its {@code opencore} name or any former name, is explicitly set for {@code who}. */

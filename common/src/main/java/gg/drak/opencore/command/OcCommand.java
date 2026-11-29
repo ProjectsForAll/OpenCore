@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListSet;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
 
 /**
@@ -50,6 +51,13 @@ public abstract class OcCommand extends SimplifiedCommand {
             plugin.getMessages().send(ctx.getCommandSender(), "general.command-disabled");
             return true;
         }
+        // Bukkit lets the sender through when any node in the command's permission list
+        // grants it; this catches a former node name that denies it.
+        String required = requiredPermission();
+        if (required != null && !PermissionHelper.has(ctx.getCommandSender(), required)) {
+            plugin.getMessages().send(ctx.getCommandSender(), "general.no-permission");
+            return true;
+        }
         try {
             execute(ctx);
         } catch (Throwable throwable) {
@@ -69,6 +77,16 @@ public abstract class OcCommand extends SimplifiedCommand {
         } catch (Throwable throwable) {
             return new ConcurrentSkipListSet<>();
         }
+    }
+
+    /** The {@code opencore} node from this command's {@code plugin.yml} permission, or null when it has none. */
+    private String requiredPermission() {
+        PluginCommand command = plugin.getCommand(getCommandName());
+        String permission = command == null ? null : command.getPermission();
+        if (permission == null || permission.isBlank()) {
+            return null;
+        }
+        return permission.split(";", 2)[0];
     }
 
     // ---- helpers shared by subclasses -------------------------------------------------
