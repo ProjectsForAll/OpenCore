@@ -168,7 +168,11 @@ public abstract class OpenCore extends BetterPlugin {
     @Override
     public void onBaseLoad() {
         instance = this;
-        DataFolderMove.moveLegacyFolder();
+        try {
+            DataFolderMove.moveLegacyFolder();
+        } catch (RuntimeException exception) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Could not check for a plugins/OpenDonut/ folder to move", exception);
+        }
         // WorldGuard only accepts new flags before it enables.
         DoubleJumpModule.registerFlag();
     }
