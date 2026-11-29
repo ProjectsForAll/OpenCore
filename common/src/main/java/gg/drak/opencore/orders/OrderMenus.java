@@ -1,5 +1,6 @@
 package gg.drak.opencore.orders;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.gui.Items;
@@ -161,7 +162,7 @@ public class OrderMenus {
         @Override
         protected ItemStack render(Order order) {
             ItemStack icon = orderIcon(order, layout().getConfigurationSection("order-item"));
-            if (getPlayer().hasPermission(OrdersModule.ADMIN_PERMISSION)) {
+            if (PermissionHelper.has(getPlayer(), OrdersModule.ADMIN_PERMISSION)) {
                 icon = Items.of(icon).addLore(layout().getStringList("admin-lore")).build();
             }
             return icon;
@@ -170,7 +171,7 @@ public class OrderMenus {
         @Override
         protected void onClick(Order order, InventoryClickEvent event) {
             Player player = getPlayer();
-            if (event.getClick() == ClickType.SHIFT_RIGHT && player.hasPermission(OrdersModule.ADMIN_PERMISSION)) {
+            if (event.getClick() == ClickType.SHIFT_RIGHT && PermissionHelper.has(player, OrdersModule.ADMIN_PERMISSION)) {
                 orders().cancel(player, order, this::refresh);
                 return;
             }

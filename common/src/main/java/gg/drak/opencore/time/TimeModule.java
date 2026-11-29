@@ -1,5 +1,6 @@
 package gg.drak.opencore.time;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
@@ -34,8 +35,8 @@ import org.bukkit.entity.Player;
  * {@code /time set noon (-s|-f|-sf|-fs)}.
  */
 public final class TimeModule implements Module {
-    public static final String VIEW = "donutsmpcore.time";
-    public static final String CHANGE = "donutsmpcore.time.set";
+    public static final String VIEW = "opencore.time";
+    public static final String CHANGE = "opencore.time.set";
     private static final Pattern TOKEN = Pattern.compile("%(?:opencore|opendonut)_(time_[a-z0-9_]+)%");
     /** Named times that are also commands of their own. */
     private static final List<String> SHORTCUTS = List.of("noon", "midnight", "day", "dawn", "morning", "sundown", "dusk");
@@ -280,7 +281,7 @@ public final class TimeModule implements Module {
 
         @Override
         protected List<String> complete(CommandContext ctx) {
-            boolean change = ctx.getCommandSender().hasPermission(CHANGE);
+            boolean change = PermissionHelper.has(ctx.getCommandSender(), CHANGE);
             if (argCount(ctx) == 1) {
                 return filter(change ? List.of("get", "set", "add", "remove") : List.of("get"), arg(ctx, 0));
             }
@@ -326,7 +327,7 @@ public final class TimeModule implements Module {
 
         @Override
         protected List<String> complete(CommandContext ctx) {
-            return ctx.getCommandSender().hasPermission(CHANGE) ? filter(FLAGS, arg(ctx, argCount(ctx) - 1)) : List.of();
+            return PermissionHelper.has(ctx.getCommandSender(), CHANGE) ? filter(FLAGS, arg(ctx, argCount(ctx) - 1)) : List.of();
         }
     }
 }

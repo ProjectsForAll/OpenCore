@@ -1,5 +1,6 @@
 package gg.drak.opencore.admin;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.command.OcCommand;
 import host.plas.bou.commands.CommandContext;
 import java.io.File;
@@ -30,7 +31,7 @@ import java.util.jar.JarFile;
  * menus read their layout when they open, so open menus keep the old one until reopened.
  */
 final class GuiFilesCommand extends OcCommand {
-    private static final String PERMISSION = "donutsmpcore.guis.admin";
+    private static final String PERMISSION = "opencore.guis.admin";
     private static final String FOLDER = "guis/";
 
     GuiFilesCommand() {
@@ -110,7 +111,7 @@ final class GuiFilesCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!ctx.getCommandSender().hasPermission(PERMISSION)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), PERMISSION)) {
             return List.of();
         }
         if (argCount(ctx) == 1) {

@@ -75,7 +75,7 @@ skins:
 tpa:
   request-timeout: 60
   # Stand-still warmup (seconds) before warp/spawn/TPA teleports.
-  # 0 or below teleports immediately. donutsmpcore.teleport.bypass-warmup skips it.
+  # 0 or below teleports immediately. opencore.teleport.bypass-warmup skips it.
   teleport-countdown: 0
 
 # The lobby has one spawn, the main spawn: set it with /setmainspawn. Every join lands

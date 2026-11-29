@@ -66,6 +66,7 @@ import gg.drak.opencore.shards.ShardsModule;
 import gg.drak.opencore.tags.TagModule;
 import gg.drak.opencore.settings.PlayerSettings;
 import gg.drak.opencore.teleport.TeleportService;
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Text;
 import gg.drak.opencore.util.ChatPrompt;
 import host.plas.bou.BetterPlugin;
@@ -176,6 +177,7 @@ public abstract class OpenCore extends BetterPlugin {
     public void onBaseEnabled() {
         instance = this;
         Text.enable(this);
+        PermissionHelper.applyToCommands(this);
         LegacyConfigs.moveAsideIfLegacy();
         ConfigFixer.fix();
         moveEditionConfigs();

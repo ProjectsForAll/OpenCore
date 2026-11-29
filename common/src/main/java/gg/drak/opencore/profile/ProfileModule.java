@@ -1,5 +1,6 @@
 package gg.drak.opencore.profile;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
@@ -26,7 +27,7 @@ import org.bukkit.entity.Player;
 
 /** {@code /profile (player)}, {@code /playtime (player)} and {@code /playtimetop}. */
 public final class ProfileModule implements Module {
-    private static final String HOMES_OTHERS = "donutsmpcore.profile.homes";
+    private static final String HOMES_OTHERS = "opencore.profile.homes";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final LeaderboardsModule leaderboards = OpenCore.getInstance().getLeaderboards();
@@ -46,7 +47,7 @@ public final class ProfileModule implements Module {
         if (ctx.getArgCount() == 0 || ctx.getStringArg(0).equalsIgnoreCase(viewer.getName())) {
             return viewer;
         }
-        if (othersPermission != null && !viewer.hasPermission(othersPermission)) {
+        if (othersPermission != null && !PermissionHelper.has(viewer, othersPermission)) {
             plugin.getMessages().send(viewer, "general.no-permission");
             return null;
         }
@@ -121,7 +122,7 @@ public final class ProfileModule implements Module {
                     .build(), team == null ? null : Click.of(() -> getPlayer().performCommand("team info " + team.getName())));
 
             boolean self = getPlayer().getUniqueId().equals(target.getUniqueId());
-            boolean mayView = self || getPlayer().hasPermission(HOMES_OTHERS);
+            boolean mayView = self || PermissionHelper.has(getPlayer(), HOMES_OTHERS);
             List<String> homeLore = new ArrayList<>();
             homeLore.add(Lang.text("menus.profile.homes.count", "count", homes.size()));
             if (mayView) {
@@ -152,7 +153,7 @@ public final class ProfileModule implements Module {
             if (viewer == null) {
                 return;
             }
-            OfflinePlayer target = target(this, ctx, viewer, "donutsmpcore.playtime.others");
+            OfflinePlayer target = target(this, ctx, viewer, "opencore.playtime.others");
             if (target == null) {
                 return;
             }

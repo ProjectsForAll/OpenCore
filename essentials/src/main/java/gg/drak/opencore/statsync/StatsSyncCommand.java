@@ -1,5 +1,6 @@
 package gg.drak.opencore.statsync;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.gui.Items;
@@ -93,7 +94,7 @@ public class StatsSyncCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!ctx.getCommandSender().hasPermission(permission)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), permission)) {
             return List.of();
         }
         if (argCount(ctx) == 1) {

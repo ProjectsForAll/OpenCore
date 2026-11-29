@@ -13,7 +13,7 @@ import lombok.Getter;
  * playtime. It cannot be paid between players.
  */
 public final class ShardsModule implements Module {
-    public static final String ADMIN = "donutsmpcore.shards.admin";
+    public static final String ADMIN = "opencore.shards.admin";
 
     private final OpenCore plugin = OpenCore.getInstance();
     @Getter

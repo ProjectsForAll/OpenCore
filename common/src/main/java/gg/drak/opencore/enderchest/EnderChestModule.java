@@ -1,5 +1,6 @@
 package gg.drak.opencore.enderchest;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.command.OcCommand;
@@ -38,11 +39,11 @@ import org.bukkit.inventory.ItemStack;
  * the database.
  *
  * <p>Each chest is saved in full when its owner leaves, so staff with
- * {@code donutsmpcore.enderchest.edit} can view and edit it while they are offline; such
+ * {@code opencore.enderchest.edit} can view and edit it while they are offline; such
  * an edit is applied at the owner's next join.
  */
 public final class EnderChestModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    private static final String EDIT_OTHERS = "donutsmpcore.enderchest.edit";
+    private static final String EDIT_OTHERS = "opencore.enderchest.edit";
     private static final int VANILLA = 27;
     private static final int SIZE = 54;
 
@@ -229,14 +230,14 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
                 }
                 return;
             }
-            if (!permitted(ctx, "donutsmpcore.enderchest.others") && !viewer.hasPermission(EDIT_OTHERS)) {
+            if (!permitted(ctx, "opencore.enderchest.others") && !PermissionHelper.has(viewer, EDIT_OTHERS)) {
                 return;
             }
             OfflinePlayer target = known(ctx, arg(ctx, 0)).orElse(null);
             if (target == null) {
                 return;
             }
-            boolean editable = viewer.hasPermission(EDIT_OTHERS);
+            boolean editable = PermissionHelper.has(viewer, EDIT_OTHERS);
             Player online = target.getPlayer();
             if (online != null) {
                 if (doubled) {
@@ -263,7 +264,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
 
         @Override
         protected List<String> complete(CommandContext ctx) {
-            return argCount(ctx) == 1 && ctx.getCommandSender().hasPermission(EDIT_OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
+            return argCount(ctx) == 1 && PermissionHelper.has(ctx.getCommandSender(), EDIT_OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
         }
     }
 }

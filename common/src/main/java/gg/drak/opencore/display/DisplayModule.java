@@ -1,5 +1,6 @@
 package gg.drak.opencore.display;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
@@ -31,9 +32,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * (LuckPerms prefix/suffix plus nickname), the tab-list name, and join/quit messages.
  */
 public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    private static final String NICK_USE = "donutsmpcore.nick.use";
-    private static final String NICK_OTHERS = "donutsmpcore.nick.others";
-    private static final String NICK_COLOR = "donutsmpcore.nick.color";
+    private static final String NICK_USE = "opencore.nick.use";
+    private static final String NICK_OTHERS = "opencore.nick.others";
+    private static final String NICK_COLOR = "opencore.nick.color";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, String> nicknames = new ConcurrentHashMap<>();
@@ -184,7 +185,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
             boolean reset = List.of("reset", "off", "clear").contains(arg(ctx, 0).toLowerCase(java.util.Locale.ROOT));
             OfflinePlayer target;
             String display;
-            if (argCount(ctx) >= 2 && ctx.getCommandSender().hasPermission(NICK_OTHERS)) {
+            if (argCount(ctx) >= 2 && PermissionHelper.has(ctx.getCommandSender(), NICK_OTHERS)) {
                 target = Players.known(arg(ctx, argCount(ctx) - 1)).orElse(null);
                 if (target == null) {
                     msg(ctx, "general.invalid-player");
@@ -200,7 +201,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
                 display = reset ? null : joinFrom(ctx, 0);
             }
             if (display != null) {
-                if (!ctx.getCommandSender().hasPermission(NICK_COLOR)) {
+                if (!PermissionHelper.has(ctx.getCommandSender(), NICK_COLOR)) {
                     display = Text.strip(display);
                 }
                 String plain = Text.strip(display);
@@ -229,7 +230,7 @@ public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, 
             if (argCount(ctx) == 1) {
                 return filter(List.of("reset"), arg(ctx, 0));
             }
-            return ctx.getCommandSender().hasPermission(NICK_OTHERS) ? onlineNames(arg(ctx, argCount(ctx) - 1)) : List.of();
+            return PermissionHelper.has(ctx.getCommandSender(), NICK_OTHERS) ? onlineNames(arg(ctx, argCount(ctx) - 1)) : List.of();
         }
     }
 }

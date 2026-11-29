@@ -1,5 +1,6 @@
 package gg.drak.opencore.selection;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Keys;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.util.Compat;
@@ -85,7 +86,7 @@ public final class SelectionWand implements Module, Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (!player.hasPermission("donutcore.admin") && !player.hasPermission("donutsmpcore.ffa.admin")) {
+        if (!PermissionHelper.has(player, "opencore.admin") && !PermissionHelper.has(player, "opencore.ffa.admin")) {
             return;
         }
         int index;

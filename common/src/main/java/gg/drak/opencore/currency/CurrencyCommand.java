@@ -1,5 +1,6 @@
 package gg.drak.opencore.currency;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.economy.BalanceStore;
 import gg.drak.opencore.util.Numbers;
@@ -127,7 +128,7 @@ public final class CurrencyCommand extends OcCommand {
         }
         if (argCount(ctx) == 2) {
             List<String> options = new ArrayList<>(List.of("get"));
-            if (ctx.getCommandSender().hasPermission(admin)) {
+            if (PermissionHelper.has(ctx.getCommandSender(), admin)) {
                 options.addAll(List.of("add", "set", "remove"));
             }
             return filter(options, arg(ctx, 1));

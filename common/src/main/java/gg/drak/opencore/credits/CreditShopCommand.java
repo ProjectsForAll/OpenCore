@@ -24,7 +24,7 @@ final class CreditShopCommand extends OcCommand {
     @Override
     protected void execute(CommandContext ctx) {
         Player player = player(ctx);
-        if (player != null && permitted(ctx, "donutcredits.use")) {
+        if (player != null && permitted(ctx, "opencore.credits.use")) {
             new Main(player).open();
         }
     }

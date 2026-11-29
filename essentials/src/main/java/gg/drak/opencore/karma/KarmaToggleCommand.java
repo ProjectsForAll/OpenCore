@@ -1,5 +1,6 @@
 package gg.drak.opencore.karma;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.gui.Items;
@@ -72,7 +73,7 @@ final class KarmaToggleCommand extends OcCommand {
         if (argCount(ctx) == 1) {
             return filter(List.of("on", "off"), arg(ctx, 0));
         }
-        if (argCount(ctx) == 2 && ctx.getCommandSender().hasPermission(KarmaModule.ADMIN_PERMISSION)) {
+        if (argCount(ctx) == 2 && PermissionHelper.has(ctx.getCommandSender(), KarmaModule.ADMIN_PERMISSION)) {
             return onlineNames(arg(ctx, 1));
         }
         return List.of();

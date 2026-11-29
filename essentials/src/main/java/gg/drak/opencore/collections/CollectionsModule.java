@@ -63,7 +63,7 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class CollectionsModule implements Module, PlayerLifecycle.PlayerData, Listener {
     private static final long BOARD_CACHE_MILLIS = 60_000L;
-    public static final String ADMIN = "donutsmpcore.collections.admin";
+    public static final String ADMIN = "opencore.collections.admin";
     public static final int BOARD_SIZE = 100;
     /** The id {@code /collections collect} and {@code /collections open} use for the daily goals. */
     public static final String DAILY = "daily";

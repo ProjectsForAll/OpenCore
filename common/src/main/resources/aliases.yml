@@ -18,7 +18,7 @@
 # console: and msg: are short forms of asConsole! and a message to the player.
 # Variables: [playerName] [currentX] [currentY] [currentZ] [currentWorld] [randomPlayer]
 #            $1 (first argument), $2- (second argument onward), PlaceholderAPI placeholders.
-# permission: "" = everyone, "default" = donutalias.use.<alias>, or any node.
+# permission: "" = everyone, "default" = opencore.alias.use.<alias>, or any node.
 aliases:
   vote:
     enabled: true

@@ -1,5 +1,6 @@
 package gg.drak.opencore.aliases;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.aliases.AliasLine.Token;
@@ -182,7 +183,7 @@ final class AliasScript {
 
     private boolean test(Token token, String value, Player target, String raw) {
         return switch (token.keyword()) {
-            case "perm" -> (target != null ? target : sender).hasPermission(value.trim());
+            case "perm" -> PermissionHelper.has(target != null ? target : sender, value.trim());
             case "bperm", "click" -> true;
             case "votes" -> false;
             case "if" -> statements.getOrDefault(value.trim().toLowerCase(Locale.ROOT), false);

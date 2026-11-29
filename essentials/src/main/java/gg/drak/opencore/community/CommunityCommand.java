@@ -1,5 +1,6 @@
 package gg.drak.opencore.community;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.util.Durations;
@@ -184,7 +185,7 @@ final class CommunityCommand extends OcCommand {
 
     private void usage(CommandSender sender) {
         msg(sender, "community.usage");
-        if (sender.hasPermission(CommunityGoalsModule.ADMIN_PERMISSION)) {
+        if (PermissionHelper.has(sender, CommunityGoalsModule.ADMIN_PERMISSION)) {
             msg(sender, "community.usage-admin");
         }
     }
@@ -192,7 +193,7 @@ final class CommunityCommand extends OcCommand {
     @Override
     protected List<String> complete(CommandContext ctx) {
         int count = argCount(ctx);
-        boolean admin = ctx.getCommandSender().hasPermission(CommunityGoalsModule.ADMIN_PERMISSION);
+        boolean admin = PermissionHelper.has(ctx.getCommandSender(), CommunityGoalsModule.ADMIN_PERMISSION);
         if (count == 1) {
             List<String> options = new ArrayList<>(VIEW);
             if (admin) {

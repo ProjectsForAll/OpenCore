@@ -1,5 +1,6 @@
 package gg.drak.opencore.combat;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.util.Text;
@@ -26,10 +27,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * The combat tag. Hitting or being hit by another player tags both for
  * {@code combat.duration-seconds}. While tagged, most commands and OpenCore teleports
  * are blocked, and logging out can kill the player ({@code combat.kill-on-combat-log}).
- * {@code donutsmpcore.combat.bypass} ignores the command and teleport blocks.
+ * {@code opencore.combat.bypass} ignores the command and teleport blocks.
  */
 public final class CombatModule implements Module, Listener {
-    public static final String BYPASS = "donutsmpcore.combat.bypass";
+    public static final String BYPASS = "opencore.combat.bypass";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, Long> taggedUntil = new ConcurrentHashMap<>();
@@ -41,7 +42,7 @@ public final class CombatModule implements Module, Listener {
     public void enable() {
         plugin.registerListener(this);
         plugin.getTeleports().addGuard(player -> isTagged(player) && plugin.getConf().bool("combat.block-teleports", true)
-                && !player.hasPermission(BYPASS) ? "teleport.combat-blocked" : null);
+                && !PermissionHelper.has(player, BYPASS) ? "teleport.combat-blocked" : null);
         task = TaskManager.runTaskTimer(this::tick, 20L, 20L);
     }
 
@@ -132,7 +133,7 @@ public final class CombatModule implements Module, Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        if (!isTagged(player) || !plugin.getConf().bool("combat.block-commands", true) || player.hasPermission(BYPASS)) {
+        if (!isTagged(player) || !plugin.getConf().bool("combat.block-commands", true) || PermissionHelper.has(player, BYPASS)) {
             return;
         }
         String label = event.getMessage().split(" ", 2)[0].toLowerCase(Locale.ROOT);
@@ -162,7 +163,7 @@ public final class CombatModule implements Module, Listener {
             return;
         }
         clear(player);
-        if (plugin.getConf().bool("combat.kill-on-combat-log", true) && !player.hasPermission(BYPASS)) {
+        if (plugin.getConf().bool("combat.kill-on-combat-log", true) && !PermissionHelper.has(player, BYPASS)) {
             player.setHealth(0);
             String broadcast = plugin.getMessages().raw("combat.log-broadcast", "player", player.getName());
             if (!broadcast.isEmpty()) {

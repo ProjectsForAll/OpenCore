@@ -1,5 +1,6 @@
 package gg.drak.opencore.ffa;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.integration.Integrations;
@@ -17,7 +18,7 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /ffa} sends a player to a random FFA spawn. Admins
- * ({@code donutsmpcore.ffa.admin}) manage it with:
+ * ({@code opencore.ffa.admin}) manage it with:
  * <ul>
  *     <li>{@code /ffa <set <id>|remove <id>|add|go <id>|list>}: the spawns, numbered from 1</li>
  *     <li>{@code /ffa region <wand|pos1 (region-id)|pos2 (region-id)>}: the selection</li>
@@ -27,7 +28,7 @@ import org.bukkit.entity.Player;
  * </ul>
  */
 final class FfaCommand extends OcCommand {
-    static final String ADMIN = "donutsmpcore.ffa.admin";
+    static final String ADMIN = "opencore.ffa.admin";
     private static final List<String> ACTIONS = List.of("set", "remove", "add", "go", "list", "region");
     private static final List<String> REGION_ACTIONS = List.of("wand", "pos1", "pos2", "create", "redefine", "delete",
             "select", "edit", "info", "list", "set-void-y");
@@ -301,7 +302,7 @@ final class FfaCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!ctx.getCommandSender().hasPermission(ADMIN)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), ADMIN)) {
             return List.of();
         }
         int count = argCount(ctx);

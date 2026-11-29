@@ -1,5 +1,6 @@
 package gg.drak.opencore.homes;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.core.PlayerLifecycle;
@@ -19,8 +20,8 @@ import org.bukkit.entity.Player;
 
 /**
  * Personal homes. Each home sits in a numbered slot (1, 2, ...) and may carry a name.
- * How many slots a player has comes from the highest {@code donuthomes.<N>} permission
- * they hold; {@code donuthomes.unlimited} removes the cap.
+ * How many slots a player has comes from the highest {@code opencore.homes.<N>} permission
+ * they hold; {@code opencore.homes.unlimited} removes the cap.
  */
 public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
     public static final int PERMISSION_SCAN_LIMIT = 100;
@@ -87,11 +88,11 @@ public final class HomesModule implements Module, PlayerLifecycle.PlayerData {
     }
 
     public int limit(Player player) {
-        if (player.hasPermission("donuthomes.unlimited")) {
+        if (PermissionHelper.has(player, "opencore.homes.unlimited")) {
             return Integer.MAX_VALUE;
         }
         for (int n = PERMISSION_SCAN_LIMIT; n >= 1; n--) {
-            if (player.hasPermission("donuthomes." + n)) {
+            if (PermissionHelper.has(player, "opencore.homes." + n)) {
                 return n;
             }
         }

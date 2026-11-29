@@ -72,7 +72,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * staff adjustments still apply on top of it.
  */
 public final class ProgressionModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    public static final String ADMIN = "donutsmpcore.progression.admin";
+    public static final String ADMIN = "opencore.progression.admin";
     private static final String FEATURE = "progression";
     /** Categories not read from vanilla that a sync floors at a vanilla statistic. */
     private static final Set<ProgressionStat> FLOORED = EnumSet.of(ProgressionStat.BROKEN_BLOCKS,

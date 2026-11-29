@@ -1,5 +1,6 @@
 package gg.drak.opencore.orders;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import org.bukkit.Material;
 import gg.drak.opencore.OpenCore;
@@ -44,8 +45,8 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
  * refunds whatever money it still holds; delivered items stay collectable either way.
  */
 public final class OrdersModule implements Module, Listener {
-    public static final String ADMIN_PERMISSION = "donutsmpcore.orders.admin";
-    private static final String LIMIT_PREFIX = "donutsmpcore.orders.limit.";
+    public static final String ADMIN_PERMISSION = "opencore.orders.admin";
+    private static final String LIMIT_PREFIX = "opencore.orders.limit.";
     private static final long EXPIRY_CHECK_TICKS = 20L * 30;
     private static final int DELIVERY_SLOTS = 36;
 
@@ -167,11 +168,14 @@ public final class OrdersModule implements Module, Listener {
                 .filter(order -> order.getOwner().equals(owner) && order.getStatus() == OrderStatus.ACTIVE).count();
     }
 
-    /** {@code orders.default-limit}, or the highest {@code donutsmpcore.orders.limit.<n>} the player holds. */
+    /**
+     * {@code orders.default-limit}, or the highest {@code opencore.orders.limit.<n>} the player
+     * holds, also under its former name {@code donutsmpcore.orders.limit.<n>}.
+     */
     public int limit(Player player) {
         int limit = plugin.getConf().integer("orders.default-limit", 10);
         for (PermissionAttachmentInfo info : player.getEffectivePermissions()) {
-            String node = info.getPermission();
+            String node = PermissionHelper.modern(info.getPermission());
             if (info.getValue() && node.startsWith(LIMIT_PREFIX)) {
                 try {
                     limit = Math.max(limit, Integer.parseInt(node.substring(LIMIT_PREFIX.length())));

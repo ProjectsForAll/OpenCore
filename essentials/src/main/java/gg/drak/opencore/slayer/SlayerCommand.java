@@ -1,5 +1,6 @@
 package gg.drak.opencore.slayer;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
 import host.plas.bou.commands.CommandContext;
@@ -10,8 +11,8 @@ import org.bukkit.entity.Player;
 
 /** {@code /slayer ((player)|open <mob>)} */
 final class SlayerCommand extends OcCommand {
-    private static final String PERMISSION = "donutsmpcore.slayer";
-    private static final String OTHERS = "donutsmpcore.slayer.others";
+    private static final String PERMISSION = "opencore.slayer";
+    private static final String OTHERS = "opencore.slayer.others";
 
     SlayerCommand() {
         super("slayer", "slayer");
@@ -52,7 +53,7 @@ final class SlayerCommand extends OcCommand {
     protected List<String> complete(CommandContext ctx) {
         if (argCount(ctx) == 1) {
             List<String> options = new ArrayList<>(List.of("open"));
-            if (ctx.getCommandSender().hasPermission(OTHERS)) {
+            if (PermissionHelper.has(ctx.getCommandSender(), OTHERS)) {
                 options.addAll(onlineNames(arg(ctx, 0)));
             }
             return filter(options, arg(ctx, 0));

@@ -1,5 +1,6 @@
 package gg.drak.opencore.slayer;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.statsync.StatsSyncCommand;
@@ -118,7 +119,7 @@ final class SlayerAdminCommand extends StatsSyncCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!ctx.getCommandSender().hasPermission(SlayerModule.ADMIN)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), SlayerModule.ADMIN)) {
             return List.of();
         }
         String action = arg(ctx, 0).toLowerCase(Locale.ROOT);

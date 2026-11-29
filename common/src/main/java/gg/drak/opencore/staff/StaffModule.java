@@ -1,5 +1,6 @@
 package gg.drak.opencore.staff;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.integration.Integrations;
@@ -41,8 +42,8 @@ import org.bukkit.event.player.PlayerGameModeChangeEvent;
  * across sessions. Mobs never target a player in god mode or with no-target on.
  */
 public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    public static final String OTHERS = "donutsmpcore.staff.others";
-    public static final String FLY = "donutsmpcore.staff.fly";
+    public static final String OTHERS = "opencore.staff.others";
+    public static final String FLY = "opencore.staff.fly";
 
     /** Changes that wait for an offline player's next join. */
     enum Pending { HEAL, FEED, EXTINGUISH, AIR, FLY, FLYSPEED, GOD, NOTARGET, GAMEMODE }
@@ -324,7 +325,7 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
             player.setAllowFlight(false);
             return;
         }
-        if (player.hasPermission(FLY)) {
+        if (PermissionHelper.has(player, FLY)) {
             player.setAllowFlight(true);
             return;
         }

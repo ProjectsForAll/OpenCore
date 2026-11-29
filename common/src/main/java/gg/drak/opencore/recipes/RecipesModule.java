@@ -37,7 +37,7 @@ import org.bukkit.inventory.StonecuttingRecipe;
 /**
  * {@code /recipes (workstation)} — browse every recipe the server has loaded (including
  * other plugins' and datapacks'), grouped by workstation. {@code /recipes refresh}
- * ({@code donutsmpcore.recipes.refresh}) re-reads them.
+ * ({@code opencore.recipes.refresh}) re-reads them.
  */
 public final class RecipesModule implements Module {
     @RequiredArgsConstructor
@@ -130,7 +130,7 @@ public final class RecipesModule implements Module {
         @Override
         protected void execute(CommandContext ctx) {
             if (arg(ctx, 0).equalsIgnoreCase("refresh")) {
-                if (permitted(ctx, "donutsmpcore.recipes.refresh")) {
+                if (permitted(ctx, "opencore.recipes.refresh")) {
                 synchronized (RecipesModule.this) {
                     cache = null;
                 }

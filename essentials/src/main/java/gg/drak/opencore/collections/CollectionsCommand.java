@@ -1,5 +1,6 @@
 package gg.drak.opencore.collections;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
@@ -15,8 +16,8 @@ import org.bukkit.entity.Player;
  * {@code daily} names the daily goals for {@code open} and {@code collect}.
  */
 final class CollectionsCommand extends OcCommand {
-    private static final String PERMISSION = "donutsmpcore.collections";
-    private static final String OTHERS = "donutsmpcore.collections.others";
+    private static final String PERMISSION = "opencore.collections";
+    private static final String OTHERS = "opencore.collections.others";
 
     CollectionsCommand() {
         super("collections", "collections");
@@ -134,7 +135,7 @@ final class CollectionsCommand extends OcCommand {
     protected List<String> complete(CommandContext ctx) {
         if (argCount(ctx) == 1) {
             List<String> options = new ArrayList<>(List.of("open", "collect", "shop"));
-            if (ctx.getCommandSender().hasPermission(OTHERS)) {
+            if (PermissionHelper.has(ctx.getCommandSender(), OTHERS)) {
                 options.addAll(onlineNames(arg(ctx, 0)));
             }
             return filter(options, arg(ctx, 0));

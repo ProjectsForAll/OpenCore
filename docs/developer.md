@@ -131,12 +131,24 @@ ITeam team = api.getTeamManager().getTeamByPlayer(uuid);
 
 `ITeamManager`: `getTeam(name)`, `getTeamByPlayer(uuid)`, `isInTeam(uuid)`, `getAllTeams()`,
 `getTeamCount()`. `ITeam`: name, display name, leader, members, PvP, team home, and role checks.
-Add `softdepend: [OpenCore]` to your `plugin.yml`.
+Add `softdepend: [OpenCore]` to your `plugin.yml`. The plugin also `provides: [OpenDonut]`,
+so plugins that still depend on its former name load as before.
+
+## Permission checks
+
+Check permissions through `gg.drak.opencore.util.PermissionHelper`, not `hasPermission`:
+`PermissionHelper.has(sender, "opencore.homes.others")` also accepts the node's former
+`donut*` / `opendonut.*` names (see [Permissions](commands.md#permissions)). `isSet` does the same
+for `isPermissionSet`. `modern(node)` and `legacy(node)` translate between the two namings. At
+enable, `applyToCommands` makes each command's `plugin.yml` permission accept the former
+names too. Declare new nodes under `opencore.` only.
 
 ## Placeholders
 
 `%opencore_<value>%` works in OpenCore's own text (scoreboard, chat format, join messages)
-with or without PlaceholderAPI, and through PlaceholderAPI everywhere else:
+with or without PlaceholderAPI, and through PlaceholderAPI everywhere else. The former
+`%opendonut_<value>%` form resolves to the same values; config files are rewritten to the new
+prefix at startup.
 
 `money`, `money_raw`, `shards`, `shards_raw`, `credits`, `credits_raw`, `kills`, `deaths`,
 `mob_kills`, `playtime`, `playtime_raw` (seconds), `team`, `ping`, `region`, `server_name`, `server_name_display`,

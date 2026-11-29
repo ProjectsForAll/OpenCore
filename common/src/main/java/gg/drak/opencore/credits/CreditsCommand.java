@@ -1,5 +1,6 @@
 package gg.drak.opencore.credits;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.settings.Setting;
@@ -12,16 +13,16 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /credits (<target> (get|<add|set|remove> <amount>))}, the same shape as
- * {@code /gems} and {@code /shards}, with add/set/remove needing {@code donutcredits.admin};
+ * {@code /gems} and {@code /shards}, with add/set/remove needing {@code opencore.credits.admin};
  * plus {@code /credits pay|ask <player> <amount>} and {@code /credits accept|deny}.
  *
  * <p>{@code /credits get <player>} and {@code /credits set|add|remove <player> <amount>}
  * keep working because web store deliveries are set up with those commands.
  */
 final class CreditsCommand extends OcCommand {
-    private static final String USE = "donutcredits.use";
-    private static final String PAY = "donutcredits.pay";
-    private static final String ADMIN = "donutcredits.admin";
+    private static final String USE = "opencore.credits.use";
+    private static final String PAY = "opencore.credits.pay";
+    private static final String ADMIN = "opencore.credits.admin";
     private final CreditsModule credits = OpenCore.getInstance().getCredits();
 
     CreditsCommand() {
@@ -151,10 +152,10 @@ final class CreditsCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        boolean admin = ctx.getCommandSender().hasPermission(ADMIN);
+        boolean admin = PermissionHelper.has(ctx.getCommandSender(), ADMIN);
         if (argCount(ctx) == 1) {
             List<String> options = new ArrayList<>();
-            if (ctx.getCommandSender().hasPermission(PAY)) {
+            if (PermissionHelper.has(ctx.getCommandSender(), PAY)) {
                 options.addAll(List.of("pay", "ask", "accept", "deny"));
             }
             options.addAll(onlineNames(""));

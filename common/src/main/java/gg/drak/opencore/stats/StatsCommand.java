@@ -1,5 +1,6 @@
 package gg.drak.opencore.stats;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
@@ -21,7 +22,7 @@ import org.bukkit.entity.Player;
 
 /** {@code /stats (player)} — a player's statistics, laid out by {@code guis/statsgui.yml}. */
 final class StatsCommand extends OcCommand {
-    private static final String OTHERS = "donutsmpcore.stats.others";
+    private static final String OTHERS = "opencore.stats.others";
     private final StatsModule stats = OpenCore.getInstance().getStats();
 
     StatsCommand() {
@@ -73,7 +74,7 @@ final class StatsCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        return argCount(ctx) == 1 && ctx.getCommandSender().hasPermission(OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
+        return argCount(ctx) == 1 && PermissionHelper.has(ctx.getCommandSender(), OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
     }
 
     private final class StatsMenu extends Menu {

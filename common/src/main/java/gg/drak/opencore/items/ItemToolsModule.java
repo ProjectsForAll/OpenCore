@@ -1,5 +1,6 @@
 package gg.drak.opencore.items;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
@@ -53,14 +54,14 @@ public final class ItemToolsModule implements Module {
             int nameIndex = arg(ctx, 0).equalsIgnoreCase("all") || arg(ctx, 0).equalsIgnoreCase("hand") ? 1 : 0;
             Player target;
             if (argCount(ctx) > nameIndex) {
-                if (!permitted(ctx, "donutsmpcore.repair.others")) {
+                if (!permitted(ctx, "opencore.repair.others")) {
                     return;
                 }
                 target = online(ctx, arg(ctx, nameIndex));
             } else {
                 target = player(ctx);
             }
-            if (target == null || (all && !permitted(ctx, "donutsmpcore.repair.all"))) {
+            if (target == null || (all && !permitted(ctx, "opencore.repair.all"))) {
                 return;
             }
             int repaired = 0;
@@ -84,12 +85,12 @@ public final class ItemToolsModule implements Module {
         protected List<String> complete(CommandContext ctx) {
             if (argCount(ctx) == 1) {
                 List<String> options = new ArrayList<>(List.of("hand", "all"));
-                if (ctx.getCommandSender().hasPermission("donutsmpcore.repair.others")) {
+                if (PermissionHelper.has(ctx.getCommandSender(), "opencore.repair.others")) {
                     options.addAll(onlineNames(""));
                 }
                 return filter(options, arg(ctx, 0));
             }
-            return argCount(ctx) == 2 && ctx.getCommandSender().hasPermission("donutsmpcore.repair.others")
+            return argCount(ctx) == 2 && PermissionHelper.has(ctx.getCommandSender(), "opencore.repair.others")
                     ? onlineNames(arg(ctx, 1)) : List.of();
         }
     }
@@ -137,8 +138,8 @@ public final class ItemToolsModule implements Module {
 
     /**
      * {@code /enchant <enchantment> (level|remove)}. Any enchantment unless
-     * {@code donutitems.enchant.<name>} is explicitly denied; levels above vanilla, or
-     * enchantments that do not fit the item, need {@code donutitems.enchant.unsafe}.
+     * {@code opencore.items.enchant.<name>} is explicitly denied; levels above vanilla, or
+     * enchantments that do not fit the item, need {@code opencore.items.enchant.unsafe}.
      * OpenCore's {@link CustomEnchant}s are accepted by id too, always within their own
      * levels and items, since they have no effect anywhere else.
      */
@@ -173,8 +174,8 @@ public final class ItemToolsModule implements Module {
                 return;
             }
             String key = enchantment.getKey().getKey();
-            String node = "donutitems.enchant." + key;
-            if (player.isPermissionSet(node) && !player.hasPermission(node)) {
+            String node = "opencore.items.enchant." + key;
+            if (PermissionHelper.isSet(player, node) && !PermissionHelper.has(player, node)) {
                 msg(player, "general.no-permission");
                 return;
             }
@@ -188,7 +189,7 @@ public final class ItemToolsModule implements Module {
                 return;
             }
             int level = argCount(ctx) >= 2 ? ctx.getIntArg(1).orElse(-1) : 1;
-            boolean unsafe = player.hasPermission("donutitems.enchant.unsafe");
+            boolean unsafe = PermissionHelper.has(player, "opencore.items.enchant.unsafe");
             if (level < 1 || level > 255) {
                 msg(player, "items.enchant-level");
                 return;
@@ -212,8 +213,8 @@ public final class ItemToolsModule implements Module {
         }
 
         private void custom(CommandContext ctx, Player player, ItemStack hand, CustomEnchant enchant) {
-            String node = "donutitems.enchant." + enchant.id();
-            if (player.isPermissionSet(node) && !player.hasPermission(node)) {
+            String node = "opencore.items.enchant." + enchant.id();
+            if (PermissionHelper.isSet(player, node) && !PermissionHelper.has(player, node)) {
                 msg(player, "general.no-permission");
                 return;
             }

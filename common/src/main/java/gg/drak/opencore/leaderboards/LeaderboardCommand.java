@@ -1,5 +1,6 @@
 package gg.drak.opencore.leaderboards;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
@@ -12,12 +13,12 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /leaderboard} — the menus for players; for admins ({@code donutcore.admin}):
+ * {@code /leaderboard} — the menus for players; for admins ({@code opencore.admin}):
  * {@code spawn <board> (id)}, {@code remove (id)}, {@code refresh}, {@code info},
  * {@code holotp <id>}.
  */
 final class LeaderboardCommand extends OcCommand {
-    private static final String ADMIN = "donutcore.admin";
+    private static final String ADMIN = "opencore.admin";
     private final LeaderboardsModule module = OpenCore.getInstance().getLeaderboards();
     private final Holograms holograms = OpenCore.getInstance().getLeaderboards().getHolograms();
 
@@ -28,7 +29,7 @@ final class LeaderboardCommand extends OcCommand {
     @Override
     protected void execute(CommandContext ctx) {
         String action = arg(ctx, 0).toLowerCase(Locale.ROOT);
-        if (action.isEmpty() || !ctx.getCommandSender().hasPermission(ADMIN)) {
+        if (action.isEmpty() || !PermissionHelper.has(ctx.getCommandSender(), ADMIN)) {
             Player player = player(ctx);
             if (player != null) {
                 LeaderboardMenus.openHub(player);
@@ -110,7 +111,7 @@ final class LeaderboardCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!ctx.getCommandSender().hasPermission(ADMIN)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), ADMIN)) {
             return List.of();
         }
         if (argCount(ctx) == 1) {

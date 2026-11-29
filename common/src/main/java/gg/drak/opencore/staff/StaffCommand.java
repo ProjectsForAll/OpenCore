@@ -1,5 +1,6 @@
 package gg.drak.opencore.staff;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.util.Players;
@@ -10,7 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * A staff command that acts on the sender or, with {@code donutsmpcore.staff.others},
+ * A staff command that acts on the sender or, with {@code opencore.staff.others},
  * on another player who may be offline.
  */
 abstract class StaffCommand extends OcCommand {
@@ -84,7 +85,7 @@ abstract class StaffCommand extends OcCommand {
     }
 
     protected List<String> playerCompletion(CommandContext ctx, int index) {
-        if (argCount(ctx) == index + 1 && ctx.getCommandSender().hasPermission(StaffModule.OTHERS)) {
+        if (argCount(ctx) == index + 1 && PermissionHelper.has(ctx.getCommandSender(), StaffModule.OTHERS)) {
             return onlineNames(arg(ctx, index));
         }
         return List.of();

@@ -1,5 +1,6 @@
 package gg.drak.opencore.pacifism;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
@@ -11,8 +12,8 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /togglepvp ((player) (-f))}: flips your own PVP, or another online player's with
- * {@code donutsmpcore.pacifism.toggle.others}. {@code -f} (or {@code force}) skips the combat
- * and cooldown checks and needs {@code donutsmpcore.pacifism.force}.
+ * {@code opencore.pacifism.toggle.others}. {@code -f} (or {@code force}) skips the combat
+ * and cooldown checks and needs {@code opencore.pacifism.force}.
  */
 final class TogglePvpCommand extends OcCommand {
     private final PacifismModule pacifism = OpenCoreEssentials.get().getPacifism();
@@ -73,10 +74,10 @@ final class TogglePvpCommand extends OcCommand {
     protected List<String> complete(CommandContext ctx) {
         CommandSender sender = ctx.getCommandSender();
         List<String> options = new ArrayList<>();
-        if (argCount(ctx) == 1 && sender.hasPermission(PacifismModule.TOGGLE_OTHERS)) {
+        if (argCount(ctx) == 1 && PermissionHelper.has(sender, PacifismModule.TOGGLE_OTHERS)) {
             options.addAll(onlineNames(arg(ctx, 0)));
         }
-        if (argCount(ctx) <= 2 && sender.hasPermission(PacifismModule.FORCE)) {
+        if (argCount(ctx) <= 2 && PermissionHelper.has(sender, PacifismModule.FORCE)) {
             options.addAll(filter(List.of("-f"), arg(ctx, argCount(ctx) - 1)));
         }
         return options;

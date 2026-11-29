@@ -1,5 +1,6 @@
 package gg.drak.opencore.rtp;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.integration.Integrations;
@@ -33,8 +34,8 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  * lands in the quadrant the player picks; RTPs with no menu pick one at random.
  */
 public final class RtpModule implements Module, Listener {
-    public static final String BYPASS_COOLDOWN = "donutsmpcore.rtp.bypass-cooldown";
-    public static final String BYPASS_RESPAWN = "donutsmpcore.respawnrtp.bypass";
+    public static final String BYPASS_COOLDOWN = "opencore.rtp.bypass-cooldown";
+    public static final String BYPASS_RESPAWN = "opencore.respawnrtp.bypass";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<String, RtpWorld> worlds = new LinkedHashMap<>();
@@ -118,7 +119,7 @@ public final class RtpModule implements Module, Listener {
 
     /** Remaining cooldown in milliseconds, or 0. */
     long cooldownLeft(Player player) {
-        if (player.hasPermission(BYPASS_COOLDOWN)) {
+        if (PermissionHelper.has(player, BYPASS_COOLDOWN)) {
             return 0;
         }
         Long until = cooldowns.get(player.getUniqueId());
@@ -191,7 +192,7 @@ public final class RtpModule implements Module, Listener {
     public void onRespawn(PlayerRespawnEvent event) {
         Player player = event.getPlayer();
         if (!plugin.getConf().bool("respawn-rtp.enabled", false) || !plugin.getConf().feature("rtp")
-                || player.hasPermission(BYPASS_RESPAWN) || Integrations.inDungeonWorld(player.getLocation())) {
+                || PermissionHelper.has(player, BYPASS_RESPAWN) || Integrations.inDungeonWorld(player.getLocation())) {
             // DungeonQuest sets where a runner respawns, and where anyone who died in a finished run returns to.
             return;
         }

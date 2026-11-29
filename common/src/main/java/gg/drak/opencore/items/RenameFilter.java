@@ -1,5 +1,6 @@
 package gg.drak.opencore.items;
 
+import gg.drak.opencore.util.PermissionHelper;
 import java.util.Map;
 import lombok.experimental.UtilityClass;
 import org.bukkit.permissions.Permissible;
@@ -7,9 +8,9 @@ import org.bukkit.permissions.Permissible;
 /**
  * Removes the colour and style codes a player may not use in {@code /rename}.
  *
- * <p>{@code donutitems.rename.color.<name>} unlocks a named colour ({@code green},
- * {@code dark_red} ...), {@code donutitems.rename.color.hex} unlocks {@code #RRGGBB} forms,
- * and {@code donutitems.rename.style.<bold|italic|underline|strikethrough|magic>} unlocks a
+ * <p>{@code opencore.items.rename.color.<name>} unlocks a named colour ({@code green},
+ * {@code dark_red} ...), {@code opencore.items.rename.color.hex} unlocks {@code #RRGGBB} forms,
+ * and {@code opencore.items.rename.style.<bold|italic|underline|strikethrough|magic>} unlocks a
  * style. MiniMessage tags are never kept.
  */
 @UtilityClass
@@ -25,7 +26,7 @@ class RenameFilter {
 
     static String apply(Permissible who, String input) {
         StringBuilder out = new StringBuilder(input.length());
-        boolean hex = who.hasPermission("donutitems.rename.color.hex");
+        boolean hex = PermissionHelper.has(who, "opencore.items.rename.color.hex");
         int i = 0;
         while (i < input.length()) {
             char c = input.charAt(i);
@@ -61,8 +62,8 @@ class RenameFilter {
                 String style = STYLES.get(code);
                 if (color != null || style != null) {
                     boolean allowed = color != null
-                            ? who.hasPermission("donutitems.rename.color." + color)
-                            : who.hasPermission("donutitems.rename.style." + style);
+                            ? PermissionHelper.has(who, "opencore.items.rename.color." + color)
+                            : PermissionHelper.has(who, "opencore.items.rename.style." + style);
                     if (allowed) {
                         out.append('&').append(code);
                     }

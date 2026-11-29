@@ -1,5 +1,6 @@
 package gg.drak.opencore.aliases;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
@@ -32,7 +33,7 @@ import org.jetbrains.annotations.NotNull;
  * the user. Lines may use {@code [playerName]}, {@code [currentX|Y|Z|World]},
  * {@code [randomPlayer]}, {@code $1} (first argument), {@code $2-} (second argument
  * onward) and PlaceholderAPI placeholders. {@code permission} is empty for everyone,
- * {@code default} for {@code donutalias.use.<alias>}, or any node.
+ * {@code default} for {@code opencore.alias.use.<alias>}, or any node.
  */
 public final class AliasModule implements Module {
     private static final String FALLBACK = "opencorealias";
@@ -113,7 +114,7 @@ public final class AliasModule implements Module {
     String permissionOf(String name) {
         String permission = aliases().getString(name + ".permission", "");
         if (permission.equalsIgnoreCase("default")) {
-            return "donutalias.use." + name;
+            return "opencore.alias.use." + name;
         }
         return permission;
     }
@@ -128,7 +129,7 @@ public final class AliasModule implements Module {
         @Override
         public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
             String permission = permissionOf(getName());
-            if (!permission.isBlank() && !sender.hasPermission(permission)) {
+            if (!permission.isBlank() && !PermissionHelper.has(sender, permission)) {
                 plugin.getMessages().send(sender, "general.no-permission");
                 return true;
             }

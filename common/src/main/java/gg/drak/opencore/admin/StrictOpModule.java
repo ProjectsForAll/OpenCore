@@ -1,5 +1,6 @@
 package gg.drak.opencore.admin;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
@@ -130,7 +131,7 @@ public final class StrictOpModule implements Module, Listener {
         if (plugin.getConf().bool("strict-op.on-non.warn-staff.enabled", true)) {
             String permission = plugin.getConf().string("strict-op.on-non.warn-staff.permission", "opencore.roles.staff.admin");
             for (Player staff : Bukkit.getOnlinePlayers()) {
-                if (staff.hasPermission(permission)) {
+                if (PermissionHelper.has(staff, permission)) {
                     plugin.getMessages().send(staff, "strict-op.warn-staff", "player", name, "action", action.name());
                 }
             }

@@ -40,7 +40,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
  * {@code karma.welcome-back-cooldown-seconds}, so rejoining over and over farms nothing.
  */
 public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    public static final String ADMIN_PERMISSION = "donutsmpcore.karma.admin";
+    public static final String ADMIN_PERMISSION = "opencore.karma.admin";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, Row> cache = new ConcurrentHashMap<>();

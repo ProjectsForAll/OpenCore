@@ -27,7 +27,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
  * kept for offline targets and held in memory for every player, as there are few of them.
  */
 public final class BountyModule implements Module, Listener {
-    public static final String ADMIN = "donutsmpcore.bounty.admin";
+    public static final String ADMIN = "opencore.bounty.admin";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, Bounty> bounties = new ConcurrentHashMap<>();

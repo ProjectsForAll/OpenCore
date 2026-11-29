@@ -1,5 +1,6 @@
 package gg.drak.opencore.bounty;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
@@ -20,7 +21,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * {@code /bounty} opens the list of open bounties, {@code /bounty <player>} shows one,
  * {@code /bounty add <player> <amount>} places one, and staff with
- * {@code donutsmpcore.bounty.admin} can {@code /bounty remove <player>}.
+ * {@code opencore.bounty.admin} can {@code /bounty remove <player>}.
  */
 final class BountyCommand extends OcCommand {
     private final BountyModule bounties = OpenCoreEssentials.get().getBounties();
@@ -99,7 +100,7 @@ final class BountyCommand extends OcCommand {
     protected List<String> complete(CommandContext ctx) {
         if (argCount(ctx) == 1) {
             List<String> options = new ArrayList<>(List.of("add"));
-            if (ctx.getCommandSender().hasPermission(BountyModule.ADMIN)) {
+            if (PermissionHelper.has(ctx.getCommandSender(), BountyModule.ADMIN)) {
                 options.add("remove");
             }
             List<String> out = new ArrayList<>(filter(options, arg(ctx, 0)));

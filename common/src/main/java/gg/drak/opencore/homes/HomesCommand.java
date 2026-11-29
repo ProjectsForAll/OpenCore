@@ -1,5 +1,6 @@
 package gg.drak.opencore.homes;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import host.plas.bou.commands.CommandContext;
@@ -8,11 +9,11 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /homes (player)}: the sender's homes menu, or with {@code donuthomes.others} another
+ * {@code /homes (player)}: the sender's homes menu, or with {@code opencore.homes.others} another
  * player's homes. Teleporting by name is {@code /home}; see {@link HomeCommand}.
  */
 final class HomesCommand extends OcCommand {
-    static final String OTHERS_PERMISSION = "donuthomes.others";
+    static final String OTHERS_PERMISSION = "opencore.homes.others";
 
     private final HomesModule homes = OpenCore.getInstance().getHomes();
 
@@ -52,7 +53,7 @@ final class HomesCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (argCount(ctx) != 1 || !ctx.getCommandSender().hasPermission(OTHERS_PERMISSION)) {
+        if (argCount(ctx) != 1 || !PermissionHelper.has(ctx.getCommandSender(), OTHERS_PERMISSION)) {
             return List.of();
         }
         return onlineNames(arg(ctx, 0));

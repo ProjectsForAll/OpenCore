@@ -13,7 +13,7 @@ off feature reply with `general.command-disabled`.
 - **Shards** (`shards-enabled`): a whole-number second currency, earned by playtime spent
   not AFK (`shards.playtime-reward`: 1 every 10 minutes by default; partial time carries over
   between sessions). Same command shape as `/gems`, with add/set/remove needing
-  `donutsmpcore.shards.admin`.
+  `opencore.shards.admin`.
 - **Gems** (`gems-enabled`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
   by default) and spent in gem crates. Cannot be paid to other players.
   `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opencore.gems.admin`.
@@ -41,21 +41,21 @@ Players can refuse payments and hide payment alerts in `/settings`.
   `%displayname%`, `%tag%`/`%tag-left%`/`%tag-right%`, `%message%` and any PlaceholderAPI
   placeholder. Hovering the sender shows `chat.hover` from `messages.yml`; clicking starts
   a `/msg`. Player text is never parsed for colours unless they have
-  `donutsmpcore.chat.color`. Turn the switch off to let another chat plugin format chat.
+  `opencore.chat.color`. Turn the switch off to let another chat plugin format chat.
 - **Display names**: `display-name.format` (prefix + nickname + suffix) is used for the
   display name, the tab list and join/quit messages (`connection-messages`). `/nick`.
 - **Tags** (`tags-enabled`): `/tags` to pick one; `/tag` to create, group and grant them.
-  Access is via grants, `donuttags.tag.<id>` or `donuttags.group.<group>`.
-- **Private messages** (`msg-enabled`): `/msg`, `/r`. Staff with `donutsmpcore.msg.spy` see all.
+  Access is via grants, `opencore.tags.tag.<id>` or `opencore.tags.group.<group>`.
+- **Private messages** (`msg-enabled`): `/msg`, `/r`. Staff with `opencore.msg.spy` see all.
 
 ## Teleports
 
 All player teleports share a stand-still warmup (`tpa.teleport-countdown`); moving or taking
-damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the combat tag blocks it.
+damage cancels it, `opencore.teleport.bypass-warmup` skips it, and the combat tag blocks it.
 
 - **Homes** (`homes-enabled`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
-  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `donuthomes.others` can open `/homes <player>` and use `/homeother <player> <home>`.
-  Limits come from `donuthomes.<N>` / `donuthomes.unlimited`. `/cmihomes` views legacy CMI
+  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `opencore.homes.others` can open `/homes <player>` and use `/homeother <player> <home>`.
+  Limits come from `opencore.homes.<N>` / `opencore.homes.unlimited`. `/cmihomes` views legacy CMI
   homes; `/cmihomes import <player|all>` or `/donuthomes import cmi (<player>|all)` copies
   them into OpenCore, skipping home names a player already has.
 - **TPA** (`tpa-enabled`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
@@ -176,8 +176,8 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
   `/order mine` shows your own. Posting takes amount x price at once. Other players deliver
   through a chest and are paid from that money; the owner collects the items from
   `/order mine`. Cancelling or expiring (`orders.expiration`) refunds what is left.
-  `orders.default-limit` active orders each, raised by `donutsmpcore.orders.limit.<n>`.
-  `donutsmpcore.orders.admin` cancels anyone's order (shift-right-click). Delivery alerts
+  `orders.default-limit` active orders each, raised by `opencore.orders.limit.<n>`.
+  `opencore.orders.admin` cancels anyone's order (shift-right-click). Delivery alerts
   are the `order_notifications` setting in `/settings`.
 
 ## Collections (essentials)
@@ -200,7 +200,7 @@ on startup.
   collection points buy money (5 points = 1 by default) and the items in
   `shop.items`: bottles o' enchanting, sniffer eggs and armor trims priced by
   rarity (500, 1,000 or 2,000 points). Items whose material the server version lacks are left out.
-  `/collectionpoints <target> <add|set|remove> <amount>` (`donutsmpcore.collections.admin`)
+  `/collectionpoints <target> <add|set|remove> <amount>` (`opencore.collections.admin`)
   changes a player's points; `%opencore_collection_points%` shows them.
 
 ## Staff
@@ -209,7 +209,7 @@ on startup.
   operators. Any other operator, online or offline, is de-opped on the tick after an `/op`
   command, when they join, and every `check-interval-seconds` (5 by default), and with `action: BAN` also banned through the server ban list.
   Online holders of `warn-staff.permission` are told who was caught.
-- Self/other tools (`donutsmpcore.staff.others` for others): `/heal`, `/feed`, `/extinguish`,
+- Self/other tools (`opencore.staff.others` for others): `/heal`, `/feed`, `/extinguish`,
   `/air`, `/fly`, `/flyspeed`, `/god`, `/notarget`, `/gmc` `/gms` `/gma` `/gmsp`. On an offline player the
   change is queued and applied at their next join. God, no-target, staff flight and freeze
   persist. Mobs never target a player in god mode or with `/notarget` on.
@@ -350,5 +350,5 @@ other way round; denying both stops the explosion. In the essentials edition,
 
 **Maintenance** (`maintenance.yml`): `/maintenance on (kick message)` kicks everyone not on
 `users.allow` (names or UUIDs; edit with `/maintenance users <add|remove> <player-name|player-uuid>`)
-who lacks `donutsmpcore.maintenance.bypass`; until `/maintenance off`, only listed players and
+who lacks `opencore.maintenance.bypass`; until `/maintenance off`, only listed players and
 operators can join. `message.kick` and `message.join` are the screens shown.

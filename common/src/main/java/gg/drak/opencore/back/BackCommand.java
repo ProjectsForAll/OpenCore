@@ -1,5 +1,6 @@
 package gg.drak.opencore.back;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.locations.LocationService;
@@ -24,8 +25,8 @@ import org.bukkit.entity.Player;
  * records the spot left behind, so a plain {@code /back} twice returns you.
  */
 public final class BackCommand extends OcCommand {
-    private static final String OTHERS = "donutback.others";
-    private static final String TELEPORT_OTHERS = "donutback.teleportothers";
+    private static final String OTHERS = "opencore.back.others";
+    private static final String TELEPORT_OTHERS = "opencore.back.teleportothers";
 
     private final LocationService locations = OpenCore.getInstance().getLocations();
     private final boolean death;
@@ -146,7 +147,7 @@ public final class BackCommand extends OcCommand {
     @Override
     protected List<String> complete(CommandContext ctx) {
         CommandSender sender = ctx.getCommandSender();
-        boolean others = sender.hasPermission(OTHERS) || sender.hasPermission(TELEPORT_OTHERS);
+        boolean others = PermissionHelper.has(sender, OTHERS) || PermissionHelper.has(sender, TELEPORT_OTHERS);
         List<String> out = new ArrayList<>();
         if (!death && argCount(ctx) == 1) {
             for (int i = 1; i <= locations.historySize(); i++) {

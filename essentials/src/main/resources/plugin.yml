@@ -61,7 +61,7 @@ commands:
   homeother:
     description: Teleport to another player's home by number or name
     usage: /homeother <player> <home>
-    permission: donuthomes.others
+    permission: opencore.homes.others
   sethome:
     description: Save a home in the next free slot, optionally with a name
     usage: /sethome (name)
@@ -84,11 +84,11 @@ commands:
   back:
     description: Return to a previous location
     usage: /back (<player> (target)|<n> <player> (target))
-    permission: donutback.use.back
+    permission: opencore.back.use.back
   dback:
     description: Return to your last death location
     usage: /dback (<player> (target))
-    permission: donutback.use.death
+    permission: opencore.back.use.death
   tpa:
     description: Ask to teleport to a player
     usage: /tpa <player>
@@ -110,7 +110,7 @@ commands:
   rtp:
     description: Random teleport to a quadrant of a world
     usage: /rtp (<world> (quadrant))
-    permission: donutrtp.use
+    permission: opencore.rtp.use
   team:
     description: Team menu and management
     usage: /team (subcommand)
@@ -126,7 +126,7 @@ commands:
   afk:
     description: Toggle AFK
     usage: /afk
-    permission: donutsmpcore.afk
+    permission: opencore.afk
   stats:
     description: View player statistics
     usage: /stats (player)
@@ -142,7 +142,7 @@ commands:
   progressionadmin:
     description: Sync players' progression with their vanilla statistics
     usage: /progressionadmin sync <all|<player>>
-    permission: donutsmpcore.progression.admin
+    permission: opencore.progression.admin
     aliases: [progadmin]
   collections:
     description: Open the collections menu, collect completed rewards, or open the collection shop
@@ -151,7 +151,7 @@ commands:
   collectionshop:
     description: Spend collection points on money and items
     usage: /collectionshop
-    permission: donutsmpcore.collections.shop
+    permission: opencore.collections.shop
     aliases: [colshop, cshop, collectionsshop]
   collectionpoints:
     description: View collection points, or manage a player's collection points
@@ -164,7 +164,7 @@ commands:
   collectionsadmin:
     description: Sync players' collections with their vanilla statistics
     usage: /collectionsadmin sync <all|<player>>
-    permission: donutsmpcore.collections.admin
+    permission: opencore.collections.admin
     aliases: [coladmin, collectionadmin]
   slayer:
     description: Open the slayer menu (kills per mob)
@@ -177,7 +177,7 @@ commands:
   slayeradmin:
     description: Edit players' slayer kills or sync them with vanilla statistics
     usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all> <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset <player> (mob))
-    permission: donutsmpcore.slayer.admin
+    permission: opencore.slayer.admin
     aliases: [sladmin]
   wb:
     description: Toggle auto welcome-back messages for karma
@@ -202,17 +202,17 @@ commands:
     description: View playtime
     usage: /playtime (player)
     aliases: [pt, playtimes]
-    permission: donutsmpcore.playtime
+    permission: opencore.playtime
   playtimetop:
     description: The playtime leaderboard
     usage: /playtimetop
     aliases: [pttop, topplaytime, playtimelb]
-    permission: donutsmpcore.playtime
+    permission: opencore.playtime
   enderchest:
     description: Open your ender chest (or another player's)
     usage: /enderchest (player)
     aliases: [ec, ender]
-    permission: donutsmpcore.enderchest.use
+    permission: opencore.enderchest.use
   reports:
     description: Report a player to staff
     usage: /reports <player> <reason>
@@ -220,66 +220,66 @@ commands:
   repair:
     description: Repair the held item, or everything
     usage: /repair (hand|all) (player)
-    permission: donutsmpcore.repair.use
+    permission: opencore.repair.use
   rename:
     description: Rename the held item
     usage: /rename <name> | /rename clear
     aliases: [itemname, renameitem]
-    permission: donutitems.rename
+    permission: opencore.items.rename
   enchant:
     description: Enchant the held item
     usage: /enchant <enchantment> (level|remove)
     aliases: [enchantment, enchantitem]
-    permission: donutitems.enchant
+    permission: opencore.items.enchant
   trashcan:
     description: Throw items away
     usage: /trashcan
     aliases: [trash]
-    permission: donutsmpcore.trash.use
+    permission: opencore.trash.use
   workbench:
     description: Open a virtual workstation
     usage: /workbench <type>
     aliases: [workbenches]
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   craft:
     description: Open a crafting table
     usage: /craft
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   anvil:
     description: Open an anvil
     usage: /anvil
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   stonecutter:
     description: Open a stonecutter
     usage: /stonecutter
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   smith:
     description: Open a smithing table
     usage: /smith
     aliases: [smithing]
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   grindstone:
     description: Open a grindstone
     usage: /grindstone
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   loom:
     description: Open a loom
     usage: /loom
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   cartography:
     description: Open a cartography table
     usage: /cartography
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   enchanting:
     description: Open an enchanting table
     usage: /enchanting
     aliases: [etable]
-    permission: donutsmpcore.workbench
+    permission: opencore.workbench
   nv:
     description: Toggle night vision
     usage: /nv
     aliases: [nightvision]
-    permission: donutsmpcore.nv
+    permission: opencore.nv
   ping:
     description: Check your ping or another player's
     usage: /ping (player)
@@ -306,7 +306,7 @@ commands:
     description: Browse server recipes
     usage: /recipes (workstation|refresh)
     aliases: [recipe]
-    permission: donutsmpcore.recipes
+    permission: opencore.recipes
   imlive:
     description: Announce that you are live
     usage: /imlive <link> (streamer)
@@ -314,26 +314,26 @@ commands:
   nick:
     description: Set a nickname
     usage: /nick <display> (player) | /nick reset (player)
-    permission: donutsmpcore.nick.use
+    permission: opencore.nick.use
 
   # ---- staff & admin -----------------------------------------------------------------
   eco:
     description: Economy admin
     usage: /eco <give|take|set|reset> <player> (amount)
     aliases: [economy]
-    permission: donutcore.admin
+    permission: opencore.admin
   creditseditor:
     description: Edit the credits shop
     usage: /creditseditor
-    permission: donutcredits.admin
+    permission: opencore.credits.admin
   tag:
     description: Manage chat tags
     usage: /tag <create|set|remove|grant|revoke|list|group> ...
-    permission: donuttags.admin
+    permission: opencore.tags.admin
   setspawn:
     description: Manage spawn points
     usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)
-    permission: donutcore.admin
+    permission: opencore.admin
   healplate:
     description: Recharge the healplate armor you are wearing with shards
     usage: /healplate
@@ -352,251 +352,251 @@ commands:
   setmainspawn:
     description: Set the main spawn to your location
     usage: /setmainspawn
-    permission: donutcore.admin
+    permission: opencore.admin
   mainspawnjoin:
     description: Toggle sending players to the main spawn on every join
     usage: /mainspawnjoin
-    permission: donutcore.admin
+    permission: opencore.admin
   donutcorewand:
     description: Get the selection wand
     usage: /donutcorewand
-    permission: donutcore.admin
+    permission: opencore.admin
   setwarp:
     description: Create or move a warp at your location
     usage: /setwarp <name> (permission)
-    permission: donutcore.admin
+    permission: opencore.admin
   delwarp:
     description: Delete a warp
     usage: /delwarp <name>
-    permission: donutcore.admin
+    permission: opencore.admin
   rtpzone:
     description: Manage RTP zones
     usage: /rtpzone <create <id> (destination)|delete <id>|list|info|reload|wand>
-    permission: donutcore.admin
+    permission: opencore.admin
   cmihomes:
     description: View or import homes from a legacy CMI database
     usage: /cmihomes (player) | /cmihomes import <player|all>
-    permission: donuthomes.cmi
+    permission: opencore.homes.cmi
   donuthomes:
     description: Import homes from another plugin
     usage: /donuthomes import cmi (<player>|all)
-    permission: donuthomes.cmi
+    permission: opencore.homes.cmi
   heal:
     description: Heal yourself or another player
     usage: /heal (player)
-    permission: donutsmpcore.staff.heal
+    permission: opencore.staff.heal
   feed:
     description: Feed yourself or another player
     usage: /feed (player)
-    permission: donutsmpcore.staff.feed
+    permission: opencore.staff.feed
   extinguish:
     description: Extinguish yourself or another player
     usage: /extinguish (player)
-    permission: donutsmpcore.staff.extinguish
+    permission: opencore.staff.extinguish
   air:
     description: Restore air for yourself or another player
     usage: /air (player)
-    permission: donutsmpcore.staff.air
+    permission: opencore.staff.air
   fly:
     description: Toggle flight
     usage: /fly (player)
-    permission: donutsmpcore.staff.fly
+    permission: opencore.staff.fly
   flyspeed:
     description: Set fly speed (1-10)
     usage: /flyspeed <1-10> (player)
-    permission: donutsmpcore.staff.flyspeed
+    permission: opencore.staff.flyspeed
   time:
     description: Get or change the world's time, smoothly by default
     usage: /time (get (days|12hr|24hr|ticks|full)|set <time> (-s|-f|-sf|-fs)|<add|remove> <amount> (-s|-f|-sf|-fs))
   noon:
     description: Set the time to noon (/time set noon)
     usage: /noon (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   midnight:
     description: Set the time to midnight (/time set midnight)
     usage: /midnight (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   day:
     description: Set the time to day (/time set day)
     usage: /day (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   dawn:
     description: Set the time to dawn (/time set dawn)
     usage: /dawn (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   morning:
     description: Set the time to morning (/time set morning)
     usage: /morning (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   sundown:
     description: Set the time to sundown (/time set sundown)
     usage: /sundown (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   dusk:
     description: Set the time to dusk (/time set dusk)
     usage: /dusk (-s|-f|-sf|-fs)
-    permission: donutsmpcore.time.set
+    permission: opencore.time.set
   god:
     description: Toggle god mode
     usage: /god (player)
-    permission: donutsmpcore.staff.god
+    permission: opencore.staff.god
   notarget:
     description: Toggle whether mobs target a player
     usage: /notarget (target)
-    permission: donutsmpcore.staff.notarget
+    permission: opencore.staff.notarget
   gmc:
     description: Creative mode
     usage: /gmc (player)
-    permission: donutsmpcore.staff.gamemode
+    permission: opencore.staff.gamemode
   gms:
     description: Survival mode
     usage: /gms (player)
-    permission: donutsmpcore.staff.gamemode
+    permission: opencore.staff.gamemode
   gma:
     description: Adventure mode
     usage: /gma (player)
-    permission: donutsmpcore.staff.gamemode
+    permission: opencore.staff.gamemode
   gmsp:
     description: Spectator mode
     usage: /gmsp (player)
-    permission: donutsmpcore.staff.gamemode
+    permission: opencore.staff.gamemode
   tp:
     description: Teleport to a player or coordinates
     usage: /tp <target> (player) | /tp <x> <y> <z> (yaw) (pitch)
-    permission: donutsmpcore.staff.tp
+    permission: opencore.staff.tp
   tpo:
     description: Teleport to a player or coordinates
     usage: /tpo <target> (player)
-    permission: donutsmpcore.staff.tp
+    permission: opencore.staff.tp
   tphere:
     description: Teleport a player to you
     usage: /tphere <player>
-    permission: donutsmpcore.staff.tphere
+    permission: opencore.staff.tphere
   tpohere:
     description: Teleport a player to you
     usage: /tpohere <player>
-    permission: donutsmpcore.staff.tphere
+    permission: opencore.staff.tphere
   tppos:
     description: Teleport to coordinates
     usage: /tppos (player) <x> <y> <z> (yaw) (pitch)
-    permission: donutsmpcore.staff.tppos
+    permission: opencore.staff.tppos
   tpopos:
     description: Teleport to coordinates
     usage: /tpopos (player) <x> <y> <z> (yaw) (pitch)
-    permission: donutsmpcore.staff.tppos
+    permission: opencore.staff.tppos
   jump:
     description: Teleport onto the block you are looking at
     usage: /jump
-    permission: donutsmpcore.staff.jump
+    permission: opencore.staff.jump
   top:
     description: Teleport to the highest block above you
     usage: /top
-    permission: donutsmpcore.staff.top
+    permission: opencore.staff.top
   down:
     description: Teleport down one floor
     usage: /down
-    permission: donutsmpcore.staff.down
+    permission: opencore.staff.down
   upper:
     description: Teleport up one floor
     usage: /upper
     aliases: [up]
-    permission: donutsmpcore.staff.upper
+    permission: opencore.staff.upper
   i:
     description: Give items
     usage: /i <item> (amount) (player)
-    permission: donutsmpcore.staff.item
+    permission: opencore.staff.item
   hat:
     description: Wear the held item, or a player's head
     usage: /hat (player)
-    permission: donutsmpcore.staff.hat
+    permission: opencore.staff.hat
   head:
     description: Get a player's head
     usage: /head (player)
     aliases: [skull]
-    permission: donutsmpcore.staff.head
+    permission: opencore.staff.head
   freeze:
     description: Freeze or unfreeze a player
     usage: /freeze <player>
-    permission: donutsmpcore.staff.freeze
+    permission: opencore.staff.freeze
   sudo:
     description: Make a player run a command or chat
     usage: /sudo <player> <command...> | /sudo <player> c:<message>
-    permission: donutsmpcore.staff.sudo
+    permission: opencore.staff.sudo
   broadcast:
     description: Broadcast a message
     usage: /broadcast <message>
     aliases: [bc, bcast]
-    permission: donutsmpcore.staff.broadcast
+    permission: opencore.staff.broadcast
   near:
     description: List nearby players
     usage: /near (distance)
-    permission: donutsmpcore.staff.near
+    permission: opencore.staff.near
   findplayer:
     description: Find where a player is
     usage: /findplayer <player>
     aliases: [fp, locate, locateplayer]
-    permission: donutsmpcore.staff.findplayer
+    permission: opencore.staff.findplayer
   kill:
     description: Kill a player (after confirming)
     usage: /kill <player>
-    permission: donutsmpcore.kill
+    permission: opencore.kill
   wipe:
     description: Reset a player's data
     usage: /wipe <player>
-    permission: donutsmpcore.admin.wipe
+    permission: opencore.admin.wipe
   invsee:
     description: View and edit a player's inventory
     usage: /invsee <player>
     aliases: [inv, cinv, oi]
-    permission: donutsmpcore.staff.invsee
+    permission: opencore.staff.invsee
   donutinvs:
     description: Restore inventory backups
     usage: /donutinvs restore <player>
-    permission: donutinvs.restore
+    permission: opencore.invs.restore
   offend:
     description: Ban a player
     usage: /offend <player> <reason> (time)
-    permission: donutpunishments.offend
+    permission: opencore.punishments.offend
   unban:
     description: Lift a ban by player or ban id
     usage: /unban <player|banid>
     aliases: [unoffend]
-    permission: donutpunishments.unban
+    permission: opencore.punishments.unban
   seereports:
     description: View open player reports
     usage: /seereports
-    permission: donutsmpcore.seereports
+    permission: opencore.seereports
   donutsmpcore:
     description: OpenCore admin
     usage: /opencore <reload|version>
     aliases: [opencore, opendonut, dsc]
-    permission: donutcore.admin
+    permission: opencore.admin
   donutdb:
     description: Move OpenCore data to another database type
     usage: /donutdb migrate <sqlite|mysql> (overwrite)
-    permission: donutcore.admin
+    permission: opencore.admin
   serversettings:
     description: Server settings and live feature toggles
     usage: /serversettings
     aliases: [ssettings, livesettings]
-    permission: donutsmpcore.serversettings
+    permission: opencore.serversettings
   ffa:
     description: Teleport to a random FFA arena spawn, or manage FFA spawns and regions
     usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)
   maintenance:
     description: Turn maintenance mode on or off and manage who may still join
     usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>
-    permission: donutsmpcore.maintenance
+    permission: opencore.maintenance
   donutguis:
     description: List, reload or reset menu layouts
     usage: /donutguis (list|reload|reset <all|<gui-id>>)
     aliases: [odguis]
-    permission: donutsmpcore.guis.admin
+    permission: opencore.guis.admin
   streamer:
     description: Manage registered streamers
     usage: /streamer <add|remove|list> (player)
     aliases: [streamers]
-    permission: donutcc.live.streamer
+    permission: opencore.cc.live.streamer
   placeholders:
     description: List OpenCore's placeholders with your own values
     usage: /placeholders (<page>|<search> (page))
@@ -604,7 +604,7 @@ commands:
   aliaseditor:
     description: Manage custom command aliases
     usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)
-    permission: donutalias.admin
+    permission: opencore.alias.admin
   bounty:
     description: View, place or check bounties
     usage: /bounty (<player>|add <player> <amount>|remove <player>)
@@ -612,17 +612,17 @@ commands:
     description: Toggle your PVP (pacifism)
     usage: /togglepvp ((player) (-f))
     aliases: [tpvp, pvp]
-    permission: donutsmpcore.pacifism.toggle
+    permission: opencore.pacifism.toggle
   withertoggle:
     description: Toggle whether wither spawning is blocked server-wide
     usage: /withertoggle <on|off|status|temp> (duration)
     aliases: [wtoggle]
-    permission: donutsmpcore.withertoggle
+    permission: opencore.withertoggle
   explosiontoggle:
     description: Toggle whether explosions are blocked server-wide
     usage: /explosiontoggle <on|off|status|temp> (duration)
     aliases: [etoggle]
-    permission: donutsmpcore.explosiontoggle
+    permission: opencore.explosiontoggle
   order:
     description: Open buy orders, or post one
     usage: /order (create (<amount> <price each> (item))|mine)
@@ -638,124 +638,124 @@ permissions:
   opencore.placeholders:
     description: Use /placeholders
     default: op
-  donutsmpcore.time:
+  opencore.time:
     description: See the world's time with /time get
     default: true
-  donutsmpcore.time.set:
+  opencore.time.set:
     description: Change the world's time with /time set|add|remove
     default: op
-  donutcore.admin:
+  opencore.admin:
     description: OpenCore admin commands
     default: false
-  donutrtp.use:
+  opencore.rtp.use:
     description: Use /rtp
     default: true
-  donutsmpcore.rtp.bypass-cooldown:
+  opencore.rtp.bypass-cooldown:
     description: Skip the /rtp cooldown
     default: op
-  donutsmpcore.respawnrtp.bypass:
+  opencore.respawnrtp.bypass:
     description: Respawn normally instead of being sent to a random location
     default: false
-  donutsmpcore.teleport.bypass-warmup:
+  opencore.teleport.bypass-warmup:
     description: Teleport without the stand-still countdown
     default: op
-  donutsmpcore.combat.bypass:
+  opencore.combat.bypass:
     description: Ignore combat tag command and teleport blocks, and log out safely
     default: false
-  donutsmpcore.afk:
+  opencore.afk:
     description: Use /afk
     default: true
-  donutsmpcore.playtime:
+  opencore.playtime:
     description: Use /playtime and /playtimetop
     default: true
-  donutsmpcore.playtime.others:
+  opencore.playtime.others:
     description: View another player's playtime
     default: true
-  donutsmpcore.stats.others:
+  opencore.stats.others:
     description: View another player's /stats
     default: true
-  donutsmpcore.progression.admin:
+  opencore.progression.admin:
     description: Change players' progression XP with /progression exp set|add|remove, and use /progressionadmin
     default: op
-  donutsmpcore.collections:
+  opencore.collections:
     description: Open the collections menu
     default: true
-  donutsmpcore.collections.others:
+  opencore.collections.others:
     description: View another player's collections
     default: true
-  donutsmpcore.collections.shop:
+  opencore.collections.shop:
     description: Open the collection shop
     default: true
-  donutsmpcore.collections.admin:
+  opencore.collections.admin:
     description: Sync players' collections with /collectionsadmin, and change collection points
     default: op
-  donutsmpcore.slayer:
+  opencore.slayer:
     description: Open the slayer menu
     default: true
-  donutsmpcore.slayer.others:
+  opencore.slayer.others:
     description: View another player's slayer progress
     default: true
-  donutsmpcore.slayer.admin:
+  opencore.slayer.admin:
     description: Edit and sync players' slayer kills with /slayeradmin
     default: op
-  donutsmpcore.karma.admin:
+  opencore.karma.admin:
     description: Toggle auto wb/gg for other players, and add, set and remove karma
     default: op
-  donutsmpcore.profile.homes:
+  opencore.profile.homes:
     description: See another player's home locations on their /profile
     default: op
-  donutsmpcore.enderchest.use:
+  opencore.enderchest.use:
     description: Open your ender chest with /ec
     default: true
-  donutsmpcore.enderchest.others:
+  opencore.enderchest.others:
     description: View another player's ender chest
     default: op
-  donutsmpcore.enderchest.edit:
+  opencore.enderchest.edit:
     description: Edit another player's ender chest, including while they are offline
     default: op
-  donutsmpcore.repair.use:
+  opencore.repair.use:
     description: Repair the held item
     default: true
-  donutsmpcore.repair.all:
+  opencore.repair.all:
     description: Repair everything in your inventory
     default: false
-  donutsmpcore.repair.others:
+  opencore.repair.others:
     description: Repair another player's items
     default: false
-  donutsmpcore.trash.use:
+  opencore.trash.use:
     description: Use /trashcan
     default: false
-  donutsmpcore.workbench:
+  opencore.workbench:
     description: Open virtual workstations
     default: true
-  donutsmpcore.nv:
+  opencore.nv:
     description: Toggle night vision
     default: op
-  donutsmpcore.recipes:
+  opencore.recipes:
     description: Browse recipes
     default: true
-  donutsmpcore.recipes.refresh:
+  opencore.recipes.refresh:
     description: Re-read the recipe list
     default: op
-  donutsmpcore.chat.color:
+  opencore.chat.color:
     description: Use colour codes in chat and private messages
     default: op
-  donutsmpcore.msg.bypass:
+  opencore.msg.bypass:
     description: Message players who turned private messages off
     default: op
-  donutsmpcore.msg.spy:
+  opencore.msg.spy:
     description: See every private message
     default: false
-  donutsmpcore.nick.use:
+  opencore.nick.use:
     description: Set your own nickname
     default: false
-  donutsmpcore.nick.others:
+  opencore.nick.others:
     description: Set another player's nickname
     default: false
-  donutsmpcore.nick.color:
+  opencore.nick.color:
     description: Use colour codes in nicknames
     default: false
-  donutsmpcore.shards.admin:
+  opencore.shards.admin:
     description: Add, set and remove shards
     default: op
   opencore.customenchant.admin:
@@ -770,160 +770,160 @@ permissions:
   opencore.votecredits.admin:
     description: Add, set and remove vote credits (the console has it, for vote plugin rewards)
     default: op
-  donutcredits.use:
+  opencore.credits.use:
     description: View credits and open /creditshop
     default: true
-  donutcredits.pay:
+  opencore.credits.pay:
     description: Pay and request credits
     default: true
-  donutcredits.gift:
+  opencore.credits.gift:
     description: Gift ranks and chat tags to other players with /gift
     default: true
-  donutcredits.admin:
+  opencore.credits.admin:
     description: Manage credits and the credits shop
     default: false
-  donuttags.admin:
+  opencore.tags.admin:
     description: Manage chat tags
     default: false
-  donutback.use.back:
+  opencore.back.use.back:
     description: Use /back
     default: true
-  donutback.use.death:
+  opencore.back.use.death:
     description: Use /dback
     default: true
-  donutback.others:
+  opencore.back.others:
     description: Use another player's back locations
     default: op
-  donutback.teleportothers:
+  opencore.back.teleportothers:
     description: Send another player to a back location
     default: op
-  donuthomes.cmi:
+  opencore.homes.cmi:
     description: View and import legacy CMI homes
     default: false
-  donuthomes.others:
+  opencore.homes.others:
     description: View another player's homes and teleport to them (/homes <player>, /homeother)
     default: op
-  donuthomes.unlimited:
+  opencore.homes.unlimited:
     description: Unlimited homes
     default: false
-  # donuthomes.<N> grants N homes; the highest granted N (up to 100) wins.
-  donuthomes.1:
+  # opencore.homes.<N> grants N homes; the highest granted N (up to 100) wins.
+  opencore.homes.1:
     description: Allow 1 home
     default: true
-  donuthomes.2:
+  opencore.homes.2:
     description: Allow 2 homes
     default: false
-  donuthomes.3:
+  opencore.homes.3:
     description: Allow 3 homes
     default: false
-  donuthomes.4:
+  opencore.homes.4:
     description: Allow 4 homes
     default: false
-  donuthomes.5:
+  opencore.homes.5:
     description: Allow 5 homes
     default: false
-  donuthomes.10:
+  opencore.homes.10:
     description: Allow 10 homes
     default: false
-  donuthomes.25:
+  opencore.homes.25:
     description: Allow 25 homes
     default: false
-  donuthomes.50:
+  opencore.homes.50:
     description: Allow 50 homes
     default: false
-  donuthomes.100:
+  opencore.homes.100:
     description: Allow 100 homes
     default: false
-  donutlobby.doublejump.max.1:
+  opencore.lobby.doublejump.max.1:
     description: One double jump per air time where double jump is allowed
     default: true
-  donutitems.rename:
+  opencore.items.rename:
     description: Rename the held item
     default: true
-  donutitems.rename.color.hex:
+  opencore.items.rename.color.hex:
     description: Use hex colours in /rename
     default: false
-  donutitems.enchant:
+  opencore.items.enchant:
     description: Enchant the held item
     default: true
-  donutitems.enchant.unsafe:
+  opencore.items.enchant.unsafe:
     description: Enchant above vanilla levels or onto items that do not fit
     default: false
-  donutsmpcore.staff.others:
+  opencore.staff.others:
     description: Use staff commands on other players
     default: false
-  donutsmpcore.staff.invsee.edit:
+  opencore.staff.invsee.edit:
     description: Edit inventories opened with /invsee
     default: false
-  donutsmpcore.staff.invsee.preventmodify:
+  opencore.staff.invsee.preventmodify:
     description: Stop other staff editing your inventory through /invsee
     default: false
-  donutsmpcore.staff.invsee.location:
+  opencore.staff.invsee.location:
     description: See and teleport to a player's location from /invsee
     default: false
-  donutsmpcore.staff.findplayer:
+  opencore.staff.findplayer:
     description: Use /findplayer
     default: op
-  donutsmpcore.seereports:
+  opencore.seereports:
     description: See and manage player reports
     default: op
-  donutpunishments.offend:
+  opencore.punishments.offend:
     description: Ban players
     default: op
-  donutpunishments.unban:
+  opencore.punishments.unban:
     description: Unban players
     default: op
-  donutinvs.restore:
+  opencore.invs.restore:
     description: Restore inventory backups
     default: false
-  donutsmpcore.serversettings:
+  opencore.serversettings:
     description: Change server settings and toggle features live with /serversettings
     default: op
-  donutsmpcore.ffa.admin:
+  opencore.ffa.admin:
     description: Manage FFA spawns and regions with /ffa
     default: op
-  donutsmpcore.maintenance:
+  opencore.maintenance:
     description: Use /maintenance
     default: op
-  donutsmpcore.maintenance.bypass:
+  opencore.maintenance.bypass:
     description: Not kicked when maintenance mode is turned on (joining still needs the allow list or operator status)
     default: op
-  donutsmpcore.guis.admin:
+  opencore.guis.admin:
     description: Reload and reset menu layouts with /donutguis
     default: op
-  donutcc.live.go-live:
+  opencore.cc.live.go-live:
     description: Announce yourself as live
     default: false
-  donutcc.live.go-live.others:
+  opencore.cc.live.go-live.others:
     description: Announce another streamer as live
     default: op
-  donutcc.live.streamer:
+  opencore.cc.live.streamer:
     description: Manage streamers
     default: op
-  donutalias.admin:
+  opencore.alias.admin:
     description: Manage aliases
     default: false
-  donutsmpcore.bounty.admin:
+  opencore.bounty.admin:
     description: Remove bounties with /bounty remove
     default: op
-  donutsmpcore.pacifism.toggle:
+  opencore.pacifism.toggle:
     description: Toggle your own PVP with /tpvp or /togglepvp
     default: true
-  donutsmpcore.pacifism.toggle.others:
+  opencore.pacifism.toggle.others:
     description: Toggle another player's PVP
     default: op
-  donutsmpcore.pacifism.force:
+  opencore.pacifism.force:
     description: Force-toggle PVP ignoring combat tag and cooldown
     default: op
-  donutsmpcore.withertoggle:
+  opencore.withertoggle:
     description: Toggle server-wide wither spawn blocking with /withertoggle
     default: op
-  donutsmpcore.explosiontoggle:
+  opencore.explosiontoggle:
     description: Toggle server-wide explosion blocking with /explosiontoggle
     default: op
-  donutsmpcore.orders.admin:
+  opencore.orders.admin:
     description: Cancel any player's order from the order menu (shift-right-click), refunding its owner
     default: op
-  donutsmpcore.community.admin:
+  opencore.community.admin:
     description: Create, configure, start, finish, and cancel community goals
     default: op

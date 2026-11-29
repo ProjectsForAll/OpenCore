@@ -1,5 +1,6 @@
 package gg.drak.opencore.teleport;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.integration.Integrations;
@@ -27,12 +28,12 @@ import org.bukkit.event.player.PlayerTeleportEvent;
  * Player-initiated teleports (homes, warps, spawn, TPA, RTP) with a stand-still warmup.
  *
  * <p>The warmup is {@code tpa.teleport-countdown} seconds; zero or less teleports at once,
- * as does holding {@code donutsmpcore.teleport.bypass-warmup}. Moving to another block or
+ * as does holding {@code opencore.teleport.bypass-warmup}. Moving to another block or
  * taking damage during the warmup cancels it. Guards registered by other features (such
  * as the combat tag) can refuse a teleport before the warmup starts.
  */
 public final class TeleportService implements Listener {
-    public static final String BYPASS_WARMUP = "donutsmpcore.teleport.bypass-warmup";
+    public static final String BYPASS_WARMUP = "opencore.teleport.bypass-warmup";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, Warmup> pending = new ConcurrentHashMap<>();
@@ -75,7 +76,7 @@ public final class TeleportService implements Listener {
             }
         }
         cancel(player, false);
-        int seconds = player.hasPermission(BYPASS_WARMUP) ? 0 : plugin.getConf().integer("tpa.teleport-countdown", 5);
+        int seconds = PermissionHelper.has(player, BYPASS_WARMUP) ? 0 : plugin.getConf().integer("tpa.teleport-countdown", 5);
         if (seconds <= 0) {
             go(player, destination, after, true);
             return;

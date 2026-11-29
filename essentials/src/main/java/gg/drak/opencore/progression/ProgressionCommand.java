@@ -1,5 +1,6 @@
 package gg.drak.opencore.progression;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.command.OcCommand;
@@ -16,7 +17,7 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code /progression (gui|stars get (player)|exp get <category> (player)|skills (player))},
- * and for {@code donutsmpcore.progression.admin}:
+ * and for {@code opencore.progression.admin}:
  * {@code /progression exp <set|add|remove> <amount> <player> <category>}.
  */
 final class ProgressionCommand extends OcCommand {
@@ -134,7 +135,7 @@ final class ProgressionCommand extends OcCommand {
     protected List<String> complete(CommandContext ctx) {
         int count = argCount(ctx);
         String first = arg(ctx, 0).toLowerCase(Locale.ROOT);
-        boolean admin = ctx.getCommandSender().hasPermission(ProgressionModule.ADMIN);
+        boolean admin = PermissionHelper.has(ctx.getCommandSender(), ProgressionModule.ADMIN);
         if (count == 1) {
             return filter(List.of("gui", "stars", "exp", "skills"), arg(ctx, 0));
         }

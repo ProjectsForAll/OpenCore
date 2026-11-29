@@ -1,5 +1,6 @@
 package gg.drak.opencore.tags;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.core.PlayerLifecycle;
@@ -14,8 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
 
 /**
- * Chat tags. A player can use a tag when they hold {@code donuttags.tag.<id>}, were
- * granted it (by staff or a credit-shop purchase), or hold {@code donuttags.group.<group>}
+ * Chat tags. A player can use a tag when they hold {@code opencore.tags.tag.<id>}, were
+ * granted it (by staff or a credit-shop purchase), or hold {@code opencore.tags.group.<group>}
  * for a group that contains it. Tag definitions are cached for everyone; grants and the
  * active selection are cached per online player.
  */
@@ -190,7 +191,7 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
         if (!exists(tagId)) {
             return false;
         }
-        if (player.hasPermission("donuttags.tag." + tagId)) {
+        if (PermissionHelper.has(player, "opencore.tags.tag." + tagId)) {
             return true;
         }
         Set<String> granted = grants.get(player.getUniqueId());
@@ -198,7 +199,7 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
             return true;
         }
         for (Map.Entry<String, Set<String>> group : groups.entrySet()) {
-            if (group.getValue().contains(tagId) && player.hasPermission("donuttags.group." + group.getKey())) {
+            if (group.getValue().contains(tagId) && PermissionHelper.has(player, "opencore.tags.group." + group.getKey())) {
                 return true;
             }
         }

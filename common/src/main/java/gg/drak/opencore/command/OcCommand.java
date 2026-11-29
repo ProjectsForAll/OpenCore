@@ -1,5 +1,6 @@
 package gg.drak.opencore.command;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.util.Completions;
 import gg.drak.opencore.util.Players;
@@ -91,7 +92,7 @@ public abstract class OcCommand extends SimplifiedCommand {
 
     /** Checks a permission, telling the sender when it is missing. */
     protected boolean permitted(CommandContext ctx, String permission) {
-        if (ctx.getCommandSender().hasPermission(permission)) {
+        if (PermissionHelper.has(ctx.getCommandSender(), permission)) {
             return true;
         }
         msg(ctx, "general.no-permission");

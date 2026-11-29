@@ -1,5 +1,6 @@
 package gg.drak.opencore.staff;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.gui.Items;
@@ -173,7 +174,7 @@ class ModerationCommands {
                 String text = plugin.getMessages().raw(target.isOnline() ? "staff.findplayer-online" : "staff.findplayer-offline",
                         "player", target.getName(), "location", StoredLocation.describe(location));
                 Component line = Text.component(text);
-                if (ctx.getCommandSender().hasPermission("donutsmpcore.staff.tp")) {
+                if (PermissionHelper.has(ctx.getCommandSender(), "opencore.staff.tp")) {
                     line = line.clickEvent(ClickEvent.runCommand("/tp " + target.getName()));
                 }
                 Text.send(ctx.getCommandSender(), line);

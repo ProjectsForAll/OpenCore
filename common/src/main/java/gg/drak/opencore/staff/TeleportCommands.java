@@ -1,5 +1,6 @@
 package gg.drak.opencore.staff;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.util.StoredLocation;
@@ -148,7 +149,7 @@ class TeleportCommands {
         @Override
         protected List<String> complete(CommandContext ctx) {
             if (argCount(ctx) == 1 || (argCount(ctx) == 2 && !isCoord(arg(ctx, 0))
-                    && ctx.getCommandSender().hasPermission(StaffModule.OTHERS))) {
+                    && PermissionHelper.has(ctx.getCommandSender(), StaffModule.OTHERS))) {
                 return onlineNames(arg(ctx, argCount(ctx) - 1));
             }
             return List.of();
@@ -204,7 +205,7 @@ class TeleportCommands {
 
         @Override
         protected List<String> complete(CommandContext ctx) {
-            if (argCount(ctx) == 1 && !isCoord(arg(ctx, 0)) && ctx.getCommandSender().hasPermission(StaffModule.OTHERS)) {
+            if (argCount(ctx) == 1 && !isCoord(arg(ctx, 0)) && PermissionHelper.has(ctx.getCommandSender(), StaffModule.OTHERS)) {
                 return onlineNames(arg(ctx, 0));
             }
             return List.of("~");
@@ -221,7 +222,7 @@ class TeleportCommands {
             OfflinePlayer mover;
             String[] coords;
             if (args.length >= 1 && !isCoord(args[0])) {
-                if (!sender.hasPermission(StaffModule.OTHERS)) {
+                if (!PermissionHelper.has(sender, StaffModule.OTHERS)) {
                     plugin.getMessages().send(sender, "general.no-permission");
                     return;
                 }

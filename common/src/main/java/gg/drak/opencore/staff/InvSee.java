@@ -1,5 +1,6 @@
 package gg.drak.opencore.staff;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.util.Keys;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.config.Lang;
@@ -42,8 +43,8 @@ import org.bukkit.potion.PotionEffect;
 /**
  * {@code /invsee <player>}. Online players are shown live in both directions; offline
  * players show their inventory from when they left, and edits apply at their next join.
- * Editing needs {@code donutsmpcore.staff.invsee.edit} and is refused for targets with
- * {@code donutsmpcore.staff.invsee.preventmodify}.
+ * Editing needs {@code opencore.staff.invsee.edit} and is refused for targets with
+ * {@code opencore.staff.invsee.preventmodify}.
  *
  * <p>Layout, CMI style:
  * <pre>
@@ -56,9 +57,9 @@ import org.bukkit.potion.PotionEffect;
  * crafting grid is shown but not editable.
  */
 final class InvSee implements Listener {
-    private static final String EDIT = "donutsmpcore.staff.invsee.edit";
-    private static final String PREVENT = "donutsmpcore.staff.invsee.preventmodify";
-    private static final String LOCATION = "donutsmpcore.staff.invsee.location";
+    private static final String EDIT = "opencore.staff.invsee.edit";
+    private static final String PREVENT = "opencore.staff.invsee.preventmodify";
+    private static final String LOCATION = "opencore.staff.invsee.location";
     private static final NamespacedKey PLACEHOLDER = Keys.of("invsee_placeholder");
 
     private static final int HELMET = 0;
@@ -173,7 +174,7 @@ final class InvSee implements Listener {
                     .lore(Lang.lines("menus.invsee.ender-chest.lore", "player", name)).build());
             String where = online != null ? StoredLocation.describe(online.getLocation())
                     : offlineLocation != null ? Lang.text("menus.invsee.location.last-seen", "location", offlineLocation.describe()) : null;
-            inventory.setItem(LOCATION_SLOT, viewer.hasPermission(LOCATION) && where != null
+            inventory.setItem(LOCATION_SLOT, PermissionHelper.has(viewer, LOCATION) && where != null
                     ? Items.of(Material.MAP).name(Lang.text("menus.invsee.location.name"))
                     .lore(Lang.lines("menus.invsee.location.lore", "location", where)).build()
                     : filler);
@@ -325,8 +326,8 @@ final class InvSee implements Listener {
 
     void open(Player viewer, OfflinePlayer target) {
         Player online = target.getPlayer();
-        boolean editable = viewer.hasPermission(EDIT)
-                && !(online != null && !online.equals(viewer) && online.hasPermission(PREVENT));
+        boolean editable = PermissionHelper.has(viewer, EDIT)
+                && !(online != null && !online.equals(viewer) && PermissionHelper.has(online, PREVENT));
         if (online != null) {
             Session session = new Session(viewer, target, editable);
             session.fill(InventoryStore.capture(online.getInventory()));
@@ -367,7 +368,7 @@ final class InvSee implements Listener {
             });
             return;
         }
-        if (inTop && raw == LOCATION_SLOT && viewer.hasPermission(LOCATION)) {
+        if (inTop && raw == LOCATION_SLOT && PermissionHelper.has(viewer, LOCATION)) {
             event.setCancelled(true);
             Player online = Bukkit.getPlayer(session.target);
             Location destination = online != null ? online.getLocation()

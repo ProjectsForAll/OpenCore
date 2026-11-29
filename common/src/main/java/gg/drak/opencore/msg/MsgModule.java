@@ -1,5 +1,6 @@
 package gg.drak.opencore.msg;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
@@ -22,12 +23,12 @@ import org.bukkit.event.player.PlayerQuitEvent;
 /**
  * {@code /msg <player> <message>} and {@code /reply <message>}. Players who turned
  * private messages off in {@code /settings} can't be messaged, except by holders of
- * {@code donutsmpcore.msg.bypass}. Holders of {@code donutsmpcore.msg.spy} see every
+ * {@code opencore.msg.bypass}. Holders of {@code opencore.msg.spy} see every
  * private message.
  */
 public final class MsgModule implements Module, Listener {
-    public static final String BYPASS = "donutsmpcore.msg.bypass";
-    public static final String SPY = "donutsmpcore.msg.spy";
+    public static final String BYPASS = "opencore.msg.bypass";
+    public static final String SPY = "opencore.msg.spy";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, UUID> lastPartner = new ConcurrentHashMap<>();
@@ -44,11 +45,11 @@ public final class MsgModule implements Module, Listener {
             plugin.getMessages().send(sender, "msg.self-message");
             return;
         }
-        if (!plugin.getPlayerSettings().is(target, Setting.PRIVATE_MESSAGES) && !sender.hasPermission(BYPASS)) {
+        if (!plugin.getPlayerSettings().is(target, Setting.PRIVATE_MESSAGES) && !PermissionHelper.has(sender, BYPASS)) {
             plugin.getMessages().send(sender, "msg.disabled", "player", target.getName());
             return;
         }
-        Component body = sender.hasPermission("donutsmpcore.chat.color") ? Text.component(message) : Component.text(message);
+        Component body = PermissionHelper.has(sender, "opencore.chat.color") ? Text.component(message) : Component.text(message);
         Text.send(sender, Text.splice(plugin.getMessages().raw("msg.format-to-sender", "target", target.getName()), "%message%", body)
                 .clickEvent(ClickEvent.suggestCommand("/msg " + target.getName() + " ")));
         Text.send(target, Text.splice(plugin.getMessages().raw("msg.format-to-target", "sender", sender.getName()), "%message%", body)
@@ -62,7 +63,7 @@ public final class MsgModule implements Module, Listener {
         if (!spy.isEmpty()) {
             Component spyLine = Text.splice(spy, "%message%", body);
             for (Player staff : Bukkit.getOnlinePlayers()) {
-                if (staff.hasPermission(SPY) && !staff.equals(sender) && !staff.equals(target)) {
+                if (PermissionHelper.has(staff, SPY) && !staff.equals(sender) && !staff.equals(target)) {
                     Text.send(staff, spyLine);
                 }
             }

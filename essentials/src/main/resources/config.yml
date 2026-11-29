@@ -184,7 +184,7 @@ credits:
 tpa:
   request-timeout: 60
   # Stand-still warmup (seconds) before home/warp/spawn/TPA/RTP teleports.
-  # 0 or below teleports immediately. donutsmpcore.teleport.bypass-warmup skips it.
+  # 0 or below teleports immediately. opencore.teleport.bypass-warmup skips it.
   teleport-countdown: 5
 
 homes:
@@ -202,7 +202,7 @@ spawns:
   respect-bed-spawn: true
 
 rtp:
-  cooldown-seconds: 30            # donutsmpcore.rtp.bypass-cooldown skips it
+  cooldown-seconds: 30            # opencore.rtp.bypass-cooldown skips it
   max-attempts: 25
 
 first-join-rtp:
@@ -434,7 +434,7 @@ strict-op:
       enabled: true
       permission: "opencore.roles.staff.admin"
 
-# Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
+# Legacy CMI homes viewer (/cmihomes). Requires opencore.homes.cmi.
 cmi-homes:
   database-path: "plugins/CMI/cmi.sqlite.db"
 
@@ -477,7 +477,7 @@ slayer:
 # when the order is cancelled or expires. Delivered items stay collectable either way.
 orders:
   expiration: "7d"          # s, m, h, d, w; e.g. 12h, 1d12h
-  default-limit: 10         # active orders per player; donutsmpcore.orders.limit.<n> raises it
+  default-limit: 10         # active orders per player; opencore.orders.limit.<n> raises it
   max-amount: 100000        # most items one order may ask for
   min-price-each: 1.0
 

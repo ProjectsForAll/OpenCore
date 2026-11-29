@@ -39,7 +39,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
  * five seconds and on shutdown.
  */
 public final class CommunityGoalsModule implements Module, Listener {
-    public static final String ADMIN_PERMISSION = "donutsmpcore.community.admin";
+    public static final String ADMIN_PERMISSION = "opencore.community.admin";
     private static final String ID_PATTERN = "[a-z0-9_-]{1,32}";
     private static final long FLUSH_TICKS = 100L;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm z")

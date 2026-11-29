@@ -1,5 +1,6 @@
 package gg.drak.opencore.reports;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
@@ -30,7 +31,7 @@ import org.bukkit.inventory.ItemStack;
  * {@code /seereports} lists open reports for staff to teleport to, inspect, or close.
  */
 public final class ReportsModule implements Module {
-    private static final String STAFF = "donutsmpcore.seereports";
+    private static final String STAFF = "opencore.seereports";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
@@ -86,7 +87,7 @@ public final class ReportsModule implements Module {
                 return;
             }
             long wait = cooldowns.getOrDefault(reporter.getUniqueId(), 0L) - System.currentTimeMillis();
-            if (wait > 0 && !reporter.hasPermission(STAFF)) {
+            if (wait > 0 && !PermissionHelper.has(reporter, STAFF)) {
                 msg(reporter, "reports.cooldown", "time", Durations.format(wait));
                 return;
             }
@@ -113,7 +114,7 @@ public final class ReportsModule implements Module {
                         "player", target.getName()), "%reason%", Component.text(reason))
                         .clickEvent(ClickEvent.runCommand("/seereports"));
                 for (Player staff : Bukkit.getOnlinePlayers()) {
-                    if (staff.hasPermission(STAFF)) {
+                    if (PermissionHelper.has(staff, STAFF)) {
                         Text.send(staff, alert);
                     }
                 }

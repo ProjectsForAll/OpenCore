@@ -1,5 +1,6 @@
 package gg.drak.opencore.warps;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
@@ -47,7 +48,7 @@ public final class WarpModule implements Module {
 
     record Warp(String name, StoredLocation location, Material icon, String permission) {
         boolean allowed(Player player) {
-            return permission == null || permission.isBlank() || player.hasPermission(permission);
+            return permission == null || permission.isBlank() || PermissionHelper.has(player, permission);
         }
     }
 

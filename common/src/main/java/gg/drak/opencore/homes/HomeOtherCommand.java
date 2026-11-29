@@ -1,5 +1,6 @@
 package gg.drak.opencore.homes;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.util.Players;
@@ -50,7 +51,7 @@ final class HomeOtherCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!ctx.getCommandSender().hasPermission(HomesCommand.OTHERS_PERMISSION)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), HomesCommand.OTHERS_PERMISSION)) {
             return List.of();
         }
         if (argCount(ctx) == 1) {

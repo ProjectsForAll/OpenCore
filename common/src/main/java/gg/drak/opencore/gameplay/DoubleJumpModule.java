@@ -1,5 +1,6 @@
 package gg.drak.opencore.gameplay;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.integration.Integrations;
@@ -26,7 +27,7 @@ import org.bukkit.util.Vector;
  * Lobby double jump: pressing jump again in mid-air launches the player forward.
  * Works where the {@code double-jump-allowed} WorldGuard flag allows it, or in the listed
  * worlds when {@code double-jump.require-worldguard-region} is off. How many air jumps a
- * player gets comes from {@code donutlobby.doublejump.max.<N>}.
+ * player gets comes from {@code opencore.lobby.doublejump.max.<N>}.
  */
 public final class DoubleJumpModule implements Module, Listener {
     private static final int MAX_LOOKUP = 10;
@@ -85,7 +86,7 @@ public final class DoubleJumpModule implements Module, Listener {
 
     private static int maxJumps(Player player) {
         for (int n = MAX_LOOKUP; n >= 1; n--) {
-            if (player.hasPermission("donutlobby.doublejump.max." + n)) {
+            if (PermissionHelper.has(player, "opencore.lobby.doublejump.max." + n)) {
                 return n;
             }
         }

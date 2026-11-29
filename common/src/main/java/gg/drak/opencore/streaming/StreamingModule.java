@@ -21,7 +21,7 @@ import org.bukkit.entity.Player;
 
 /**
  * Go-live announcements. Staff register streamers with {@code /streamer add <player>};
- * a registered streamer with {@code donutcc.live.go-live} runs {@code /imlive <link>} to
+ * a registered streamer with {@code opencore.cc.live.go-live} runs {@code /imlive <link>} to
  * broadcast a clickable link, at most once per {@code streaming.announce-cooldown-seconds}.
  */
 public final class StreamingModule implements Module {
@@ -77,7 +77,7 @@ public final class StreamingModule implements Module {
             UUID streamer;
             String name;
             if (argCount(ctx) >= 2) {
-                if (!permitted(ctx, "donutcc.live.go-live.others")) {
+                if (!permitted(ctx, "opencore.cc.live.go-live.others")) {
                     return;
                 }
                 OfflinePlayer target = known(ctx, arg(ctx, 1)).orElse(null);
@@ -88,7 +88,7 @@ public final class StreamingModule implements Module {
                 name = target.getName();
             } else {
                 Player player = player(ctx);
-                if (player == null || !permitted(ctx, "donutcc.live.go-live")) {
+                if (player == null || !permitted(ctx, "opencore.cc.live.go-live")) {
                     return;
                 }
                 streamer = player.getUniqueId();

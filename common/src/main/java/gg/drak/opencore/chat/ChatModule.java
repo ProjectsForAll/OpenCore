@@ -1,5 +1,6 @@
 package gg.drak.opencore.chat;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.display.DisplayModule;
@@ -33,7 +34,7 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
  * format to the line's legacy-coloured form for the console log.
  */
 public final class ChatModule implements Module, Listener {
-    private static final String COLOR_PERMISSION = "donutsmpcore.chat.color";
+    private static final String COLOR_PERMISSION = "opencore.chat.color";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final DisplayModule display = OpenCore.getInstance().getDisplay();
@@ -77,7 +78,7 @@ public final class ChatModule implements Module, Listener {
         Player sender = event.getPlayer();
         // Player text is only ever parsed for colours with permission, and is spliced in
         // as a finished component, so it can't inject formatting or click actions.
-        Component message = sender.hasPermission(COLOR_PERMISSION)
+        Component message = PermissionHelper.has(sender, COLOR_PERMISSION)
                 ? Text.component(event.getMessage())
                 : Component.text(event.getMessage());
         Component line = format(sender, message);

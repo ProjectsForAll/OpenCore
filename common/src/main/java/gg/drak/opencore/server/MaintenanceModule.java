@@ -1,5 +1,6 @@
 package gg.drak.opencore.server;
 
+import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.YamlFile;
@@ -22,11 +23,11 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
  * Maintenance mode, kept in {@code maintenance.yml} so it survives a restart. While on,
  * only players on {@code users.allow} (by name or UUID) and server operators can join;
  * turning it on kicks everyone else online, except holders of
- * {@code donutsmpcore.maintenance.bypass}. Permissions can't be checked before a player
+ * {@code opencore.maintenance.bypass}. Permissions can't be checked before a player
  * has joined, so the bypass permission only spares players already online.
  */
 public final class MaintenanceModule implements Module, Listener {
-    public static final String BYPASS = "donutsmpcore.maintenance.bypass";
+    public static final String BYPASS = "opencore.maintenance.bypass";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private YamlFile file;
@@ -61,7 +62,7 @@ public final class MaintenanceModule implements Module, Listener {
                 ? screen("message.kick")
                 : Text.component(plugin.getValues().apply(null, kickMessage));
         for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) {
-            if (!player.hasPermission(BYPASS) && !allowed(player.getUniqueId(), player.getName())) {
+            if (!PermissionHelper.has(player, BYPASS) && !allowed(player.getUniqueId(), player.getName())) {
                 player.kickPlayer(Text.legacy(screen));
             }
         }
