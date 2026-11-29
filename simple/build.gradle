@@ -1,8 +1,8 @@
 // The simple edition: the lean survival core in :common (buy orders included), without the 2.x systems.
 tasks.named('shadowJar') {
-    archiveBaseName.set('OpenDonut-Simple')
+    archiveBaseName.set('OpenCore-Simple')
 }
 
 tasks.named('jar', Jar) {
-    archiveBaseName.set('OpenDonut-Simple')
+    archiveBaseName.set('OpenCore-Simple')
 }

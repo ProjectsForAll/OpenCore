@@ -1,10 +1,10 @@
 # Progression XP weights: how much one unit of each category is worth.
 # A category's XP is amount * weight; stars come from the total of every category.
-# Formula settings live in config.yml under `progression:`. Apply edits with /opendonut reload.
+# Formula settings live in config.yml under `progression:`. Apply edits with /opencore reload.
 #
 # Kills, mob kills, fish caught, items enchanted, items dropped and the distances are read
 # from vanilla statistics; broken/placed blocks from /stats; chat messages, joins, leaves,
-# items crafted and items picked up are counted by OpenDonut.
+# items crafted and items picked up are counted by OpenCore.
 
 weights:
   broken_blocks: 1.0

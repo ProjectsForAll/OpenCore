@@ -1,6 +1,6 @@
 # Configuration files
 
-All files live in `plugins/OpenDonut/`. `/opendonut reload` re-reads them.
+All files live in `plugins/OpenCore/`. `/opencore reload` re-reads them.
 
 | File | What it holds |
 |---|---|
@@ -38,10 +38,10 @@ database:
     password: ""
 ```
 
-With MySQL, create the database first; OpenDonut creates its tables. The connection pool,
+With MySQL, create the database first; OpenCore creates its tables. The connection pool,
 SQLite and MySQL drivers come from BukkitOfUtils. Writes are queued on one background
-thread, in order; `/opendonut version` shows which engine is in use. Changes take effect
-after a restart, not on `/opendonut reload`.
+thread, in order; `/opencore version` shows which engine is in use. Changes take effect
+after a restart, not on `/opencore reload`.
 
 ## Menu item format
 

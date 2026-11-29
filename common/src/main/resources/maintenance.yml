@@ -7,17 +7,17 @@ users:
   # Player names or UUIDs; /maintenance users <add|remove> <player-name|player-uuid> edits this list.
   allow: []
 
-# Lines are joined into one screen. %opendonut_...% placeholders work here.
+# Lines are joined into one screen. %opencore_...% placeholders work here.
 message:
   # Shown to online players kicked when maintenance turns on (unless /maintenance on gives its own message).
   kick:
-    - "%opendonut_server_name_display%"
+    - "%opencore_server_name_display%"
     - "&r"
     - "&cServer has been put into maintenance mode!"
     - "&cJoin back later!"
   # Shown to players refused at login while maintenance is on.
   join:
-    - "%opendonut_server_name_display%"
+    - "%opencore_server_name_display%"
     - "&r"
     - "&cServer has been put into maintenance mode!"
     - "&cJoin back later!"

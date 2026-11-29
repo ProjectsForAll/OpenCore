@@ -5,18 +5,18 @@
 The build has four subprojects. `common` holds everything both editions share; `simple`
 and `essentials` each hold an edition's main class and bundled resources (`plugin.yml`,
 `config.yml`, `messages.yml`, the menus that differ), and essentials also holds its own
-features. Each edition shades `common` into its jar. `libs` is the OpenDonut-Libs plugin.
-All share the `gg.drak.opendonut` packages.
+features. Each edition shades `common` into its jar. `libs` is the OpenCore-Libs plugin.
+All share the `gg.drak.opencore` packages.
 
 ```text
-gg.drak.opendonut
-├─ OpenDonut             (common) abstract BOU BetterPlugin; creates the core services, then enables every Module in order
-├─ OpenDonutSimple       (simple) the simple edition's main class; adds no modules
-├─ OpenDonutEssentials   (essentials) adds the essentials modules after the shared ones
+gg.drak.opencore
+├─ OpenCore             (common) abstract BOU BetterPlugin; creates the core services, then enables every Module in order
+├─ OpenCoreSimple       (simple) the simple edition's main class; adds no modules
+├─ OpenCoreEssentials   (essentials) adds the essentials modules after the shared ones
 ├─ config/               YamlFile (bundled defaults), CoreConfig (config.yml), Messages, ConfigFiles
 ├─ core/                 Module, PlayerLifecycle (per-player load/unload)
 ├─ database/             Database: BOU DBOperator pool, single ordered write thread, SQL dialect helpers
-├─ command/              OdCommand: BOU SimplifiedCommand base with feature gating and helpers
+├─ command/              OcCommand: BOU SimplifiedCommand base with feature gating and helpers
 ├─ gui/                  Menu (BOU ScreenInstance with full-length titles), PagedMenu, Items
 ├─ teleport/             TeleportService: warmups and teleport guards
 ├─ util/                 Text (colours/MiniMessage, sending), Compat (server versions), Numbers, Durations, ItemCodec, ...
@@ -27,7 +27,7 @@ Each feature is a `Module` (`enable`, `disable`, `reload`). Modules are always e
 feature's switch is read when its commands and listeners run, which is what lets
 `/serversettings` change features without a restart.
 
-Commands extend `OdCommand` and must be declared in `plugin.yml`; BOU binds each by name
+Commands extend `OcCommand` and must be declared in `plugin.yml`; BOU binds each by name
 in the constructor, so each is constructed once per enable.
 
 Shared code never refers to an essentials class. Essentials features plug into shared
@@ -36,10 +36,10 @@ ones from their module's `enable()` through registries: `PlayerValues.addResolve
 `addWipeListener` (`/stats`), `StaffModule.addWipePart` (`/wipe`), and
 `LeaderboardsModule.addSource` (external boards such as `stars`). The 2.x import is
 `LegacyMigration` in common, which `EssentialsMigration` extends with steps for its tables.
-Essentials code reaches its own modules through `OpenDonutEssentials.get()`.
+Essentials code reaches its own modules through `OpenCoreEssentials.get()`.
 
 Nothing receives the plugin or another service through its constructor. Every class
-resolves what it needs from `OpenDonut.getInstance()` and its Lombok getters
+resolves what it needs from `OpenCore.getInstance()` and its Lombok getters
 (`getConf()`, `getMessages()`, `getDatabase()`, `getEconomy()`, ...), usually in a field
 initializer. Constructors take only real data (the player a menu is for, a command's
 name). Because modules are built in order in `onBaseEnabled`, a module's field
@@ -68,15 +68,15 @@ Features ask `Integrations.inDungeon(player)` (in a run, inside the dungeons wor
 `inDungeonKit(player)` (in a run that set their inventory to a kit) or `inDungeonWorld(location)`;
 a new survival feature that touches flight, damage, respawns, teleports or inventories should check them.
 
-`staff.GodCommandClaim` points the bare `god` label at OpenDonut's command one tick after startup
-and removes other plugins' `ungod` (WorldGuard registers both before OpenDonut enables).
+`staff.GodCommandClaim` points the bare `god` label at OpenCore's command one tick after startup
+and removes other plugins' `ungod` (WorldGuard registers both before OpenCore enables).
 
 ## Jars
 
-`build` produces `OpenDonut-Simple-<version>.jar` and `OpenDonut-Essentials-<version>.jar`
-(the two editions; each shades only `common`) and `OpenDonut-<version>-libs.jar`, the
-optional OpenDonut-Libs companion that ships vendored helpers (FastBoard, plus
-FoliaLib/SignGUI/ConfigUpdater when `fromjar/OpenDonut-Libs.jar` is present). Neither
+`build` produces `OpenCore-Simple-<version>.jar` and `OpenCore-Essentials-<version>.jar`
+(the two editions; each shades only `common`) and `OpenCore-<version>-libs.jar`, the
+optional OpenCore-Libs companion that ships vendored helpers (FastBoard, plus
+FoliaLib/SignGUI/ConfigUpdater when `fromjar/OpenCore-Libs.jar` is present). Neither
 edition depends on it.
 
 ## Building
@@ -103,7 +103,7 @@ Paper. The rules that keep it that way:
   registered with `Compat.registerOptional`.
 - **Adventure is shaded.** Spigot has no Adventure, so `adventure-api`, MiniMessage and
   `adventure-platform-bukkit` are shaded into each edition, relocated to
-  `gg.drak.opendonut.shaded.kyori`. Messages, action bars and titles go through
+  `gg.drak.opencore.shaded.kyori`. Messages, action bars and titles go through
   `Text.send`/`Text.actionBar`/`Text.title`; item names, lore, inventory titles, scoreboard
   text and kick screens take legacy strings from `Text.legacy`/`Text.itemLegacy`. Never pass
   a `net.kyori` type to a Bukkit, Paper or BOU method: after relocation it is a different class.
@@ -120,22 +120,22 @@ What runs reduced before 1.20.5 / on Spigot: no hidden score numbers on the side
 Paper 1.20.3+), glints and hidden tooltips use enchantment/flag stand-ins, the anvil, loom,
 grindstone, stonecutter, smithing and cartography `/workbench` stations need Paper or 1.21+,
 bed/anchor explosion rules need 1.20.4+, FFA experience pickup denial still eats the orb
-outside Paper, and slayer's spawner-mob check only knows mobs spawned while OpenDonut ran.
+outside Paper, and slayer's spawner-mob check only knows mobs spawned while OpenCore ran.
 
 ## Public API
 
 ```java
-OpenDonutAPI api = OpenDonutAPI.get();   // null while OpenDonut is disabled
+OpenCoreAPI api = OpenCoreAPI.get();   // null while OpenCore is disabled
 ITeam team = api.getTeamManager().getTeamByPlayer(uuid);
 ```
 
 `ITeamManager`: `getTeam(name)`, `getTeamByPlayer(uuid)`, `isInTeam(uuid)`, `getAllTeams()`,
 `getTeamCount()`. `ITeam`: name, display name, leader, members, PvP, team home, and role checks.
-Add `softdepend: [OpenDonut]` to your `plugin.yml`.
+Add `softdepend: [OpenCore]` to your `plugin.yml`.
 
 ## Placeholders
 
-`%opendonut_<value>%` works in OpenDonut's own text (scoreboard, chat format, join messages)
+`%opencore_<value>%` works in OpenCore's own text (scoreboard, chat format, join messages)
 with or without PlaceholderAPI, and through PlaceholderAPI everywhere else:
 
 `money`, `money_raw`, `shards`, `shards_raw`, `credits`, `credits_raw`, `kills`, `deaths`,

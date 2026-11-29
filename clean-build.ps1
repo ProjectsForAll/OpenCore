@@ -54,7 +54,7 @@ function Remove-DirectoryForce {
 function Remove-WithRobocopyMirror {
    param([string]$Path)
 
-   $emptyDir = Join-Path $env:TEMP ("opendonut-empty-{0}" -f [guid]::NewGuid().ToString('N'))
+   $emptyDir = Join-Path $env:TEMP ("opencore-empty-{0}" -f [guid]::NewGuid().ToString('N'))
    New-Item -ItemType Directory -Path $emptyDir -Force | Out-Null
 
    try {

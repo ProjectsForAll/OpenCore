@@ -1,6 +1,6 @@
 # ============================================================================
 #  Crates. Place one with /setcrate <vote|gem|shard> <crate-name>, remove with /delcrate.
-#  Reload with /opendonut reload.
+#  Reload with /opencore reload.
 # ============================================================================
 
 # What one purchase from a crate of each type costs, in that type's currency:
@@ -59,7 +59,7 @@ hologram:
   # The hologram text, top line first, for every crate without its own hologram-lines.
   # %crate% is the crate's display-name, %amount% the player's balance in the crate's
   # currency, %currency% that currency's name for that amount, <color> the crate's color.
-  # %opendonut_...% and PlaceholderAPI work too.
+  # %opencore_...% and PlaceholderAPI work too.
   lines:
     - "%crate%"
     - "&7You have &a%amount% #FFA500%currency%"

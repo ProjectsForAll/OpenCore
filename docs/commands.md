@@ -15,8 +15,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/shards (<target> (get\|<add\|set\|remove> <amount>))` | - | `donutsmpcore.shards.admin` for add/set/remove | View shards, or manage a player's shards |
 | `/credits (<target> (get\|<add\|set\|remove> <amount>)\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | `donutcredits.admin` for add/set/remove | View, send or request credits, or manage a player's credits |
 | `/healplate` | - | - | Recharge the healplate armor you are wearing with shards |
-| `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opendonut.gems.admin` for add/set/remove | View gems, or manage a player's gems |
-| `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opendonut.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
+| `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opencore.gems.admin` for add/set/remove | View gems, or manage a player's gems |
+| `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opencore.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
 | `/creditshop` | - | - | Open the credits shop |
 | `/gift <player>` | - | `donutcredits.gift` | Gift a rank or chat tag to another player with credits |
 | `/tags` | - | - | Choose your chat tag |
@@ -86,9 +86,9 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/creditseditor` | - | `donutcredits.admin` | Edit the credits shop |
 | `/tag <create\|set\|remove\|grant\|revoke\|list\|group> ...` | - | `donuttags.admin` | Manage chat tags |
 | `/setspawn <location\|wand\|region\|max\|remove\|list> (spawn-id) (amount)` | - | `donutcore.admin` | Manage spawn points |
-| `/customenchant <custom-enchantment> <get\|apply\|remove> (level)` | - | `opendonut.customenchant.admin` | Get a custom enchant book, or apply/remove one on the held tool (level defaults to 1) |
-| `/setcrate <vote\|gem\|shard> <crate-name>` | - | `opendonut.crates.admin` | Make the next block you break or click a crate |
-| `/delcrate` | - | `opendonut.crates.admin` | Remove the crate at the next block you break or click |
+| `/customenchant <custom-enchantment> <get\|apply\|remove> (level)` | - | `opencore.customenchant.admin` | Get a custom enchant book, or apply/remove one on the held tool (level defaults to 1) |
+| `/setcrate <vote\|gem\|shard> <crate-name>` | - | `opencore.crates.admin` | Make the next block you break or click a crate |
+| `/delcrate` | - | `opencore.crates.admin` | Remove the crate at the next block you break or click |
 | `/setmainspawn` | - | `donutcore.admin` | Set the main spawn to your location |
 | `/mainspawnjoin` | - | `donutcore.admin` | Toggle sending players to the main spawn on every join |
 | `/donutcorewand` | - | `donutcore.admin` | Get the selection wand |
@@ -142,13 +142,13 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/offend <player> <reason> (time)` | - | `donutpunishments.offend` | Ban a player |
 | `/unban <player\|banid>` | unoffend | `donutpunishments.unban` | Lift a ban by player or ban id |
 | `/seereports` | - | `donutsmpcore.seereports` | View open player reports |
-| `/opendonut <reload\|version>` | opendonut, dsc | `donutcore.admin` | OpenDonut admin |
+| `/opencore <reload\|version>` | opencore, dsc | `donutcore.admin` | OpenCore admin |
 | `/serversettings` | ssettings, livesettings | `donutsmpcore.serversettings` | Server settings and live feature toggles |
 | `/maintenance <on (kick message)\|off\|status>` | - | `donutsmpcore.maintenance` | Turn maintenance mode on or off |
 | `/maintenance users <add\|remove> <player-name\|player-uuid>` | - | `donutsmpcore.maintenance` | Edit the maintenance allow list |
 | `/streamer <add\|remove\|list> (player)` | streamers | `donutcc.live.streamer` | Manage registered streamers |
 | `/aliaseditor (list (page)\|info <alias>\|add <alias> <line>\|set <alias> <line#> <line>\|remove <alias> (line#)\|toggle <alias>\|perm <alias> <node\|default\|none>\|tab <alias> <suggestions\|none>\|reload)` | - | `donutalias.admin` | Manage custom command aliases; with no arguments, opens a clickable chat editor |
-| `/placeholders (<page>\|<search> (page))` | - | `opendonut.placeholders` | List every `%opendonut_*%` placeholder with your own value; click one to copy it |
+| `/placeholders (<page>\|<search> (page))` | - | `opencore.placeholders` | List every `%opencore_*%` placeholder with your own value; click one to copy it |
 
 ## Permissions
 
@@ -156,7 +156,7 @@ Declared defaults (anything not listed defaults to operators). `donuthomes.<N>` 
 
 | Permission | Default | Description |
 |---|---|---|
-| `donutcore.admin` | op | OpenDonut admin commands |
+| `donutcore.admin` | op | OpenCore admin commands |
 | `donutrtp.use` | true | Use /rtp |
 | `donutsmpcore.rtp.bypass-cooldown` | op | Skip the /rtp cooldown |
 | `donutsmpcore.respawnrtp.bypass` | false | Respawn normally instead of being sent to a random location |

@@ -1,0 +1,115 @@
+package gg.drak.opencore.integration;
+
+import java.util.UUID;
+import java.util.function.Consumer;
+import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
+
+/**
+ * Optional plugins. Each check happens at call time, and the classes that touch a soft
+ * dependency's API are only loaded when that plugin is present.
+ */
+@UtilityClass
+public class Integrations {
+    public static boolean placeholderApi() {
+        return Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI");
+    }
+
+    public static boolean luckPerms() {
+        return Bukkit.getPluginManager().isPluginEnabled("LuckPerms");
+    }
+
+    public static boolean worldGuard() {
+        return Bukkit.getPluginManager().isPluginEnabled("WorldGuard");
+    }
+
+    public static boolean worldEdit() {
+        return Bukkit.getPluginManager().isPluginEnabled("WorldEdit")
+                || Bukkit.getPluginManager().isPluginEnabled("FastAsyncWorldEdit");
+    }
+
+    public static boolean fancyHolograms() {
+        return Bukkit.getPluginManager().isPluginEnabled("FancyHolograms");
+    }
+
+    public static boolean dungeonQuest() {
+        return Bukkit.getPluginManager().isPluginEnabled("DungeonQuest");
+    }
+
+    /**
+     * Whether the player is playing a DungeonQuest run: in a run and inside the dungeons world,
+     * dead there or spectating after running out of lives. Players whose party is still waiting
+     * for the map to load are standing where they were and still count as playing survival.
+     * A run is played under its own rules, so survival features leave them alone meanwhile.
+     */
+    public static boolean inDungeon(Player player) {
+        return player != null && dungeonQuest() && DungeonQuestHook.run(player.getUniqueId()) != null
+                && DungeonQuestHook.isDungeonWorld(player.getWorld());
+    }
+
+    /**
+     * Whether the player is playing a DungeonQuest run that set their inventory to a kit.
+     * DungeonQuest gives back their own inventory and ender chest afterwards, so nothing held
+     * meanwhile may be stored or backed up.
+     */
+    public static boolean inDungeonKit(Player player) {
+        if (player == null || !dungeonQuest() || !DungeonQuestHook.isDungeonWorld(player.getWorld())) {
+            return false;
+        }
+        return DungeonQuestHook.hasKit(DungeonQuestHook.run(player.getUniqueId()));
+    }
+
+    /** Whether a location is in DungeonQuest's dungeons world, which holds every run and edit instance. */
+    public static boolean inDungeonWorld(Location location) {
+        return location != null && dungeonQuest() && DungeonQuestHook.isDungeonWorld(location.getWorld());
+    }
+
+    /** Applies PlaceholderAPI placeholders when it is installed; otherwise returns the text unchanged. */
+    public static String placeholders(OfflinePlayer player, String text) {
+        if (text == null || text.indexOf('%') < 0 || !placeholderApi()) {
+            return text;
+        }
+        try {
+            return PapiHook.apply(player, text);
+        } catch (Throwable throwable) {
+            return text;
+        }
+    }
+
+    public static String prefix(Player player) {
+        return luckPerms() ? LuckPermsHook.prefix(player.getUniqueId()) : "";
+    }
+
+    public static String suffix(Player player) {
+        return luckPerms() ? LuckPermsHook.suffix(player.getUniqueId()) : "";
+    }
+
+    public static String primaryGroup(Player player) {
+        return luckPerms() ? LuckPermsHook.primaryGroup(player.getUniqueId()) : "";
+    }
+
+    /**
+     * Whether an online player is in a LuckPerms group, directly or through inheritance.
+     * Unlike checking {@code group.<name>}, ops and {@code *} holders are not counted as members.
+     */
+    public static boolean inGroup(UUID uuid, String group) {
+        return luckPerms() && LuckPermsHook.inGroup(uuid, group);
+    }
+
+    /** Adds or removes a LuckPerms group for any player (offline players are loaded by LuckPerms). */
+    public static void setGroup(UUID uuid, String group, boolean member) {
+        if (luckPerms()) {
+            LuckPermsHook.setGroup(uuid, group, member);
+        }
+    }
+
+    /** Runs {@code listener} with a player's UUID whenever LuckPerms recalculates their data. */
+    public static void onLuckPermsChange(Object plugin, Consumer<UUID> listener) {
+        if (luckPerms()) {
+            LuckPermsHook.subscribe(plugin, listener);
+        }
+    }
+}

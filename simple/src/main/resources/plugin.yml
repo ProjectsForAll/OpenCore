@@ -1,6 +1,9 @@
-name: OpenDonut
+name: OpenCore
 version: '${version}'
-main: gg.drak.opendonut.OpenDonutSimple
+main: gg.drak.opencore.OpenCoreSimple
+
+# The plugin was named OpenDonut before 3.0; plugins that depend on that name still find it.
+provides: [OpenDonut]
 
 api-version: '1.20'
 
@@ -8,9 +11,9 @@ author: Drak
 description: DonutSMP-style survival core.
 
 depend: [BukkitOfUtils]
-softdepend: [OpenDonut-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms, WorldEdit, FastAsyncWorldEdit, DungeonQuest]
+softdepend: [OpenCore-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms, WorldEdit, FastAsyncWorldEdit, DungeonQuest]
 
-# Commands must all be declared here: OpenDonut binds each one by name at startup.
+# Commands must all be declared here: OpenCore binds each one by name at startup.
 commands:
   # ---- player ------------------------------------------------------------------------
   settings:
@@ -280,15 +283,15 @@ commands:
   customenchant:
     description: Get a custom enchant book, or apply or remove a custom enchant on the tool you hold
     usage: /customenchant <custom-enchantment> <get|apply|remove> (level)
-    permission: opendonut.customenchant.admin
+    permission: opencore.customenchant.admin
   setcrate:
     description: Make the next block you break or click a crate
     usage: /setcrate <vote|gem|shard> <crate-name>
-    permission: opendonut.crates.admin
+    permission: opencore.crates.admin
   delcrate:
     description: Remove the crate at the next block you break or click
     usage: /delcrate
-    permission: opendonut.crates.admin
+    permission: opencore.crates.admin
   setmainspawn:
     description: Set the main spawn to your location
     usage: /setmainspawn
@@ -507,12 +510,12 @@ commands:
     usage: /seereports
     permission: donutsmpcore.seereports
   donutsmpcore:
-    description: OpenDonut admin
-    usage: /opendonut <reload|version>
-    aliases: [opendonut, dsc]
+    description: OpenCore admin
+    usage: /opencore <reload|version>
+    aliases: [opencore, opendonut, dsc]
     permission: donutcore.admin
   donutdb:
-    description: Move OpenDonut data to another database type
+    description: Move OpenCore data to another database type
     usage: /donutdb migrate <sqlite|mysql> (overwrite)
     permission: donutcore.admin
   serversettings:
@@ -542,9 +545,9 @@ commands:
     aliases: [streamers]
     permission: donutcc.live.streamer
   placeholders:
-    description: List OpenDonut's placeholders with your own values
+    description: List OpenCore's placeholders with your own values
     usage: /placeholders (<page>|<search> (page))
-    permission: opendonut.placeholders
+    permission: opencore.placeholders
   aliaseditor:
     description: Manage custom command aliases
     usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)
@@ -554,7 +557,7 @@ commands:
 # Permissions. Nodes not listed here default to operators only.
 # ---------------------------------------------------------------------------------------
 permissions:
-  opendonut.placeholders:
+  opencore.placeholders:
     description: Use /placeholders
     default: op
   donutsmpcore.time:
@@ -564,7 +567,7 @@ permissions:
     description: Change the world's time with /time set|add|remove
     default: op
   donutcore.admin:
-    description: OpenDonut admin commands
+    description: OpenCore admin commands
     default: false
   donutrtp.use:
     description: Use /rtp
@@ -650,16 +653,16 @@ permissions:
   donutsmpcore.shards.admin:
     description: Add, set and remove shards
     default: op
-  opendonut.customenchant.admin:
+  opencore.customenchant.admin:
     description: Use /customenchant
     default: op
-  opendonut.crates.admin:
+  opencore.crates.admin:
     description: Place and remove crates
     default: op
-  opendonut.gems.admin:
+  opencore.gems.admin:
     description: Add, set and remove gems
     default: op
-  opendonut.votecredits.admin:
+  opencore.votecredits.admin:
     description: Add, set and remove vote credits (the console has it, for vote plugin rewards)
     default: op
   donutcredits.use:

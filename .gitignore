@@ -39,7 +39,7 @@ fromjar/
 decompile-tmp/
 
 # Local compile jars (e.g. optional PacketEvents override) — not shipped.
-# libs/ itself is the OpenDonut-Libs subproject.
+# libs/ itself is the OpenCore-Libs subproject.
 /libs/*.jar
 
 # Plugin runtime data

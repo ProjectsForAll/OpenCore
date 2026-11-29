@@ -1,5 +1,5 @@
 # ============================================================================
-#  OpenDonut database settings (lobby edition)
+#  OpenCore database settings (lobby edition)
 #  Read once on startup: restart the server after changing them.
 # ============================================================================
 
@@ -8,7 +8,7 @@
 database:
   type: sqlite          # sqlite | mysql
   table-prefix: "od_"
-  sqlite-file: "opendonut.db"   # stored in plugins/OpenDonut/storage/
+  sqlite-file: "opendonut.db"   # stored in plugins/OpenCore/storage/
   mysql:
     host: localhost
     port: 3306
@@ -35,4 +35,4 @@ stats-database:
     username: root
     password: ""
 
-# Redis connection settings go in this file too, once OpenDonut supports Redis.
+# Redis connection settings go in this file too, once OpenCore supports Redis.

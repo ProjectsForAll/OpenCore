@@ -21,7 +21,7 @@ def adventureVersion = '4.21.0'
 def adventurePlatformVersion = '4.4.1'
 
 allprojects {
-    group = 'gg.drak.opendonut'
+    group = 'gg.drak.opencore'
     version = '3.0.0'
 }
 
@@ -106,7 +106,7 @@ subprojects {
     }
 }
 
-// The OpenDonut code itself: the shared core and the editions built on it.
+// The OpenCore code itself: the shared core and the editions built on it.
 configure([project(':common'), project(':simple'), project(':essentials'), project(':lobby')]) {
     apply plugin: 'io.freefair.lombok'
 
@@ -176,7 +176,7 @@ configure([project(':simple'), project(':essentials'), project(':lobby')]) {
         archiveClassifier.set('')
 
         // Relocated so it never clashes with Paper's own Adventure or another plugin's copy.
-        relocate 'net.kyori', 'gg.drak.opendonut.shaded.kyori'
+        relocate 'net.kyori', 'gg.drak.opencore.shaded.kyori'
 
         // Provided by every server.
         dependencies {

@@ -1,9 +1,9 @@
-rootProject.name = 'OpenDonut'
+rootProject.name = 'OpenCore'
 
 // common: code shared by every edition, shaded into each edition's jar.
 // simple: the lean edition, with buy orders. essentials: simple's feature set plus the 2.x systems
 // (progression, collections, karma, bounties, pacifism, toggles, community goals).
 // lobby: a hub edition without the survival systems (economy, crates, homes, RTP, teams...),
 // which can show the survival servers' stats through a shared stats database.
-// libs: the optional OpenDonut-Libs companion plugin.
+// libs: the optional OpenCore-Libs companion plugin.
 include 'common', 'simple', 'essentials', 'lobby', 'libs'

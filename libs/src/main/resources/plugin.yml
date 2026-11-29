@@ -1,11 +1,14 @@
-name: OpenDonut-Libs
+name: OpenCore-Libs
 version: '${version}'
-main: gg.drak.opendonut.core.OpenDonutLibsPlugin
+main: gg.drak.opencore.core.OpenCoreLibsPlugin
+
+# Named OpenDonut-Libs before 3.0.
+provides: [OpenDonut-Libs]
 
 api-version: '1.20'
 
 author: Drak
-description: Vendored helper libraries for OpenDonut (FastBoard, FoliaLib, SignGUI, ConfigUpdater).
+description: Vendored helper libraries for OpenCore (FastBoard, FoliaLib, SignGUI, ConfigUpdater).
 
 load: STARTUP
-loadbefore: [OpenDonut]
+loadbefore: [OpenCore]

@@ -6,7 +6,7 @@ off feature reply with `general.command-disabled`.
 
 ## Currencies
 
-- **Money** (`economy-enabled`, `economy.enabled`): with `economy.enabled: true` OpenDonut
+- **Money** (`economy-enabled`, `economy.enabled`): with `economy.enabled: true` OpenCore
   stores balances and registers as the Vault economy. Set it to `false` if another plugin
   (Essentials, CMI...) owns the economy; `/bal`, `/pay` and the scoreboard then use that
   provider, and `/baltop` is unavailable. `/eco give|take|set|reset` for admins.
@@ -16,11 +16,11 @@ off feature reply with `general.command-disabled`.
   `donutsmpcore.shards.admin`.
 - **Gems** (`gems-enabled`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
   by default) and spent in gem crates. Cannot be paid to other players.
-  `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opendonut.gems.admin`.
-  Placeholders `%opendonut_gems%` / `_raw`.
-- **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenDonut does not receive
+  `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opencore.gems.admin`.
+  Placeholders `%opencore_gems%` / `_raw`.
+- **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenCore does not receive
   votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
-  shape as `/gems`. Placeholders `%opendonut_vote_credits%` / `_raw`.
+  shape as `/gems`. Placeholders `%opencore_vote_credits%` / `_raw`.
 - **Credits** (`credits-enabled`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
   and the `/gems` shape for viewing and admin edits (`/credits <target> <add|set|remove> <amount>`). Spent in `/creditshop` on chat tags, ranks and command
   packages, which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).
@@ -30,8 +30,8 @@ off feature reply with `general.command-disabled`.
   credit shop for another online player, Hypixel-style, with a confirm screen before the
   credits are taken. Gifts are announced server-wide unless `credits.broadcast-gifts` is
   false. Each gift is logged (`credit_gifts` table); the sender's totals show in the `/gift`
-  menu, the `/stats` menu (`gifts` item), and the placeholders `%opendonut_gifts_total%`,
-  `_ranks`, `_tags`, `%opendonut_gifts_rank_<group>%` and `%opendonut_gifts_tag_<tag-id>%`.
+  menu, the `/stats` menu (`gifts` item), and the placeholders `%opencore_gifts_total%`,
+  `_ranks`, `_tags`, `%opencore_gifts_rank_<group>%` and `%opencore_gifts_tag_<tag-id>%`.
 
 Players can refuse payments and hide payment alerts in `/settings`.
 
@@ -57,7 +57,7 @@ damage cancels it, `donutsmpcore.teleport.bypass-warmup` skips it, and the comba
   `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `donuthomes.others` can open `/homes <player>` and use `/homeother <player> <home>`.
   Limits come from `donuthomes.<N>` / `donuthomes.unlimited`. `/cmihomes` views legacy CMI
   homes; `/cmihomes import <player|all>` or `/donuthomes import cmi (<player>|all)` copies
-  them into OpenDonut, skipping home names a player already has.
+  them into OpenCore, skipping home names a player already has.
 - **TPA** (`tpa-enabled`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
   Players can turn off request types and the confirm menus in `/settings`.
 - **Spawn** (`spawn-enabled`): `/spawn` goes to the main spawn (or opens the menu when
@@ -89,13 +89,13 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 ## Status, scoreboard and stats
 
 - **Combat tag** (`combat-enabled`): see `combat:`. Blocks commands (except
-  `allowed-commands`) and OpenDonut teleports; logging out can kill the player.
+  `allowed-commands`) and OpenCore teleports; logging out can kill the player.
 - **AFK** (`afk-enabled`): `/afk`, auto-AFK after `afk.idle-seconds`, `[AFK]` in the tab list.
-- **Scoreboard** (`scoreboard-enabled`): `scoreboard.lines` with `%opendonut_*%` and
+- **Scoreboard** (`scoreboard-enabled`): `scoreboard.lines` with `%opencore_*%` and
   PlaceholderAPI placeholders, built on Paper's own scoreboard API. Players can hide it.
-  The default lines take their colours from `colors:` through `%opendonut_colors_money%`,
+  The default lines take their colours from `colors:` through `%opencore_colors_money%`,
   `_shards`, `_gems`, `_credits`, `_kills`, `_deaths`, `_playtime` and `_team`.
-- **Stats** (`stats-enabled`): `/stats`. OpenDonut counts blocks broken/placed, AFK time and
+- **Stats** (`stats-enabled`): `/stats`. OpenCore counts blocks broken/placed, AFK time and
   FFA kills; kills, deaths, mob kills and playtime come from vanilla statistics.
   Kills in FFA regions count only as `ffa_kills`, never as `kills`.
 - **Leaderboards** (`leaderboards-enabled`): `/leaderboards` (money, shards, gems, credits, kills, deaths,
@@ -118,7 +118,7 @@ shards for shard crates (Tool: Veinmining and Replanting books 10, Bore tools 10
 Healplate pieces 100). A reward without a `price` costs `types.<TYPE>.price`. Rewards whose
 item the server version lacks are skipped with a warning. Crate tokens are retired: tokens
 still held are refunded at their old price (`tokens.<TYPE>.price`, 50 by default) on startup,
-and `%opendonut_gem_crate_tokens%` / `%opendonut_shard_crate_tokens%` read 0. Each
+and `%opencore_gem_crate_tokens%` / `%opencore_shard_crate_tokens%` read 0. Each
 reward's amount is rolled per player (between `count.min` and `count.max`), saved, and rolled
 again for the whole crate after that player buys from it. Clicking a reward buys it; without
 enough currency a villager "no" plays. The book in the middle of the top row explains this. Place a crate with
@@ -201,7 +201,7 @@ on startup.
   `shop.items`: bottles o' enchanting, sniffer eggs and armor trims priced by
   rarity (500, 1,000 or 2,000 points). Items whose material the server version lacks are left out.
   `/collectionpoints <target> <add|set|remove> <amount>` (`donutsmpcore.collections.admin`)
-  changes a player's points; `%opendonut_collection_points%` shows them.
+  changes a player's points; `%opencore_collection_points%` shows them.
 
 ## Staff
 
@@ -266,7 +266,7 @@ still counts as in that region until the player lands.
 
 ## DungeonQuest
 
-With DungeonQuest installed, OpenDonut leaves dungeon runs to it. A player counts as in a
+With DungeonQuest installed, OpenCore leaves dungeon runs to it. A player counts as in a
 dungeon while they are in a run and inside DungeonQuest's dungeons world (playing, dead there
 or spectating after running out of lives); a party still waiting for its map to load is
 playing survival.
@@ -279,7 +279,7 @@ playing survival.
   only changes what they get back.
 - Double jump, the chainmail respawn kit, respawn-to-spawn and respawn RTP are off
   (DungeonQuest decides where runners respawn).
-- OpenDonut teleports (homes, warps, spawn, TPA, RTP) refuse players in the dungeons world
+- OpenCore teleports (homes, warps, spawn, TPA, RTP) refuse players in the dungeons world
   (`teleport.dungeon-blocked`) and destinations inside it. A warmup still running when a run
   starts is dropped. TPA requests to players in the dungeons world are refused
   (`tpa.target-in-dungeon`).
@@ -311,13 +311,13 @@ both; `time.defaults` sets what happens without flags.
 `/noon`, `/midnight`, `/day`, `/dawn`, `/morning`, `/sundown` and `/dusk` run `/time set`
 with that name and take the same flags. `/time add|remove <amount>` takes the same amounts. `/time get` shows the 12-hour time;
 `days`, `24hr`, `ticks` and `full` show the rest. Placeholders, each formatted under
-`time.placeholders` in `config.yml`: `%opendonut_time_am%`, `_pm`, `_sign`, `_12hr_hours`,
+`time.placeholders` in `config.yml`: `%opencore_time_am%`, `_pm`, `_sign`, `_12hr_hours`,
 `_12hr_minutes`, `_12hr_seconds`, `_12hr_formatted`, `_12hr_full`, the same for `24hr`, and
 `_ticks`, `_daytime`, `_day`.
 
 ## Admin
 
-`/opendonut reload|version`, `/serversettings`, `/aliaseditor` (custom commands in
+`/opencore reload|version`, `/serversettings`, `/aliaseditor` (custom commands in
 `aliases.yml`), `/imlive` and `/streamer` (`streaming-enabled`).
 
 `/serversettings` opens a hub: **feature toggles** (every switch under `features:` and

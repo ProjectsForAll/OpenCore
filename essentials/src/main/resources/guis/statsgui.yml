@@ -1,4 +1,4 @@
-# /stats menu. Each item key is a value OpenDonut fills into %value%:
+# /stats menu. Each item key is a value OpenCore fills into %value%:
 # money, shards, kills, deaths, playtime, blocks_placed, blocks_broken, mob_kills,
 # afk_time, real_playtime, stars, karma, ffa_kills, gifts.  %player% is the player shown.
 title: "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ"

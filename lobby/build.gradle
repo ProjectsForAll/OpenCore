@@ -1,6 +1,6 @@
 // The lobby edition: :common without the survival systems, for a hub server.
 tasks.named('shadowJar') {
-    archiveBaseName.set('OpenDonut-Lobby')
+    archiveBaseName.set('OpenCore-Lobby')
 
     // The lobby bundles its own guide, store, help menu and database settings (with the stats
     // database) in place of :common's.
@@ -11,5 +11,5 @@ tasks.named('shadowJar') {
 }
 
 tasks.named('jar', Jar) {
-    archiveBaseName.set('OpenDonut-Lobby')
+    archiveBaseName.set('OpenCore-Lobby')
 }

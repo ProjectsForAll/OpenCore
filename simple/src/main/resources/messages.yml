@@ -1,5 +1,5 @@
 # ============================================================================
-#  OpenDonut messages
+#  OpenCore messages
 #  Colours: &a style codes, #RRGGBB or &#RRGGBB hex.
 #  Set a message to "" to stop it being sent. A list sends one line per entry.
 #  %placeholders% are filled in by the plugin; each message lists what it gets.
@@ -191,7 +191,7 @@ teams:
     - "#AAAAAAFriendly fire: %pvp%"
   list-header: "#00FC88&lᴛᴇᴀᴍѕ #AAAAAA(page %page%/%pages%)"
   list-entry: "#AAAAAA- #FFFFFF%name% #AAAAAA(%count% members)"
-  # Shown by %opendonut_team% for players without a team.
+  # Shown by %opencore_team% for players without a team.
   no-team: "None"
 
 economy:
@@ -208,7 +208,7 @@ economy:
   usage-eco: "#FF5555Usage: /eco <give|take|set|reset> <player> (amount)"
   eco-success: "#00FC88Updated #00A6FF%player%#00FC88's balance. New balance: #00FF00%amount%"
   eco-failed: "#FF5555Could not update #00A6FF%player%#FF5555's balance."
-  baltop-unavailable: "#FF5555Balance top is only available when OpenDonut provides the economy."
+  baltop-unavailable: "#FF5555Balance top is only available when OpenCore provides the economy."
   baltop-header: "#00FF00&lʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ #AAAAAA(page %page%)"                       # %page%
   baltop-entry: "#AAAAAA#%rank% #FFFFFF%player% #AAAAAA- #00FF00%amount%"            # %rank% %player% %amount%
   baltop-empty: "#AAAAAANobody here yet."
@@ -397,7 +397,7 @@ afk:
   enabled: "#AAAAAAYou are now #FFE600AFK#AAAAAA."
   auto-enabled: "#AAAAAAYou are now #FFE600AFK #AAAAAA(idle)."
   disabled: "#AAAAAAYou are no longer #00FC88AFK#AAAAAA."
-  # Appended to the tab-list name while AFK, and returned by %opendonut_afk%.
+  # Appended to the tab-list name while AFK, and returned by %opencore_afk%.
   tab-suffix: " &7[AFK]"
   placeholder: "AFK"
 
@@ -655,20 +655,20 @@ placeholders:
   page: "#555555%page%#AAAAAA/#555555%pages%"
 
 admin:
-  usage: "#FF5555Usage: /opendonut <reload|version>"
-  version: "#38C1FCOpenDonut #FFFFFF%version% #AAAAAA(database: %database%)"
+  usage: "#FF5555Usage: /opencore <reload|version>"
+  version: "#38C1FCOpenCore #FFFFFF%version% #AAAAAA(database: %database%)"
   toggled: "#00FC88%setting% is now #FFFFFF%state%#00FC88."
 
 database:
   usage: "#FF5555Usage: /donutdb migrate <sqlite|mysql> (overwrite)"
-  already-using: "#FF5555OpenDonut already uses #FFFFFF%type%#FF5555."
+  already-using: "#FF5555OpenCore already uses #FFFFFF%type%#FF5555."
   already-running: "#FF5555A database migration is already running."
-  started: "#38C1FCCopying OpenDonut data from #FFFFFF%from%#38C1FC to #FFFFFF%to%#38C1FC..."
+  started: "#38C1FCCopying OpenCore data from #FFFFFF%from%#38C1FC to #FFFFFF%to%#38C1FC..."
   not-configured: "&cYour &f%new-type% &cdatabase setup isn't configured properly. Staying on &f%old-type%&c."
-  target-has-data: "#FF5555Your #FFFFFF%to% #FF5555database already has OpenDonut data. Run #FFFFFF/donutdb migrate %type% overwrite #FF5555to replace it."
+  target-has-data: "#FF5555Your #FFFFFF%to% #FF5555database already has OpenCore data. Run #FFFFFF/donutdb migrate %type% overwrite #FF5555to replace it."
   failed: "#FF5555The migration failed, staying on #FFFFFF%from%#FF5555: %error%"
   skipped: "#FFAA00Not copied (no matching %to% table): #FFFFFF%tables%"
-  done: "#00FC88Copied #FFFFFF%rows% #00FC88rows in #FFFFFF%tables% #00FC88tables to #FFFFFF%to%#00FC88. OpenDonut now uses it."
+  done: "#00FC88Copied #FFFFFF%rows% #00FC88rows in #FFFFFF%tables% #00FC88tables to #FFFFFF%to%#00FC88. OpenCore now uses it."
 
 guis:
   usage: "#FF5555Usage: /donutguis (list|reload|reset <all|<gui-id>>)"

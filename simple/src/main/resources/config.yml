@@ -1,6 +1,6 @@
 # ============================================================================
-#  OpenDonut configuration
-#  Reload most settings with /opendonut reload.
+#  OpenCore configuration
+#  Reload most settings with /opencore reload.
 #  Colours: &a style codes, #RRGGBB or &#RRGGBB hex.
 # ============================================================================
 
@@ -60,7 +60,7 @@ features:
   bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
   hologram-transparent-background-enabled: false # holograms without the grey background box
   ffa-enabled: true                 # /ffa arenas and the rules of FFA regions
-  time-enabled: true                # /time with smooth changes, and the %opendonut_time_...% placeholders
+  time-enabled: true                # /time with smooth changes, and the %opencore_time_...% placeholders
   orders-enabled: true              # /order buy orders (see orders: below)
 
 # Small command toggles. A disabled command answers with general.command-disabled.
@@ -76,13 +76,13 @@ commands:
   store: true
   guide: true
 
-discord-link: "https://discord.gg/donutsmp"   # %opendonut_server_discord_link%
+discord-link: "https://discord.gg/donutsmp"   # %opencore_server_discord_link%
 
-# The server's name, for %opendonut_server_name% and %opendonut_server_name_display%.
+# The server's name, for %opencore_server_name% and %opencore_server_name_display%.
 server:
   name:
-    display: "#54C0F4&l%opendonut_server_name%"   # may use %opendonut_server_name%
-    normal: "OpenDonut"
+    display: "#54C0F4&l%opencore_server_name%"   # may use %opencore_server_name%
+    normal: "OpenCore"
 
 # Skins on player heads in menus. Heads for offline players get their skin from
 # community mirrors (playerdb.co, then minetools.eu) instead of Mojang. Offline-mode
@@ -137,7 +137,7 @@ healplate:
 bore:
   uses: 256
 
-# Vote credits: OpenDonut does not receive votes itself. Have your vote plugin run
+# Vote credits: OpenCore does not receive votes itself. Have your vote plugin run
 # "votecredits %player% add 1" as a reward.
 vote-credits:
   starting: 0
@@ -270,21 +270,21 @@ afk:
 scoreboard:
   title: "#007DFC&lD#0088FC&lo#0092FC&ln#009DFC&lu#00A8FC&lt#00B3FC&l S#00BDFC&lM#00C8FC&lP"
   update-interval-ticks: 20
-  # %opendonut_*% placeholders work without PlaceholderAPI; other placeholders need it.
+  # %opencore_*% placeholders work without PlaceholderAPI; other placeholders need it.
   lines:
     - ''
-    - '%opendonut_colors_money%&l$ #FFFFFFMoney %opendonut_colors_money%%opendonut_money%'
-    - '%opendonut_colors_shards%★ #FFFFFFShards %opendonut_colors_shards%%opendonut_shards%'
-    - '%opendonut_colors_gems%◆ #FFFFFFGems %opendonut_colors_gems%%opendonut_gems%'
-    - '%opendonut_colors_kills%🗡 #FFFFFFKills %opendonut_colors_kills%%opendonut_kills%'
-    - '%opendonut_colors_deaths%☠ #FFFFFFDeaths %opendonut_colors_deaths%%opendonut_deaths%'
-    - '%opendonut_colors_playtime%⌚ #FFFFFFPlaytime %opendonut_colors_playtime%%opendonut_playtime%'
-    - '%opendonut_colors_team%🪓 #FFFFFFTeam %opendonut_colors_team%%opendonut_team%'
+    - '%opencore_colors_money%&l$ #FFFFFFMoney %opencore_colors_money%%opencore_money%'
+    - '%opencore_colors_shards%★ #FFFFFFShards %opencore_colors_shards%%opencore_shards%'
+    - '%opencore_colors_gems%◆ #FFFFFFGems %opencore_colors_gems%%opencore_gems%'
+    - '%opencore_colors_kills%🗡 #FFFFFFKills %opencore_colors_kills%%opencore_kills%'
+    - '%opencore_colors_deaths%☠ #FFFFFFDeaths %opencore_colors_deaths%%opencore_deaths%'
+    - '%opencore_colors_playtime%⌚ #FFFFFFPlaytime %opencore_colors_playtime%%opencore_playtime%'
+    - '%opencore_colors_team%🪓 #FFFFFFTeam %opencore_colors_team%%opencore_team%'
     - ''
-    - '#AAAAAA%opendonut_region% #AAAAAA(#00A6FF%opendonut_ping%ms#AAAAAA)'
+    - '#AAAAAA%opencore_region% #AAAAAA(#00A6FF%opencore_ping%ms#AAAAAA)'
 
-# Colours given by %opendonut_colors_<name>%, used by the scoreboard lines above and
-# usable in any text that fills %opendonut_*% placeholders: #RRGGBB, &#RRGGBB or &a.
+# Colours given by %opencore_colors_<name>%, used by the scoreboard lines above and
+# usable in any text that fills %opencore_*% placeholders: #RRGGBB, &#RRGGBB or &a.
 colors:
   money: "#00FF00"
   shards: "#A503FC"
@@ -295,7 +295,7 @@ colors:
   playtime: "#FFE600"
   team: "#00A6FF"
 
-# Shown by %opendonut_region% (for example on the scoreboard and TPA menus).
+# Shown by %opencore_region% (for example on the scoreboard and TPA menus).
 region-name: "NA East"
 
 enderchest:
@@ -386,7 +386,7 @@ strict-op:
     action: DROP
     warn-staff:
       enabled: true
-      permission: "opendonut.roles.staff.admin"
+      permission: "opencore.roles.staff.admin"
 
 # Legacy CMI homes viewer (/cmihomes). Requires donuthomes.cmi.
 cmi-homes:
@@ -414,9 +414,9 @@ time:
   smooth:
     speed: 200            # average ticks of world time per server tick while a change plays out
   midnight:
-    24hr-hour: "00"       # the hour %opendonut_time_24hr_hours% shows at midnight, as opposed to "24"
-    12hr-hour: "12"       # the hour %opendonut_time_12hr_hours% shows at midnight, as opposed to "0"
-  # %opendonut_time_<name>% for the viewer's world. Formats may use other time placeholders
+    24hr-hour: "00"       # the hour %opencore_time_24hr_hours% shows at midnight, as opposed to "24"
+    12hr-hour: "12"       # the hour %opencore_time_12hr_hours% shows at midnight, as opposed to "0"
+  # %opencore_time_<name>% for the viewer's world. Formats may use other time placeholders
   # and {hour12} {hour24} {minute} {second} {sign} {ticks} {daytime} {day}.
   placeholders:
     am: "AM"
@@ -425,13 +425,13 @@ time:
     12hr-hours: "{hour12}"  # 1 to 12
     12hr-minutes: "{minute}"
     12hr-seconds: "{second}"
-    12hr-formatted: "%opendonut_time_12hr_hours%:%opendonut_time_12hr_minutes% %opendonut_time_sign%"
-    12hr-full: "%opendonut_time_12hr_hours%:%opendonut_time_12hr_minutes%:%opendonut_time_12hr_seconds% %opendonut_time_sign%"
+    12hr-formatted: "%opencore_time_12hr_hours%:%opencore_time_12hr_minutes% %opencore_time_sign%"
+    12hr-full: "%opencore_time_12hr_hours%:%opencore_time_12hr_minutes%:%opencore_time_12hr_seconds% %opencore_time_sign%"
     24hr-hours: "{hour24}"  # 00 to 23
-    24hr-minutes: "%opendonut_time_12hr_minutes%"
-    24hr-seconds: "%opendonut_time_12hr_seconds%"
-    24hr-formatted: "%opendonut_time_24hr_hours%:%opendonut_time_24hr_minutes% %opendonut_time_sign%"
-    24hr-full: "%opendonut_time_24hr_hours%:%opendonut_time_24hr_minutes%:%opendonut_time_24hr_seconds% %opendonut_time_sign%"
+    24hr-minutes: "%opencore_time_12hr_minutes%"
+    24hr-seconds: "%opencore_time_12hr_seconds%"
+    24hr-formatted: "%opencore_time_24hr_hours%:%opencore_time_24hr_minutes% %opencore_time_sign%"
+    24hr-full: "%opencore_time_24hr_hours%:%opencore_time_24hr_minutes%:%opencore_time_24hr_seconds% %opencore_time_sign%"
     ticks: "{ticks}"      # the world's full time
     daytime: "{daytime}"  # ticks into the current day, 0 to 23999
     day: "{day}"          # days since tick 0

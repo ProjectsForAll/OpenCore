@@ -36,7 +36,7 @@ rmdir /S /Q "%~1" 2>nul
 if not exist "%~1" exit /b 0
 
 echo Direct delete failed; trying robocopy mirror trick...
-set "EMPTY=%TEMP%\opendonut-empty-%RANDOM%"
+set "EMPTY=%TEMP%\opencore-empty-%RANDOM%"
 mkdir "%EMPTY%" 2>nul
 robocopy "%EMPTY%" "%~1" /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS >nul
 rmdir /S /Q "%EMPTY%" 2>nul
