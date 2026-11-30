@@ -42,3 +42,6 @@
   + For example, donuthomes.5 is now opencore.homes.5.
   + Wildcards like donutsmpcore.* keep working too.
   + Old negated permissions still block, e.g. -donutrtp.use.
++ MythicMobs kills no longer count toward vanilla slayer tracks.
++ Slayer tracks can be set up for MythicMobs mobs.
+  + Add them under slayer.mythic-mobs.tracks in config.yml.
