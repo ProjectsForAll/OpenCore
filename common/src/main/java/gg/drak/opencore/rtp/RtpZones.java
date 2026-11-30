@@ -244,8 +244,9 @@ final class RtpZones {
                     }
                 }
                 case "reload" -> {
+                    long start = System.nanoTime();
                     reload();
-                    msg(ctx, "general.reload-success");
+                    msg(ctx, "general.reload-success", "ms", (System.nanoTime() - start) / 1_000_000L);
                 }
                 case "wand" -> {
                     Player player = player(ctx);

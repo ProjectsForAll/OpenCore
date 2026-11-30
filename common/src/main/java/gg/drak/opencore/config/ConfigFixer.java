@@ -124,6 +124,11 @@ public class ConfigFixer {
                     + "they still resolve through the old prefix.", exception);
         }
         try {
+            replaceOldReloadMessage(plugin.getDataFolder().toPath());
+        } catch (IOException exception) {
+            plugin.logSevere("Could not update general.reload-success in messages.yml.", exception);
+        }
+        try {
             int from = upgrade(plugin.getDataFolder(), plugin::getResource);
             if (from > 0) {
                 plugin.logWarning("Upgraded the OpenCore config files from config-version " + from + " to " + VERSION
@@ -178,6 +183,29 @@ public class ConfigFixer {
             }
         }
         return changed;
+    }
+
+    /** The {@code general.reload-success} text from before it showed the reload time. */
+    private static final String OLD_RELOAD_MESSAGE = "&fConfiguration reloaded.";
+    private static final String RELOAD_MESSAGE = "#00FC88OpenCore configs reloaded! #AAAAAA(#FFFFFF%ms%ms#AAAAAA)";
+
+    /**
+     * Swaps {@code general.reload-success} for the timed message while it still holds the
+     * old default, whatever the config-version. Reworded messages are left alone. The file
+     * is edited as text so its comments survive.
+     */
+    static void replaceOldReloadMessage(Path dataFolder) throws IOException {
+        Path file = dataFolder.resolve("messages.yml");
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        String text = Files.readString(file, StandardCharsets.UTF_8);
+        String fixed = text
+                .replace("reload-success: \"" + OLD_RELOAD_MESSAGE + "\"", "reload-success: \"" + RELOAD_MESSAGE + "\"")
+                .replace("reload-success: '" + OLD_RELOAD_MESSAGE + "'", "reload-success: '" + RELOAD_MESSAGE + "'");
+        if (!fixed.equals(text)) {
+            Files.writeString(file, fixed, StandardCharsets.UTF_8);
+        }
     }
 
     /** Placeholder tokens in every YAML file outside the legacy and data folders. */

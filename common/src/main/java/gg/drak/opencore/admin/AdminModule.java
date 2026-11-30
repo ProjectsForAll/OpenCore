@@ -51,8 +51,9 @@ public final class AdminModule implements Module {
         protected void execute(CommandContext ctx) {
             switch (arg(ctx, 0).toLowerCase(java.util.Locale.ROOT)) {
                 case "reload" -> {
+                    long start = System.nanoTime();
                     plugin.reloadAll();
-                    msg(ctx, "general.reload-success");
+                    msg(ctx, "general.reload-success", "ms", (System.nanoTime() - start) / 1_000_000L);
                 }
                 case "version" -> msg(ctx, "admin.version", "version", plugin.getDescription().getVersion(),
                         "database", plugin.getDatabase().isMysql() ? "MySQL" : "SQLite");

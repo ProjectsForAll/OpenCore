@@ -11,7 +11,7 @@ general:
   players-only: "#FF5555Only players can use this command."
   command-disabled: "&cThis command is currently disabled."
   error: "#FF5555Something went wrong. Please tell a staff member."
-  reload-success: "&fConfiguration reloaded."
+  reload-success: "#00FC88OpenCore configs reloaded! #AAAAAA(#FFFFFF%ms%ms#AAAAAA)"   # %ms%
 
 teleport:
   countdown: "&7Teleporting in #2399FF%seconds%s"            # %seconds%
