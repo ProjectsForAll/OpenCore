@@ -3,6 +3,7 @@
   + Some newer-version features are unavailable on older servers.
   + Long gradient scoreboard titles no longer error on Spigot.
 + Fixed an alias error when unloading OpenCore with PlugMan.
++ /opencore reload shows a colored message with reload time.
 + Crate currencies have singular and plural names.
   + Set them under types.<TYPE>.display in crates.yml.
 + /god, /fly and /notarget now toggle offline players too.
