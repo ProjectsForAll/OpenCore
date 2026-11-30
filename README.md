@@ -30,7 +30,8 @@ inventory backups, 54-slot ender chests, aliases, and more.
    Both editions are the plugin `OpenCore` with the same data folder and tables, so a
    server can switch between them. `OpenCore-Libs` is optional; neither edition needs it.
 3. Optional: Vault, PlaceholderAPI, LuckPerms, WorldGuard (double jump regions),
-   packetevents (anti health indicator), DungeonQuest (keeps survival features out of dungeons).
+   packetevents (anti health indicator), DungeonQuest (keeps survival features out of dungeons),
+   MythicMobs (slayer tracks for MythicMobs mobs; essentials).
 4. Start once, then edit `plugins/OpenCore/config.yml` and restart (most settings reload
    with `/opencore reload`).
 

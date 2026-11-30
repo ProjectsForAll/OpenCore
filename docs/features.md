@@ -287,6 +287,33 @@ playing survival.
 - In a run with a kit, inventory backups are not taken and the ender chest stays the vanilla
   one (DungeonQuest gives both back as they were afterwards), so kit items never reach survival.
 
+## MythicMobs (essentials)
+
+With MythicMobs installed, its mobs never count toward slayer's vanilla tracks: a MythicMobs
+boss built on a zombie is not a zombie kill. `slayer.mythic-mobs.count-as-vanilla: true`
+counts MythicMobs mobs without a track of their own as their vanilla mob again.
+
+Tracks for MythicMobs mobs go under `slayer.mythic-mobs.tracks` in `config.yml`, keyed by track
+id (letters, digits and `_`, not a vanilla mob's id):
+
+```yaml
+slayer:
+  mythic-mobs:
+    tracks:
+      skeleton_king:
+        mobs: [SkeletonKing, SkeletonKingEnraged]  # MythicMobs internal names
+        name: "Skeleton King"                      # default: from the id
+        icon: WITHER_SKELETON_SKULL                # default: SPAWNER
+        category: bosses                           # default: mythic
+        tiers: [1, 3, 5, 10, 25, 50, 100, 250, 500, 1000]
+```
+
+They work like any other track in `/slayer`, `/slayerlb`, `/slayeradmin` and level rewards.
+The MythicMobs category only shows in the menus while it has tracks. Tracks reload with
+`/opencore reload`. Vanilla stat sync (`slayer-sync-stats`) only touches vanilla tracks; note
+that the vanilla `minecraft:killed` statistic counts MythicMobs kills as their base mob, so a
+sync can still raise a vanilla track by those.
+
 ## Allow, deny and unset
 
 Server settings and FFA region settings share these meanings: **deny** blocks the action,

@@ -5,6 +5,7 @@ import gg.drak.opencore.OpenCoreEssentials;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.core.PlayerLifecycle;
 import gg.drak.opencore.database.Database;
+import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.server.ServerSetting;
 import gg.drak.opencore.stats.VanillaStats;
 import gg.drak.opencore.statsync.StatsSync;
@@ -82,6 +83,7 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
         db.tryStatement("CREATE INDEX " + kills + "_board ON " + kills + " (mob_id, kills)");
         plugin.getLifecycle().register(this);
         plugin.registerListener(this);
+        loadMythicTracks();
         startTasks();
         new SlayerCommand();
         new SlayerLeaderboardCommand();
@@ -99,7 +101,21 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
     @Override
     public void reload() {
         stopTasks();
+        loadMythicTracks();
+        boards.clear();
         startTasks();
+    }
+
+    /**
+     * Reads {@code slayer.mythic-mobs.tracks}. Tracks load whether or not MythicMobs is installed,
+     * so counts already earned stay visible while it is missing.
+     */
+    private void loadMythicTracks() {
+        int loaded = SlayerCatalog.loadMythic(plugin.getConf().yaml().getConfigurationSection("slayer.mythic-mobs.tracks"),
+                plugin::logWarning);
+        if (loaded > 0) {
+            plugin.logInfo("Loaded " + loaded + " MythicMobs slayer track" + (loaded == 1 ? "" : "s") + ".");
+        }
     }
 
     private void startTasks() {
@@ -240,7 +256,14 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
                 || !enabled()) {
             return;
         }
-        SlayerDefinition definition = SlayerCatalog.get(entity.getType());
+        // A MythicMobs mob counts toward the track set up for its type, never toward the
+        // vanilla track of the entity it is built on (unless count-as-vanilla is on).
+        String mythicType = Integrations.mythicMobType(entity);
+        SlayerDefinition definition = mythicType == null ? null : SlayerCatalog.getMythic(mythicType);
+        if (definition == null && (mythicType == null
+                || plugin.getConf().bool("slayer.mythic-mobs.count-as-vanilla", false))) {
+            definition = SlayerCatalog.get(entity.getType());
+        }
         if (definition == null) {
             return;
         }

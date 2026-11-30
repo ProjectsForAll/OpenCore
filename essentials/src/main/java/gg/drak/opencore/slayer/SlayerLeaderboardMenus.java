@@ -58,10 +58,11 @@ public class SlayerLeaderboardMenus {
             set(13, Items.of(Material.NETHERITE_SWORD).name(Lang.text("menus.slayer-leaderboards.overall.name"))
                     .lore(Lang.lines("menus.slayer-leaderboards.overall.lore"))
                     .hideAttributes().build(), Click.of(() -> openOverall(getPlayer())));
-            SlayerCategory[] categories = SlayerCategory.values();
-            for (int i = 0; i < categories.length && i < SlayerMenus.CATEGORY_SLOTS.length; i++) {
-                SlayerCategory category = categories[i];
-                set(SlayerMenus.CATEGORY_SLOTS[i], Items.of(category.getIcon())
+            List<SlayerCategory> categories = SlayerCatalog.categories();
+            int[] slots = SlayerMenus.categorySlots(categories.size());
+            for (int i = 0; i < categories.size() && i < slots.length; i++) {
+                SlayerCategory category = categories.get(i);
+                set(slots[i],Items.of(category.getIcon())
                         .name(Lang.text("menus.slayer-leaderboards.category.name", "accent", category.getAccent(), "category", category.getDisplayName()))
                         .lore(Lang.lines("menus.slayer-leaderboards.category.lore"))
                         .hideAttributes().build(), Click.of(() -> new CategoryBoards(getPlayer(), category).open()));

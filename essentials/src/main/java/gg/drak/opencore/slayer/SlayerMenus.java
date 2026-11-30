@@ -22,7 +22,14 @@ import org.bukkit.inventory.ItemStack;
  */
 @UtilityClass
 public class SlayerMenus {
-    static final int[] CATEGORY_SLOTS = {19, 20, 21, 23, 24, 25};
+    /** Six categories leave the middle of the row free; a seventh fills it. */
+    private static final int[] CATEGORY_SLOTS = {19, 20, 21, 23, 24, 25};
+    private static final int[] CATEGORY_SLOTS_FULL = {19, 20, 21, 22, 23, 24, 25};
+
+    /** The slots for {@code count} category buttons in the row of a menu's third line. */
+    static int[] categorySlots(int count) {
+        return count > CATEGORY_SLOTS.length ? CATEGORY_SLOTS_FULL : CATEGORY_SLOTS;
+    }
     private static final int[] TIER_SLOTS = {28, 29, 30, 31, 32, 33, 34, 37, 38, 39};
     private static final String[] ROMAN = {"0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
 
@@ -74,9 +81,10 @@ public class SlayerMenus {
             lore.addAll(Lang.lines("menus.slayer.progress.footer-lore"));
             set(4, Items.of(Material.IRON_SWORD).name(Lang.text("menus.slayer.progress.name")).lore(lore).hideAttributes().build());
 
-            SlayerCategory[] categories = SlayerCategory.values();
-            for (int i = 0; i < categories.length && i < CATEGORY_SLOTS.length; i++) {
-                SlayerCategory category = categories[i];
+            List<SlayerCategory> categories = SlayerCatalog.categories();
+            int[] slots = categorySlots(categories.size());
+            for (int i = 0; i < categories.size() && i < slots.length; i++) {
+                SlayerCategory category = categories.get(i);
                 Totals totals = Totals.of(progress, SlayerCatalog.in(category));
                 List<String> categoryLore = new ArrayList<>();
                 categoryLore.addAll(Lang.lines("menus.slayer.category.lore", "kills", Numbers.grouped(totals.kills()),
@@ -89,7 +97,7 @@ public class SlayerMenus {
                 Items icon = Items.of(category.getIcon())
                         .name(Lang.text("menus.slayer.category.name", "accent", category.getAccent(), "category", category.getDisplayName()))
                         .lore(categoryLore).hideAttributes();
-                set(CATEGORY_SLOTS[i], icon.build(), Click.of(() -> new Category(getPlayer(), progress, category).open()));
+                set(slots[i], icon.build(), Click.of(() -> new Category(getPlayer(), progress, category).open()));
             }
             set(40, Items.close(), Click.of(() -> getPlayer().closeInventory()));
         }

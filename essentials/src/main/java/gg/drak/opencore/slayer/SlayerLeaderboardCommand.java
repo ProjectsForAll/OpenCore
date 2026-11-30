@@ -57,7 +57,7 @@ final class SlayerLeaderboardCommand extends OcCommand {
     protected List<String> complete(CommandContext ctx) {
         if (argCount(ctx) == 1) {
             List<String> options = new ArrayList<>(List.of("overall"));
-            for (SlayerCategory category : SlayerCategory.values()) {
+            for (SlayerCategory category : SlayerCatalog.categories()) {
                 options.add(category.id());
             }
             options.addAll(SlayerCatalog.getDefinitions().keySet());

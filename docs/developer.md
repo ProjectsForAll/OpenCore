@@ -68,6 +68,10 @@ Features ask `Integrations.inDungeon(player)` (in a run, inside the dungeons wor
 `inDungeonKit(player)` (in a run that set their inventory to a kit) or `inDungeonWorld(location)`;
 a new survival feature that touches flight, damage, respawns, teleports or inventories should check them.
 
+MythicMobs is read the same way: `integration.MythicMobsHook` calls
+`MythicBukkit.inst().getMobManager().getActiveMob(uuid)` and the active mob's `getMobType()`.
+`Integrations.mythicMobType(entity)` returns the internal name, or null for a vanilla mob.
+
 `staff.GodCommandClaim` points the bare `god` label at OpenCore's command one tick after startup
 and removes other plugins' `ungod` (WorldGuard registers both before OpenCore enables).
 

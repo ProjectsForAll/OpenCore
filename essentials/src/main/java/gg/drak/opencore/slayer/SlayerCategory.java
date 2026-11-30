@@ -6,7 +6,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 
-/** The mob groups shown in {@code /slayer}, in menu order. Every mob belongs to exactly one. */
+/**
+ * The mob groups shown in {@code /slayer}, in menu order. Every mob belongs to exactly one.
+ * Menus list {@link SlayerCatalog#categories()}, which leaves out categories without tracks.
+ */
 @Getter
 @RequiredArgsConstructor
 public enum SlayerCategory {
@@ -15,7 +18,9 @@ public enum SlayerCategory {
     AQUATIC("Aquatic", Material.HEART_OF_THE_SEA, "#55FFFF"),
     PASSIVE("Passive", Material.WHEAT, "#55FF55"),
     PETS("Pets", Material.BONE, "#FFCC00"),
-    BOSSES("Bosses", Material.DRAGON_HEAD, "#D17BFF");
+    BOSSES("Bosses", Material.DRAGON_HEAD, "#D17BFF"),
+    /** MythicMobs tracks from {@code slayer.mythic-mobs.tracks}; hidden while it has none. */
+    MYTHIC("MythicMobs", Material.SPAWNER, "#FF55C8");
 
     private final String displayName;
     private final Material icon;

@@ -1971,6 +1971,7 @@ menus:
       passive: {name: "Passive", accent: "#55FF55"}
       pets: {name: "Pets", accent: "#FFCC00"}
       bosses: {name: "Bosses", accent: "#D17BFF"}
+      mythic: {name: "MythicMobs", accent: "#FF55C8"}
     # /slayeradmin reset without a mob
     every-mob: "every mob"
     progress:

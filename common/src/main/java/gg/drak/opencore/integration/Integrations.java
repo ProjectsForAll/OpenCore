@@ -6,6 +6,7 @@ import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
 /**
@@ -37,6 +38,15 @@ public class Integrations {
 
     public static boolean dungeonQuest() {
         return Bukkit.getPluginManager().isPluginEnabled("DungeonQuest");
+    }
+
+    public static boolean mythicMobs() {
+        return Bukkit.getPluginManager().isPluginEnabled("MythicMobs");
+    }
+
+    /** The MythicMobs internal name of {@code entity}, or null when it is a plain vanilla mob. */
+    public static String mythicMobType(Entity entity) {
+        return entity != null && mythicMobs() ? MythicMobsHook.type(entity) : null;
     }
 
     /**

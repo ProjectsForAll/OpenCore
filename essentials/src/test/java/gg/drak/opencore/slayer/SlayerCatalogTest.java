@@ -2,8 +2,14 @@ package gg.drak.opencore.slayer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.junit.jupiter.api.Test;
@@ -43,8 +49,59 @@ class SlayerCatalogTest {
         assertEquals("zombified_piglin", SlayerCatalog.get(EntityType.ZOMBIFIED_PIGLIN).id());
         assertEquals("Zombified Piglin", SlayerCatalog.get("ZOMBIFIED_PIGLIN").displayName());
         for (SlayerCategory category : SlayerCategory.values()) {
-            assertTrue(!SlayerCatalog.in(category).isEmpty(), category.name());
+            if (category != SlayerCategory.MYTHIC) {
+                assertTrue(!SlayerCatalog.in(category).isEmpty(), category.name());
+            }
         }
+    }
+
+    @Test
+    void mythicTracksLoadFromConfig() throws Exception {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.loadFromString(String.join("\n",
+                "tracks:",
+                "  skeleton_king:",
+                "    mobs: [SkeletonKing, SkeletonKingEnraged]",
+                "    icon: WITHER_SKELETON_SKULL",
+                "    category: bosses",
+                "  goblin:",
+                "    mobs: [Goblin, skeletonking]",
+                "    tiers: [5, 20, 3]",
+                "  zombie:",
+                "    mobs: [FakeZombie]",
+                "  empty:",
+                "    mobs: []"));
+        List<String> warnings = new ArrayList<>();
+        try {
+            assertEquals(2, SlayerCatalog.loadMythic(yaml.getConfigurationSection("tracks"), warnings::add));
+            SlayerDefinition king = SlayerCatalog.getMythic("skeletonkingENRAGED");
+            assertNotNull(king);
+            assertEquals("skeleton_king", king.id());
+            assertEquals("Skeleton King", king.displayName());
+            assertEquals(SlayerCategory.BOSSES, king.category());
+            assertEquals(Material.WITHER_SKELETON_SKULL, king.icon());
+            assertNull(king.type());
+            assertEquals(1, king.tier(1));
+            assertSame(king, SlayerCatalog.get("skeleton_king"));
+            assertTrue(SlayerCatalog.in(SlayerCategory.BOSSES).contains(king));
+
+            SlayerDefinition goblin = SlayerCatalog.getMythic("goblin");
+            assertEquals(SlayerCategory.MYTHIC, goblin.category());
+            assertEquals(Material.SPAWNER, goblin.icon());
+            assertEquals(0, goblin.tier(9));
+            assertSame(king, SlayerCatalog.getMythic("SkeletonKing"));
+            assertTrue(SlayerCatalog.categories().contains(SlayerCategory.MYTHIC));
+
+            assertEquals(EntityType.ZOMBIE, SlayerCatalog.get("zombie").type());
+            assertNull(SlayerCatalog.getMythic("FakeZombie"));
+            assertEquals(4, warnings.size(), warnings.toString());
+        } finally {
+            SlayerCatalog.loadMythic(null, warnings::add);
+        }
+        assertNull(SlayerCatalog.get("skeleton_king"));
+        assertNull(SlayerCatalog.getMythic("goblin"));
+        assertTrue(!SlayerCatalog.in(SlayerCategory.BOSSES).isEmpty());
+        assertTrue(!SlayerCatalog.categories().contains(SlayerCategory.MYTHIC));
     }
 
     @Test

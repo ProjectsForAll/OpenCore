@@ -10,12 +10,16 @@ import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
 import lombok.experimental.UtilityClass;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 
 /**
- * Every mob a player can slay, grouped into {@link SlayerCategory categories}. A track's id is
- * the entity's vanilla id ({@code zombie}, {@code ender_dragon}).
+ * Every mob a player can slay, grouped into {@link SlayerCategory categories}. A vanilla track's
+ * id is the entity's vanilla id ({@code zombie}, {@code ender_dragon}). MythicMobs tracks come
+ * from {@code slayer.mythic-mobs.tracks} and are replaced by {@link #loadMythic}.
  */
 @UtilityClass
 public class SlayerCatalog {
@@ -35,6 +39,9 @@ public class SlayerCatalog {
     @Getter
     private static final Map<EntityType, SlayerDefinition> byType = new EnumMap<>(EntityType.class);
     private static final Map<SlayerCategory, List<SlayerDefinition>> byCategory = new EnumMap<>(SlayerCategory.class);
+    /** MythicMobs internal names, lower-cased, to the track their kills count toward. */
+    private static final Map<String, SlayerDefinition> byMythic = new LinkedHashMap<>();
+    private static final Pattern TRACK_ID = Pattern.compile("[a-z0-9_]{1,64}");
 
     static {
         for (SlayerCategory category : SlayerCategory.values()) {
@@ -113,8 +120,16 @@ public class SlayerCatalog {
 
     /** {@code ZOMBIFIED_PIGLIN} as "Zombified Piglin". */
     static String displayName(EntityType type) {
+        return displayName(id(type));
+    }
+
+    /** {@code skeleton_king} as "Skeleton King". */
+    static String displayName(String id) {
         StringBuilder out = new StringBuilder();
-        for (String word : id(type).split("_")) {
+        for (String word : id.split("_")) {
+            if (word.isEmpty()) {
+                continue;
+            }
             if (out.length() > 0) {
                 out.append(' ');
             }
@@ -133,5 +148,137 @@ public class SlayerCatalog {
 
     public static List<SlayerDefinition> in(SlayerCategory category) {
         return Collections.unmodifiableList(byCategory.get(category));
+    }
+
+    /** The categories that have at least one track, in menu order. */
+    public static List<SlayerCategory> categories() {
+        List<SlayerCategory> shown = new ArrayList<>();
+        for (SlayerCategory category : SlayerCategory.values()) {
+            if (!byCategory.get(category).isEmpty()) {
+                shown.add(category);
+            }
+        }
+        return shown;
+    }
+
+    /** The track a MythicMobs mob's kills count toward, by its internal name (any case); null when none. */
+    public static SlayerDefinition getMythic(String mythicType) {
+        return mythicType == null ? null : byMythic.get(mythicType.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * Replaces the MythicMobs tracks with the ones in {@code tracks}, where each key is a track
+     * id and each value holds {@code mobs} (MythicMobs internal names), and optionally
+     * {@code name}, {@code icon}, {@code category} and {@code tiers}. A track without valid mobs,
+     * or whose id is taken, is skipped with a message to {@code warn}.
+     *
+     * @return the number of tracks loaded
+     */
+    public static int loadMythic(ConfigurationSection tracks, Consumer<String> warn) {
+        for (SlayerDefinition old : byMythic.values()) {
+            definitions.remove(old.id());
+            byCategory.get(old.category()).remove(old);
+        }
+        byMythic.clear();
+        if (tracks == null) {
+            return 0;
+        }
+        int loaded = 0;
+        for (String key : tracks.getKeys(false)) {
+            ConfigurationSection track = tracks.getConfigurationSection(key);
+            String id = key.toLowerCase(Locale.ROOT);
+            if (track == null) {
+                warn.accept("slayer.mythic-mobs.tracks." + key + " is not a section; skipped.");
+                continue;
+            }
+            if (!TRACK_ID.matcher(id).matches()) {
+                warn.accept("Slayer track id '" + key + "' may only hold letters, digits and _; skipped.");
+                continue;
+            }
+            if (definitions.containsKey(id)) {
+                warn.accept("Slayer track id '" + key + "' is already taken; skipped.");
+                continue;
+            }
+            List<String> mobs = new ArrayList<>();
+            for (String mob : track.getStringList("mobs")) {
+                String name = mob.trim().toLowerCase(Locale.ROOT);
+                if (name.isEmpty() || mobs.contains(name)) {
+                    continue;
+                }
+                if (byMythic.containsKey(name)) {
+                    warn.accept("MythicMobs mob '" + mob + "' already counts toward slayer track '"
+                            + byMythic.get(name).id() + "'; left out of '" + id + "'.");
+                    continue;
+                }
+                mobs.add(name);
+            }
+            if (mobs.isEmpty()) {
+                warn.accept("Slayer track '" + key + "' lists no MythicMobs mobs under 'mobs'; skipped.");
+                continue;
+            }
+            SlayerCategory category = SlayerCategory.MYTHIC;
+            String rawCategory = track.getString("category");
+            if (rawCategory != null) {
+                category = categoryById(rawCategory);
+                if (category == null) {
+                    warn.accept("Slayer track '" + key + "' has unknown category '" + rawCategory + "'; using mythic.");
+                    category = SlayerCategory.MYTHIC;
+                }
+            }
+            Material icon = Material.SPAWNER;
+            String rawIcon = track.getString("icon");
+            if (rawIcon != null) {
+                Material matched = Material.matchMaterial(rawIcon);
+                if (matched != null && matched.isItem() && !matched.isAir()) {
+                    icon = matched;
+                } else {
+                    warn.accept("Slayer track '" + key + "' has unknown item '" + rawIcon + "' as icon; using a spawner.");
+                }
+            }
+            long[] tiers = tiers(track.getLongList("tiers"));
+            if (tiers == null) {
+                if (track.contains("tiers")) {
+                    warn.accept("Slayer track '" + key + "' needs ascending, positive tiers; using the defaults.");
+                }
+                tiers = category == SlayerCategory.BOSSES ? BOSS_TIERS : DEFAULT_TIERS;
+            }
+            String name = track.getString("name", displayName(id));
+            SlayerDefinition definition = new SlayerDefinition(id, category, null, icon, name, tiers);
+            definitions.put(id, definition);
+            byCategory.get(category).add(definition);
+            for (String mob : mobs) {
+                byMythic.put(mob, definition);
+            }
+            loaded++;
+        }
+        return loaded;
+    }
+
+    /** Ascending positive kill counts, or null when the list is empty or not ascending. */
+    private static long[] tiers(List<Long> raw) {
+        if (raw.isEmpty()) {
+            return null;
+        }
+        long[] tiers = new long[raw.size()];
+        long previous = 0L;
+        for (int i = 0; i < tiers.length; i++) {
+            long value = raw.get(i);
+            if (value <= previous) {
+                return null;
+            }
+            tiers[i] = value;
+            previous = value;
+        }
+        return tiers;
+    }
+
+    /** Matches a category's id or enum name, any case, without reading {@code messages.yml}. */
+    private static SlayerCategory categoryById(String raw) {
+        for (SlayerCategory category : SlayerCategory.values()) {
+            if (category.name().equalsIgnoreCase(raw.trim())) {
+                return category;
+            }
+        }
+        return null;
     }
 }

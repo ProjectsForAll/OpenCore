@@ -6,6 +6,8 @@ import org.bukkit.entity.EntityType;
 /**
  * One mob's slayer track: which entity counts toward it and the kills that complete each level.
  *
+ * @param type the vanilla entity type, or null for a MythicMobs track, which counts the
+ *             MythicMobs types mapped to it in {@link SlayerCatalog}
  * @param tiers ascending kill counts; level {@code n} is complete at {@code tiers[n - 1]}
  */
 public record SlayerDefinition(String id, SlayerCategory category, EntityType type, Material icon, String displayName,

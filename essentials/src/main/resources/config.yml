@@ -463,6 +463,21 @@ slayer:
   count-spawner-mobs: true
   # Changed counts are written this often (and on quit).
   save-interval-seconds: 60
+  # MythicMobs mobs never count toward the vanilla tracks: a MythicMobs boss built on a
+  # zombie is not a zombie kill. Give them tracks of their own under 'tracks'.
+  mythic-mobs:
+    # Count MythicMobs mobs without a track of their own as the vanilla mob they are built on.
+    count-as-vanilla: false
+    # Each key is the track id, used in /slayer <mob> and /slayerlb (letters, digits, _).
+    # Changes apply on /opencore reload. Example:
+    #   skeleton_king:
+    #     mobs: [SkeletonKing, SkeletonKingEnraged]  # MythicMobs internal names
+    #     name: "Skeleton King"                      # default: from the id
+    #     icon: WITHER_SKELETON_SKULL                # default: SPAWNER
+    #     category: bosses                           # default: mythic; or monsters, nether,
+    #                                                # aquatic, passive, pets, bosses
+    #     tiers: [1, 3, 5, 10, 25, 50, 100, 250, 500, 1000]  # default: the category's levels
+    tracks: {}
   # Completed levels are claimed by clicking them in the mob's menu.
   tier-rewards:
     enabled: true

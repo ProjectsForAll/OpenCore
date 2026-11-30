@@ -11,7 +11,7 @@ author: Drak
 description: DonutSMP-style survival core.
 
 depend: [BukkitOfUtils]
-softdepend: [OpenCore-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms, WorldEdit, FastAsyncWorldEdit, DungeonQuest]
+softdepend: [OpenCore-Libs, Vault, PlaceholderAPI, LuckPerms, WorldGuard, packetevents, CMI, FancyHolograms, WorldEdit, FastAsyncWorldEdit, DungeonQuest, MythicMobs]
 
 # Commands must all be declared here: OpenCore binds each one by name at startup.
 commands:
