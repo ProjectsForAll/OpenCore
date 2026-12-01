@@ -5,8 +5,10 @@ import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
+import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.util.Text;
 import host.plas.bou.commands.CommandContext;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -62,9 +64,17 @@ public final class InfoMenusModule implements Module {
         private final ConfigurationSection section;
 
         InfoMenu(Player player, YamlConfiguration root, ConfigurationSection section) {
-            super(player, section.getString("title", ""), rows(section));
+            super(player, resolve(player, section.getString("title", "")), rows(section));
             this.root = root;
             this.section = section;
+        }
+
+        /** Fills OpenCore's own placeholders (%opencore_server_name%, ...) and then PlaceholderAPI's. */
+        private static String resolve(Player player, String text) {
+            if (text == null || text.indexOf('%') < 0) {
+                return text;
+            }
+            return Integrations.placeholders(player, OpenCore.getInstance().getValues().apply(player, text));
         }
 
         private static int rows(ConfigurationSection section) {
@@ -81,7 +91,16 @@ public final class InfoMenusModule implements Module {
                 for (String key : items.getKeys(false)) {
                     ConfigurationSection item = items.getConfigurationSection(key);
                     if (item != null) {
-                        set(item.getInt("slot"), Items.from(item, "player", getPlayer().getName()).build(),
+                        Player player = getPlayer();
+                        List<String> lore = new ArrayList<>();
+                        for (String line : Items.apply(item.isList("lore") ? item.getStringList("lore") : item.getStringList("lores"),
+                                "player", player.getName())) {
+                            lore.add(resolve(player, line));
+                        }
+                        set(item.getInt("slot"), Items.from(item, "player", player.getName())
+                                        .name(resolve(player, item.getString("name", "").replace("%player%", player.getName())))
+                                        .lore(lore)
+                                        .build(),
                                 Click.of(() -> act(item)));
                     }
                 }
