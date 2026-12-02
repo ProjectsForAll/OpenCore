@@ -1,6 +1,7 @@
 package gg.drak.opencore.integration;
 
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import net.luckperms.api.LuckPerms;
@@ -53,6 +54,12 @@ class LuckPermsHook {
                 user.data().remove(node);
             }
         });
+    }
+
+    /** Adds {@code group} to the player for {@code millis}, after which LuckPerms removes it. */
+    static void addTemporaryGroup(UUID uuid, String group, long millis) {
+        LuckPermsProvider.get().getUserManager().modifyUser(uuid, user ->
+                user.data().add(InheritanceNode.builder(group).expiry(millis, TimeUnit.MILLISECONDS).build()));
     }
 
     static void subscribe(Object plugin, Consumer<UUID> listener) {

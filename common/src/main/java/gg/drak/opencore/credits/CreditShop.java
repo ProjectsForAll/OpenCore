@@ -1,9 +1,11 @@
 package gg.drak.opencore.credits;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.database.Database;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.tags.TagModule;
+import gg.drak.opencore.util.Durations;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -58,7 +60,9 @@ final class CreditShop {
                         + "package_id VARCHAR(64) NOT NULL, priority INT NOT NULL DEFAULT 0, command TEXT NOT NULL)",
                 "CREATE TABLE IF NOT EXISTS " + rankTable + " (rank_id VARCHAR(64) NOT NULL PRIMARY KEY, "
                         + "display_name TEXT NOT NULL, icon VARCHAR(64) NOT NULL, price BIGINT NOT NULL DEFAULT 0, "
-                        + "enabled INT NOT NULL DEFAULT 0, tier INT NOT NULL DEFAULT 0)");
+                        + "enabled INT NOT NULL DEFAULT 0, tier INT NOT NULL DEFAULT 0, duration BIGINT NOT NULL DEFAULT 0)");
+        // Rank tables from releases without time limits lack the column; 0 keeps those ranks permanent.
+        db.tryStatement("ALTER TABLE " + rankTable + " ADD COLUMN duration BIGINT NOT NULL DEFAULT 0");
         load();
     }
 
@@ -81,9 +85,10 @@ final class CreditShop {
             }
             return null;
         });
-        db.query("SELECT rank_id, display_name, icon, price, enabled, tier FROM " + rankTable, row -> {
+        db.query("SELECT rank_id, display_name, icon, price, enabled, tier, duration FROM " + rankTable, row -> {
             Rank rank = new Rank(row.getString(1), row.getString(2),
-                    materialOr(row.getString(3)), row.getLong(4), row.getInt(5) != 0, row.getInt(6));
+                    materialOr(row.getString(3)), row.getLong(4), row.getInt(5) != 0, row.getInt(6),
+                    Math.max(0L, row.getLong(7)));
             return ranks.put(rank.id, rank);
         });
     }
@@ -200,7 +205,7 @@ final class CreditShop {
             return false;
         }
         int tier = ranks.values().stream().mapToInt(rank -> rank.tier + 1).max().orElse(0);
-        Rank rank = new Rank(id, displayName, Material.DIAMOND, 0, false, tier);
+        Rank rank = new Rank(id, displayName, Material.DIAMOND, 0, false, tier, 0L);
         ranks.put(id, rank);
         saveRank(rank);
         return true;
@@ -209,8 +214,8 @@ final class CreditShop {
     void saveRank(Rank rank) {
         plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 plugin.getDatabase().upsert(rankTable, new String[]{"rank_id"},
-                        new String[]{"display_name", "icon", "price", "enabled", "tier"}),
-                rank.id, rank.displayName, rank.icon.name(), rank.price, rank.enabled, rank.tier));
+                        new String[]{"display_name", "icon", "price", "enabled", "tier", "duration"}),
+                rank.id, rank.displayName, rank.icon.name(), rank.price, rank.enabled, rank.tier, rank.durationMillis));
     }
 
     void deleteRank(Rank rank) {
@@ -283,7 +288,11 @@ final class CreditShop {
         }
         pendingRanks.computeIfAbsent(recipient.getUniqueId(), ignored -> new ConcurrentHashMap<>())
                 .put(rank.id, System.currentTimeMillis());
-        Integrations.setGroup(recipient.getUniqueId(), rank.id, true);
+        if (rank.durationMillis > 0) {
+            Integrations.addTemporaryGroup(recipient.getUniqueId(), rank.id, rank.durationMillis);
+        } else {
+            Integrations.setGroup(recipient.getUniqueId(), rank.id, true);
+        }
         return Result.SUCCESS;
     }
 
@@ -325,7 +334,11 @@ final class CreditShop {
         final List<PackageCommand> commands = new java.util.concurrent.CopyOnWriteArrayList<>();
     }
 
-    /** A rank for sale. {@link #id} is the LuckPerms group it grants; a higher {@link #tier} outranks a lower one. */
+    /**
+     * A rank for sale. {@link #id} is the LuckPerms group it grants; a higher {@link #tier}
+     * outranks a lower one. A positive {@link #durationMillis} grants the group temporarily,
+     * so LuckPerms removes it when the time runs out; {@code 0} grants it permanently.
+     */
     @AllArgsConstructor(access = AccessLevel.PACKAGE)
     static final class Rank {
         final String id;
@@ -334,5 +347,11 @@ final class CreditShop {
         long price;
         boolean enabled;
         int tier;
+        long durationMillis;
+
+        /** The time limit for menus, or the configured text for a permanent rank. */
+        String durationText() {
+            return durationMillis > 0 ? Durations.formatLong(durationMillis) : Lang.text("menus.credits-editor.duration-none");
+        }
     }
 }

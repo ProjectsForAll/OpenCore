@@ -116,6 +116,13 @@ public class Integrations {
         }
     }
 
+    /** Adds a LuckPerms group to any player for {@code millis}; LuckPerms removes it when it expires. */
+    public static void addTemporaryGroup(UUID uuid, String group, long millis) {
+        if (luckPerms()) {
+            LuckPermsHook.addTemporaryGroup(uuid, group, millis);
+        }
+    }
+
     /** Runs {@code listener} with a player's UUID whenever LuckPerms recalculates their data. */
     public static void onLuckPermsChange(Object plugin, Consumer<UUID> listener) {
         if (luckPerms()) {

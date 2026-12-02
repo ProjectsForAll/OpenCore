@@ -128,7 +128,8 @@ final class CreditShopCommand extends OcCommand {
         protected ItemStack render(CreditShop.Rank rank) {
             boolean owned = credits.getShop().ownsRank(getPlayer(), rank);
             return Items.of(owned ? Material.LIME_DYE : rank.icon).name(rank.displayName)
-                    .lore(Lang.lines("menus.credit-shop.offer-lore", "price", credits.format(rank.price),
+                    .lore(Lang.lines("menus.credit-shop.rank-offer-lore", "price", credits.format(rank.price),
+                            "duration", rank.durationText(),
                             "action", Lang.either(owned, "menus.credit-shop.owned", "menus.credit-shop.click-to-buy")))
                     .build();
         }

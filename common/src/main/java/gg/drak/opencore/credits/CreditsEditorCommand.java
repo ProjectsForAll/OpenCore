@@ -7,6 +7,7 @@ import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.gui.PagedMenu;
 import gg.drak.opencore.util.ChatPrompt;
+import gg.drak.opencore.util.Durations;
 import host.plas.bou.commands.CommandContext;
 import java.util.List;
 import java.util.Locale;
@@ -153,7 +154,7 @@ final class CreditsEditorCommand extends OcCommand {
         @Override
         protected ItemStack render(CreditShop.Rank rank) {
             return Items.of(rank.icon).name(rank.displayName)
-                    .lore(Lang.lines("menus.credits-editor.rank.lore", "group", rank.id, "tier", rank.tier,
+                    .lore(Lang.lines("menus.credits-editor.rank.lore", "group", rank.id, "tier", rank.tier, "duration", rank.durationText(),
                             "sale", Lang.either(rank.enabled, "menus.credits-editor.for-sale", "menus.credits-editor.not-for-sale"),
                             "price", credits.format(rank.price)))
                     .build();
@@ -224,6 +225,18 @@ final class CreditsEditorCommand extends OcCommand {
                         credits.getShop().saveRank(rank);
                         refresh();
                     }));
+            set(15, Items.of(Material.CLOCK).name(Lang.text("menus.credits-editor.duration.name", "duration", rank.durationText()))
+                    .lore(Lang.lines("menus.credits-editor.duration.lore")).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-duration"), text -> {
+                        long millis = Durations.tryParseLongMillis(text);
+                        if (millis < 0) {
+                            msg(getPlayer(), "credits.editor-invalid-duration");
+                        } else {
+                            rank.durationMillis = millis;
+                            credits.getShop().saveRank(rank);
+                        }
+                        new RankEditor(getPlayer(), rank).open();
+                    })));
             set(16, Items.of(Material.BARRIER).name(Lang.text("menus.credits-editor.delete-rank.name")).lore(Lang.lines("menus.credits-editor.delete-rank.lore")).build(),
                     event -> {
                         if (event.getClick() == ClickType.SHIFT_RIGHT) {

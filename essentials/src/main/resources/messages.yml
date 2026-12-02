@@ -356,6 +356,7 @@ credits:
   editor-tag-disabled: "&#FF5555Tag taken off sale."
   editor-invalid-package: "&#FF5555That package id is invalid or already used."
   editor-invalid-rank: "&#FF5555That group name is invalid or already a rank."
+  editor-invalid-duration: "&#FF5555Invalid time limit. Try 1m, 2w, 30d, 1y or none."
   editor-command-deleted: "&#00FC88Command deleted."
 
 gift:
@@ -1132,6 +1133,9 @@ menus:
     prompt-rank-name: "&#FFED6AType the rank display name (colours allowed)"
     prompt-price: "&#FFED6AType the price in credits"
     prompt-tier: "&#FFED6AType the tier (a whole number, higher outranks lower)"
+    prompt-duration: "&#FFED6AType the time limit, like 1m (1 month), 2w, 30d or 1y, or none"
+    # Shown as %duration% for a rank without a time limit.
+    duration-none: "Permanent"
     prompt-package-id: "&#FFED6AType the new package id (letters, numbers, - and _)"
     prompt-package-name: "&#FFED6AType the package display name (colours allowed)"
     prompt-command: "&#FFED6AType the command to run (without a leading /)"
@@ -1167,11 +1171,12 @@ menus:
       lore:
         - "&#AAAAAAClick, then type the LuckPerms"
         - "&#AAAAAAgroup name in chat"
-    # %group% %tier% %sale% %price%
+    # %group% %tier% %duration% %sale% %price%
     rank:
       lore:
         - "&#AAAAAAGroup: &f%group%"
         - "&#AAAAAATier: &f%tier%"
+        - "&#AAAAAATime limit: &f%duration%"
         - "%sale%"
         - "&#AAAAAAPrice: &#FFD700%price%"
         - ""
@@ -1193,6 +1198,15 @@ menus:
         - "&#AAAAAAHigher tiers outrank lower ones:"
         - "&#AAAAAAa player with a higher rank"
         - "&#AAAAAAcannot be sold a lower one."
+        - ""
+        - "&#AAAAAAClick to change"
+    # %duration%
+    duration:
+      name: "&#55FFFFᴛɪᴍᴇ ʟɪᴍɪᴛ: %duration%"
+      lore:
+        - "&#AAAAAAHow long a bought rank lasts"
+        - "&#AAAAAAbefore LuckPerms removes it."
+        - "&#AAAAAAm = months, min = minutes."
         - ""
         - "&#AAAAAAClick to change"
     sale-toggle:
@@ -1269,6 +1283,12 @@ menus:
       - "&#AAAAAAPrice: &#FFD700%price% credits"
       - ""
       - "%action%"
+    # A rank for sale. %price% %duration% %action%
+    rank-offer-lore:
+      - "&#AAAAAAPrice: &#FFD700%price% credits"
+      - "&#AAAAAALasts: &#FFFFFF%duration%"
+      - ""
+      - "%action%"
   # /gift
   gift:
     title: "&#FF77FFɢɪꜰᴛ » %player%"
@@ -1306,6 +1326,13 @@ menus:
     # %price% %gifted% %action%
     offer-lore:
       - "&#AAAAAAPrice: &#FFD700%price% credits"
+      - "&#AAAAAAGifted by you: &#FFFFFF%gifted%"
+      - ""
+      - "%action%"
+    # %price% %duration% %gifted% %action%
+    rank-offer-lore:
+      - "&#AAAAAAPrice: &#FFD700%price% credits"
+      - "&#AAAAAALasts: &#FFFFFF%duration%"
       - "&#AAAAAAGifted by you: &#FFFFFF%gifted%"
       - ""
       - "%action%"

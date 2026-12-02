@@ -162,7 +162,8 @@ final class GiftCommand extends OcCommand {
         protected ItemStack render(CreditShop.Rank rank) {
             boolean owned = target.isOnline() && credits.getShop().ownsRank(target, rank);
             return Items.of(owned ? Material.GRAY_DYE : rank.icon).name(rank.displayName)
-                    .lore(Lang.lines("menus.gift.offer-lore", "price", credits.format(rank.price),
+                    .lore(Lang.lines("menus.gift.rank-offer-lore", "price", credits.format(rank.price),
+                            "duration", rank.durationText(),
                             "gifted", Numbers.grouped(credits.getGifts().counts(getPlayer().getUniqueId()).of(GiftStats.Kind.RANK, rank.id)),
                             "action", Lang.either(owned, "menus.gift.already-has-rank", "menus.gift.click-to-gift", "player", target.getName())))
                     .build();
