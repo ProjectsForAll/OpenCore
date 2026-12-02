@@ -10,9 +10,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import org.bukkit.Bukkit;
@@ -204,7 +206,12 @@ final class CreditShop {
         if (ranks.containsKey(id)) {
             return false;
         }
-        int tier = ranks.values().stream().mapToInt(rank -> rank.tier + 1).max().orElse(0);
+        // A new rank takes the lowest tier no other rank holds, so it never ties with one.
+        Set<Integer> taken = ranks.values().stream().map(rank -> rank.tier).collect(Collectors.toSet());
+        int tier = 0;
+        while (taken.contains(tier)) {
+            tier++;
+        }
         Rank rank = new Rank(id, displayName, Material.DIAMOND, 0, false, tier, 0L);
         ranks.put(id, rank);
         saveRank(rank);

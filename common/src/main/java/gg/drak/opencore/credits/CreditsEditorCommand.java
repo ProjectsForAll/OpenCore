@@ -142,7 +142,8 @@ final class CreditsEditorCommand extends OcCommand {
         private void create() {
             ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-rank-group"), text -> {
                 String id = text.trim().toLowerCase(Locale.ROOT);
-                if (!id.matches("[a-z0-9_.-]+") || !credits.getShop().createRank(id, "&f" + id)) {
+                // LuckPerms accepts any group name of up to 36 characters without whitespace (e.g. "vip+").
+                if (!id.matches("\\S{1,36}") || !credits.getShop().createRank(id, "&f" + id)) {
                     msg(getPlayer(), "credits.editor-invalid-rank");
                     new RankList(getPlayer()).open();
                     return;
