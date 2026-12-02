@@ -14,14 +14,15 @@ import org.bukkit.entity.Player;
 
 /**
  * Gifts sent with {@code /gift}. Every gift is one row, so a sender's totals (all gifts,
- * per kind, per rank or tag) are counts over their rows. The counts of online senders
+ * per kind, per rank, tag or package) are counts over their rows. The counts of online senders
  * are cached for the {@code %opencore_gifts_*%} placeholders, which must not query the
  * database: {@code gifts_total}, {@code gifts_ranks}, {@code gifts_tags},
- * {@code gifts_rank_<id>} and {@code gifts_tag_<id>}.
+ * {@code gifts_packages}, {@code gifts_rank_<id>}, {@code gifts_tag_<id>} and
+ * {@code gifts_package_<id>}.
  */
 final class GiftStats implements PlayerLifecycle.PlayerData {
     enum Kind {
-        RANK, TAG;
+        RANK, TAG, PACKAGE;
 
         String key() {
             return name().toLowerCase(Locale.ROOT);
@@ -42,7 +43,7 @@ final class GiftStats implements PlayerLifecycle.PlayerData {
         db.tryStatement("CREATE INDEX " + table + "_sender ON " + table + " (sender)");
         db.tryStatement("CREATE INDEX " + table + "_recipient ON " + table + " (recipient)");
         plugin.getLifecycle().register(this);
-        plugin.getValues().addResolver(() -> List.of("gifts_total", "gifts_ranks", "gifts_tags"), this::placeholder);
+        plugin.getValues().addResolver(() -> List.of("gifts_total", "gifts_ranks", "gifts_tags", "gifts_packages"), this::placeholder);
         plugin.getStats().addMenuValue("gifts", player -> Numbers.grouped(counts(player.getUniqueId()).total()));
         plugin.getStats().addWipeListener(this::wipe);
     }
@@ -108,10 +109,14 @@ final class GiftStats implements PlayerLifecycle.PlayerData {
             value = counts.of(Kind.RANK);
         } else if (rest.equals("tags")) {
             value = counts.of(Kind.TAG);
+        } else if (rest.equals("packages")) {
+            value = counts.of(Kind.PACKAGE);
         } else if (rest.startsWith("rank_")) {
             value = counts.of(Kind.RANK, rest.substring("rank_".length()));
         } else if (rest.startsWith("tag_")) {
             value = counts.of(Kind.TAG, rest.substring("tag_".length()));
+        } else if (rest.startsWith("package_")) {
+            value = counts.of(Kind.PACKAGE, rest.substring("package_".length()));
         } else {
             return null;
         }

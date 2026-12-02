@@ -333,25 +333,29 @@ final class CreditShop {
         return Result.SUCCESS;
     }
 
-    Result buyPackage(Player player, Package pack) {
-        if (pack == null || !pack.enabled) {
+    /**
+     * {@code buyer} pays for a package whose commands run for {@code recipient}; they are the
+     * same player for a plain purchase.
+     */
+    Result buyPackage(Player buyer, Player recipient, Package pack) {
+        if (pack == null || !pack.enabled || packages.get(pack.id) != pack) {
             return Result.UNAVAILABLE;
         }
-        if (ownsPackage(player, pack)) {
+        if (ownsPackage(recipient, pack)) {
             return Result.OWNED;
         }
-        if (!credits.getStore().withdraw(player.getUniqueId(), pack.price)) {
+        if (!credits.getStore().withdraw(buyer.getUniqueId(), pack.price)) {
             return Result.INSUFFICIENT;
         }
         if (!pack.ownedPermission.isEmpty()) {
-            pendingPackages.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>())
+            pendingPackages.computeIfAbsent(recipient.getUniqueId(), ignored -> new ConcurrentHashMap<>())
                     .put(pack.id, System.currentTimeMillis());
         }
         for (PackageCommand command : List.copyOf(pack.commands)) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.command()
-                    .replace("%player%", player.getName())
-                    .replace("{player}", player.getName())
-                    .replace("%uuid%", player.getUniqueId().toString()));
+                    .replace("%player%", recipient.getName())
+                    .replace("{player}", recipient.getName())
+                    .replace("%uuid%", recipient.getUniqueId().toString()));
         }
         return Result.SUCCESS;
     }

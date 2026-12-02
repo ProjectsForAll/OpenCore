@@ -16,7 +16,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * {@code /gift <player>} — buy a rank or chat tag from the credit shop for another online
+ * {@code /gift <player>} — buy a rank, chat tag or package from the credit shop for another online
  * player, with the same offers and prices as {@code /creditshop}. Every gift asks for
  * confirmation before the credits are taken, and is counted in {@link GiftStats}.
  */
@@ -75,9 +75,11 @@ final class GiftCommand extends OcCommand {
     }
 
     private void give(Player player, Player target, GiftStats.Kind kind, String itemId, String item, long price) {
-        CreditShop.Result result = kind == GiftStats.Kind.RANK
-                ? credits.getShop().buyRank(player, target, credits.getShop().rank(itemId))
-                : credits.getShop().buyTag(player, target, itemId);
+        CreditShop.Result result = switch (kind) {
+            case RANK -> credits.getShop().buyRank(player, target, credits.getShop().rank(itemId));
+            case TAG -> credits.getShop().buyTag(player, target, itemId);
+            case PACKAGE -> credits.getShop().buyPackage(player, target, credits.getShop().pack(itemId));
+        };
         switch (result) {
             case SUCCESS -> {
                 credits.getGifts().record(player, target, kind, itemId, price);
@@ -109,7 +111,8 @@ final class GiftCommand extends OcCommand {
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
-            set(4, balance(getPlayer()));
+            set(3, balance(getPlayer()));
+            set(5, recipient(target));
             set(11, Items.of(Material.DIAMOND).name(Lang.text("menus.gift.ranks.name"))
                     .lore(Lang.lines("menus.gift.ranks.lore")).build(),
                     Click.of(() -> {
@@ -117,19 +120,26 @@ final class GiftCommand extends OcCommand {
                             new Ranks(getPlayer(), target).open();
                         }
                     }));
-            set(13, recipient(target));
-            set(15, Items.of(Material.NAME_TAG).name(Lang.text("menus.gift.tags.name"))
+            set(13, Items.of(Material.NAME_TAG).name(Lang.text("menus.gift.tags.name"))
                     .lore(Lang.lines("menus.gift.tags.lore")).build(),
                     Click.of(() -> {
                         if (!recipientLeft(getPlayer(), target)) {
                             new Tags(getPlayer(), target).open();
                         }
                     }));
+            set(15, Items.of(Material.CHEST).name(Lang.text("menus.gift.packages.name"))
+                    .lore(Lang.lines("menus.gift.packages.lore")).build(),
+                    Click.of(() -> {
+                        if (!recipientLeft(getPlayer(), target)) {
+                            new Packages(getPlayer(), target).open();
+                        }
+                    }));
             GiftStats.Counts counts = credits.getGifts().counts(getPlayer().getUniqueId());
             set(22, Items.of(Material.BOOK).name(Lang.text("menus.gift.stats.name"))
                     .lore(Lang.lines("menus.gift.stats.lore", "total", Numbers.grouped(counts.total()),
                             "ranks", Numbers.grouped(counts.of(GiftStats.Kind.RANK)),
-                            "tags", Numbers.grouped(counts.of(GiftStats.Kind.TAG))))
+                            "tags", Numbers.grouped(counts.of(GiftStats.Kind.TAG)),
+                            "packages", Numbers.grouped(counts.of(GiftStats.Kind.PACKAGE))))
                     .build());
         }
     }
@@ -228,6 +238,53 @@ final class GiftCommand extends OcCommand {
             }
             new Confirm(getPlayer(), target, GiftStats.Kind.TAG, offer.tagId(),
                     credits.getTags().display(offer.tagId()), Material.NAME_TAG, offer.price()).open();
+        }
+    }
+
+    private final class Packages extends PagedMenu<CreditShop.Package> {
+        private final Player target;
+
+        Packages(Player player, Player target) {
+            super(player, Lang.text("menus.gift.packages-title"), 6);
+            this.target = target;
+        }
+
+        @Override
+        protected List<CreditShop.Package> entries() {
+            return credits.getShop().packages(true);
+        }
+
+        @Override
+        protected int[] contentSlots() {
+            return innerSlots(6);
+        }
+
+        @Override
+        protected void drawChrome() {
+            set(4, recipient(target));
+            set(49, Items.back(), Click.of(() -> new Main(getPlayer(), target).open()));
+        }
+
+        @Override
+        protected ItemStack render(CreditShop.Package pack) {
+            boolean owned = target.isOnline() && credits.getShop().ownsPackage(target, pack);
+            return Items.of(owned ? Material.GRAY_DYE : pack.icon).name(pack.displayName)
+                    .lore(Lang.lines("menus.gift.offer-lore", "price", credits.format(pack.price),
+                            "gifted", Numbers.grouped(credits.getGifts().counts(getPlayer().getUniqueId()).of(GiftStats.Kind.PACKAGE, pack.id)),
+                            "action", Lang.either(owned, "menus.gift.already-has-package", "menus.gift.click-to-gift", "player", target.getName())))
+                    .build();
+        }
+
+        @Override
+        protected void onClick(CreditShop.Package pack, InventoryClickEvent event) {
+            if (recipientLeft(getPlayer(), target)) {
+                return;
+            }
+            if (credits.getShop().ownsPackage(target, pack)) {
+                msg(getPlayer(), "gift.owned", "player", target.getName());
+                return;
+            }
+            new Confirm(getPlayer(), target, GiftStats.Kind.PACKAGE, pack.id, pack.displayName, pack.icon, pack.price).open();
         }
     }
 

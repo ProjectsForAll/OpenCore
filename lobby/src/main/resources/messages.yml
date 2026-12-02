@@ -1055,11 +1055,13 @@ menus:
     title: "&#FF77FFɢɪꜰᴛ » %player%"
     ranks-title: "&#55FFFFɢɪꜰᴛ » ʀᴀɴᴋѕ"
     tags-title: "&#38C1FCɢɪꜰᴛ » ᴛᴀɢѕ"
+    packages-title: "&#FFED6Aɢɪꜰᴛ » ᴘᴀᴄᴋᴀɢᴇѕ"
     confirm-title: "&#FF77FFᴄᴏɴꜰɪʀᴍ ɢɪꜰᴛ"
     cancel: "&#FF5555ᴄᴀɴᴄᴇʟ"
     click-to-gift: "&#00FC88Click to gift"
     already-has-rank: "&#FF5555%player% already has this rank"
     already-has-tag: "&#FF5555%player% already has this tag"
+    already-has-package: "&#FF5555%player% already has this package"
     recipient:
       name: "&#FF77FF%player%"
       lore:
@@ -1077,13 +1079,20 @@ menus:
         - "&#AAAAAAGift a chat tag with credits."
         - ""
         - "&#00FC88Click to browse"
-    # %total% %ranks% %tags%
+    packages:
+      name: "&#FFED6Aᴘᴀᴄᴋᴀɢᴇѕ"
+      lore:
+        - "&#AAAAAAGift a package with credits."
+        - ""
+        - "&#00FC88Click to browse"
+    # %total% %ranks% %tags% %packages%
     stats:
       name: "&#FF77FFʏᴏᴜʀ ɢɪꜰᴛѕ"
       lore:
         - "&#AAAAAAGifts sent: &#FFFFFF%total%"
         - "&#AAAAAARanks gifted: &#FFFFFF%ranks%"
         - "&#AAAAAATags gifted: &#FFFFFF%tags%"
+        - "&#AAAAAAPackages gifted: &#FFFFFF%packages%"
     # %price% %gifted% %action%
     offer-lore:
       - "&#AAAAAAPrice: &#FFD700%price% credits"

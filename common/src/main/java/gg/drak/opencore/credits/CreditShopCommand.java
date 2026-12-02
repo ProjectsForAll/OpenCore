@@ -173,7 +173,7 @@ final class CreditShopCommand extends OcCommand {
 
         @Override
         protected void onClick(CreditShop.Package pack, InventoryClickEvent event) {
-            report(getPlayer(), credits.getShop().buyPackage(getPlayer(), pack), pack.displayName, pack.price);
+            report(getPlayer(), credits.getShop().buyPackage(getPlayer(), getPlayer(), pack), pack.displayName, pack.price);
             refresh();
         }
     }
