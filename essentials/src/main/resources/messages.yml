@@ -915,7 +915,7 @@ orders:
   no-economy: "&#FF5555Orders need an economy, and none is available."
   bad-amount: "&#FF5555The amount must be a whole number from 1 to %max%."
   bad-price: "&#FF5555The price each must be at least %min%."
-  limit-reached: "&#FF5555You already have %limit% active orders."
+  limit-reached: "&#FF5555All %limit% of your order slots are in use. Collect or cancel an order first."
   insufficient: "&#FF5555You need %total% to post this order."
   failed: "&#FF5555That didn't go through; nothing was lost. Please try again."
   created: "&#00FC88Ordered &#FFFFFF%amount%x %item% &#00FC88at &#FFFFFF%price% &#00FC88each; &#FFFFFF%total% &#00FC88is held until it is delivered."

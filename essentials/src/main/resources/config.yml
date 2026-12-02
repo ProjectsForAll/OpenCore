@@ -492,7 +492,8 @@ slayer:
 # when the order is cancelled or expires. Delivered items stay collectable either way.
 orders:
   expiration: "7d"          # s, m, h, d, w; e.g. 12h, 1d12h
-  default-limit: 10         # active orders per player; opencore.orders.limit.<n> raises it
+  default-limit: 1          # order slots per player; opencore.orders.limit.<n> replaces it
+                            # a slot stays used until the order closes and its items are collected
   max-amount: 100000        # most items one order may ask for
   min-price-each: 1.0
 

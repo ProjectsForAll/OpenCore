@@ -163,17 +163,23 @@ public final class OrdersModule implements Module, Listener {
         return orders.get(id);
     }
 
-    public int activeCount(UUID owner) {
+    /**
+     * Order slots a player is using: every order of theirs still held, meaning active ones
+     * and closed ones with delivered items not yet collected. A slot frees up once its order
+     * is spent (closed with everything collected), which is when it leaves {@link #orders}.
+     */
+    public int usedSlots(UUID owner) {
         return (int) orders.values().stream()
-                .filter(order -> order.getOwner().equals(owner) && order.getStatus() == OrderStatus.ACTIVE).count();
+                .filter(order -> order.getOwner().equals(owner) && !order.isSpent()).count();
     }
 
     /**
-     * {@code orders.default-limit}, or the highest {@code opencore.orders.limit.<n>} the player
-     * holds, also under its former name {@code donutsmpcore.orders.limit.<n>}.
+     * The highest {@code opencore.orders.limit.<n>} the player holds (also under its former
+     * name {@code donutsmpcore.orders.limit.<n>}), or {@code orders.default-limit} when they
+     * hold none. A node replaces the default rather than adding to it, so it can lower it too.
      */
     public int limit(Player player) {
-        int limit = plugin.getConf().integer("orders.default-limit", 10);
+        int limit = -1;
         for (PermissionAttachmentInfo info : player.getEffectivePermissions()) {
             String node = PermissionHelper.modern(info.getPermission());
             if (info.getValue() && node.startsWith(LIMIT_PREFIX)) {
@@ -184,7 +190,7 @@ public final class OrdersModule implements Module, Listener {
                 }
             }
         }
-        return limit;
+        return limit >= 0 ? limit : Math.max(0, plugin.getConf().integer("orders.default-limit", 1));
     }
 
     // ---- creating ---------------------------------------------------------------------------
@@ -216,7 +222,7 @@ public final class OrdersModule implements Module, Listener {
             return;
         }
         int limit = limit(player);
-        if (activeCount(player.getUniqueId()) >= limit) {
+        if (usedSlots(player.getUniqueId()) >= limit) {
             send(player, "orders.limit-reached", "limit", limit);
             return;
         }

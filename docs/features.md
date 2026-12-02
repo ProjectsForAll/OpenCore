@@ -176,7 +176,9 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
   `/order mine` shows your own. Posting takes amount x price at once. Other players deliver
   through a chest and are paid from that money; the owner collects the items from
   `/order mine`. Cancelling or expiring (`orders.expiration`) refunds what is left.
-  `orders.default-limit` active orders each, raised by `opencore.orders.limit.<n>`.
+  Each player has `orders.default-limit` order slots (default 1), or `<n>` with
+  `opencore.orders.limit.<n>` (the highest one held). An order keeps its slot until it
+  has closed and all its delivered items have been collected.
   `opencore.orders.admin` cancels anyone's order (shift-right-click). Delivery alerts
   are the `order_notifications` setting in `/settings`.
 

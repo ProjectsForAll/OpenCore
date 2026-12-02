@@ -202,7 +202,7 @@ public class OrderMenus {
 
         @Override
         protected void drawChrome() {
-            int active = orders().activeCount(getPlayer().getUniqueId());
+            int active = orders().usedSlots(getPlayer().getUniqueId());
             set(slot("create", 4), Items.from(layout().getConfigurationSection("create-button"),
                     "active", active, "limit", orders().limit(getPlayer())).build(),
                     Click.of(() -> startCreate(getPlayer())));

@@ -81,7 +81,7 @@ create-button:
     - "&#FFFFFFClick to order an item"
     - "&#AAAAAAOr hold it and use /order create <amount> <price each>"
     - ""
-    - "&#AAAAAAActive orders: &#FFFFFF%active%/%limit%"
+    - "&#AAAAAAOrder slots: &#FFFFFF%active%/%limit%"
 
 empty:
   material: BARRIER

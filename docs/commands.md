@@ -238,7 +238,7 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.serversettings` | op | Change server settings and toggle features live with /serversettings |
 | `opencore.ffa.admin` | op | Manage FFA spawns and regions with /ffa |
 | `opencore.orders.admin` | op | Cancel any player's order from the order menu (shift-right-click), refunding its owner |
-| `opencore.orders.limit.<n>` | - | Raise the active order limit to `<n>` |
+| `opencore.orders.limit.<n>` | - | Set the player's order slots to `<n>` (replaces `orders.default-limit`) |
 | `opencore.maintenance` | op | Use /maintenance |
 | `opencore.maintenance.bypass` | op | Not kicked when maintenance mode is turned on |
 | `opencore.cc.live.go-live` | false | Announce yourself as live |
