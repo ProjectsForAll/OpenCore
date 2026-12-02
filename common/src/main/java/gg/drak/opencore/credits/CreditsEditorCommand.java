@@ -354,6 +354,15 @@ final class CreditsEditorCommand extends OcCommand {
                         credits.getShop().savePackage(pack);
                         refresh();
                     }));
+            String owned = pack.ownedPermission.isEmpty() ? Lang.text("menus.credits-editor.owned-permission.none") : pack.ownedPermission;
+            set(15, Items.of(Material.TRIPWIRE_HOOK).name(Lang.text("menus.credits-editor.owned-permission.name"))
+                    .lore(Lang.lines("menus.credits-editor.owned-permission.lore", "permission", owned)).build(),
+                    Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-owned-permission"), text -> {
+                        String node = text.trim();
+                        pack.ownedPermission = node.equalsIgnoreCase("none") ? "" : node;
+                        credits.getShop().savePackage(pack);
+                        new PackageEditor(getPlayer(), pack).open();
+                    })));
             set(16, Items.of(Material.LIME_STAINED_GLASS_PANE).name(Lang.text("menus.credits-editor.add-command.name"))
                     .lore(Lang.lines("menus.credits-editor.add-command.lore")).build(),
                     Click.of(() -> ChatPrompt.ask(getPlayer(), Lang.text("menus.credits-editor.prompt-command"), text -> {

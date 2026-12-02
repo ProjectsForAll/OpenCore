@@ -889,6 +889,7 @@ menus:
     prompt-package-id: "&#FFED6AType the new package id (letters, numbers, - and _)"
     prompt-package-name: "&#FFED6AType the package display name (colours allowed)"
     prompt-command: "&#FFED6AType the command to run (without a leading /)"
+    prompt-owned-permission: "&#FFED6AType the permission that marks the package as owned, or none"
     tags:
       name: "&#38C1FCᴛᴀɢ ᴏꜰꜰᴇʀѕ"
       lore:
@@ -986,6 +987,16 @@ menus:
       lore:
         - "&#AAAAAAClick, then type a console command"
         - "&#AAAAAAUse %player% for the buyer"
+    # %permission%
+    owned-permission:
+      name: "&#FFED6Aᴏᴡɴᴇᴅ ᴘᴇʀᴍɪѕѕɪᴏɴ"
+      none: "none"
+      lore:
+        - "&#AAAAAACurrent: &f%permission%"
+        - "&#AAAAAAPlayers with it see the package"
+        - "&#AAAAAAas owned and can't buy it again."
+        - ""
+        - "&#AAAAAAClick to change"
     delete-package:
       name: "&#FF5555ᴅᴇʟᴇᴛᴇ ᴘᴀᴄᴋᴀɢᴇ"
       lore:

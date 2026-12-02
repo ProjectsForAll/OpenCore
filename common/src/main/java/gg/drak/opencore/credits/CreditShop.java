@@ -28,7 +28,7 @@ import org.bukkit.entity.Player;
  * with {@code /gift}.
  */
 final class CreditShop {
-    private static final long PENDING_RANK_MILLIS = 30_000L;
+    private static final long PENDING_GRANT_MILLIS = 30_000L;
     private final OpenCore plugin = OpenCore.getInstance();
     private final CreditsModule credits = OpenCore.getInstance().getCredits();
     private final TagModule tags = OpenCore.getInstance().getTags();
@@ -41,6 +41,8 @@ final class CreditShop {
      * grant yet and a second purchase would be charged for nothing.
      */
     private final Map<UUID, Map<String, Long>> pendingRanks = new ConcurrentHashMap<>();
+    /** Packages just bought, by player, with the time they were bought; see {@link #ownsPackage}. */
+    private final Map<UUID, Map<String, Long>> pendingPackages = new ConcurrentHashMap<>();
     private String tagTable;
     private String rankTable;
     private String packageTable;
@@ -65,6 +67,8 @@ final class CreditShop {
                         + "enabled INT NOT NULL DEFAULT 0, tier INT NOT NULL DEFAULT 0, duration BIGINT NOT NULL DEFAULT 0)");
         // Rank tables from releases without time limits lack the column; 0 keeps those ranks permanent.
         db.tryStatement("ALTER TABLE " + rankTable + " ADD COLUMN duration BIGINT NOT NULL DEFAULT 0");
+        // Package tables from releases without ownership checks lack the column; '' means never owned.
+        db.tryStatement("ALTER TABLE " + packageTable + " ADD COLUMN owned_permission VARCHAR(255) NOT NULL DEFAULT ''");
         load();
     }
 
@@ -75,9 +79,11 @@ final class CreditShop {
         ranks.clear();
         db.query("SELECT tag_id, enabled, price FROM " + tagTable, row ->
                 tagOffers.put(row.getString(1), new TagOffer(row.getString(1), row.getInt(2) != 0, row.getLong(3))));
-        db.query("SELECT package_id, display_name, icon, price, enabled, sort_order FROM " + packageTable, row -> {
+        db.query("SELECT package_id, display_name, icon, price, enabled, sort_order, owned_permission FROM " + packageTable, row -> {
+            String owned = row.getString(7);
             Package pack = new Package(row.getString(1), row.getString(2),
-                    materialOr(row.getString(3)), row.getLong(4), row.getInt(5) != 0, row.getInt(6));
+                    materialOr(row.getString(3)), row.getLong(4), row.getInt(5) != 0, row.getInt(6),
+                    owned == null ? "" : owned.trim());
             return packages.put(pack.id, pack);
         });
         db.query("SELECT id, package_id, command FROM " + commandTable + " ORDER BY priority, id", row -> {
@@ -136,7 +142,7 @@ final class CreditShop {
         if (packages.containsKey(id)) {
             return false;
         }
-        Package pack = new Package(id, displayName, Material.CHEST, 0, false, packages.size());
+        Package pack = new Package(id, displayName, Material.CHEST, 0, false, packages.size(), "");
         packages.put(id, pack);
         savePackage(pack);
         return true;
@@ -145,8 +151,32 @@ final class CreditShop {
     void savePackage(Package pack) {
         plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 plugin.getDatabase().upsert(packageTable, new String[]{"package_id"},
-                        new String[]{"display_name", "icon", "price", "enabled", "sort_order"}),
-                pack.id, pack.displayName, pack.icon.name(), pack.price, pack.enabled, pack.sortOrder));
+                        new String[]{"display_name", "icon", "price", "enabled", "sort_order", "owned_permission"}),
+                pack.id, pack.displayName, pack.icon.name(), pack.price, pack.enabled, pack.sortOrder, pack.ownedPermission));
+    }
+
+    /**
+     * Whether the player already has what the package unlocks: they hold its
+     * {@link Package#ownedPermission}, or bought it moments ago. Package commands such as
+     * {@code lp user ... permission set} apply asynchronously, so for a few seconds after a
+     * purchase the permission is not visible yet and a second click would be charged again.
+     * A package without an owned permission is never owned and can be bought repeatedly.
+     */
+    boolean ownsPackage(Player player, Package pack) {
+        if (pack.ownedPermission.isEmpty()) {
+            return false;
+        }
+        Map<String, Long> pending = pendingPackages.get(player.getUniqueId());
+        if (pending != null) {
+            long cutoff = System.currentTimeMillis() - PENDING_GRANT_MILLIS;
+            pending.values().removeIf(bought -> bought < cutoff);
+            if (pending.isEmpty()) {
+                pendingPackages.remove(player.getUniqueId(), pending);
+            } else if (pending.containsKey(pack.id)) {
+                return true;
+            }
+        }
+        return player.hasPermission(pack.ownedPermission);
     }
 
     void deletePackage(Package pack) {
@@ -239,7 +269,7 @@ final class CreditShop {
     boolean ownsRank(Player player, Rank rank) {
         Map<String, Long> pending = pendingRanks.get(player.getUniqueId());
         if (pending != null) {
-            long cutoff = System.currentTimeMillis() - PENDING_RANK_MILLIS;
+            long cutoff = System.currentTimeMillis() - PENDING_GRANT_MILLIS;
             pending.values().removeIf(granted -> granted < cutoff);
             if (pending.isEmpty()) {
                 pendingRanks.remove(player.getUniqueId(), pending);
@@ -307,8 +337,15 @@ final class CreditShop {
         if (pack == null || !pack.enabled) {
             return Result.UNAVAILABLE;
         }
+        if (ownsPackage(player, pack)) {
+            return Result.OWNED;
+        }
         if (!credits.getStore().withdraw(player.getUniqueId(), pack.price)) {
             return Result.INSUFFICIENT;
+        }
+        if (!pack.ownedPermission.isEmpty()) {
+            pendingPackages.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>())
+                    .put(pack.id, System.currentTimeMillis());
         }
         for (PackageCommand command : List.copyOf(pack.commands)) {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.command()
@@ -338,6 +375,8 @@ final class CreditShop {
         long price;
         boolean enabled;
         int sortOrder;
+        /** Marks the buyer as owning the package once they hold it; empty for repeatable packages. */
+        String ownedPermission;
         final List<PackageCommand> commands = new java.util.concurrent.CopyOnWriteArrayList<>();
     }
 

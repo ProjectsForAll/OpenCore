@@ -164,8 +164,10 @@ final class CreditShopCommand extends OcCommand {
 
         @Override
         protected ItemStack render(CreditShop.Package pack) {
-            return Items.of(pack.icon).name(pack.displayName)
-                    .lore(Lang.lines("menus.credit-shop.offer-lore", "price", credits.format(pack.price), "action", Lang.text("menus.credit-shop.click-to-buy")))
+            boolean owned = credits.getShop().ownsPackage(getPlayer(), pack);
+            return Items.of(owned ? Material.LIME_DYE : pack.icon).name(pack.displayName)
+                    .lore(Lang.lines("menus.credit-shop.offer-lore", "price", credits.format(pack.price),
+                            "action", Lang.either(owned, "menus.credit-shop.owned", "menus.credit-shop.click-to-buy")))
                     .build();
         }
 
