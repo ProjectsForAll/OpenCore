@@ -119,6 +119,8 @@ rtp:
   searching: "&7Searching for a safe location in the &f%quadrant% &7quadrant..."
   failed: "&cCould not find a safe location. Please try again."
   cooldown: "&cPlease wait &f%time% &cbefore using RTP again."
+  no-charges: "&cYou have no RTP charges left. They refill in &f%time%&c."
+  charge-used: "&7RTP charges left: &f%charges%/%max% &7(refill in &f%time%&7)"
   first-join-failed: "&#FF5555Could not find a safe location. Use /rtp to try again."
   respawn-failed: "&#FF5555Teleport failed. Please try /rtp."
   world-not-exist: "&cThat RTP destination does not exist!"

@@ -174,6 +174,8 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.admin` | op | OpenCore admin commands |
 | `opencore.rtp.use` | true | Use /rtp |
 | `opencore.rtp.bypass-cooldown` | op | Skip the /rtp cooldown |
+| `opencore.rtp.bypass-charges` | op | Use /rtp without spending RTP charges |
+| `opencore.rtp.charges.max.<n>` | - | Set the player's max RTP charges to `<n>` (replaces `rtp.charges.default-max`) |
 | `opencore.respawnrtp.bypass` | false | Respawn normally instead of being sent to a random location |
 | `opencore.teleport.bypass-warmup` | op | Teleport without the stand-still countdown |
 | `opencore.combat.bypass` | false | Ignore combat tag command and teleport blocks, and log out safely |

@@ -76,6 +76,9 @@ damage cancels it, `opencore.teleport.bypass-warmup` skips it, and the combat ta
   goes straight there. Safe spots are found with async chunk loading. First-join and
   respawn RTP are under `first-join-rtp` / `respawn-rtp` (respawns land instantly from a
   pool of pre-found spots); these, like RTP zones, use a random quadrant.
+  Each `/rtp` spends an RTP charge (`rtp.charges`): players have `default-max` (1),
+  or `<n>` with `opencore.rtp.charges.max.<n>`. The first charge spent starts a
+  `refresh` timer (10m), after which all charges come back.
 - **RTP zones** (`rtp-zone-enabled`): select a box with the wand, `/rtpzone create <id>`;
   standing inside for `rtp-zone.countdown-seconds` sends the player to a random spot.
 

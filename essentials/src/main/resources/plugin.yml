@@ -653,6 +653,9 @@ permissions:
   opencore.rtp.bypass-cooldown:
     description: Skip the /rtp cooldown
     default: op
+  opencore.rtp.bypass-charges:
+    description: Use /rtp without spending RTP charges
+    default: op
   opencore.respawnrtp.bypass:
     description: Respawn normally instead of being sent to a random location
     default: false

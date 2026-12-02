@@ -5,6 +5,7 @@ import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.core.Module;
+import gg.drak.opencore.util.Durations;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Deque;
@@ -24,6 +25,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 
 /**
  * Random teleport: {@code /rtp}, first-join RTP, respawn RTP and RTP zones. Destinations
@@ -36,10 +38,14 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 public final class RtpModule implements Module, Listener {
     public static final String BYPASS_COOLDOWN = "opencore.rtp.bypass-cooldown";
     public static final String BYPASS_RESPAWN = "opencore.respawnrtp.bypass";
+    public static final String BYPASS_CHARGES = "opencore.rtp.bypass-charges";
+    private static final String CHARGES_PREFIX = "opencore.rtp.charges.max.";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<String, RtpWorld> worlds = new LinkedHashMap<>();
     private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+    /** /rtp charges spent per player; kept across relogs, cleared by a restart. */
+    private final Map<UUID, Charges> charges = new ConcurrentHashMap<>();
     /** Pre-found safe spots for respawn RTP, so a respawn can land instantly. */
     private final Map<String, Deque<Location>> respawnPool = new ConcurrentHashMap<>();
     private RtpZones zones;
@@ -126,7 +132,72 @@ public final class RtpModule implements Module, Listener {
         return until == null ? 0 : Math.max(0, until - System.currentTimeMillis());
     }
 
-    /** The {@code /rtp} flow: cooldown, search in the chosen quadrant, then a warmup teleport. */
+    // ---- charges ----------------------------------------------------------------------------
+
+    /** Whether {@code /rtp} spends charges for this player at all. */
+    boolean usesCharges(Player player) {
+        return plugin.getConf().bool("rtp.charges.enabled", true) && !PermissionHelper.has(player, BYPASS_CHARGES);
+    }
+
+    /**
+     * The highest {@code opencore.rtp.charges.max.<n>} the player holds, or
+     * {@code rtp.charges.default-max} when they hold none.
+     */
+    int maxCharges(Player player) {
+        int max = -1;
+        for (PermissionAttachmentInfo info : player.getEffectivePermissions()) {
+            String node = PermissionHelper.modern(info.getPermission());
+            if (info.getValue() && node.startsWith(CHARGES_PREFIX)) {
+                try {
+                    max = Math.max(max, Integer.parseInt(node.substring(CHARGES_PREFIX.length())));
+                } catch (NumberFormatException ignored) {
+                    // Not a number; the node grants nothing.
+                }
+            }
+        }
+        return max >= 0 ? max : Math.max(0, plugin.getConf().integer("rtp.charges.default-max", 1));
+    }
+
+    /** {@code rtp.charges.refresh}: how long after the first spent charge every charge comes back. */
+    private long refreshMillis() {
+        long millis = Durations.tryParseMillis(plugin.getConf().string("rtp.charges.refresh", "10m"));
+        return millis > 0L ? millis : 10L * 60_000L;
+    }
+
+    /** The player's current refresh window, or null when it has ended and they are back to full. */
+    private Charges window(UUID id) {
+        Charges spent = charges.get(id);
+        if (spent != null && System.currentTimeMillis() >= spent.refreshAt()) {
+            charges.remove(id, spent);
+            return null;
+        }
+        return spent;
+    }
+
+    int chargesLeft(Player player) {
+        Charges spent = window(player.getUniqueId());
+        return Math.max(0, maxCharges(player) - (spent == null ? 0 : spent.used()));
+    }
+
+    /** Milliseconds until the player's charges refill to their max, or 0 when they are full. */
+    long refreshLeft(Player player) {
+        Charges spent = window(player.getUniqueId());
+        return spent == null ? 0L : Math.max(0L, spent.refreshAt() - System.currentTimeMillis());
+    }
+
+    /** Spends one charge; the first charge spent from full starts the refresh window. */
+    private void spendCharge(Player player) {
+        long now = System.currentTimeMillis();
+        charges.compute(player.getUniqueId(), (id, spent) -> spent == null || now >= spent.refreshAt()
+                ? new Charges(1, now + refreshMillis())
+                : new Charges(spent.used() + 1, spent.refreshAt()));
+    }
+
+    /** Charges spent in the current window, and when the window ends and they all come back. */
+    private record Charges(int used, long refreshAt) {
+    }
+
+    /** The {@code /rtp} flow: cooldown and charges, search in the chosen quadrant, then a warmup teleport. */
     void randomTeleport(Player player, RtpWorld world, Quadrant quadrant) {
         if (!available(world)) {
             plugin.getMessages().send(player, "rtp.world-disabled");
@@ -134,7 +205,12 @@ public final class RtpModule implements Module, Listener {
         }
         long left = cooldownLeft(player);
         if (left > 0) {
-            plugin.getMessages().send(player, "rtp.cooldown", "time", gg.drak.opencore.util.Durations.format(left));
+            plugin.getMessages().send(player, "rtp.cooldown", "time", Durations.format(left));
+            return;
+        }
+        if (usesCharges(player) && chargesLeft(player) <= 0) {
+            plugin.getMessages().send(player, "rtp.no-charges", "max", maxCharges(player),
+                    "time", Durations.format(refreshLeft(player)));
             return;
         }
         plugin.getMessages().send(player, "rtp.searching", "quadrant", quadrant.getId());
@@ -151,6 +227,11 @@ public final class RtpModule implements Module, Listener {
                     cooldowns.put(player.getUniqueId(), System.currentTimeMillis()
                             + plugin.getConf().integer("rtp.cooldown-seconds", 30) * 1000L);
                     plugin.getMessages().send(player, "teleport.teleported-rtp");
+                    if (usesCharges(player)) {
+                        spendCharge(player);
+                        plugin.getMessages().send(player, "rtp.charge-used", "charges", chargesLeft(player),
+                                "max", maxCharges(player), "time", Durations.format(refreshLeft(player)));
+                    }
                 }
             });
         }));

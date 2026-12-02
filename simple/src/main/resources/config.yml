@@ -172,6 +172,13 @@ spawns:
 rtp:
   cooldown-seconds: 30            # opencore.rtp.bypass-cooldown skips it
   max-attempts: 25
+  # /rtp charges: each /rtp spends one. The first one spent starts a refresh timer;
+  # when it ends, every charge comes back. Zones, first-join and respawn RTP are free.
+  charges:
+    enabled: true
+    default-max: 1                # opencore.rtp.charges.max.<n> replaces it
+    refresh: "10m"               # s, m, h, d; e.g. 30m, 1h30m
+    # opencore.rtp.bypass-charges skips charges entirely
 
 first-join-rtp:
   enabled: false
