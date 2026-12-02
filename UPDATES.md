@@ -49,3 +49,6 @@
   + Add them under slayer.mythic-mobs.tracks in config.yml.
 + Default colors use &#RRGGBB, readable through PlaceholderAPI.
   + Existing configs with #RRGGBB keep working.
++ Credit shop ranks can have a time limit.
+  + Set it in /creditseditor, e.g. 1m for one month.
+  + Default is none, so ranks stay permanent.
