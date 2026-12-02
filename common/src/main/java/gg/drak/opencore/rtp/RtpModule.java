@@ -274,7 +274,7 @@ public final class RtpModule implements Module, Listener {
         Player player = event.getPlayer();
         if (!plugin.getConf().bool("respawn-rtp.enabled", false) || !plugin.getConf().feature("rtp")
                 || PermissionHelper.has(player, BYPASS_RESPAWN) || Integrations.inDungeonWorld(player.getLocation())) {
-            // DungeonQuest sets where a runner respawns, and where anyone who died in a finished run returns to.
+            // OpenDungeons sets where a runner respawns, and where anyone who died in a finished run returns to.
             return;
         }
         if (plugin.getConf().bool("respawn-rtp.respect-bed-spawn", true) && (event.isBedSpawn() || event.isAnchorSpawn())) {

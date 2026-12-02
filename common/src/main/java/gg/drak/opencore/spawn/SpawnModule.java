@@ -217,7 +217,7 @@ public final class SpawnModule implements Module, Listener {
 
     @EventHandler(priority = EventPriority.HIGH)
     public void onRespawn(PlayerRespawnEvent event) {
-        // DungeonQuest sets where a runner respawns, and where anyone who died in a finished run returns to.
+        // OpenDungeons sets where a runner respawns, and where anyone who died in a finished run returns to.
         if (!plugin.getConf().bool("spawns.respawn-to-spawn-enabled", false) || !plugin.getConf().feature("spawn")
                 || Integrations.inDungeonWorld(event.getPlayer().getLocation())) {
             return;

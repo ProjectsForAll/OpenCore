@@ -128,9 +128,9 @@ public final class TeleportService implements Listener {
     }
 
     /**
-     * {@code guarded} teleports refuse players in DungeonQuest's dungeons world (a warmup can
+     * {@code guarded} teleports refuse players in OpenDungeons' dungeons world (a warmup can
      * outlast the start of a run) and destinations inside it (a TPA target may have entered a
-     * run by the time the warmup ends). Players only enter and leave dungeons through DungeonQuest.
+     * run by the time the warmup ends). Players only enter and leave dungeons through OpenDungeons.
      */
     private void go(Player player, Supplier<Location> destination, Consumer<Boolean> after, boolean guarded) {
         if (guarded && Integrations.inDungeonWorld(player.getLocation())) {

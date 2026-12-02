@@ -36,8 +36,8 @@ public class Integrations {
         return Bukkit.getPluginManager().isPluginEnabled("FancyHolograms");
     }
 
-    public static boolean dungeonQuest() {
-        return Bukkit.getPluginManager().isPluginEnabled("DungeonQuest");
+    public static boolean openDungeons() {
+        return OpenDungeonsHook.enabled();
     }
 
     public static boolean mythicMobs() {
@@ -50,31 +50,36 @@ public class Integrations {
     }
 
     /**
-     * Whether the player is playing a DungeonQuest run: in a run and inside the dungeons world,
-     * dead there or spectating after running out of lives. Players whose party is still waiting
-     * for the map to load are standing where they were and still count as playing survival.
-     * A run is played under its own rules, so survival features leave them alone meanwhile.
+     * Whether the player is inside an OpenDungeons run: in a run and inside the dungeons world
+     * (playing, dead there or spectating after running out of lives), or watching a run there
+     * as a spectator. Players whose party is still waiting for the map to load are standing
+     * where they were and still count as playing survival. A run is played under its own
+     * rules, so survival features leave everyone inside it alone meanwhile.
      */
     public static boolean inDungeon(Player player) {
-        return player != null && dungeonQuest() && DungeonQuestHook.run(player.getUniqueId()) != null
-                && DungeonQuestHook.isDungeonWorld(player.getWorld());
+        if (player == null || !openDungeons()) {
+            return false;
+        }
+        UUID uuid = player.getUniqueId();
+        return (OpenDungeonsHook.run(uuid) != null || OpenDungeonsHook.spectating(uuid) != null)
+                && OpenDungeonsHook.isDungeonWorld(player.getWorld());
     }
 
     /**
-     * Whether the player is playing a DungeonQuest run that set their inventory to a kit.
-     * DungeonQuest gives back their own inventory and ender chest afterwards, so nothing held
+     * Whether the player is playing an OpenDungeons run that set their inventory to a kit.
+     * OpenDungeons gives back their own inventory and ender chest afterwards, so nothing held
      * meanwhile may be stored or backed up.
      */
     public static boolean inDungeonKit(Player player) {
-        if (player == null || !dungeonQuest() || !DungeonQuestHook.isDungeonWorld(player.getWorld())) {
+        if (player == null || !openDungeons() || !OpenDungeonsHook.isDungeonWorld(player.getWorld())) {
             return false;
         }
-        return DungeonQuestHook.hasKit(DungeonQuestHook.run(player.getUniqueId()));
+        return OpenDungeonsHook.hasKit(OpenDungeonsHook.run(player.getUniqueId()));
     }
 
-    /** Whether a location is in DungeonQuest's dungeons world, which holds every run and edit instance. */
+    /** Whether a location is in OpenDungeons' dungeons world, which holds every run and edit instance. */
     public static boolean inDungeonWorld(Location location) {
-        return location != null && dungeonQuest() && DungeonQuestHook.isDungeonWorld(location.getWorld());
+        return location != null && openDungeons() && OpenDungeonsHook.isDungeonWorld(location.getWorld());
     }
 
     /** Applies PlaceholderAPI placeholders when it is installed; otherwise returns the text unchanged. */

@@ -10,10 +10,10 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
 
 /**
  * Runners never fly, whichever plugin granted it: a dungeon is played on foot. Spectators
- * (out of lives) and creative players fly by game mode and are left alone. Staff flight is
- * taken away on the way in and given back on the way out by {@code StaffModule}.
+ * (out of lives, or watching a run) and creative players fly by game mode and are left alone.
+ * Staff flight is taken away on the way in and given back on the way out by {@code StaffModule}.
  */
-public final class DungeonQuestListener implements Listener {
+public final class OpenDungeonsListener implements Listener {
     /**
      * A cross-world teleport keeps the flight flags, so a player who was flying when their run
      * let them in is grounded on arrival rather than at their next attempt to fly.

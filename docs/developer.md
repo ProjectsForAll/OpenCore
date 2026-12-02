@@ -62,9 +62,10 @@ for WorldEdit, `ffa.WorldEditSelections`)
 that are loaded when the plugin is present. Holograms go through `hologram.TextHologram`, which
 picks FancyHolograms or a plain text display.
 
-DungeonQuest is not published to a repository either, so `integration.DungeonQuestHook` reads it
-by reflection (`getRuns().runOf(uuid)`, the run's `getKit()`, `getDungeonWorld().contains(world)`).
-Features ask `Integrations.inDungeon(player)` (in a run, inside the dungeons world),
+OpenDungeons is not published to a repository either, so `integration.OpenDungeonsHook` reads it
+by reflection (`getRuns().runOf(uuid)`, the run's `getKit()`, `getRuns().spectatedBy(uuid)`,
+`getDungeonWorld().contains(world)`), under the plugin name `OpenDungeons` or its old name
+`DungeonQuest`. Features ask `Integrations.inDungeon(player)` (in or spectating a run, inside the dungeons world),
 `inDungeonKit(player)` (in a run that set their inventory to a kit) or `inDungeonWorld(location)`;
 a new survival feature that touches flight, damage, respawns, teleports or inventories should check them.
 

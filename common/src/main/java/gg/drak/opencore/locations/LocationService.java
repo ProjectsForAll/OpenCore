@@ -115,7 +115,7 @@ public final class LocationService implements Module, PlayerLifecycle.PlayerData
         }
         Location from = event.getFrom();
         Location to = event.getTo();
-        // /back never leads into DungeonQuest's dungeons world: its instances are cleared after each run.
+        // /back never leads into OpenDungeons' dungeons world: its instances are cleared after each run.
         if (Integrations.inDungeonWorld(from)) {
             return;
         }

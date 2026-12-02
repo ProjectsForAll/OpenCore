@@ -174,7 +174,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
         if (!plugin.getConf().feature("enderchest") || event.getInventory().getType() != InventoryType.ENDER_CHEST
                 || !(event.getPlayer() instanceof Player player)
                 || !event.getInventory().equals(player.getEnderChest()) || Integrations.inDungeonKit(player)) {
-            // A kit run keeps the vanilla ender chest, which DungeonQuest gives back as it was
+            // A kit run keeps the vanilla ender chest, which OpenDungeons gives back as it was
             // afterwards; the extra rows would let kit items out of the run.
             return;
         }

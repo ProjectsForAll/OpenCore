@@ -28,7 +28,7 @@ import gg.drak.opencore.economy.EconomyModule;
 import gg.drak.opencore.enderchest.EnderChestModule;
 import gg.drak.opencore.ffa.FfaModule;
 import gg.drak.opencore.gameplay.AntiHealthIndicatorModule;
-import gg.drak.opencore.integration.DungeonQuestListener;
+import gg.drak.opencore.integration.OpenDungeonsListener;
 import gg.drak.opencore.gameplay.DoubleJumpModule;
 import gg.drak.opencore.gameplay.GameplayModule;
 import gg.drak.opencore.homes.HomesModule;
@@ -201,7 +201,7 @@ public abstract class OpenCore extends BetterPlugin {
         registerListener(lifecycle);
         registerListener(teleports);
         registerListener(new ChatPrompt());
-        registerListener(new DungeonQuestListener());
+        registerListener(new OpenDungeonsListener());
 
         playerSettings = add(new PlayerSettings());
         economy = addSurvival(EconomyModule::new);

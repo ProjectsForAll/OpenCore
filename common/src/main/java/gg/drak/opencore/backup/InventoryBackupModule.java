@@ -54,7 +54,7 @@ public final class InventoryBackupModule implements Module, Listener {
     }
 
     /**
-     * Players in a DungeonQuest kit run hold kit items, never their own, so no snapshot is
+     * Players in a OpenDungeons kit run hold kit items, never their own, so no snapshot is
      * taken of them: restoring one would hand those items out in survival.
      */
     private boolean active(Player player, String trigger) {
