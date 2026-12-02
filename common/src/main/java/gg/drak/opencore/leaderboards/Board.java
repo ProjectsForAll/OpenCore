@@ -16,21 +16,21 @@ import org.bukkit.Material;
  */
 @RequiredArgsConstructor
 public enum Board {
-    MONEY("money", Material.EMERALD, "#00FF00ᴍᴏɴᴇʏ"),
-    SHARDS("shards", Material.AMETHYST_SHARD, "#A503FCѕʜᴀʀᴅѕ"),
+    MONEY("money", Material.EMERALD, "&#00FF00ᴍᴏɴᴇʏ"),
+    SHARDS("shards", Material.AMETHYST_SHARD, "&#A503FCѕʜᴀʀᴅѕ"),
     /** Ranked from the gems balance store; shown only while the gems module runs. */
-    GEMS("gems", Material.EMERALD_BLOCK, "#00FFAAɢᴇᴍѕ"),
+    GEMS("gems", Material.EMERALD_BLOCK, "&#00FFAAɢᴇᴍѕ"),
     /** Ranked from the credits balance store; shown only while the credits module runs. */
-    CREDITS("credits", Material.SUNFLOWER, "#FFAA00ᴄʀᴇᴅɪᴛѕ"),
-    KILLS("kills", Material.DIAMOND_SWORD, "#FF0000ᴋɪʟʟѕ"),
-    DEATHS("deaths", Material.SKELETON_SKULL, "#FC7703ᴅᴇᴀᴛʜѕ"),
-    PLAYTIME("playtime", Material.CLOCK, "#FFE600ᴘʟᴀʏᴛɪᴍᴇ"),
-    MOB_KILLS("mob_kills", Material.ZOMBIE_HEAD, "#00FC88ᴍᴏʙ ᴋɪʟʟѕ"),
-    FFA_KILLS("ffa_kills", Material.IRON_SWORD, "#FF5555ꜰꜰᴀ ᴋɪʟʟѕ"),
-    BLOCKS_BROKEN("blocks_broken", Material.DIAMOND_PICKAXE, "#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ"),
-    BLOCKS_PLACED("blocks_placed", Material.GRASS_BLOCK, "#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ"),
+    CREDITS("credits", Material.SUNFLOWER, "&#FFAA00ᴄʀᴇᴅɪᴛѕ"),
+    KILLS("kills", Material.DIAMOND_SWORD, "&#FF0000ᴋɪʟʟѕ"),
+    DEATHS("deaths", Material.SKELETON_SKULL, "&#FC7703ᴅᴇᴀᴛʜѕ"),
+    PLAYTIME("playtime", Material.CLOCK, "&#FFE600ᴘʟᴀʏᴛɪᴍᴇ"),
+    MOB_KILLS("mob_kills", Material.ZOMBIE_HEAD, "&#00FC88ᴍᴏʙ ᴋɪʟʟѕ"),
+    FFA_KILLS("ffa_kills", Material.IRON_SWORD, "&#FF5555ꜰꜰᴀ ᴋɪʟʟѕ"),
+    BLOCKS_BROKEN("blocks_broken", Material.DIAMOND_PICKAXE, "&#38C1FCʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ"),
+    BLOCKS_PLACED("blocks_placed", Material.GRASS_BLOCK, "&#38C1FCʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ"),
     /** Ranked by total progression XP, shown as the star level it gives. */
-    STARS("star_xp", Material.NETHER_STAR, "#FFD700ѕᴛᴀʀѕ", true);
+    STARS("star_xp", Material.NETHER_STAR, "&#FFD700ѕᴛᴀʀѕ", true);
 
     @Getter
     private final String column;

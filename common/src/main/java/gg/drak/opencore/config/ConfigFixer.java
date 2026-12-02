@@ -82,12 +82,12 @@ public class ConfigFixer {
             "playtime", "#FFE600", "team", "#00A6FF");
 
     private static final String V3_PLAY_CREDITS_LINE = "#ffbb00⌛ #FFFFFFPlay Credits #ffbb00%opencore_play_credits%";
-    private static final String GEMS_LINE = "%opencore_colors_gems%◆ #FFFFFFGems %opencore_colors_gems%%opencore_gems%";
+    private static final String GEMS_LINE = "%opencore_colors_gems%◆ &#FFFFFFGems %opencore_colors_gems%%opencore_gems%";
 
     /** Version 3 lines of the {@code play:} button in {@code guis/cratesgui.yml}, and their replacements. */
     private static final Map<String, String> V3_GEM_BUTTON = ordered(
             "  material: CLOCK", "  material: DIAMOND",
-            "  color: \"#FFD24A\"", "  color: \"#8FDCFF\"",
+            "  color: \"#FFD24A\"", "  color: \"&#8FDCFF\"",
             "  name: \"<color>Buy Playtime Crate Token\"", "  name: \"<color>Buy Gem Crate Token\"",
             "    - \"<color>Playtime Crate&7. You can\"", "    - \"<color>Gem Crate&7. You can\"",
             "    - \"<color>Playtime Crate &7Types:\"", "    - \"<color>Gem Crate &7Types:\"",
@@ -187,7 +187,7 @@ public class ConfigFixer {
 
     /** The {@code general.reload-success} text from before it showed the reload time. */
     private static final String OLD_RELOAD_MESSAGE = "&fConfiguration reloaded.";
-    private static final String RELOAD_MESSAGE = "#00FC88OpenCore configs reloaded! #AAAAAA(#FFFFFF%ms%ms#AAAAAA)";
+    private static final String RELOAD_MESSAGE = "&#00FC88OpenCore configs reloaded! &#AAAAAA(&#FFFFFF%ms%ms&#AAAAAA)";
 
     /**
      * Swaps {@code general.reload-success} for the timed message while it still holds the

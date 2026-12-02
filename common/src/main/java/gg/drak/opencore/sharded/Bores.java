@@ -62,8 +62,8 @@ public class Bores {
             meta.getPersistentDataContainer().set(USES, PersistentDataType.INTEGER, value);
             meta.getPersistentDataContainer().set(MAX, PersistentDataType.INTEGER, max);
             List<String> lore = withoutOwnLines(meta.getLore(), sharded);
-            lore.add(Text.itemLegacy("#FFFFFF" + description(sharded)));
-            lore.add(Text.itemLegacy("#AAAAAA" + USES_PREFIX + "#FFFFFF" + value + "#AAAAAA/" + max));
+            lore.add(Text.itemLegacy("&#FFFFFF" + description(sharded)));
+            lore.add(Text.itemLegacy("&#AAAAAA" + USES_PREFIX + "&#FFFFFF" + value + "&#AAAAAA/" + max));
             meta.setLore(lore);
         });
     }

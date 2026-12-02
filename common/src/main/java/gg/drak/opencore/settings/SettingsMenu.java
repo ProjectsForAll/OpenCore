@@ -29,8 +29,8 @@ final class SettingsMenu extends Menu {
         if (items == null) {
             return;
         }
-        String enabled = layout.getString("status-enabled", "#00FC88Enabled");
-        String disabled = layout.getString("status-disabled", "#FF5555Disabled");
+        String enabled = layout.getString("status-enabled", "&#00FC88Enabled");
+        String disabled = layout.getString("status-disabled", "&#FF5555Disabled");
         for (String key : items.getKeys(false)) {
             ConfigurationSection entry = items.getConfigurationSection(key);
             if (entry == null) {

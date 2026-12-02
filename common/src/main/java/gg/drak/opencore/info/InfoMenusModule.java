@@ -128,9 +128,9 @@ public final class InfoMenusModule implements Module {
                         return;
                     }
                     player.closeInventory();
-                    Text.send(player, Text.component(root.getString("url-click-text", "#38C1FCClick here to open the link"))
+                    Text.send(player, Text.component(root.getString("url-click-text", "&#38C1FCClick here to open the link"))
                             .clickEvent(ClickEvent.openUrl(url))
-                            .hoverEvent(HoverEvent.showText(Text.component(root.getString("url-hover-text", "#AAAAAA" + url)))));
+                            .hoverEvent(HoverEvent.showText(Text.component(root.getString("url-hover-text", "&#AAAAAA" + url)))));
                 }
                 case "open-rules", "rules" -> player.performCommand("rules");
                 case "command" -> {

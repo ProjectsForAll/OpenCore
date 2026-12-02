@@ -62,12 +62,12 @@ class ConfigFixerTest {
         assertTrue(config.getBoolean("shards.playtime-reward.enabled"));
         assertEquals(600, config.getLong("gems.afk-reward.interval-seconds"));
         assertEquals(0, config.getLong("gems.starting-balance"));
-        assertEquals("#8FDCFF", config.getString("colors.gems"));
+        assertEquals("&#8FDCFF", config.getString("colors.gems"));
         assertFalse(config.contains("stats.database"));
         assertEquals(300, config.getInt("stats.save-interval-seconds"));
         List<String> lines = config.getStringList("scoreboard.lines");
         assertTrue(lines.contains("%opencore_colors_money%&l$ #FFFFFFMoney %opencore_colors_money%%opencore_money%"), lines.toString());
-        assertTrue(lines.contains("%opencore_colors_gems%◆ #FFFFFFGems %opencore_colors_gems%%opencore_gems%"), lines.toString());
+        assertTrue(lines.contains("%opencore_colors_gems%◆ &#FFFFFFGems %opencore_colors_gems%%opencore_gems%"), lines.toString());
         assertTrue(lines.contains("%opencore_colors_team%🪓 #FFFFFFTeam %opencore_colors_team%%opencore_team%"), lines.toString());
         assertTrue(lines.contains("#AAAAAA%opencore_region% #AAAAAA(#00A6FF%opencore_ping%ms#AAAAAA)"), lines.toString());
         assertTrue(Files.readString(folder.resolve("config.yml")).contains("# Gems are earned for time spent AFK"));

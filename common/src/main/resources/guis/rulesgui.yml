@@ -6,28 +6,28 @@ items:
   serverrules:
     material: KNOWLEDGE_BOOK
     slot: 12
-    name: '#38C1FC&lGeneral Rules'
+    name: '&#38C1FC&lGeneral Rules'
     lore:
-      - '&c✘ #FFFFFFNo Exploitative Mods, Clients, or Packs'
+      - '&c✘ &#FFFFFFNo Exploitative Mods, Clients, or Packs'
       - '  &7-> No Freecam, Minimap, Autoplace, Macros,'
       - '  &7or Other Abusive Changes To Your Game'
-      - '&c✘ #FFFFFFNo Abusing Bugs, Dupes, or Exploits'
+      - '&c✘ &#FFFFFFNo Abusing Bugs, Dupes, or Exploits'
       - '  &7-> No TNT Duping, Xraying, Breaking Unbreakable'
       - '  &7Blocks, or Other Abusive Exploits'
-      - '&c✘ #FFFFFFNo Finding or Using the Seed'
-      - '&a✔ #FFFFFFUse Common Sense'
+      - '&c✘ &#FFFFFFNo Finding or Using the Seed'
+      - '&a✔ &#FFFFFFUse Common Sense'
       - '  &7-> There Are Always Loopholes, Use'
       - "  &7Common Sense to Know That's Not an Excuse"
   chatrules:
     material: KNOWLEDGE_BOOK
     slot: 14
-    name: '#38C1FC&lChat Rules'
+    name: '&#38C1FC&lChat Rules'
     lore:
-      - '&c✘ #FFFFFFDo Not Be Annoying'
+      - '&c✘ &#FFFFFFDo Not Be Annoying'
       - '  &7-> No Spamming, Harassing, Advertising or'
       - '  &7Promoting Unless Told You Can &a✔'
-      - '&c✘ #FFFFFFDo Not Be Weird'
+      - '&c✘ &#FFFFFFDo Not Be Weird'
       - '  &7-> No Threats, Sharing Private Info,'
       - '  &7Excessive Swearing, or Inappropriate Language'
-      - '&c✘ #FFFFFFNo Ban Evasion'
-      - '&a✔ #FFFFFFReport Issues and Players with &b/reports'
+      - '&c✘ &#FFFFFFNo Ban Evasion'
+      - '&a✔ &#FFFFFFReport Issues and Players with &b/reports'

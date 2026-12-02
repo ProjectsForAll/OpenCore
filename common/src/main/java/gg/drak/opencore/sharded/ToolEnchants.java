@@ -158,7 +158,7 @@ public class ToolEnchants {
             Integer uses = data.get(enchant.getUsesKey(), PersistentDataType.INTEGER);
             if (uses != null && uses > 0) {
                 int level = data.getOrDefault(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
-                lore.add(Text.itemLegacy("#AAAAAA" + enchant.getLabel() + " " + roman(level) + " #FFFFFF(" + uses + " uses left)"));
+                lore.add(Text.itemLegacy("&#AAAAAA" + enchant.getLabel() + " " + roman(level) + " &#FFFFFF(" + uses + " uses left)"));
             }
         }
         if (meta.getLore() != null) {

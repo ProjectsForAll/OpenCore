@@ -13,14 +13,14 @@ import org.bukkit.Material;
 @Getter
 @RequiredArgsConstructor
 public enum SlayerCategory {
-    MONSTERS("Monsters", Material.ZOMBIE_HEAD, "#FF5555"),
-    NETHER("Nether", Material.NETHERRACK, "#FF8C3A"),
-    AQUATIC("Aquatic", Material.HEART_OF_THE_SEA, "#55FFFF"),
-    PASSIVE("Passive", Material.WHEAT, "#55FF55"),
-    PETS("Pets", Material.BONE, "#FFCC00"),
-    BOSSES("Bosses", Material.DRAGON_HEAD, "#D17BFF"),
+    MONSTERS("Monsters", Material.ZOMBIE_HEAD, "&#FF5555"),
+    NETHER("Nether", Material.NETHERRACK, "&#FF8C3A"),
+    AQUATIC("Aquatic", Material.HEART_OF_THE_SEA, "&#55FFFF"),
+    PASSIVE("Passive", Material.WHEAT, "&#55FF55"),
+    PETS("Pets", Material.BONE, "&#FFCC00"),
+    BOSSES("Bosses", Material.DRAGON_HEAD, "&#D17BFF"),
     /** MythicMobs tracks from {@code slayer.mythic-mobs.tracks}; hidden while it has none. */
-    MYTHIC("MythicMobs", Material.SPAWNER, "#FF55C8");
+    MYTHIC("MythicMobs", Material.SPAWNER, "&#FF55C8");
 
     private final String displayName;
     private final Material icon;

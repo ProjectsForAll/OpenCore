@@ -183,7 +183,7 @@ final class HomesMenu extends Menu {
     /** Every home, for players with more than the main menu shows. */
     private final class AllHomes extends PagedMenu<HomesModule.Home> {
         AllHomes(Player player) {
-            super(player, layout.getString("all-homes-title", "#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"), 6);
+            super(player, layout.getString("all-homes-title", "&#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"), 6);
         }
 
         @Override

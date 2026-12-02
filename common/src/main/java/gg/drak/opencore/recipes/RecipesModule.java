@@ -42,13 +42,13 @@ import org.bukkit.inventory.StonecuttingRecipe;
 public final class RecipesModule implements Module {
     @RequiredArgsConstructor
     enum Station {
-        CRAFTING(Material.CRAFTING_TABLE, "#FFED6Aᴄʀᴀꜰᴛɪɴɢ"),
-        FURNACE(Material.FURNACE, "#FF7F27ꜰᴜʀɴᴀᴄᴇ"),
-        BLASTING(Material.BLAST_FURNACE, "#AAAAAAʙʟᴀѕᴛ ꜰᴜʀɴᴀᴄᴇ"),
-        SMOKING(Material.SMOKER, "#8B5A2Bѕᴍᴏᴋᴇʀ"),
-        CAMPFIRE(Material.CAMPFIRE, "#FFAA00ᴄᴀᴍᴘꜰɪʀᴇ"),
-        STONECUTTING(Material.STONECUTTER, "#BBBBBBѕᴛᴏɴᴇᴄᴜᴛᴛᴇʀ"),
-        SMITHING(Material.SMITHING_TABLE, "#38C1FCѕᴍɪᴛʜɪɴɢ");
+        CRAFTING(Material.CRAFTING_TABLE, "&#FFED6Aᴄʀᴀꜰᴛɪɴɢ"),
+        FURNACE(Material.FURNACE, "&#FF7F27ꜰᴜʀɴᴀᴄᴇ"),
+        BLASTING(Material.BLAST_FURNACE, "&#AAAAAAʙʟᴀѕᴛ ꜰᴜʀɴᴀᴄᴇ"),
+        SMOKING(Material.SMOKER, "&#8B5A2Bѕᴍᴏᴋᴇʀ"),
+        CAMPFIRE(Material.CAMPFIRE, "&#FFAA00ᴄᴀᴍᴘꜰɪʀᴇ"),
+        STONECUTTING(Material.STONECUTTER, "&#BBBBBBѕᴛᴏɴᴇᴄᴜᴛᴛᴇʀ"),
+        SMITHING(Material.SMITHING_TABLE, "&#38C1FCѕᴍɪᴛʜɪɴɢ");
 
         private final Material icon;
         private final String title;

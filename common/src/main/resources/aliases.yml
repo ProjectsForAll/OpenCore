@@ -24,4 +24,4 @@ aliases:
     enabled: true
     permission: ""
     commands:
-      - "msg:#00FC88Vote for us at #FFFFFFexample.com/vote"
+      - "msg:&#00FC88Vote for us at &#FFFFFFexample.com/vote"

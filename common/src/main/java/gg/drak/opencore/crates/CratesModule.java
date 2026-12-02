@@ -150,7 +150,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     /** {@code hologram.lines} as shipped while crates charged crate tokens. */
     private static final List<String> TOKEN_HOLOGRAM_LINES = List.of(
             "%crate%",
-            "&7You have &a%amount% #FFA500Crate Tokens",
+            "&7You have &a%amount% &#FFA500Crate Tokens",
             "&7for this crate type! Get more",
             "&7with &din-game &7money: &b/crates");
 
@@ -258,7 +258,7 @@ public final class CratesModule implements Module, Listener, PlayerLifecycle.Pla
     /** The shipped {@code hologram.lines} before the last line was shortened. */
     private static final List<String> LONG_BROWSE_HOLOGRAM_LINES = List.of(
             "%crate%",
-            "&7You have &a%amount% #FFA500%currency%",
+            "&7You have &a%amount% &#FFA500%currency%",
             "&7Click to browse this crate's rewards!");
 
     /**

@@ -18,7 +18,7 @@ All files live in `plugins/OpenCore/`. `/opencore reload` re-reads them.
 
 ## Colours
 
-Anywhere text is shown: `&a` codes, `#RRGGBB` or `&#RRGGBB` hex, and MiniMessage tags
+Anywhere text is shown: `&a` codes, `&#RRGGBB` hex (bare `#RRGGBB` also works, but `&#RRGGBB` is what other plugins read through PlaceholderAPI), and MiniMessage tags
 (`<gradient:#FF0000:#0000FF>text</gradient>`, `<bold>` ...).
 
 ## Database

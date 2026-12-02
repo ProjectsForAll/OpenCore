@@ -1,7 +1,7 @@
 # ============================================================================
 #  OpenCore configuration (lobby edition)
 #  Reload most settings with /opencore reload.
-#  Colours: &a style codes, #RRGGBB or &#RRGGBB hex.
+#  Colours: &a style codes and &#RRGGBB hex (bare #RRGGBB also works).
 # ============================================================================
 
 # The format version of this file; older versions are upgraded on startup. Do not
@@ -57,7 +57,7 @@ discord-link: "https://discord.gg/donutsmp"   # /discord and %opencore_server_di
 # The server's name, for %opencore_server_name% and %opencore_server_name_display%.
 server:
   name:
-    display: "#54C0F4&l%opencore_server_name%"   # may use %opencore_server_name%
+    display: "&#54C0F4&l%opencore_server_name%"   # may use %opencore_server_name%
     normal: "OpenCore"
 
 # Skins on player heads in menus. Heads for offline players get their skin from
@@ -120,29 +120,29 @@ connection-messages:
   logout: "&8[&c-&8] &r%displayname%"
 
 scoreboard:
-  title: "#007DFC&lD#0088FC&lo#0092FC&ln#009DFC&lu#00A8FC&lt#00B3FC&l S#00BDFC&lM#00C8FC&lP"
+  title: "&#007DFC&lD&#0088FC&lo&#0092FC&ln&#009DFC&lu&#00A8FC&lt&#00B3FC&l S&#00BDFC&lM&#00C8FC&lP"
   update-interval-ticks: 20
   # %opencore_*% placeholders work without PlaceholderAPI; other placeholders need it.
   # Money, kills, deaths and playtime are the survival server's figures when
   # stats.database is set up below; without it they count only what happens here.
   lines:
     - ''
-    - '%opencore_colors_playtime%⌚ #FFFFFFPlaytime %opencore_colors_playtime%%opencore_playtime%'
-    - '%opencore_colors_team%🪓 #FFFFFFTeam %opencore_colors_team%%opencore_team%'
+    - '%opencore_colors_playtime%⌚ &#FFFFFFPlaytime %opencore_colors_playtime%%opencore_playtime%'
+    - '%opencore_colors_team%🪓 &#FFFFFFTeam %opencore_colors_team%%opencore_team%'
     - ''
-    - '#AAAAAA%opencore_region% #AAAAAA(#00A6FF%opencore_ping%ms#AAAAAA)'
+    - '&#AAAAAA%opencore_region% &#AAAAAA(&#00A6FF%opencore_ping%ms&#AAAAAA)'
 
 # Colours given by %opencore_colors_<name>%, used by the scoreboard lines above and
-# usable in any text that fills %opencore_*% placeholders: #RRGGBB, &#RRGGBB or &a.
+# usable in any text that fills %opencore_*% placeholders: &#RRGGBB or &a (other plugins read these through PAPI).
 colors:
-  money: "#00FF00"
-  shards: "#A503FC"
-  gems: "#8FDCFF"
-  credits: "#FFD700"
-  kills: "#FF0000"
-  deaths: "#FC7703"
-  playtime: "#FFE600"
-  team: "#00A6FF"
+  money: "&#00FF00"
+  shards: "&#A503FC"
+  gems: "&#8FDCFF"
+  credits: "&#FFD700"
+  kills: "&#FF0000"
+  deaths: "&#FC7703"
+  playtime: "&#FFE600"
+  team: "&#00A6FF"
 
 # Shown by %opencore_region% (for example on the scoreboard and TPA menus).
 region-name: "NA East"

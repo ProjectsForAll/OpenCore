@@ -99,7 +99,7 @@ public final class Items {
         String leather = section.getString("leather-color");
         if (leather != null && !leather.isBlank()) {
             try {
-                Color color = Color.fromRGB(Integer.parseInt(leather.replace("#", ""), 16));
+                Color color = Color.fromRGB(Integer.parseInt(leather.replaceFirst("^&?#", ""), 16));
                 Compat.editMeta(items.item, LeatherArmorMeta.class, meta -> meta.setColor(color));
             } catch (NumberFormatException ignored) {
                 // An unreadable colour leaves the default leather colour.

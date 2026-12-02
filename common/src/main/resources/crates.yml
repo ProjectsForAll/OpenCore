@@ -27,27 +27,27 @@ types:
 # that price), %balance%, <color>.
 purchase-lore:
   - ""
-  - "#AAAAAACost: <color>%price% %currency%"
-  - "#00FC88Click to buy!"
+  - "&#AAAAAACost: <color>%price% %currency%"
+  - "&#00FC88Click to buy!"
 
 # The book in the middle of the top row of every crate menu. %price% (the type's default
 # price), %currency% (named for %balance%), %balance%, <color>.
 info-book:
   material: BOOK
-  name: "#38C1FCHow This Crate Works"
+  name: "&#38C1FCHow This Crate Works"
   lore:
-    - "#FF0E00&lNo Gambling"
-    - "#FFFFFFClick to claim an item. The cost to claim"
-    - "#FFFFFFis shown under it. What you see is what you"
-    - "#FFFFFFcan get. You get to choose what you want."
+    - "&#FF0E00&lNo Gambling"
+    - "&#FFFFFFClick to claim an item. The cost to claim"
+    - "&#FFFFFFis shown under it. What you see is what you"
+    - "&#FFFFFFcan get. You get to choose what you want."
     - ""
-    - '#FFD700Item Amounts'
-    - '#FFFFFFSome items get their quantity'
-    - '#FFFFFFrolled after every purchase.'
-    - '#FFFFFFThis is to remove gambling, while'
-    - '#FFFFFFstill allowing for random amounts.'
+    - '&#FFD700Item Amounts'
+    - '&#FFFFFFSome items get their quantity'
+    - '&#FFFFFFrolled after every purchase.'
+    - '&#FFFFFFThis is to remove gambling, while'
+    - '&#FFFFFFstill allowing for random amounts.'
     - ""
-    - "#AAAAAAYou have <color>%balance% %currency%#AAAAAA."
+    - "&#AAAAAAYou have <color>%balance% %currency%&#AAAAAA."
 
 # Holograms above crate blocks; each player sees their own (placeholders are per player).
 # Drawn by FancyHolograms when it is installed. The background is set by
@@ -62,7 +62,7 @@ hologram:
   # %opencore_...% and PlaceholderAPI work too.
   lines:
     - "%crate%"
-    - "&7You have &a%amount% #FFA500%currency%"
+    - "&7You have &a%amount% &#FFA500%currency%"
     - "&7Click to browse rewards!"
 
 # crates.<id>:
@@ -86,7 +86,7 @@ crates:
     enabled: true
     hologram: true
     type: VOTE
-    color: "#38C1FC"
+    color: "&#38C1FC"
     display-name: "<color>Vote Crate"
     items:
       0:
@@ -134,7 +134,7 @@ crates:
     enabled: true
     hologram: true
     type: GEM
-    color: "#FFD24A"
+    color: "&#FFD24A"
     display-name: "<color>Featured Crate"
     items:
       0:
@@ -334,7 +334,7 @@ crates:
     enabled: true
     hologram: true
     type: GEM
-    color: "#FFE08A"
+    color: "&#FFE08A"
     display-name: "<color>Simple Crate"
     items:
       0:
@@ -430,7 +430,7 @@ crates:
     enabled: true
     hologram: true
     type: SHARD
-    color: "#5CE1E6"
+    color: "&#5CE1E6"
     display-name: "<color>Tool Crate"
     items:
       veinmining:
@@ -470,7 +470,7 @@ crates:
     enabled: true
     hologram: true
     type: SHARD
-    color: "#FF7A59"
+    color: "&#FF7A59"
     display-name: "<color>Armor Crate"
     items:
       helmet:

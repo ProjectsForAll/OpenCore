@@ -113,7 +113,7 @@ public final class PunishmentsModule implements Module, Listener {
         }
         int color;
         try {
-            color = Integer.parseInt(plugin.getConf().string("punishments.webhook.color", "#2399FF").replace("#", ""), 16);
+            color = Integer.parseInt(plugin.getConf().string("punishments.webhook.color", "#2399FF").replaceFirst("^&?#", ""), 16);
         } catch (NumberFormatException exception) {
             color = 0x2399FF;
         }

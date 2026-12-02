@@ -1,42 +1,42 @@
 # /guide menu. Item actions: none | close | back | open-menu | open-url | open-rules | command | message
-title: "#38C1FCServer Guide"
+title: "&#38C1FCServer Guide"
 size: 27
 
 items:
   money:
     material: GOLD_INGOT
     slot: 10
-    name: "#FFD700Money"
+    name: "&#FFD700Money"
     lore:
-      - "#FFFFFFMoney is earned in-game and traded"
-      - "#FFFFFFbetween players with #38C1FC/pay#FFFFFF."
+      - "&#FFFFFFMoney is earned in-game and traded"
+      - "&#FFFFFFbetween players with &#38C1FC/pay&#FFFFFF."
       - ""
-      - "#FFFFFFCheck yours with #38C1FC/bal#FFFFFF, see the richest with #38C1FC/baltop#FFFFFF."
+      - "&#FFFFFFCheck yours with &#38C1FC/bal&#FFFFFF, see the richest with &#38C1FC/baltop&#FFFFFF."
   shards_credits:
     material: AMETHYST_SHARD
     slot: 12
-    name: "#A78BFAShards & Credits"
+    name: "&#A78BFAShards & Credits"
     lore:
-      - "#38C1FCShards"
-      - "#FFFFFFA second currency earned from events and rewards."
-      - "#FF5555Not purchasable with real money."
+      - "&#38C1FCShards"
+      - "&#FFFFFFA second currency earned from events and rewards."
+      - "&#FF5555Not purchasable with real money."
       - ""
-      - "#FFD700Credits"
-      - "#FFFFFFBought on the web store and spent on"
-      - "#FFFFFFcosmetics in #38C1FC/creditshop#FFFFFF."
+      - "&#FFD700Credits"
+      - "&#FFFFFFBought on the web store and spent on"
+      - "&#FFFFFFcosmetics in &#38C1FC/creditshop&#FFFFFF."
   rtp:
     material: ENDER_PEARL
     slot: 14
-    name: "#00FC88Random Teleport"
+    name: "&#00FC88Random Teleport"
     lore:
-      - "#FFFFFFUse #38C1FC/rtp#FFFFFF to teleport far from spawn."
-      - "#FFFFFFPick Overworld, Nether, or End."
+      - "&#FFFFFFUse &#38C1FC/rtp&#FFFFFF to teleport far from spawn."
+      - "&#FFFFFFPick Overworld, Nether, or End."
   rules:
     material: KNOWLEDGE_BOOK
     slot: 16
-    name: "#FF5555Rules"
+    name: "&#FF5555Rules"
     lore:
-      - "#FFFFFFRead the rules before you play."
+      - "&#FFFFFFRead the rules before you play."
       - ""
-      - "#00FC88Click to open /rules"
+      - "&#00FC88Click to open /rules"
     action: open-rules

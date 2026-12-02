@@ -1,39 +1,39 @@
 # /guide menu. Item actions: none | close | back | open-menu | open-url | open-rules | command | message
-title: "#38C1FCServer Guide"
+title: "&#38C1FCServer Guide"
 size: 27
 
 items:
   play:
     material: GRASS_BLOCK
     slot: 10
-    name: "#00FC88Start Playing"
+    name: "&#00FC88Start Playing"
     lore:
-      - "#FFFFFFThis is the lobby. Pick a server"
-      - "#FFFFFFfrom the menu or a portal to play."
+      - "&#FFFFFFThis is the lobby. Pick a server"
+      - "&#FFFFFFfrom the menu or a portal to play."
   stats:
     material: BOOK
     slot: 12
-    name: "#FFD700Stats & Leaderboards"
+    name: "&#FFD700Stats & Leaderboards"
     lore:
-      - "#FFFFFFSee your stats with #38C1FC/stats#FFFFFF,"
-      - "#FFFFFFand the top players with #38C1FC/leaderboards#FFFFFF."
+      - "&#FFFFFFSee your stats with &#38C1FC/stats&#FFFFFF,"
+      - "&#FFFFFFand the top players with &#38C1FC/leaderboards&#FFFFFF."
   discord:
     material: LIGHT_BLUE_DYE
     slot: 14
-    name: "#5865F2Discord"
+    name: "&#5865F2Discord"
     lore:
-      - "#FFFFFFJoin the community, get help"
-      - "#FFFFFFand hear about events first."
+      - "&#FFFFFFJoin the community, get help"
+      - "&#FFFFFFand hear about events first."
       - ""
-      - "#00FC88Click for the link"
+      - "&#00FC88Click for the link"
     action: command
     command: discord
   rules:
     material: KNOWLEDGE_BOOK
     slot: 16
-    name: "#FF5555Rules"
+    name: "&#FF5555Rules"
     lore:
-      - "#FFFFFFRead the rules before you play."
+      - "&#FFFFFFRead the rules before you play."
       - ""
-      - "#00FC88Click to open /rules"
+      - "&#00FC88Click to open /rules"
     action: open-rules

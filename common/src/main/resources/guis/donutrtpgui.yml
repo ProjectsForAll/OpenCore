@@ -11,7 +11,7 @@ buttons:
   overworld:
     slot: 11
     material: GRASS_BLOCK
-    name: "#1FFD98ᴏᴠᴇʀᴡᴏʀʟᴅ"
+    name: "&#1FFD98ᴏᴠᴇʀᴡᴏʀʟᴅ"
     lore:
       - "&fClick to teleport to the overworld"
       - ""
@@ -20,7 +20,7 @@ buttons:
   nether:
     slot: 13
     material: NETHERRACK
-    name: "#1FFD98ɴᴇᴛʜᴇʀ"
+    name: "&#1FFD98ɴᴇᴛʜᴇʀ"
     lore:
       - "&fClick to teleport to the nether"
       - ""
@@ -29,7 +29,7 @@ buttons:
   end:
     slot: 15
     material: END_STONE
-    name: "#1FFD98ᴇɴᴅ"
+    name: "&#1FFD98ᴇɴᴅ"
     lore:
       - "&fClick to teleport to the end"
       - ""
@@ -56,7 +56,7 @@ quadrants:
     "-x-z":
       slot: 12
       material: MAP
-      name: "#1FFD98-X -Z &7(north-west)"
+      name: "&#1FFD98-X -Z &7(north-west)"
       lore:
         - "&fClick to teleport to the north-west"
         - "&fquadrant of the %world%"
@@ -66,7 +66,7 @@ quadrants:
     "+x-z":
       slot: 14
       material: MAP
-      name: "#1FFD98+X -Z &7(north-east)"
+      name: "&#1FFD98+X -Z &7(north-east)"
       lore:
         - "&fClick to teleport to the north-east"
         - "&fquadrant of the %world%"
@@ -76,7 +76,7 @@ quadrants:
     "-x+z":
       slot: 21
       material: MAP
-      name: "#1FFD98-X +Z &7(south-west)"
+      name: "&#1FFD98-X +Z &7(south-west)"
       lore:
         - "&fClick to teleport to the south-west"
         - "&fquadrant of the %world%"
@@ -86,7 +86,7 @@ quadrants:
     "+x+z":
       slot: 23
       material: MAP
-      name: "#1FFD98+X +Z &7(south-east)"
+      name: "&#1FFD98+X +Z &7(south-east)"
       lore:
         - "&fClick to teleport to the south-east"
         - "&fquadrant of the %world%"

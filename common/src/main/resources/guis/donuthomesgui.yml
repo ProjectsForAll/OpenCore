@@ -2,7 +2,7 @@
 gui:
   title: "ʜᴏᴍᴇѕ"
   rows: 4
-all-homes-title: "#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"
+all-homes-title: "&#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"
 
 slots:
   team-banner: 10
@@ -16,47 +16,47 @@ items:
     material: LIGHT_GRAY_BED
     name: "&7ɴᴏ ʜᴏᴍᴇ ѕᴇᴛ"
     lore:
-      - "&7- &fClick to set ʜᴏᴍᴇ #37A2FF%number%"
+      - "&7- &fClick to set ʜᴏᴍᴇ &#37A2FF%number%"
   empty-dye:
     material: GRAY_DYE
     name: "&7ɴᴏ ʜᴏᴍᴇ ѕᴇᴛ"
     lore:
-      - "&7- &fClick to set ʜᴏᴍᴇ #37A2FF%number%"
+      - "&7- &fClick to set ʜᴏᴍᴇ &#37A2FF%number%"
   existing-bed:
     material: LIGHT_BLUE_BED
-    name: "#37A2FFʜᴏᴍᴇ #37A2FF%number%%name%"
+    name: "&#37A2FFʜᴏᴍᴇ &#37A2FF%number%%name%"
     lore:
       - "&fClick to teleport"
       - "&7Shift-click to rename"
   existing-dye:
     material: BLUE_DYE
-    name: "#37A2FFʜᴏᴍᴇ #37A2FF%number%%name%"
+    name: "&#37A2FFʜᴏᴍᴇ &#37A2FF%number%%name%"
     lore:
       - "&fClick to delete"
   no-permission-bed:
     material: RED_BED
-    name: "#FF1D1Dɴᴏ ᴘᴇʀᴍɪѕѕɪᴏɴ"
+    name: "&#FF1D1Dɴᴏ ᴘᴇʀᴍɪѕѕɪᴏɴ"
     lore:
-      - "&fBuy #2399FFᴅᴏɴᴜᴛ+ &fin /store"
+      - "&fBuy &#2399FFᴅᴏɴᴜᴛ+ &fin /store"
   no-permission-dye:
     material: RED_DYE
-    name: "#FF1D1Dɴᴏ ᴘᴇʀᴍɪѕѕɪᴏɴ"
+    name: "&#FF1D1Dɴᴏ ᴘᴇʀᴍɪѕѕɪᴏɴ"
     lore:
-      - "&fBuy #2399FFᴅᴏɴᴜᴛ+ &fin /store"
+      - "&fBuy &#2399FFᴅᴏɴᴜᴛ+ &fin /store"
   all-homes:
     material: CHEST
-    name: "#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"
+    name: "&#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"
     lore:
-      - "&fYou have #37A2FF%count% &fhomes"
+      - "&fYou have &#37A2FF%count% &fhomes"
       - "&7Click to see them all"
   team-banner-no-team:
     material: RED_BANNER
-    name: "#FF1D1Dᴛᴇᴀᴍ ʜᴏᴍᴇ"
+    name: "&#FF1D1Dᴛᴇᴀᴍ ʜᴏᴍᴇ"
     lore:
       - "&fYou are not in a team"
   team-banner-has-home:
     material: WHITE_BANNER
-    name: "#2399FFᴛᴇᴀᴍ ʜᴏᴍᴇ"
+    name: "&#2399FFᴛᴇᴀᴍ ʜᴏᴍᴇ"
     lore:
       - "&fClick to teleport"
   team-banner-no-home:
@@ -66,17 +66,17 @@ items:
       - "&fClick to create a team home"
   team-dye-no-team:
     material: RED_DYE
-    name: "#FF1D1Dᴛᴇᴀᴍ ʜᴏᴍᴇ"
+    name: "&#FF1D1Dᴛᴇᴀᴍ ʜᴏᴍᴇ"
     lore:
       - "&fYou are not in a team"
   team-dye-has-home-manageable:
     material: BLUE_DYE
-    name: "#2399FFᴅᴇʟᴇᴛᴇ"
+    name: "&#2399FFᴅᴇʟᴇᴛᴇ"
     lore:
       - "&fClick to delete team home"
   team-dye-has-home-no-permission:
     material: GRAY_DYE
-    name: "#FF1D1Dᴛᴇᴀᴍ ʜᴏᴍᴇ"
+    name: "&#FF1D1Dᴛᴇᴀᴍ ʜᴏᴍᴇ"
     lore:
       - "&fYou can't manage team home"
   team-dye-no-home:
@@ -91,17 +91,17 @@ delete-confirm:
   cancel:
     slot: 11
     material: RED_STAINED_GLASS_PANE
-    name: "#FF1D1Dᴄᴀɴᴄᴇʟ"
+    name: "&#FF1D1Dᴄᴀɴᴄᴇʟ"
     lore:
       - "&fClick to cancel"
   home-display:
     slot: 13
     material: BLUE_DYE
-    name: "#37A2FFʜᴏᴍᴇ #37A2FF%number%%name%"
+    name: "&#37A2FFʜᴏᴍᴇ &#37A2FF%number%%name%"
   confirm:
     slot: 15
     material: LIME_STAINED_GLASS_PANE
-    name: "#3AFF00ᴄᴏɴꜰɪʀᴍ"
+    name: "&#3AFF00ᴄᴏɴꜰɪʀᴍ"
     lore:
       - "&fClick to delete"
 
@@ -111,16 +111,16 @@ team-delete-confirm:
   cancel:
     slot: 11
     material: RED_STAINED_GLASS_PANE
-    name: "#FF0000ᴄᴀɴᴄᴇʟ"
+    name: "&#FF0000ᴄᴀɴᴄᴇʟ"
     lore:
-      - "#FFFFFFClick to cancel"
+      - "&#FFFFFFClick to cancel"
   team-home-icon:
     slot: 13
     material: WHITE_BANNER
-    name: "#00A6FFᴛᴇᴀᴍ ʜᴏᴍᴇ"
+    name: "&#00A6FFᴛᴇᴀᴍ ʜᴏᴍᴇ"
   confirm:
     slot: 15
     material: LIME_STAINED_GLASS_PANE
-    name: "#00FF00ᴄᴏɴꜰɪʀᴍ"
+    name: "&#00FF00ᴄᴏɴꜰɪʀᴍ"
     lore:
-      - "#FFFFFFClick to delete"
+      - "&#FFFFFFClick to delete"

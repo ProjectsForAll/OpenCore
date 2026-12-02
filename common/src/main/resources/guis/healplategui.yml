@@ -12,7 +12,7 @@ corner-color: ORANGE
 info:
   slot: 4
   material: BOOK
-  color: "#FF7A59"
+  color: "&#FF7A59"
   name: "<color>Info"
   lore:
     - "&7Credits: <color>%credits%"
@@ -22,7 +22,7 @@ info:
 
 # Added below each worn piece's own lore. %cost% (shards), %charges%, %max%
 piece:
-  color: "#FF7A59"
+  color: "&#FF7A59"
   recharge-lore:
     - ""
     - "&7Recharge to full: <color>%cost% Shards"
@@ -35,7 +35,7 @@ piece:
 recharge-all:
   slot: 16
   material: NETHER_STAR
-  color: "#FF7A59"
+  color: "&#FF7A59"
   name: "<color>Recharge All"
   lore:
     - "&7Recharges every worn healplate"

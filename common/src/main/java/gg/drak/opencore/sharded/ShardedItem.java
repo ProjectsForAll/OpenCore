@@ -25,24 +25,24 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public enum ShardedItem {
     VEINMINING_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Veinmining Book", List.of(
-            "#AAAAAADrag onto an axe, pickaxe, shears,",
-            "#AAAAAAshovel or hoe to apply it.",
+            "&#AAAAAADrag onto an axe, pickaxe, shears,",
+            "&#AAAAAAshovel or hoe to apply it.",
             "",
-            "#FFFFFFMines a whole vein at once:",
-            "#AAAAAA• Logs (axe): up to #FFFFFF128",
-            "#AAAAAA• Ores (pickaxe): up to #FFFFFF64",
-            "#AAAAAA• Leaves (shears): up to #FFFFFF64",
-            "#AAAAAA• Dirt, sand, gravel, clay (shovel): up to #FFFFFF16",
-            "#AAAAAA• Grown crops (hoe): up to #FFFFFF25",
+            "&#FFFFFFMines a whole vein at once:",
+            "&#AAAAAA• Logs (axe): up to &#FFFFFF128",
+            "&#AAAAAA• Ores (pickaxe): up to &#FFFFFF64",
+            "&#AAAAAA• Leaves (shears): up to &#FFFFFF64",
+            "&#AAAAAA• Dirt, sand, gravel, clay (shovel): up to &#FFFFFF16",
+            "&#AAAAAA• Grown crops (hoe): up to &#FFFFFF25",
             "",
-            "#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% #AAAAAAblocks.")),
+            "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAblocks.")),
     REPLANTING_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Replanting Book", List.of(
-            "#AAAAAADrag onto a hoe to apply it.",
+            "&#AAAAAADrag onto a hoe to apply it.",
             "",
-            "#FFFFFFCrops you break are replanted",
-            "#FFFFFFautomatically, using one seed.",
+            "&#FFFFFFCrops you break are replanted",
+            "&#FFFFFFautomatically, using one seed.",
             "",
-            "#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% #AAAAAAcrops.")),
+            "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAcrops.")),
     BORE_PICKAXE(Material.NETHERITE_PICKAXE, ShardedItem.TOOL_COLOR + "Bore Pickaxe", List.of()),
     BORE_SHOVEL(Material.NETHERITE_SHOVEL, ShardedItem.TOOL_COLOR + "Bore Shovel", List.of()),
     HEALPLATE_HELMET(Material.NETHERITE_HELMET, ShardedItem.ARMOR_COLOR + "Healplate Helmet", List.of()),
@@ -50,8 +50,8 @@ public enum ShardedItem {
     HEALPLATE_LEGGINGS(Material.NETHERITE_LEGGINGS, ShardedItem.ARMOR_COLOR + "Healplate Leggings", List.of()),
     HEALPLATE_BOOTS(Material.NETHERITE_BOOTS, ShardedItem.ARMOR_COLOR + "Healplate Boots", List.of());
 
-    public static final String TOOL_COLOR = "#5CE1E6";
-    public static final String ARMOR_COLOR = "#FF7A59";
+    public static final String TOOL_COLOR = "&#5CE1E6";
+    public static final String ARMOR_COLOR = "&#FF7A59";
 
     /** Holds the {@link #id()} of a sharded item. */
     public static final NamespacedKey KEY = Keys.of("sharded");

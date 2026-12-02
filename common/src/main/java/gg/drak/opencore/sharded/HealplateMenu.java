@@ -145,7 +145,7 @@ final class HealplateMenu extends Menu {
     }
 
     private ItemStack pieceIcon(ItemStack worn) {
-        String color = layout.getString("piece.color", "#FF7A59");
+        String color = layout.getString("piece.color", "&#FF7A59");
         String key = Healplates.isFull(worn) ? "piece.full-lore" : "piece.recharge-lore";
         List<String> extra = layout.getStringList(key).stream().map(line -> line.replace("<color>", color)).toList();
         return Items.of(worn)
@@ -159,7 +159,7 @@ final class HealplateMenu extends Menu {
         if (section == null) {
             return Items.of(fallback).build();
         }
-        String color = section.getString("color", "#FFFFFF");
+        String color = section.getString("color", "&#FFFFFF");
         List<String> lore = section.getStringList("lore").stream().map(line -> line.replace("<color>", color)).toList();
         return Items.of(Items.material(section.getString("material"), fallback))
                 .name(Messages.apply(section.getString("name", "").replace("<color>", color), placeholders))

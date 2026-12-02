@@ -144,7 +144,7 @@ public class OrderMenus {
             set(slot("refresh", 49), Items.from(layout().getConfigurationSection("refresh-button")).build(), Click.of(this::refresh));
             set(slot("search", 50), Items.from(layout().getConfigurationSection("search-button"),
                     "query", query.isEmpty() ? layout().getString("no-query", "none") : query).build(),
-                    Click.split(() -> ChatPrompt.ask(getPlayer(), layout().getString("search-prompt", "#00FC88Type what to search for."),
+                    Click.split(() -> ChatPrompt.ask(getPlayer(), layout().getString("search-prompt", "&#00FC88Type what to search for."),
                             text -> {
                                 query = text;
                                 open();

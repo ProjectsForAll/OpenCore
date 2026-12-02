@@ -13,14 +13,14 @@ slots:
 
 cancel-button:
   material: RED_STAINED_GLASS_PANE
-  name: "#FF0000ᴄᴀɴᴄᴇʟ"
+  name: "&#FF0000ᴄᴀɴᴄᴇʟ"
   lore:
-    - "#FFFFFFClick to cancel"
+    - "&#FFFFFFClick to cancel"
 
 location-button:
-  name: "#00FC88ʟᴏᴄᴀᴛɪᴏɴ"
+  name: "&#00FC88ʟᴏᴄᴀᴛɪᴏɴ"
   lore:
-    - "#AAAAAA%location%"
+    - "&#AAAAAA%location%"
   materials:
     overworld: GRASS_BLOCK
     nether: NETHERRACK
@@ -28,20 +28,20 @@ location-button:
     unknown: BARRIER
 
 player-head-button:
-  name: "#00FC88ᴘʟᴀʏᴇʀ"
+  name: "&#00FC88ᴘʟᴀʏᴇʀ"
   lore:
-    - "#AAAAAA%player%"
+    - "&#AAAAAA%player%"
 
 ping-button:
   material: FEATHER
-  name: "#00FC88ʀᴇɢɪᴏɴ"
+  name: "&#00FC88ʀᴇɢɪᴏɴ"
   lore:
-    - "#AAAAAA%region% (#00A6FF%ping%ms#AAAAAA)"
+    - "&#AAAAAA%region% (&#00A6FF%ping%ms&#AAAAAA)"
 
 confirm-button:
   material: LIME_STAINED_GLASS_PANE
-  name: "#00FF00ᴄᴏɴꜰɪʀᴍ"
+  name: "&#00FF00ᴄᴏɴꜰɪʀᴍ"
   lore:
-    - "#FFFFFFClick to send %player% a request"
+    - "&#FFFFFFClick to send %player% a request"
   lore-accept:
-    - "#FFFFFFClick to accept the request"
+    - "&#FFFFFFClick to accept the request"

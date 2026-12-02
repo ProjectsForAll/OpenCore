@@ -6,19 +6,19 @@ items:
   mediarank:
     material: LEATHER_HELMET
     slot: 13
-    name: '#FA409D📽ᴍᴇᴅɪᴀ ʀᴀɴᴋ'
+    name: '&#FA409D📽ᴍᴇᴅɪᴀ ʀᴀɴᴋ'
     leather-color: "FA409D"
     lore:
-      - '#FA409DRequirements: (only one needed)'
-      - '#FA409D- #FFFFFF25 average viewers on a Stream'
-      - '#FA409D- #FFFFFF100 average viewers on a Tiktok Stream'
-      - '#FA409D- #FFFFFF5k Views on a YouTube Video'
-      - '#FA409D- #FFFFFF50k views on a TikTok'
+      - '&#FA409DRequirements: (only one needed)'
+      - '&#FA409D- &#FFFFFF25 average viewers on a Stream'
+      - '&#FA409D- &#FFFFFF100 average viewers on a Tiktok Stream'
+      - '&#FA409D- &#FFFFFF5k Views on a YouTube Video'
+      - '&#FA409D- &#FFFFFF50k views on a TikTok'
       - ''
-      - '#FA409DReminders:'
-      - '#555555- #AAAAAAMust have the IP on screen'
-      - '#555555- #AAAAAACreate a ticket in discord for the rank'
+      - '&#FA409DReminders:'
+      - '&#555555- &#AAAAAAMust have the IP on screen'
+      - '&#555555- &#AAAAAACreate a ticket in discord for the rank'
       - ''
-      - '#FFFFFFClick for the Discord link'
+      - '&#FFFFFFClick for the Discord link'
     action: command
     command: discord

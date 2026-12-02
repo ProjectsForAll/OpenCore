@@ -38,7 +38,7 @@ record Crate(String id, boolean enabled, boolean hologram, CrateType type, Strin
             }
         }
         return new Crate(id, section.getBoolean("enabled", true), section.getBoolean("hologram", true), type,
-                section.getString("color", "#FFFFFF"), section.getString("display-name", id),
+                section.getString("color", "&#FFFFFF"), section.getString("display-name", id),
                 List.copyOf(section.getStringList("hologram-lines")), List.copyOf(items));
     }
 

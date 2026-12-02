@@ -4,42 +4,42 @@ title: "ᴛᴇᴀᴍ"
 items:
   invite:
     material: GRAY_STAINED_GLASS_PANE
-    name: '#00FC88ɪɴᴠɪᴛᴇ'
+    name: '&#00FC88ɪɴᴠɪᴛᴇ'
     lore:
-      - '#FFFFFFClick to invite a new player'
+      - '&#FFFFFFClick to invite a new player'
   search:
     material: OAK_SIGN
     slot: 46
-    name: '#00FC88ѕᴇᴀʀᴄʜ'
+    name: '&#00FC88ѕᴇᴀʀᴄʜ'
   sort:
     material: HOPPER
     slot: 47
-    name: '#00FC88ѕᴏʀᴛ'
+    name: '&#00FC88ѕᴏʀᴛ'
   back:
     material: ARROW
     slot: 48
-    name: '#00FC88ʙᴀᴄᴋ'
+    name: '&#00FC88ʙᴀᴄᴋ'
     lore:
-      - '#FFFFFFClick to go to the previous page'
+      - '&#FFFFFFClick to go to the previous page'
   info:
     material: IRON_HELMET
     slot: 49
-    name: '#00FC88ᴛᴇᴀᴍ %team_name%'
+    name: '&#00FC88ᴛᴇᴀᴍ %team_name%'
     lore:
-      - '#FFFFFFClick to refresh'
+      - '&#FFFFFFClick to refresh'
   next:
     material: ARROW
     slot: 50
-    name: '#00FC88ɴᴇхᴛ'
+    name: '&#00FC88ɴᴇхᴛ'
     lore:
-      - '#FFFFFFClick to go to the next page'
+      - '&#FFFFFFClick to go to the next page'
   home:
     material: WHITE_BANNER
     slot: 51
-    name: '#00FC88ᴛᴇᴀᴍ ʜᴏᴍᴇ'
+    name: '&#00FC88ᴛᴇᴀᴍ ʜᴏᴍᴇ'
     lore:
-      - '#FFFFFFClick to teleport to ᴛᴇᴀᴍ ʜᴏᴍᴇ'
+      - '&#FFFFFFClick to teleport to ᴛᴇᴀᴍ ʜᴏᴍᴇ'
   pvp:
     material: IRON_SWORD
     slot: 52
-    name: '#00FC88ᴘᴠᴘ'
+    name: '&#00FC88ᴘᴠᴘ'

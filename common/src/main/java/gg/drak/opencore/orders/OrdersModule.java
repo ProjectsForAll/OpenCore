@@ -263,7 +263,7 @@ public final class OrdersModule implements Module, Listener {
             send(player, "orders.closed");
             return;
         }
-        String title = plugin.getFiles().get("guis/orders.yml").getString("deliver-title", "#00FC88ᴅᴇʟɪᴠᴇʀ %item%")
+        String title = plugin.getFiles().get("guis/orders.yml").getString("deliver-title", "&#00FC88ᴅᴇʟɪᴠᴇʀ %item%")
                 .replace("%item%", Text.strip(itemName(order.getTemplate())));
         player.openInventory(new DeliveryChest(order, title).getInventory());
     }

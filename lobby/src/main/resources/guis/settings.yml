@@ -7,64 +7,64 @@
 # tpa_here_requests, tpa_auto_accept, sound_notifications
 title: "ѕᴇᴛᴛɪɴɢѕ"
 rows: 4
-status-enabled: "#00FC88Enabled"
-status-disabled: "#FF5555Disabled"
+status-enabled: "&#00FC88Enabled"
+status-disabled: "&#FF5555Disabled"
 
 items:
   public_chat:
     material: OAK_SIGN
     slot: 10
-    name: "#00FC88ᴘᴜʙʟɪᴄ ᴄʜᴀᴛ"
+    name: "&#00FC88ᴘᴜʙʟɪᴄ ᴄʜᴀᴛ"
     lore:
-      - "#FFFFFFCurrently: %status%"
-      - "#AAAAAASee other players' chat messages."
+      - "&#FFFFFFCurrently: %status%"
+      - "&#AAAAAASee other players' chat messages."
   private_messages:
     material: DARK_OAK_SIGN
     slot: 11
-    name: "#00FC88ᴘʀɪᴠᴀᴛᴇ ᴍᴇꜱꜱᴀɢᴇꜱ"
+    name: "&#00FC88ᴘʀɪᴠᴀᴛᴇ ᴍᴇꜱꜱᴀɢᴇꜱ"
     lore:
-      - "#FFFFFFCurrently: %status%"
-      - "#AAAAAAReceive /msg from other players."
+      - "&#FFFFFFCurrently: %status%"
+      - "&#AAAAAAReceive /msg from other players."
   server_messages:
     material: WARPED_SIGN
     slot: 12
-    name: "#00FC88ꜱᴇʀᴠᴇʀ ᴍᴇꜱꜱᴀɢᴇꜱ"
+    name: "&#00FC88ꜱᴇʀᴠᴇʀ ᴍᴇꜱꜱᴀɢᴇꜱ"
     lore:
-      - "#FFFFFFCurrently: %status%"
-      - "#AAAAAAJoin/leave messages and broadcasts."
+      - "&#FFFFFFCurrently: %status%"
+      - "&#AAAAAAJoin/leave messages and broadcasts."
   player_visibility:
     material: PLAYER_HEAD
     slot: 13
-    name: "#00FC88ᴘʟᴀʏᴇʀ ᴠɪꜱɪʙɪʟɪᴛʏ"
+    name: "&#00FC88ᴘʟᴀʏᴇʀ ᴠɪꜱɪʙɪʟɪᴛʏ"
     lore:
-      - "#FFFFFFCurrently: %status%"
+      - "&#FFFFFFCurrently: %status%"
   scoreboard:
     material: LECTERN
     slot: 14
-    name: "#00FC88ꜱᴄᴏʀᴇʙᴏᴀʀᴅ"
+    name: "&#00FC88ꜱᴄᴏʀᴇʙᴏᴀʀᴅ"
     lore:
-      - "#FFFFFFCurrently: %status%"
+      - "&#FFFFFFCurrently: %status%"
   sound_notifications:
     material: MUSIC_DISC_RELIC
     slot: 15
-    name: "#00FC88ꜱᴏᴜɴᴅ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴꜱ"
+    name: "&#00FC88ꜱᴏᴜɴᴅ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴꜱ"
     lore:
-      - "#FFFFFFCurrently: %status%"
+      - "&#FFFFFFCurrently: %status%"
   tpa_confirm_menus:
     material: FEATHER
     slot: 20
-    name: "#00FC88ᴛᴘᴀ ᴄᴏɴꜰɪʀᴍ ᴍᴇɴᴜꜱ"
+    name: "&#00FC88ᴛᴘᴀ ᴄᴏɴꜰɪʀᴍ ᴍᴇɴᴜꜱ"
     lore:
-      - "#FFFFFFCurrently: %status%"
+      - "&#FFFFFFCurrently: %status%"
   tpa_requests:
     material: ENDER_PEARL
     slot: 21
-    name: "#00FC88ᴛᴘᴀ ʀᴇǫᴜᴇꜱᴛꜱ"
+    name: "&#00FC88ᴛᴘᴀ ʀᴇǫᴜᴇꜱᴛꜱ"
     lore:
-      - "#FFFFFFCurrently: %status%"
+      - "&#FFFFFFCurrently: %status%"
   tpa_here_requests:
     material: ENDER_EYE
     slot: 22
-    name: "#00FC88ᴛᴘᴀ ʜᴇʀᴇ ʀᴇǫᴜᴇꜱᴛꜱ"
+    name: "&#00FC88ᴛᴘᴀ ʜᴇʀᴇ ʀᴇǫᴜᴇꜱᴛꜱ"
     lore:
-      - "#FFFFFFCurrently: %status%"
+      - "&#FFFFFFCurrently: %status%"

@@ -3,8 +3,8 @@
 title: "ᴏʀᴅᴇʀѕ"
 your-orders-title: "ʏᴏᴜʀ ᴏʀᴅᴇʀѕ"
 picker-title: "ᴄʜᴏᴏѕᴇ ᴀɴ ɪᴛᴇᴍ"
-deliver-title: "#00FC88ᴅᴇʟɪᴠᴇʀ %item%"
-search-prompt: "#00FC88Type what to search for."
+deliver-title: "&#00FC88ᴅᴇʟɪᴠᴇʀ %item%"
+search-prompt: "&#00FC88Type what to search for."
 no-query: "none"
 
 sort-options:
@@ -25,10 +25,10 @@ filter-options:
   utilities: "Utilities"
 
 status-names:
-  active: "#00FC88Active"
-  completed: "#00FC88Completed"
-  cancelled: "#FF5555Cancelled"
-  expired: "#FFAA00Expired"
+  active: "&#00FC88Active"
+  completed: "&#00FC88Completed"
+  cancelled: "&#FF5555Cancelled"
+  expired: "&#FFAA00Expired"
 
 slots:
   previous-page: 46
@@ -43,98 +43,98 @@ slots:
 
 sort-button:
   material: CAULDRON
-  name: "#00FC88ѕᴏʀᴛ"
-  lore-selected: "#00FC88• %option%"
-  lore-unselected: "#FFFFFF• %option%"
+  name: "&#00FC88ѕᴏʀᴛ"
+  lore-selected: "&#00FC88• %option%"
+  lore-unselected: "&#FFFFFF• %option%"
 
 filter-button:
   material: HOPPER
-  name: "#00FC88ғɪʟᴛᴇʀ"
-  lore-selected: "#00FC88• %option%"
-  lore-unselected: "#FFFFFF• %option%"
+  name: "&#00FC88ғɪʟᴛᴇʀ"
+  lore-selected: "&#00FC88• %option%"
+  lore-unselected: "&#FFFFFF• %option%"
 
 refresh-button:
   material: MAP
-  name: "#00FC88ʀᴇғʀᴇѕʜ"
+  name: "&#00FC88ʀᴇғʀᴇѕʜ"
   lore:
-    - "#FFFFFFClick to refresh"
+    - "&#FFFFFFClick to refresh"
 
 search-button:
   material: OAK_SIGN
-  name: "#00FC88ѕᴇᴀʀᴄʜ"
+  name: "&#00FC88ѕᴇᴀʀᴄʜ"
   lore:
-    - "#FFFFFFClick to search"
-    - "#FFFFFFRight-click to clear"
+    - "&#FFFFFFClick to search"
+    - "&#FFFFFFRight-click to clear"
     - ""
-    - "#AAAAAA(%query%)"
+    - "&#AAAAAA(%query%)"
 
 your-orders-button:
   material: CHEST
-  name: "#00FC88ʏᴏᴜʀ ᴏʀᴅᴇʀѕ"
+  name: "&#00FC88ʏᴏᴜʀ ᴏʀᴅᴇʀѕ"
   lore:
-    - "#FFFFFFClick to view your orders"
+    - "&#FFFFFFClick to view your orders"
 
 create-button:
   material: WRITABLE_BOOK
-  name: "#00FC88ɴᴇᴡ ᴏʀᴅᴇʀ"
+  name: "&#00FC88ɴᴇᴡ ᴏʀᴅᴇʀ"
   lore:
-    - "#FFFFFFClick to order an item"
-    - "#AAAAAAOr hold it and use /order create <amount> <price each>"
+    - "&#FFFFFFClick to order an item"
+    - "&#AAAAAAOr hold it and use /order create <amount> <price each>"
     - ""
-    - "#AAAAAAActive orders: #FFFFFF%active%/%limit%"
+    - "&#AAAAAAActive orders: &#FFFFFF%active%/%limit%"
 
 empty:
   material: BARRIER
-  name: "#FF5555No orders"
+  name: "&#FF5555No orders"
   lore:
-    - "#AAAAAANothing matches right now."
+    - "&#AAAAAANothing matches right now."
 
 no-orders:
   material: BARRIER
-  name: "#FF5555No orders yet"
+  name: "&#FF5555No orders yet"
   lore:
-    - "#AAAAAAPost one with the book above."
+    - "&#AAAAAAPost one with the book above."
 
 order-item:
-  name: "#00FC88%owner%'s Order"
+  name: "&#00FC88%owner%'s Order"
   lore:
-    - "#FFFFFF%item_name%"
-    - "#00FC88%price_each% #FFFFFFeach"
+    - "&#FFFFFF%item_name%"
+    - "&#00FC88%price_each% &#FFFFFFeach"
     - ""
-    - "#80802A%delivered%/#008F4D%total% #878787Delivered"
-    - "#80802A%paid%/#008F4D%total_paid% #878787Paid"
+    - "&#80802A%delivered%/&#008F4D%total% &#878787Delivered"
+    - "&#80802A%paid%/&#008F4D%total_paid% &#878787Paid"
     - ""
-    - "#FFFFFFClick to deliver #00FC88%owner%#FFFFFF %item_name%"
-    - "#555555%expiry% Until Order expires"
+    - "&#FFFFFFClick to deliver &#00FC88%owner%&#FFFFFF %item_name%"
+    - "&#555555%expiry% Until Order expires"
 
 admin-lore:
-  - "#FF5555Shift-right-click to cancel (refunds the owner)"
+  - "&#FF5555Shift-right-click to cancel (refunds the owner)"
 
 your-order-item:
-  name: "#00FC88ʏᴏᴜʀ ᴏʀᴅᴇʀ"
+  name: "&#00FC88ʏᴏᴜʀ ᴏʀᴅᴇʀ"
   lore:
-    - "#FFFFFF%item_name%"
-    - "#00FC88%price_each% #FFFFFFeach"
-    - "#AAAAAAStatus: %status%"
+    - "&#FFFFFF%item_name%"
+    - "&#00FC88%price_each% &#FFFFFFeach"
+    - "&#AAAAAAStatus: %status%"
     - ""
-    - "#80802A%delivered%/#008F4D%total% #878787Delivered"
-    - "#80802A%paid%/#008F4D%total_paid% #878787Paid"
-    - "#FFFFFF%uncollected% #878787waiting to be collected"
+    - "&#80802A%delivered%/&#008F4D%total% &#878787Delivered"
+    - "&#80802A%paid%/&#008F4D%total_paid% &#878787Paid"
+    - "&#FFFFFF%uncollected% &#878787waiting to be collected"
     - ""
-    - "#FFFFFFLeft-click to collect"
-    - "#FF5555Right-click to cancel and refund the rest"
-    - "#555555%expiry% Until Order expires"
+    - "&#FFFFFFLeft-click to collect"
+    - "&#FF5555Right-click to cancel and refund the rest"
+    - "&#555555%expiry% Until Order expires"
 
 your-closed-order-item:
-  name: "#AAAAAAʏᴏᴜʀ ᴏʀᴅᴇʀ"
+  name: "&#AAAAAAʏᴏᴜʀ ᴏʀᴅᴇʀ"
   lore:
-    - "#FFFFFF%item_name%"
-    - "#AAAAAAStatus: %status%"
+    - "&#FFFFFF%item_name%"
+    - "&#AAAAAAStatus: %status%"
     - ""
-    - "#80802A%delivered%/#008F4D%total% #878787Delivered"
-    - "#FFFFFF%uncollected% #878787waiting to be collected"
+    - "&#80802A%delivered%/&#008F4D%total% &#878787Delivered"
+    - "&#FFFFFF%uncollected% &#878787waiting to be collected"
     - ""
-    - "#FFFFFFLeft-click to collect"
+    - "&#FFFFFFLeft-click to collect"
 
 picker-lore:
-  - "#FFFFFFClick to order this item"
+  - "&#FFFFFFClick to order this item"

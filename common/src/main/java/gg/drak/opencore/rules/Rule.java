@@ -9,9 +9,9 @@ import org.bukkit.event.Cancellable;
  * earlier), and {@link #UNSET} leaves it to vanilla and other plugins.
  */
 public enum Rule {
-    ALLOW("a", "#00FC88"),
-    DENY("d", "#FF5555"),
-    UNSET("u", "#AAAAAA");
+    ALLOW("a", "&#00FC88"),
+    DENY("d", "&#FF5555"),
+    UNSET("u", "&#AAAAAA");
 
     private final String code;
     private final String color;

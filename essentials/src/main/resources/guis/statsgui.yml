@@ -9,84 +9,84 @@ items:
   money:
     material: EMERALD
     slot: 10
-    name: '#00FC88ᴍᴏɴᴇʏ'
+    name: '&#00FC88ᴍᴏɴᴇʏ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   shards:
     material: AMETHYST_SHARD
     slot: 11
-    name: '#00FC88ѕʜᴀʀᴅѕ'
+    name: '&#00FC88ѕʜᴀʀᴅѕ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   kills:
     material: DIAMOND_SWORD
     slot: 12
-    name: '#00FC88ᴋɪʟʟѕ'
+    name: '&#00FC88ᴋɪʟʟѕ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   deaths:
     material: SKELETON_SKULL
     slot: 13
-    name: '#00FC88ᴅᴇᴀᴛʜѕ'
+    name: '&#00FC88ᴅᴇᴀᴛʜѕ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   playtime:
     material: CLOCK
     slot: 14
-    name: '#00FC88ᴘʟᴀʏᴛɪᴍᴇ'
+    name: '&#00FC88ᴘʟᴀʏᴛɪᴍᴇ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   blocks_placed:
     material: STONE
     slot: 15
-    name: '#00FC88ʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ'
+    name: '&#00FC88ʙʟᴏᴄᴋѕ ᴘʟᴀᴄᴇᴅ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   blocks_broken:
     material: COBBLESTONE
     slot: 16
-    name: '#00FC88ʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ'
+    name: '&#00FC88ʙʟᴏᴄᴋѕ ʙʀᴏᴋᴇɴ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   mob_kills:
     material: ZOMBIE_HEAD
     slot: 20
-    name: '#00FC88ᴍᴏʙѕ ᴋɪʟʟᴇᴅ'
+    name: '&#00FC88ᴍᴏʙѕ ᴋɪʟʟᴇᴅ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   afk_time:
     material: RED_BED
     slot: 21
-    name: '#00FC88ᴀꜰᴋ ᴛɪᴍᴇ'
+    name: '&#00FC88ᴀꜰᴋ ᴛɪᴍᴇ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   real_playtime:
     material: CLOCK
     slot: 22
-    name: '#00FC88ʀᴇᴀʟ ᴘʟᴀʏᴛɪᴍᴇ'
+    name: '&#00FC88ʀᴇᴀʟ ᴘʟᴀʏᴛɪᴍᴇ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   stars:
     material: NETHER_STAR
     slot: 23
-    name: '#FFD700ѕᴛᴀʀѕ'
+    name: '&#FFD700ѕᴛᴀʀѕ'
     lore:
-      - '#FFD700★ #FFFFFF%value%'
+      - '&#FFD700★ &#FFFFFF%value%'
   karma:
     material: TOTEM_OF_UNDYING
     slot: 24
-    name: '#00FC88ᴋᴀʀᴍᴀ'
+    name: '&#00FC88ᴋᴀʀᴍᴀ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   ffa_kills:
     material: IRON_SWORD
     slot: 25
-    name: '#00FC88ꜰꜰᴀ ᴋɪʟʟѕ'
+    name: '&#00FC88ꜰꜰᴀ ᴋɪʟʟѕ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'
   gifts:
     material: CAKE
     slot: 31
-    name: '#FF77FFɢɪꜰᴛѕ ѕᴇɴᴛ'
+    name: '&#FF77FFɢɪꜰᴛѕ ѕᴇɴᴛ'
     lore:
-      - '#FFFFFF%value%'
+      - '&#FFFFFF%value%'

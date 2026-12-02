@@ -1,71 +1,71 @@
 # /store menu (example products; replace with your own).
 # Item actions: none | close | back | open-menu | open-url | open-rules | command | message
-title: "#FFD700Store"
+title: "&#FFD700Store"
 size: 27
 store-url: "https://example.com/store"
-url-click-text: "#38C1FCClick here to open the web store"
-url-hover-text: "#AAAAAAOpens in your browser"
+url-click-text: "&#38C1FCClick here to open the web store"
+url-hover-text: "&#AAAAAAOpens in your browser"
 
 items:
   info:
     material: BOOK
     slot: 4
-    name: "#FFD700Web Store"
+    name: "&#FFD700Web Store"
     lore:
-      - "#FFFFFFSupport the server and unlock cosmetics."
+      - "&#FFFFFFSupport the server and unlock cosmetics."
       - ""
-      - "#00FC88Click for the store link"
+      - "&#00FC88Click for the store link"
     action: open-url
   ranks:
     material: GOLDEN_HELMET
     slot: 11
-    name: "#FFAA00Ranks"
+    name: "&#FFAA00Ranks"
     lore:
-      - "#FFFFFFBrowse donor ranks."
+      - "&#FFFFFFBrowse donor ranks."
       - ""
-      - "#00FC88Click to view"
+      - "&#00FC88Click to view"
     action: open-menu
     menu: ranks
   credits:
     material: SUNFLOWER
     slot: 15
-    name: "#FFD700Credits"
+    name: "&#FFD700Credits"
     lore:
-      - "#FFFFFFBuy credits to spend in /creditshop on survival."
+      - "&#FFFFFFBuy credits to spend in /creditshop on survival."
       - ""
-      - "#00FC88Click for the store link"
+      - "&#00FC88Click for the store link"
     action: open-url
     url: "https://example.com/store/credits"
 
 menus:
   ranks:
-    title: "#FFAA00Ranks"
+    title: "&#FFAA00Ranks"
     size: 27
     items:
       vip:
         material: IRON_HELMET
         slot: 12
-        name: "#AAAAAAVIP"
+        name: "&#AAAAAAVIP"
         lore:
-          - "#FFFFFFExample rank package"
-          - "#00FF00$4.99 USD"
+          - "&#FFFFFFExample rank package"
+          - "&#00FF00$4.99 USD"
           - ""
-          - "#00FC88Click for the store link"
+          - "&#00FC88Click for the store link"
         action: open-url
         url: "https://example.com/store/ranks"
       mvp:
         material: DIAMOND_HELMET
         slot: 14
-        name: "#55FFFFMVP"
+        name: "&#55FFFFMVP"
         lore:
-          - "#FFFFFFExample rank package"
-          - "#00FF00$9.99 USD"
+          - "&#FFFFFFExample rank package"
+          - "&#00FF00$9.99 USD"
           - ""
-          - "#00FC88Click for the store link"
+          - "&#00FC88Click for the store link"
         action: open-url
         url: "https://example.com/store/ranks"
       back:
         material: OAK_DOOR
         slot: 22
-        name: "#FFED6ABack"
+        name: "&#FFED6ABack"
         action: back
