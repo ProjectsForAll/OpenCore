@@ -55,6 +55,8 @@
 + /creditseditor accepts rank group names like vip+.
 + Credit shop packages can be marked owned by a permission.
   + Owners see it as owned and cannot rebuy it.
++ /gift can gift credit shop packages too.
+  + Gift counts show in %opencore_gifts_packages%.
   + New ranks start at the lowest unused tier.
 + Players get one buy order slot by default.
   + opencore.orders.limit.<n> sets a player's slot count.
