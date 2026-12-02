@@ -29,7 +29,9 @@
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
   + Switches over right away, no restart needed.
-+ Survival features stay out of DungeonQuest dungeons.
++ Survival features stay out of OpenDungeons dungeons.
+  + Works with OpenDungeons, the renamed DungeonQuest.
+  + Players spectating a run are covered too.
   + God mode, no-target, flying and double jump are off.
   + Teleports and TPA into or out of dungeons are refused.
   + Dungeon deaths and kit items never reach /back or backups.
