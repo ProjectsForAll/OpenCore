@@ -55,3 +55,7 @@
 + Players get one buy order slot by default.
   + opencore.orders.limit.<n> sets a player's slot count.
   + Orders hold their slot until items are collected.
++ /rtp now spends an RTP charge each use.
+  + Everyone gets one charge, refilling after 10 minutes.
+  + Change the refill time with rtp.charges.refresh.
+  + opencore.rtp.charges.max.<n> gives more charges.
