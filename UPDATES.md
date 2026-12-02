@@ -52,3 +52,6 @@
 + Credit shop ranks can have a time limit.
   + Set it in /creditseditor, e.g. 1m for one month.
   + Default is none, so ranks stay permanent.
++ Players get one buy order slot by default.
+  + opencore.orders.limit.<n> sets a player's slot count.
+  + Orders hold their slot until items are collected.
