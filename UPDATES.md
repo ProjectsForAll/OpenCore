@@ -47,3 +47,5 @@
 + MythicMobs kills no longer count toward vanilla slayer tracks.
 + Slayer tracks can be set up for MythicMobs mobs.
   + Add them under slayer.mythic-mobs.tracks in config.yml.
++ Default colors use &#RRGGBB, readable through PlaceholderAPI.
+  + Existing configs with #RRGGBB keep working.
