@@ -24,7 +24,7 @@ features:
   credits-enabled: true
   gems-enabled: true                # earned by AFK time, spent in gem crates
   crates-enabled: true              # vote/gem/shard crates (crates.yml)
-  sharded-items-enabled: true       # veinmining/replanting books, bore tools, healplate armor (from shard crates)
+  sharded-items-enabled: true       # veinmining/replanting books, bore and woodchopper tools, healplate armor (from shard crates)
   vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
   tags-enabled: true
   homes-enabled: true
@@ -164,10 +164,16 @@ healplate:
   regen-seconds: 3
   cooldown-seconds: 15
 
-# Bore pickaxe and shovel: each 3x3 break spends one use; at 0 the tool becomes a plain
-# netherite pickaxe or shovel.
+# Bore pickaxe and shovel: break the 3x3x3 around the block, of any type. Each break spends
+# one use; at 0 the tool becomes a plain netherite pickaxe or shovel.
 bore:
   uses: 256
+
+# Woodchopper axe: breaking a log fells every connected log of that type, up to max-logs.
+# Each felled tree spends one use; at 0 the tool becomes a plain netherite axe.
+woodchopper:
+  uses: 256
+  max-logs: 256
 
 # Vote credits: OpenCore does not receive votes itself. Have your vote plugin run
 # "votecredits %player% add 1" as a reward.

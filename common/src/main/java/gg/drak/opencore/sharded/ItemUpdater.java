@@ -21,7 +21,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Rewrites sharded items and custom-enchanted tools made by older versions so they match
- * the current ones: the sharded id, item name and lore, healplate charges, bore uses and the
+ * the current ones: the sharded id, item name and lore, healplate charges, bore and woodchopper uses and the
  * custom enchant data and lines. Charges, uses, levels, enchants, custom names and
  * durability carry over.
  *
@@ -53,13 +53,13 @@ public final class ItemUpdater implements Listener {
             });
             if (sharded.isHealplate()) {
                 Healplates.setCharges(copy, Healplates.charges(copy));
-            } else if (sharded.isBore()) {
-                int uses = Bores.uses(copy);
+            } else if (sharded.hasUses()) {
+                int uses = LimitedTools.uses(copy);
                 if (uses <= 0) {
                     // Already spent more than the configured maximum allows.
                     return ShardedItemsModule.strip(copy);
                 }
-                Bores.setUses(copy, uses);
+                LimitedTools.setUses(copy, uses);
             }
         }
         ToolEnchants.refresh(copy);

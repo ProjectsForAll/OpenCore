@@ -7,6 +7,7 @@ import gg.drak.opencore.items.CustomItems;
 import gg.drak.opencore.util.Text;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -15,11 +16,11 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.Ageable;
 import org.bukkit.block.data.BlockData;
@@ -31,26 +32,32 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDropItemEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.util.RayTraceResult;
 
 /**
  * Sharded items ({@link ShardedItem}): the veinmining and replanting books (dragged onto a
- * tool in the inventory to apply), the 3x3 bore pickaxe and shovel, and healplate armor.
+ * tool in the inventory to apply), the 3x3x3 bore pickaxe and shovel, the tree-felling
+ * woodchopper axe, and healplate armor.
  *
  * <p>Extra blocks are broken with {@link Player#breakBlock}, which fires a normal break
- * event for each, so protection plugins, crates, fortune, silk touch and durability all
- * apply. Those nested breaks are marked so they never start another vein or bore.
+ * event for each, so protection plugins, crates, fortune and silk touch all apply. Those
+ * nested breaks are marked so they never start another vein, bore or felling, and cost no
+ * durability or hunger.
  */
 public final class ShardedItemsModule implements Module, Listener {
     private static final List<EquipmentSlot> ARMOR_SLOTS =
             List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+    /** The netherite tools whose drops a bore gives for blocks it cannot harvest itself. */
+    private static final List<Material> HARVEST_TOOLS =
+            List.of(Material.NETHERITE_PICKAXE, Material.NETHERITE_SHOVEL, Material.NETHERITE_AXE, Material.NETHERITE_HOE);
 
     private final OpenCore plugin = OpenCore.getInstance();
     /** Players whose extra blocks are being broken right now. */
@@ -128,8 +135,17 @@ public final class ShardedItemsModule implements Module, Listener {
         plugin.getMessages().send(player, "sharded.applied", "item", label);
     }
 
-    // ---- veinmining and bore ------------------------------------------------------------
+    // ---- veinmining, bore and woodchopper ---------------------------------------------
 
+    /** A block a veinmine starts from: its type before anything was broken, and how many blocks its vein may hold. */
+    private record Seed(Block block, Material type, int cap) {
+    }
+
+    /**
+     * A bore breaks the 3x3x3 around the block, and a woodchopper fells the tree. Veinmining
+     * on the tool then runs from the broken block and from every block the bore took, so
+     * veins that run through the bored area are still followed.
+     */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
@@ -138,103 +154,189 @@ public final class ShardedItemsModule implements Module, Listener {
         }
         ItemStack tool = player.getInventory().getItemInMainHand();
         ShardedItem sharded = ShardedItem.of(tool);
-        if (sharded == ShardedItem.BORE_PICKAXE) {
-            bore(player, event.getBlock(), tool, Tag.MINEABLE_PICKAXE);
-            spendBoreUse(player, sharded);
-        } else if (sharded == ShardedItem.BORE_SHOVEL) {
-            bore(player, event.getBlock(), tool, Tag.MINEABLE_SHOVEL);
-            spendBoreUse(player, sharded);
+        Block origin = event.getBlock();
+        boolean veinmining = CustomEnchant.VEINMINING.uses(tool) > 0;
+        List<Seed> seeds = new ArrayList<>();
+        if (veinmining) {
+            addSeed(seeds, tool.getType(), origin);
         }
-        if (CustomEnchant.VEINMINING.uses(player.getInventory().getItemInMainHand()) > 0) {
-            veinmine(player, event.getBlock());
+        if (sharded != null && sharded.isBore()) {
+            List<Block> targets = boreTargets(origin);
+            if (veinmining) {
+                for (Block block : targets) {
+                    addSeed(seeds, tool.getType(), block);
+                }
+            }
+            origin.getWorld().playSound(origin.getLocation().clone().add(0.5, 0.5, 0.5), Sound.ENTITY_GENERIC_EXPLODE, 0.6F, 1F);
+            breakAll(player, targets, tool.getType());
+            spendToolUse(player, sharded);
+        } else if (sharded == ShardedItem.WOODCHOPPER_AXE && Tag.LOGS.isTagged(origin.getType())) {
+            if (fell(player, origin, tool.getType()) > 0) {
+                spendToolUse(player, sharded);
+            }
+            // The felled tree is every connected log, so a log veinmine has nothing left to take.
+            return;
+        }
+        if (!seeds.isEmpty()) {
+            veinmine(player, origin, seeds);
         }
     }
 
-    /** One use per bore break; at 0 the tool in hand becomes a plain netherite tool. */
-    private void spendBoreUse(Player player, ShardedItem sharded) {
+    /**
+     * Blocks that a bore, veinmine or woodchopper breaks beyond the first cost the tool no
+     * durability.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onToolDamage(PlayerItemDamageEvent event) {
+        if (breaking.contains(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** Blocks that a bore, veinmine or woodchopper breaks beyond the first cost no hunger or saturation. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onExhaustion(EntityExhaustionEvent event) {
+        if (event.getEntity() instanceof Player player && breaking.contains(player.getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    /**
+     * A bore breaks any block, so a block its own tool cannot harvest (such as stone under a
+     * bore shovel) drops what the netherite tool that harvests it would drop, with the bore's
+     * enchants.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onBoreDrops(BlockBreakEvent event) {
+        if (!enabled() || !event.isDropItems()) {
+            return;
+        }
+        Player player = event.getPlayer();
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        ShardedItem sharded = ShardedItem.of(tool);
+        Block block = event.getBlock();
+        if (sharded == null || !sharded.isBore() || !block.getDrops(tool, player).isEmpty()) {
+            return;
+        }
+        for (Material type : HARVEST_TOOLS) {
+            ItemStack proxy = new ItemStack(type);
+            proxy.addUnsafeEnchantments(tool.getEnchantments());
+            if (!block.isPreferredTool(proxy)) {
+                continue;
+            }
+            Collection<ItemStack> drops = block.getDrops(proxy, player);
+            if (drops.isEmpty()) {
+                return;
+            }
+            event.setDropItems(false);
+            Location at = block.getLocation().add(0.5, 0.5, 0.5);
+            for (ItemStack drop : drops) {
+                block.getWorld().dropItemNaturally(at, drop);
+            }
+            return;
+        }
+    }
+
+    /** One use per bore break or felled tree; at 0 the tool in hand becomes the plain netherite tool. */
+    private void spendToolUse(Player player, ShardedItem sharded) {
         ItemStack after = player.getInventory().getItemInMainHand();
         if (ShardedItem.of(after) != sharded) {
             return;
         }
-        int left = Bores.uses(after) - 1;
+        int left = LimitedTools.uses(after) - 1;
         if (left > 0) {
-            Bores.setUses(after, left);
+            LimitedTools.setUses(after, left);
             player.getInventory().setItemInMainHand(after);
             return;
         }
         player.getInventory().setItemInMainHand(strip(after));
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1F, 1F);
-        plugin.getMessages().send(player, "sharded.bore-worn", "item", Text.strip(sharded.getName()), "uses", Bores.maxUses());
+        plugin.getMessages().send(player, "sharded.bore-worn", "item", Text.strip(sharded.getName()),
+                "uses", LimitedTools.maxUses(sharded));
     }
 
     /**
-     * Breaks the 3x3 around {@code origin} facing the player. Only blocks in
-     * {@code mineable} are taken: {@code isPreferredTool} alone also accepts anything that
-     * needs no tool, such as chests, beds and torches.
+     * The 26 blocks of the 3x3x3 centred on {@code origin}, of any type. Air, liquids and
+     * unbreakable blocks (bedrock, barriers, portal frames) are left out; protection plugins
+     * still get to cancel each break.
      */
-    private void bore(Player player, Block origin, ItemStack tool, Tag<Material> mineable) {
-        BlockFace face = facing(player, origin);
+    private static List<Block> boreTargets(Block origin) {
         List<Block> targets = new ArrayList<>();
-        for (int a = -1; a <= 1; a++) {
-            for (int b = -1; b <= 1; b++) {
-                if (a == 0 && b == 0) {
-                    continue;
-                }
-                Block block = switch (face) {
-                    case UP, DOWN -> origin.getRelative(a, 0, b);
-                    case EAST, WEST -> origin.getRelative(0, a, b);
-                    default -> origin.getRelative(a, b, 0);
-                };
-                Material type = block.getType();
-                if (mineable.isTagged(type) && type.getHardness() >= 0 && block.isPreferredTool(tool)) {
-                    targets.add(block);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    Block block = origin.getRelative(dx, dy, dz);
+                    Material type = block.getType();
+                    if (!type.isAir() && !block.isLiquid() && type.getHardness() >= 0) {
+                        targets.add(block);
+                    }
                 }
             }
         }
-        origin.getWorld().playSound(origin.getLocation().clone().add(0.5, 0.5, 0.5), Sound.ENTITY_GENERIC_EXPLODE, 0.6F, 1F);
-        breakAll(player, targets, tool.getType());
+        return targets;
     }
 
-    /** The face of {@code block} the player is looking at, or the nearest face to their view. */
-    private static BlockFace facing(Player player, Block block) {
-        RayTraceResult hit = player.rayTraceBlocks(8);
-        if (hit != null && block.equals(hit.getHitBlock()) && hit.getHitBlockFace() != null) {
-            return hit.getHitBlockFace();
-        }
-        float pitch = player.getLocation().getPitch();
-        if (pitch > 45) {
-            return BlockFace.UP;
-        }
-        if (pitch < -45) {
-            return BlockFace.DOWN;
-        }
-        return player.getFacing().getOppositeFace();
-    }
-
-    private void veinmine(Player player, Block origin) {
-        ItemStack tool = player.getInventory().getItemInMainHand();
-        // One use per extra block, so the last use still breaks a two-block vein.
-        int uses = CustomEnchant.VEINMINING.uses(tool);
-        int cap = Math.min(veinCap(tool.getType(), origin), uses + 1);
-        if (cap <= 1) {
-            return;
-        }
+    /** Breaks every log of the same type connected to {@code origin}, up to {@code woodchopper.max-logs}; returns how many broke. */
+    private int fell(Player player, Block origin, Material toolType) {
+        int limit = Math.max(1, plugin.getConf().integer("woodchopper.max-logs", 256)) - 1;
         Material type = origin.getType();
-        List<Block> vein = new ArrayList<>();
+        List<Block> tree = new ArrayList<>();
         Set<Block> seen = new HashSet<>();
         Deque<Block> queue = new ArrayDeque<>();
         seen.add(origin);
         queue.add(origin);
-        while (!queue.isEmpty() && vein.size() < cap - 1) {
+        while (!queue.isEmpty() && tree.size() < limit) {
             Block current = queue.poll();
-            for (int dx = -1; dx <= 1 && vein.size() < cap - 1; dx++) {
-                for (int dy = -1; dy <= 1 && vein.size() < cap - 1; dy++) {
-                    for (int dz = -1; dz <= 1 && vein.size() < cap - 1; dz++) {
-                        Block next = current.getRelative(dx, dy, dz);
-                        if (seen.add(next) && next.getType() == type && (!isCrop(type) || isMature(next.getBlockData()))) {
-                            vein.add(next);
-                            queue.add(next);
-                        }
+            for (Block next : neighbours(current)) {
+                if (tree.size() >= limit) {
+                    break;
+                }
+                if (seen.add(next) && next.getType() == type) {
+                    tree.add(next);
+                    queue.add(next);
+                }
+            }
+        }
+        return tree.isEmpty() ? 0 : breakAll(player, tree, toolType);
+    }
+
+    private static void addSeed(List<Seed> seeds, Material tool, Block block) {
+        int cap = veinCap(tool, block);
+        if (cap > 1) {
+            seeds.add(new Seed(block, block.getType(), cap));
+        }
+    }
+
+    /**
+     * Mines the vein of each seed: connected blocks of the seed's type, up to its cap. One use
+     * is spent per extra block, so the last use still breaks a two-block vein; every seed
+     * draws on the same uses.
+     */
+    private void veinmine(Player player, Block origin, List<Seed> seeds) {
+        ItemStack tool = player.getInventory().getItemInMainHand();
+        int budget = CustomEnchant.VEINMINING.uses(tool);
+        List<Block> vein = new ArrayList<>();
+        Set<Block> seen = new HashSet<>();
+        seen.add(origin);
+        for (Seed seed : seeds) {
+            seen.add(seed.block());
+        }
+        for (Seed seed : seeds) {
+            int limit = vein.size() + Math.min(seed.cap() - 1, budget - vein.size());
+            Deque<Block> queue = new ArrayDeque<>();
+            queue.add(seed.block());
+            while (!queue.isEmpty() && vein.size() < limit) {
+                Block current = queue.poll();
+                for (Block next : neighbours(current)) {
+                    if (vein.size() >= limit) {
+                        break;
+                    }
+                    if (seen.add(next) && next.getType() == seed.type() && (!isCrop(seed.type()) || isMature(next.getBlockData()))) {
+                        vein.add(next);
+                        queue.add(next);
                     }
                 }
             }
@@ -248,6 +350,21 @@ public final class ShardedItemsModule implements Module, Listener {
             return;
         }
         spendEnchantUses(player, after, CustomEnchant.VEINMINING, broken);
+    }
+
+    /** The 26 blocks touching {@code block}, edges and corners included. */
+    private static List<Block> neighbours(Block block) {
+        List<Block> around = new ArrayList<>(26);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -1; dy <= 1; dy++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    if (dx != 0 || dy != 0 || dz != 0) {
+                        around.add(block.getRelative(dx, dy, dz));
+                    }
+                }
+            }
+        }
+        return around;
     }
 
     /** Spends uses of {@code enchant} on the tool in hand, telling the player when it wears off. */
@@ -420,7 +537,7 @@ public final class ShardedItemsModule implements Module, Listener {
     }
 
     /**
-     * A plain copy of a healplate or bore tool: no sharded tag, label, charges or uses, and
+     * A plain copy of a healplate, bore or woodchopper tool: no sharded tag, label, charges or uses, and
      * none of its own lore. Enchants, custom enchants, a custom name and durability stay.
      */
     static ItemStack strip(ItemStack item) {
@@ -429,8 +546,8 @@ public final class ShardedItemsModule implements Module, Listener {
         if (sharded == null) {
             return copy;
         }
-        if (sharded.isBore()) {
-            Bores.clear(copy, sharded);
+        if (sharded.hasUses()) {
+            LimitedTools.clear(copy);
         } else if (sharded.isHealplate()) {
             Healplates.clear(copy);
         }

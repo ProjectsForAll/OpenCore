@@ -1537,6 +1537,8 @@ menus:
       name: "&#5CE1E6Bore Pickaxe"
     bore_shovel:
       name: "&#5CE1E6Bore Shovel"
+    woodchopper_axe:
+      name: "&#5CE1E6Woodchopper Axe"
     healplate_helmet:
       name: "&#FF7A59Healplate Helmet"
     healplate_chestplate:

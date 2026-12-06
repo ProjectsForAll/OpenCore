@@ -117,7 +117,7 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards, each with its
 own `price` in the crate type's currency: vote credits for vote crates, gems for gem crates
 (Featured: 26.3 items such as poplar saplings, cushions and shelf mushrooms; Simple) and
-shards for shard crates (Tool: Veinmining and Replanting books 10, Bore tools 100; Armor:
+shards for shard crates (Tool: Veinmining and Replanting books 10, Bore tools and Woodchopper axe 100; Armor:
 Healplate pieces 100). A reward without a `price` costs `types.<TYPE>.price`. Rewards whose
 item the server version lacks are skipped with a warning. Crate tokens are retired: tokens
 still held are refunded at their old price (`tokens.<TYPE>.price`, 50 by default) on startup,
@@ -145,10 +145,16 @@ Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - **Replanting book**: drag onto a hoe. Broken crops replant themselves using one dropped seed.
   Levels 1-10; each level grants 1000 uses, and each replanted crop uses one.
 - Both enchants wear off when their uses run out.
-- **Bore pickaxe / shovel**: netherite tools that break a 3x3 area facing you (only
-  pickaxe-mineable or shovel-mineable blocks, so chests, beds and the like are left alone),
-  with one explosion sound per break. Each break uses one of 256 uses (`bore.uses`); at 0 the
-  tool becomes a plain netherite pickaxe or shovel (enchants and name kept).
+- **Bore pickaxe / shovel**: netherite tools that break the 3x3x3 cube centred on the broken
+  block, of any block type (not air, liquids or unbreakable blocks), with one explosion sound
+  per break. A block the tool cannot harvest itself, such as stone under the shovel, drops what
+  the right netherite tool would drop, with the bore's enchants. With veinmining on a bore,
+  veins are followed from every block the bore broke. Each break uses one of 256 uses
+  (`bore.uses`); at 0 the tool becomes a plain netherite pickaxe or shovel (enchants and name
+  kept).
+- **Woodchopper axe**: a netherite axe that fells the whole tree when you break a log: every
+  connected log of the same type, up to `woodchopper.max-logs` (256). Each felled tree uses
+  one of 256 uses (`woodchopper.uses`); at 0 it becomes a plain netherite axe.
 - **Healplate helmet / chestplate / leggings / boots**: netherite armor. Taking damage gives
   Regeneration for 3 seconds with a 15 second cooldown: I with 1-2 pieces, II with 3, III with
   4, counting only pieces that still have charges. Each piece holds 100 charges and every
@@ -161,8 +167,9 @@ Admins can hand out books or change tools directly with
 `/customenchant <veinmining|replanting> <get|apply|remove> (level)`, and `/enchant` accepts the
 same two ids.
 
-Extra blocks from veinmining and bore are broken as the player, so protection plugins,
-fortune, silk touch and durability apply to each.
+Extra blocks from veinmining, bore and woodchopper are broken as the player, so protection
+plugins, fortune and silk touch apply to each. They cost no tool durability and no hunger or
+saturation; only the block you broke yourself does.
 
 Sharded items and custom-enchanted tools from older versions are updated to the current
 name, lore and data when a player joins, opens a chest or other container, or picks one up.

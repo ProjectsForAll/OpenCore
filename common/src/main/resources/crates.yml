@@ -75,7 +75,7 @@ hologram:
 #   items.<key>:          <key> is only an identifier
 #     material            item type (rewards whose item this server version lacks are skipped), or
 #     custom              a sharded item: veinmining_book, replanting_book, bore_pickaxe, bore_shovel,
-#                         healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
+#                         woodchopper_axe, healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
 #     level               for veinmining_book / replanting_book: the level it applies (1000 uses per level, max 10)
 #     count: {min, max}   the rolled amount range
 #     price               what it costs in the crate type's currency (default: types.<TYPE>.price)
@@ -459,6 +459,14 @@ crates:
         lore: []
       bore-shovel:
         custom: "bore_shovel"
+        count:
+          min: 1
+          max: 1
+        price: 100
+        display-name: "null"
+        lore: []
+      woodchopper-axe:
+        custom: "woodchopper_axe"
         count:
           min: 1
           max: 1

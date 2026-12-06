@@ -20,8 +20,8 @@ import org.bukkit.persistence.PersistentDataType;
  * set as the item name (not a custom display name), so an anvil rename stays on top of it
  * and survives the item being stripped back to a plain one.
  *
- * <p>Healplate and bore lore is written by {@link Healplates} and {@link Bores}, since it
- * shows the item's charges or uses left.
+ * <p>Healplate, bore and woodchopper lore is written by {@link Healplates} and
+ * {@link LimitedTools}, since it shows the item's charges or uses left.
  */
 public enum ShardedItem {
     VEINMINING_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Veinmining Book", List.of(
@@ -45,6 +45,7 @@ public enum ShardedItem {
             "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAcrops.")),
     BORE_PICKAXE(Material.NETHERITE_PICKAXE, ShardedItem.TOOL_COLOR + "Bore Pickaxe", List.of()),
     BORE_SHOVEL(Material.NETHERITE_SHOVEL, ShardedItem.TOOL_COLOR + "Bore Shovel", List.of()),
+    WOODCHOPPER_AXE(Material.NETHERITE_AXE, ShardedItem.TOOL_COLOR + "Woodchopper Axe", List.of()),
     HEALPLATE_HELMET(Material.NETHERITE_HELMET, ShardedItem.ARMOR_COLOR + "Healplate Helmet", List.of()),
     HEALPLATE_CHESTPLATE(Material.NETHERITE_CHESTPLATE, ShardedItem.ARMOR_COLOR + "Healplate Chestplate", List.of()),
     HEALPLATE_LEGGINGS(Material.NETHERITE_LEGGINGS, ShardedItem.ARMOR_COLOR + "Healplate Leggings", List.of()),
@@ -93,6 +94,11 @@ public enum ShardedItem {
         return name().startsWith("BORE_");
     }
 
+    /** Whether the item wears out into the plain netherite tool after its {@link LimitedTools} uses. */
+    public boolean hasUses() {
+        return isBore() || this == WOODCHOPPER_AXE;
+    }
+
     public ItemStack create() {
         return create(1);
     }
@@ -100,7 +106,7 @@ public enum ShardedItem {
     /**
      * The item; for an enchant book, one that applies {@code level}. Levels above 1 are shown
      * as a numeral after the name, and {@code %uses%} in the lore becomes the uses it grants.
-     * Healplates start fully charged and bore tools with all their uses.
+     * Healplates start fully charged and bore and woodchopper tools with all their uses.
      */
     public ItemStack create(int level) {
         int applied = Math.max(1, level);
@@ -117,8 +123,8 @@ public enum ShardedItem {
         });
         if (isHealplate()) {
             Healplates.setCharges(item, Healplates.maxCharges());
-        } else if (isBore()) {
-            Bores.setUses(item, Bores.maxUses());
+        } else if (hasUses()) {
+            LimitedTools.setUses(item, LimitedTools.maxUses(this));
         }
         return item;
     }
