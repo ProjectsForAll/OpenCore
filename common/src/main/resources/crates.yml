@@ -76,7 +76,7 @@ hologram:
 #     material            item type (rewards whose item this server version lacks are skipped), or
 #     custom              a sharded item: veinmining_book, replanting_book, bore_pickaxe, bore_shovel,
 #                         woodchopper_axe, healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
-#     level               for veinmining_book / replanting_book: the level it applies (1000 uses per level, max 10)
+#     level               for veinmining_book / replanting_book: the level it applies (veinmining 512, replanting 1000 uses per level, max 10)
 #     count: {min, max}   the rolled amount range
 #     price               what it costs in the crate type's currency (default: types.<TYPE>.price)
 #     display-name        "null" keeps the item's own name

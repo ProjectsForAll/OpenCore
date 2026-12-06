@@ -9,14 +9,15 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * The custom enchants a sharded book or {@code /customenchant} puts on a tool. Each level
- * grants {@value ToolEnchants#USES_PER_LEVEL} uses, and the enchant wears off when they run
- * out: veinmining spends one per extra block broken, replanting one per crop replanted.
+ * grants {@link #getUsesPerLevel()} uses (512 for veinmining, 1000 for replanting), and the
+ * enchant wears off when they run out. One use is one break: a veinmine spends one however
+ * many blocks it takes, and replanting spends one per break however many crops it replants.
  */
 public enum CustomEnchant {
     // Veinmining's data keys are the "veinminer_*" ones that tools already in the world carry.
-    VEINMINING("Veinmining", ShardedItem.VEINMINING_BOOK, 10, "veinminer", null),
+    VEINMINING("Veinmining", ShardedItem.VEINMINING_BOOK, 10, 512, "veinminer", null),
     // Tools already in the world may carry the one-level "replanting" flag, read as level I.
-    REPLANTING("Replanting", ShardedItem.REPLANTING_BOOK, 10, "replanting", "replanting");
+    REPLANTING("Replanting", ShardedItem.REPLANTING_BOOK, 10, 1000, "replanting", "replanting");
 
     @Getter
     private final String label;
@@ -25,6 +26,8 @@ public enum CustomEnchant {
     @Getter
     private final int maxLevel;
     @Getter
+    private final int usesPerLevel;
+    @Getter
     private final NamespacedKey usesKey;
     @Getter
     private final NamespacedKey levelKey;
@@ -32,13 +35,19 @@ public enum CustomEnchant {
     @Getter
     private final NamespacedKey legacyFlag;
 
-    CustomEnchant(String label, ShardedItem book, int maxLevel, String keyPrefix, String legacyFlag) {
+    CustomEnchant(String label, ShardedItem book, int maxLevel, int usesPerLevel, String keyPrefix, String legacyFlag) {
         this.label = label;
         this.book = book;
         this.maxLevel = maxLevel;
+        this.usesPerLevel = usesPerLevel;
         this.usesKey = Keys.of(keyPrefix + "_uses");
         this.levelKey = Keys.of(keyPrefix + "_level");
         this.legacyFlag = legacyFlag == null ? null : Keys.of(legacyFlag);
+    }
+
+    /** The uses the enchant has at {@code level} when freshly applied. */
+    public int maxUses(int level) {
+        return Math.max(1, level) * usesPerLevel;
     }
 
     public String id() {

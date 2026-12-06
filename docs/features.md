@@ -137,13 +137,14 @@ between no background and the vanilla grey box, live.
 
 Sharded items (`sharded-items-enabled`), handed out by the shard crates:
 - **Veinmining book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
-  Levels 1-10; each level grants 1000 uses (crate rewards take a `level:`).
+  Levels 1-10; each level grants 512 uses (crate rewards take a `level:`).
   Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),
   ores with a pickaxe (64), leaves with shears (64), dirt/sand/gravel/clay with a shovel (16),
-  grown crops with a hoe (25). Each extra block mined uses one of its 1000 uses; the uses
-  left show in the lore.
+  grown crops with a hoe (25). Each veinmine uses one use, however many blocks it takes; the
+  uses left show in the lore. Tools holding more uses than their level allows are capped.
 - **Replanting book**: drag onto a hoe. Broken crops replant themselves using one dropped seed.
-  Levels 1-10; each level grants 1000 uses, and each replanted crop uses one.
+  Levels 1-10; each level grants 1000 uses, and each break uses one, even when a veinmine
+  replants a whole field.
 - Both enchants wear off when their uses run out.
 - **Bore pickaxe / shovel**: netherite tools that break the 3x3x3 cube centred on the broken
   block, of any block type (not air, liquids or unbreakable blocks), with one explosion sound

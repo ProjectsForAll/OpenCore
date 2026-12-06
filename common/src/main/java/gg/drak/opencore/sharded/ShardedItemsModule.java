@@ -311,13 +311,11 @@ public final class ShardedItemsModule implements Module, Listener {
     }
 
     /**
-     * Mines the vein of each seed: connected blocks of the seed's type, up to its cap. One use
-     * is spent per extra block, so the last use still breaks a two-block vein; every seed
-     * draws on the same uses.
+     * Mines the vein of each seed: connected blocks of the seed's type, up to its cap. The
+     * whole veinmine, every seed included, spends one use however many blocks it takes.
      */
     private void veinmine(Player player, Block origin, List<Seed> seeds) {
         ItemStack tool = player.getInventory().getItemInMainHand();
-        int budget = CustomEnchant.VEINMINING.uses(tool);
         List<Block> vein = new ArrayList<>();
         Set<Block> seen = new HashSet<>();
         seen.add(origin);
@@ -325,7 +323,7 @@ public final class ShardedItemsModule implements Module, Listener {
             seen.add(seed.block());
         }
         for (Seed seed : seeds) {
-            int limit = vein.size() + Math.min(seed.cap() - 1, budget - vein.size());
+            int limit = vein.size() + seed.cap() - 1;
             Deque<Block> queue = new ArrayDeque<>();
             queue.add(seed.block());
             while (!queue.isEmpty() && vein.size() < limit) {
@@ -349,7 +347,7 @@ public final class ShardedItemsModule implements Module, Listener {
         if (broken == 0 || after.getType() != tool.getType()) {
             return;
         }
-        spendEnchantUses(player, after, CustomEnchant.VEINMINING, broken);
+        spendEnchantUses(player, after, CustomEnchant.VEINMINING, 1);
     }
 
     /** The 26 blocks touching {@code block}, edges and corners included. */
@@ -375,7 +373,7 @@ public final class ShardedItemsModule implements Module, Listener {
         }
         if (enchant.use(tool, used) <= 0) {
             plugin.getMessages().send(player, "sharded.enchant-worn", "enchant", enchant.label(level),
-                    "uses", level * ToolEnchants.USES_PER_LEVEL);
+                    "uses", enchant.maxUses(level));
         }
         player.getInventory().setItemInMainHand(tool);
     }
@@ -431,6 +429,11 @@ public final class ShardedItemsModule implements Module, Listener {
 
     // ---- replanting ------------------------------------------------------------------
 
+    /**
+     * Each broken crop is replanted with one of its seeds. Crops a veinmine breaks fire their
+     * drops while {@link #breaking} holds the player, before the crop the player broke; only
+     * that one spends a use, so a whole veinmined field costs one.
+     */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrops(BlockDropItemEvent event) {
         Player player = event.getPlayer();
@@ -454,7 +457,9 @@ public final class ShardedItemsModule implements Module, Listener {
             if (block.getType().isAir()) {
                 block.setBlockData(Bukkit.createBlockData(state.getType()));
             }
-            spendEnchantUses(player, player.getInventory().getItemInMainHand(), CustomEnchant.REPLANTING, 1);
+            if (!breaking.contains(player.getUniqueId())) {
+                spendEnchantUses(player, player.getInventory().getItemInMainHand(), CustomEnchant.REPLANTING, 1);
+            }
             return;
         }
     }

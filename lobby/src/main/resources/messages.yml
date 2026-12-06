@@ -1497,7 +1497,7 @@ menus:
         - "&#AAAAAA• Dirt, sand, gravel, clay (shovel): up to &#FFFFFF16"
         - "&#AAAAAA• Grown crops (hoe): up to &#FFFFFF25"
         - ""
-        - "&#AAAAAAWears off after &#5CE1E6%uses% &#AAAAAAblocks."
+        - "&#AAAAAAWears off after &#5CE1E6%uses% &#AAAAAAveinmines."
     replanting_book:
       name: "&#5CE1E6Replanting Book"
       lore:
@@ -1506,7 +1506,7 @@ menus:
         - "&#FFFFFFCrops you break are replanted"
         - "&#FFFFFFautomatically, using one seed."
         - ""
-        - "&#AAAAAAWears off after &#5CE1E6%uses% &#AAAAAAcrops."
+        - "&#AAAAAAWears off after &#5CE1E6%uses% &#AAAAAAharvests."
     bore_pickaxe:
       name: "&#5CE1E6Bore Pickaxe"
     bore_shovel:

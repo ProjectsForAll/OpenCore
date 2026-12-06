@@ -35,14 +35,14 @@ public enum ShardedItem {
             "&#AAAAAA• Dirt, sand, gravel, clay (shovel): up to &#FFFFFF16",
             "&#AAAAAA• Grown crops (hoe): up to &#FFFFFF25",
             "",
-            "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAblocks.")),
+            "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAveinmines.")),
     REPLANTING_BOOK(Material.ENCHANTED_BOOK, ShardedItem.TOOL_COLOR + "Replanting Book", List.of(
             "&#AAAAAADrag onto a hoe to apply it.",
             "",
             "&#FFFFFFCrops you break are replanted",
             "&#FFFFFFautomatically, using one seed.",
             "",
-            "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAcrops.")),
+            "&#AAAAAAWears off after " + ShardedItem.TOOL_COLOR + "%uses% &#AAAAAAharvests.")),
     BORE_PICKAXE(Material.NETHERITE_PICKAXE, ShardedItem.TOOL_COLOR + "Bore Pickaxe", List.of()),
     BORE_SHOVEL(Material.NETHERITE_SHOVEL, ShardedItem.TOOL_COLOR + "Bore Shovel", List.of()),
     WOODCHOPPER_AXE(Material.NETHERITE_AXE, ShardedItem.TOOL_COLOR + "Woodchopper Axe", List.of()),
@@ -110,7 +110,8 @@ public enum ShardedItem {
      */
     public ItemStack create(int level) {
         int applied = Math.max(1, level);
-        String uses = String.valueOf(applied * ToolEnchants.USES_PER_LEVEL);
+        CustomEnchant enchant = CustomEnchant.byBook(this);
+        String uses = enchant == null ? "" : String.valueOf(enchant.maxUses(applied));
         ItemStack item = new ItemStack(material);
         Compat.editMeta(item, meta -> {
             Compat.itemName(meta, Text.legacy(applied > 1 ? name + " " + ToolEnchants.roman(applied) : name));

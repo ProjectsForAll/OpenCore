@@ -17,12 +17,11 @@ import org.bukkit.persistence.PersistentDataType;
  * Storage for the {@link CustomEnchant}s on a tool. Each enchant keeps its uses left and its
  * level in the tool's persistent data and is shown as a lore line at the top of the tool's
  * lore; the lore lines are rebuilt from the data whenever it changes, so they never drift
- * from it. An enchant wears off when its uses run out.
+ * from it. An enchant wears off when its uses run out. Stored uses never count for more
+ * than the enchant's {@link CustomEnchant#maxUses(int)} at its level.
  */
 @UtilityClass
 public class ToolEnchants {
-    /** Uses granted per enchant level. */
-    public static final int USES_PER_LEVEL = 1000;
     /**
      * Labels of enchant lines that older tools may still carry: {@code Veinminer} is what
      * veinmining showed on tools already in the world.
@@ -43,12 +42,17 @@ public class ToolEnchants {
         if (tool == null || !tool.hasItemMeta()) {
             return 0;
         }
-        PersistentDataContainer data = tool.getItemMeta().getPersistentDataContainer();
+        return uses(tool.getItemMeta().getPersistentDataContainer(), enchant);
+    }
+
+    private static int uses(PersistentDataContainer data, CustomEnchant enchant) {
         if (enchant.getLegacyFlag() != null && data.has(enchant.getLegacyFlag(), PersistentDataType.BYTE)
                 && !data.has(enchant.getUsesKey(), PersistentDataType.INTEGER)) {
-            return USES_PER_LEVEL;
+            return enchant.maxUses(1);
         }
-        return data.getOrDefault(enchant.getUsesKey(), PersistentDataType.INTEGER, 0);
+        int stored = data.getOrDefault(enchant.getUsesKey(), PersistentDataType.INTEGER, 0);
+        int level = data.getOrDefault(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
+        return Math.max(0, Math.min(stored, enchant.maxUses(level)));
     }
 
     /** The level of {@code enchant} on the tool, or 0 when it does not have it. */
@@ -59,11 +63,11 @@ public class ToolEnchants {
         return tool.getItemMeta().getPersistentDataContainer().getOrDefault(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
     }
 
-    /** Puts {@code enchant} at {@code level} on the tool with a full {@code level × 1000} uses. */
+    /** Puts {@code enchant} at {@code level} on the tool with its full {@link CustomEnchant#maxUses(int)}. */
     public static void set(ItemStack tool, CustomEnchant enchant, int level) {
         Compat.editMeta(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
-            data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, level * USES_PER_LEVEL);
+            data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, enchant.maxUses(level));
             data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, level);
             if (enchant.getLegacyFlag() != null) {
                 data.remove(enchant.getLegacyFlag());
@@ -121,7 +125,8 @@ public class ToolEnchants {
 
     /**
      * Brings the tool's enchant data and lines up to date: a legacy flag becomes level I with
-     * full uses, and the enchant lines are rebuilt with the current labels.
+     * full uses, stored uses above the level's maximum come down to it, and the enchant lines
+     * are rebuilt with the current labels.
      */
     public static void refresh(ItemStack tool) {
         if (tool == null || !tool.hasItemMeta()) {
@@ -130,14 +135,17 @@ public class ToolEnchants {
         Compat.editMeta(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             for (CustomEnchant enchant : CustomEnchant.values()) {
-                if (enchant.getLegacyFlag() == null || !data.has(enchant.getLegacyFlag(), PersistentDataType.BYTE)) {
-                    continue;
+                if (enchant.getLegacyFlag() != null && data.has(enchant.getLegacyFlag(), PersistentDataType.BYTE)) {
+                    if (!data.has(enchant.getUsesKey(), PersistentDataType.INTEGER)) {
+                        data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, enchant.maxUses(1));
+                        data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
+                    }
+                    data.remove(enchant.getLegacyFlag());
                 }
-                if (!data.has(enchant.getUsesKey(), PersistentDataType.INTEGER)) {
-                    data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, USES_PER_LEVEL);
-                    data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
+                Integer stored = data.get(enchant.getUsesKey(), PersistentDataType.INTEGER);
+                if (stored != null && stored > uses(data, enchant)) {
+                    data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, uses(data, enchant));
                 }
-                data.remove(enchant.getLegacyFlag());
             }
             relore(meta);
         });
@@ -155,8 +163,8 @@ public class ToolEnchants {
         List<String> labels = new ArrayList<>(LEGACY_LABELS);
         for (CustomEnchant enchant : CustomEnchant.values()) {
             labels.add(enchant.getLabel());
-            Integer uses = data.get(enchant.getUsesKey(), PersistentDataType.INTEGER);
-            if (uses != null && uses > 0) {
+            int uses = data.has(enchant.getUsesKey(), PersistentDataType.INTEGER) ? uses(data, enchant) : 0;
+            if (uses > 0) {
                 int level = data.getOrDefault(enchant.getLevelKey(), PersistentDataType.INTEGER, 1);
                 lore.add(Text.itemLegacy("&#AAAAAA" + enchant.getLabel() + " " + roman(level) + " &#FFFFFF(" + uses + " uses left)"));
             }
