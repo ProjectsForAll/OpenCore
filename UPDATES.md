@@ -67,3 +67,12 @@
   + Everyone gets one charge, refilling after 10 minutes.
   + Change the refill time with rtp.charges.refresh.
   + opencore.rtp.charges.max.<n> gives more charges.
++ Bore tools now break a full 3x3x3 around the block.
+  + They break any block type, not just stone or dirt.
+  + Blocks the tool can't harvest still drop their items.
+  + Veinmining on a bore follows veins through the bored area.
++ Added the Woodchopper Axe to the tool crate.
+  + Fells the whole tree in one break.
+  + Lasts 256 trees, then becomes a netherite axe.
++ Extra blocks from bore, veinmining and woodchopper cost nothing.
+  + No extra tool durability, hunger or saturation used.
