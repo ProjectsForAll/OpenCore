@@ -34,8 +34,7 @@ Shared code never refers to an essentials class. Essentials features plug into s
 ones from their module's `enable()` through registries: `PlayerValues.addResolver`
 (placeholders), `ChatModule.addToken` (`chat.format` tokens), `StatsModule.addMenuValue` and
 `addWipeListener` (`/stats`), `StaffModule.addWipePart` (`/wipe`), and
-`LeaderboardsModule.addSource` (external boards such as `stars`). The 2.x import is
-`LegacyMigration` in common, which `EssentialsMigration` extends with steps for its tables.
+`LeaderboardsModule.addSource` (external boards such as `stars`).
 Essentials code reaches its own modules through `OpenCoreEssentials.get()`.
 
 Nothing receives the plugin or another service through its constructor. Every class
@@ -136,8 +135,7 @@ ITeam team = api.getTeamManager().getTeamByPlayer(uuid);
 
 `ITeamManager`: `getTeam(name)`, `getTeamByPlayer(uuid)`, `isInTeam(uuid)`, `getAllTeams()`,
 `getTeamCount()`. `ITeam`: name, display name, leader, members, PvP, team home, and role checks.
-Add `softdepend: [OpenCore]` to your `plugin.yml`. The plugin also `provides: [OpenDonut]`,
-so plugins that still depend on its former name load as before.
+Add `softdepend: [OpenCore]` to your `plugin.yml`.
 
 ## Permission checks
 

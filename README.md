@@ -23,7 +23,7 @@ One plugin for the economy, teleports, teams, chat, staff tools and more.
 > The server will not load OpenCore without it.
 
 > [!WARNING]
-> Back up your `plugins/` folder and database before upgrading from OpenDonut or OpenCore 2.x.
+> Back up your `plugins/` folder and database before upgrading.
 
 ## 🚀 Features
 
@@ -50,7 +50,7 @@ Put **one** OpenCore edition in `plugins/`, next to BukkitOfUtils:
 | Edition | What it has |
 |---|---|
 | `OpenCore-Simple` | The survival core above, including buy orders (`/order`) |
-| `OpenCore-Essentials` | The same core plus the systems recoded from 2.x: progression and stars, collections, karma, bounties, pacifism (`/togglepvp`), wither and explosion toggles, community goals, and slayer (`/slayer`) |
+| `OpenCore-Essentials` | The same core plus progression and stars, collections, karma, bounties, pacifism (`/togglepvp`), wither and explosion toggles, community goals, and slayer (`/slayer`) |
 
 Both editions are the plugin `OpenCore` with the same data folder and tables, so a server can
 switch between them. `OpenCore-Libs` is an optional companion; neither edition needs it.
@@ -82,8 +82,7 @@ Some features need a newer server and switch themselves off on older ones; see
 
 Storage is SQLite out of the box (`plugins/OpenCore/storage/opendonut.db`). Set
 `database.type: mysql` in `config.yml` for a MySQL or MariaDB server; see
-[Database](docs/configuration.md#database). Tables use the `od_` prefix, so the recode never
-touches tables an older OpenDonut left behind.
+[Database](docs/configuration.md#database). Tables use the `od_` prefix.
 
 ## 📦 Plugin developers
 
@@ -100,7 +99,6 @@ Add OpenCore as a soft dependency in your `plugin.yml`:
 softdepend: [OpenCore]
 ```
 
-OpenCore also `provides: [OpenDonut]`, so plugins that depend on its former name load as before.
 See [Public API](docs/developer.md#public-api) and [Placeholders](docs/developer.md#placeholders)
 for the full list.
 
@@ -136,7 +134,7 @@ Run `build` again afterwards before deploying; a `-PpaperApi` compile writes the
 |---|---|
 | `common` | Code and resources both editions share; shaded into each edition's jar |
 | `simple` | The Simple edition: its main class and bundled config, menus and messages |
-| `essentials` | The Essentials edition: the 2.x systems, their resources and the 2.x import |
+| `essentials` | The Essentials edition: progression, collections, karma, slayer and the other extra systems |
 | `libs` | The optional OpenCore-Libs companion plugin |
 
 </details>
