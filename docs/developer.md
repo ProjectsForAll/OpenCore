@@ -142,11 +142,18 @@ so plugins that still depend on its former name load as before.
 ## Permission checks
 
 Check permissions through `gg.drak.opencore.util.PermissionHelper`, not `hasPermission`:
-`PermissionHelper.has(sender, "opencore.homes.others")` also accepts the node's former
-`donut*` / `opendonut.*` names (see [Permissions](commands.md#permissions)). `isSet` does the same
-for `isPermissionSet`. `modern(node)` and `legacy(node)` translate between the two namings. At
-enable, `applyToCommands` makes each command's `plugin.yml` permission accept the former
-names too. Declare new nodes under `opencore.` only.
+`PermissionHelper.has(sender, "opencore.commands.homes.others")` also accepts the node's former
+names: its earlier `opencore.` name (`opencore.homes.others`) and the `donut*` / `opendonut.*`
+names (see [Permissions](commands.md#permissions)). `isSet` does the same for
+`isPermissionSet`. `modern(node)` gives a node's current name and `legacy(node)` its former
+names. At enable, `applyToCommands` makes each command's `plugin.yml` permission accept the
+former names too.
+
+Name new nodes as `agent-docs/permission-docs.md` lays out: `opencore.<feature>.<sub-feature>`
+for features, `opencore.commands.<command>.<sub-feature>` for commands (`default` for plain
+use). When a node is renamed, add the new name and the old one to `RENAMED` (or
+`RENAMED_PREFIXES` for runtime-built nodes) in `PermissionHelper`, so grants of the old name
+keep working.
 
 ## Placeholders
 

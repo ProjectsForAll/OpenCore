@@ -13,10 +13,10 @@ off feature reply with `general.command-disabled`.
 - **Shards** (`shards-enabled`): a whole-number second currency, earned by playtime spent
   not AFK (`shards.playtime-reward`: 1 every 10 minutes by default; partial time carries over
   between sessions). Same command shape as `/gems`, with add/set/remove needing
-  `opencore.shards.admin`.
+  `opencore.commands.shards.admin`.
 - **Gems** (`gems-enabled`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
   by default) and spent in gem crates. Cannot be paid to other players.
-  `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opencore.gems.admin`.
+  `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opencore.commands.gems.admin`.
   Placeholders `%opencore_gems%` / `_raw`.
 - **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenCore does not receive
   votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
@@ -54,7 +54,7 @@ All player teleports share a stand-still warmup (`tpa.teleport-countdown`); movi
 damage cancels it, `opencore.teleport.bypass-warmup` skips it, and the combat tag blocks it.
 
 - **Homes** (`homes-enabled`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
-  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `opencore.homes.others` can open `/homes <player>` and use `/homeother <player> <home>`.
+  `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `opencore.commands.homes.others` can open `/homes <player>`, and with `opencore.commands.homeother.default` use `/homeother <player> <home>`.
   Limits come from `opencore.homes.<N>` / `opencore.homes.unlimited`. `/cmihomes` views legacy CMI
   homes; `/cmihomes import <player|all>` or `/donuthomes import cmi (<player>|all)` copies
   them into OpenCore, skipping home names a player already has.
@@ -190,7 +190,7 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
   Each player has `orders.default-limit` order slots (default 1), or `<n>` with
   `opencore.orders.limit.<n>` (the highest one held). An order keeps its slot until it
   has closed and all its delivered items have been collected.
-  `opencore.orders.admin` cancels anyone's order (shift-right-click). Delivery alerts
+  `opencore.commands.order.admin` cancels anyone's order (shift-right-click). Delivery alerts
   are the `order_notifications` setting in `/settings`.
 
 ## Collections (essentials)
@@ -213,7 +213,7 @@ on startup.
   collection points buy money (5 points = 1 by default) and the items in
   `shop.items`: bottles o' enchanting, sniffer eggs and armor trims priced by
   rarity (500, 1,000 or 2,000 points). Items whose material the server version lacks are left out.
-  `/collectionpoints <target> <add|set|remove> <amount>` (`opencore.collections.admin`)
+  `/collectionpoints <target> <add|set|remove> <amount>` (`opencore.commands.collectionpoints.admin`)
   changes a player's points; `%opencore_collection_points%` shows them.
 
 ## Staff

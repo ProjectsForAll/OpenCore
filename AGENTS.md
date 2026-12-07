@@ -8,6 +8,16 @@
 > `{USER HOME}/.claude/CLAUDE.md` (e.g. `C:\Users\<user>\.claude\CLAUDE.md`).
 > Read it as well; rules there apply unless this file overrides them.
 
+## Permission names
+
+Name permission nodes as `agent-docs/permission-docs.md` lays out:
+`opencore.<feature>.<sub-feature>` for features and
+`opencore.commands.<command>.<sub-feature>` for commands, with `default` for plain use
+(`opencore.commands.rtp.default`). Subcommands of `/opencore` count as commands
+(`opencore.commands.admin.permissions.list`). Check nodes through `PermissionHelper.has`.
+When a node is renamed, put the new and old names in `PermissionHelper.RENAMED` (or
+`RENAMED_PREFIXES`) so servers that granted the old name keep it.
+
 ## `/fly`: do not change this behavior
 
 `/fly` has been reworked many times. The behavior below is what the owner wants.
