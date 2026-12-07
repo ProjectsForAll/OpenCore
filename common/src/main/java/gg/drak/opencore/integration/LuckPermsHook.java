@@ -1,14 +1,24 @@
 package gg.drak.opencore.integration;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import net.luckperms.api.LuckPerms;
 import net.luckperms.api.LuckPermsProvider;
 import net.luckperms.api.event.user.UserDataRecalculateEvent;
+import net.luckperms.api.model.PermissionHolder;
+import net.luckperms.api.model.group.Group;
 import net.luckperms.api.model.user.User;
+import net.luckperms.api.node.Node;
+import net.luckperms.api.node.NodeType;
 import net.luckperms.api.node.types.InheritanceNode;
+import net.luckperms.api.node.types.PermissionNode;
 
 /** The only class that references LuckPerms' API. */
 @UtilityClass
@@ -66,5 +76,65 @@ class LuckPermsHook {
         LuckPerms api = LuckPermsProvider.get();
         api.getEventBus().subscribe(plugin, UserDataRecalculateEvent.class,
                 event -> listener.accept(event.getUser().getUniqueId()));
+    }
+
+    /** The names of every group LuckPerms has loaded, sorted. */
+    static List<String> groupNames() {
+        return LuckPermsProvider.get().getGroupManager().getLoadedGroups().stream()
+                .map(Group::getName).sorted().toList();
+    }
+
+    /**
+     * Finds the group named {@code name}, or failing that the player, and snapshots the
+     * permission nodes set on it directly without context. Completes with null when there
+     * is neither.
+     */
+    static CompletableFuture<PermissionTarget> findTarget(String name) {
+        LuckPerms api = LuckPermsProvider.get();
+        return api.getGroupManager().loadGroup(name.toLowerCase(Locale.ROOT)).thenCompose(group -> {
+            if (group.isPresent()) {
+                Group found = group.get();
+                return CompletableFuture.completedFuture(new PermissionTarget(
+                        true, found.getName(), null, permissions(found)));
+            }
+            return api.getUserManager().lookupUniqueId(name).thenCompose(uuid -> uuid == null
+                    ? CompletableFuture.<PermissionTarget>completedFuture(null)
+                    : api.getUserManager().loadUser(uuid).thenApply(user -> new PermissionTarget(false,
+                            user.getUsername() == null ? name : user.getUsername(), uuid, permissions(user))));
+        });
+    }
+
+    /** The context-free permission nodes set directly on {@code holder}, keyed by lower-case node. */
+    private static Map<String, Boolean> permissions(PermissionHolder holder) {
+        Map<String, Boolean> out = new HashMap<>();
+        for (PermissionNode node : holder.getNodes(NodeType.PERMISSION)) {
+            if (node.getContexts().isEmpty() && !node.hasExpiry()) {
+                out.put(node.getPermission().toLowerCase(Locale.ROOT), node.getValue());
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Sets {@code permission} on the target to {@code value}, or unsets it when {@code value}
+     * is null, then saves and tells other servers on the LuckPerms network.
+     */
+    static CompletableFuture<Void> setPermission(PermissionTarget target, String permission, Boolean value) {
+        LuckPerms api = LuckPermsProvider.get();
+        Consumer<PermissionHolder> change = holder -> {
+            holder.data().clear(node -> node.getType() == NodeType.PERMISSION
+                    && node.getKey().equalsIgnoreCase(permission) && node.getContexts().isEmpty() && !node.hasExpiry());
+            if (value != null) {
+                Node node = PermissionNode.builder(permission).value(value).build();
+                holder.data().add(node);
+            }
+        };
+        if (target.group()) {
+            return api.getGroupManager().modifyGroup(target.name(), change::accept)
+                    .thenRun(() -> api.getMessagingService().ifPresent(service -> service.pushUpdate()));
+        }
+        return api.getUserManager().modifyUser(target.uuid(), change::accept)
+                .thenRun(() -> api.getMessagingService().ifPresent(service ->
+                        api.getUserManager().loadUser(target.uuid()).thenAccept(service::pushUserUpdate)));
     }
 }

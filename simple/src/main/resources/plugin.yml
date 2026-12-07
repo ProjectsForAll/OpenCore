@@ -511,9 +511,8 @@ commands:
     permission: opencore.seereports
   donutsmpcore:
     description: OpenCore admin
-    usage: /opencore <reload|version>
+    usage: /opencore (reload|version|admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>))
     aliases: [opencore, opendonut, dsc]
-    permission: opencore.admin
   donutdb:
     description: Move OpenCore data to another database type
     usage: /donutdb migrate <sqlite|mysql> (overwrite)
@@ -568,6 +567,15 @@ permissions:
     default: op
   opencore.admin:
     description: OpenCore admin commands
+    default: false
+  opencore.permissions.view:
+    description: Needed for /opencore admin permissions list and gui
+    default: false
+  opencore.commands.admin.permissions.list:
+    description: List every OpenCore permission with /opencore admin permissions list (also needs opencore.permissions.view)
+    default: false
+  opencore.commands.admin.gui:
+    description: Set OpenCore permissions on LuckPerms groups and players with /opencore admin permissions gui (also needs opencore.permissions.view)
     default: false
   opencore.rtp.use:
     description: Use /rtp

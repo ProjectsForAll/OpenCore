@@ -23,7 +23,8 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * {@code /opencore <reload|version>} and {@code /serversettings}, a hub with two menus:
+ * {@code /opencore}, whose subcommands are reload, version and {@link PermissionsAdmin}'s
+ * {@code admin permissions}, and {@code /serversettings}, a hub with two menus:
  * the server-wide {@link ServerSetting}s, and the feature toggles, which flip any on/off
  * switch under {@code features:} or {@code commands:} in {@code config.yml} and save it.
  * Features read their switch each time they run, so changes apply at once.
@@ -41,15 +42,31 @@ public final class AdminModule implements Module {
         new DonutDbCommand();
     }
 
-    /** {@code /opencore} (aliases {@code /donutsmpcore}, {@code /dsc}) */
+    /**
+     * {@code /opencore (reload|version|admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>))}
+     * (aliases {@code /donutsmpcore}, {@code /dsc}). The command has no {@code plugin.yml}
+     * permission, so each subcommand checks its own: {@code opencore.admin} for reload and
+     * version, and the {@link PermissionsAdmin} nodes for {@code admin permissions}.
+     */
     private final class CoreCommand extends OcCommand {
+        private static final String ADMIN = "opencore.admin";
+        private final PermissionsAdmin permissions = new PermissionsAdmin();
+
         CoreCommand() {
             super("donutsmpcore");
         }
 
         @Override
         protected void execute(CommandContext ctx) {
-            switch (arg(ctx, 0).toLowerCase(java.util.Locale.ROOT)) {
+            String action = arg(ctx, 0).toLowerCase(java.util.Locale.ROOT);
+            if (action.equals("admin")) {
+                admin(ctx);
+                return;
+            }
+            if (!permitted(ctx, ADMIN)) {
+                return;
+            }
+            switch (action) {
                 case "reload" -> {
                     long start = System.nanoTime();
                     plugin.reloadAll();
@@ -61,9 +78,79 @@ public final class AdminModule implements Module {
             }
         }
 
+        /** {@code /opencore admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>)} */
+        private void admin(CommandContext ctx) {
+            String sub = arg(ctx, 2).toLowerCase(java.util.Locale.ROOT);
+            boolean onPermissions = arg(ctx, 1).equalsIgnoreCase("permissions");
+            if (onPermissions && sub.equals("list")) {
+                if (!PermissionsAdmin.mayList(ctx.getCommandSender())) {
+                    msg(ctx, "general.no-permission");
+                    return;
+                }
+                permissions.list(ctx.getCommandSender(), argCount(ctx) >= 4 ? ctx.getIntArg(3).orElse(1) : 1);
+                return;
+            }
+            if (onPermissions && sub.equals("gui")) {
+                if (!PermissionsAdmin.mayOpenGui(ctx.getCommandSender())) {
+                    msg(ctx, "general.no-permission");
+                    return;
+                }
+                Player player = player(ctx);
+                if (player == null) {
+                    return;
+                }
+                if (argCount(ctx) < 4) {
+                    msg(ctx, "admin.permissions.usage");
+                    return;
+                }
+                permissions.gui(player, arg(ctx, 3));
+                return;
+            }
+            if (PermissionsAdmin.mayList(ctx.getCommandSender()) || PermissionsAdmin.mayOpenGui(ctx.getCommandSender())) {
+                msg(ctx, "admin.permissions.usage");
+            } else {
+                msg(ctx, "general.no-permission");
+            }
+        }
+
         @Override
         protected List<String> complete(CommandContext ctx) {
-            return argCount(ctx) == 1 ? filter(List.of("reload", "version"), arg(ctx, 0)) : List.of();
+            org.bukkit.command.CommandSender sender = ctx.getCommandSender();
+            boolean list = PermissionsAdmin.mayList(sender);
+            boolean gui = PermissionsAdmin.mayOpenGui(sender);
+            if (argCount(ctx) == 1) {
+                List<String> options = new ArrayList<>();
+                if (gg.drak.opencore.util.PermissionHelper.has(sender, ADMIN)) {
+                    options.addAll(List.of("reload", "version"));
+                }
+                if (list || gui) {
+                    options.add("admin");
+                }
+                return filter(options, arg(ctx, 0));
+            }
+            if (!arg(ctx, 0).equalsIgnoreCase("admin") || !(list || gui)) {
+                return List.of();
+            }
+            if (argCount(ctx) == 2) {
+                return filter(List.of("permissions"), arg(ctx, 1));
+            }
+            if (!arg(ctx, 1).equalsIgnoreCase("permissions")) {
+                return List.of();
+            }
+            if (argCount(ctx) == 3) {
+                List<String> options = new ArrayList<>();
+                if (list) {
+                    options.add("list");
+                }
+                if (gui) {
+                    options.add("gui");
+                }
+                return filter(options, arg(ctx, 2));
+            }
+            if (argCount(ctx) == 4 && gui && arg(ctx, 2).equalsIgnoreCase("gui")) {
+                return filter(PermissionsAdmin.targets(), arg(ctx, 3));
+            }
+            return List.of();
         }
     }
 

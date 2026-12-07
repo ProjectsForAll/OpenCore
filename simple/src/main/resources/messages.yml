@@ -667,9 +667,24 @@ placeholders:
   page: "&#555555%page%&#AAAAAA/&#555555%pages%"
 
 admin:
-  usage: "&#FF5555Usage: /opencore <reload|version>"
+  usage: "&#FF5555Usage: /opencore (reload|version|admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>))"
   version: "&#38C1FCOpenCore &#FFFFFF%version% &#AAAAAA(database: %database%)"
   toggled: "&#00FC88%setting% is now &#FFFFFF%state%&#00FC88."
+  # /opencore admin permissions
+  permissions:
+    usage: "&#FF5555Usage: /opencore admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>)"
+    list-header: "&#555555------------ &#FFAA00Permissions &#AAAAAA(%count%, page %page%/%pages%) &#555555------------"
+    list-line: "&#FFAA00%permission% &#555555» &#AAAAAA%default%"     # also %description%; click a line to copy the node
+    list-hover: "&#FFFFFF%description%
+&#AAAAAADefault: &#FFFFFF%default%
+&#FFFF55Click to copy."
+    list-prev: "&#555555----<< &#AAAAAAPrev "
+    list-next: "&#AAAAAA Next &#555555>>----"
+    list-page: "&#555555%page%&#AAAAAA/&#555555%pages%"
+    no-luckperms: "&#FF5555The permissions menu needs LuckPerms."
+    loading: "&#AAAAAALoading &#FFFFFF%target%&#AAAAAA from LuckPerms..."
+    unknown-target: "&#FF5555No LuckPerms group or player named &#FFFFFF%target%&#FF5555."
+    set: "&#00FC88%permission% is now &#FFFFFF%state%&#00FC88 for &#FFFFFF%target%&#00FC88."
 
 database:
   usage: "&#FF5555Usage: /donutdb migrate <sqlite|mysql> (overwrite)"
@@ -816,6 +831,24 @@ menus:
   chat-prompt:
     hint: "&#AAAAAAType it in chat, or &#FFFFFFcancel &#AAAAAAto stop."
     cancelled: "&#FF5555Cancelled."
+  # /opencore admin permissions gui
+  permissions:
+    title-group: "&#FFD700ɢʀᴏᴜᴘ: %target%"
+    title-player: "&#FFD700ᴘʟᴀʏᴇʀ: %target%"
+    unlisted: "Not listed in plugin.yml"
+    state-true: "&#00FC88True"
+    state-false: "&#FF5555False"
+    state-unset: "&#AAAAAANot set"
+    entry:
+      name: "&#FFAA00%permission%"
+      lore:
+        - "&#FFFFFF%description%"
+        - ""
+        - "&#AAAAAASet here: %state%"
+        - "&#AAAAAADefault: &#FFFFFF%default%"
+        - ""
+        - "&#FFFF55Left-click &#AAAAAAto set true or false"
+        - "&#FFFF55Right-click &#AAAAAAto unset"
   # /serversettings
   server-settings:
     hub-title: "&#FFD700ѕᴇʀᴠᴇʀ ѕᴇᴛᴛɪɴɢѕ"

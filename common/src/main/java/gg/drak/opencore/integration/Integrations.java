@@ -1,6 +1,8 @@
 package gg.drak.opencore.integration;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Bukkit;
@@ -133,5 +135,30 @@ public class Integrations {
         if (luckPerms()) {
             LuckPermsHook.subscribe(plugin, listener);
         }
+    }
+
+    /** The names of every LuckPerms group, sorted; empty without LuckPerms. */
+    public static List<String> luckPermsGroups() {
+        return luckPerms() ? LuckPermsHook.groupNames() : List.of();
+    }
+
+    /**
+     * The LuckPerms group named {@code name}, or failing that the player, with the permission
+     * nodes set on it directly. Completes off the main thread, with null when there is no
+     * such group or player or LuckPerms is not installed.
+     */
+    public static CompletableFuture<PermissionTarget> permissionTarget(String name) {
+        return luckPerms() ? LuckPermsHook.findTarget(name) : CompletableFuture.completedFuture(null);
+    }
+
+    /**
+     * Sets a permission node on a LuckPerms group or player to {@code value}, or unsets it
+     * when {@code value} is null. Completes off the main thread once saved.
+     */
+    public static CompletableFuture<Void> setPermission(PermissionTarget target, String permission, Boolean value) {
+        if (!luckPerms()) {
+            return CompletableFuture.failedFuture(new IllegalStateException("LuckPerms is not installed"));
+        }
+        return LuckPermsHook.setPermission(target, permission, value);
     }
 }
