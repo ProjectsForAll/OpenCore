@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import lombok.AllArgsConstructor;
@@ -28,6 +29,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.server.PluginDisableEvent;
+import org.bukkit.plugin.Plugin;
 
 /**
  * Chat karma. When a player joins, the first other player to say "welcome" (a new player)
@@ -38,6 +41,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
  *
  * <p>A returning player can only be welcomed back once per
  * {@code karma.welcome-back-cooldown-seconds}, so rejoining over and over farms nothing.
+ *
+ * <p>Other plugins keep auto GG out of their game worlds with {@link #vetoAutoGg}.
  */
 public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Listener {
     public static final String ADMIN_PERMISSION = "opencore.karma.admin";
@@ -47,6 +52,8 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
     private final Map<UUID, Long> welcomeBackCooldown = new ConcurrentHashMap<>();
     /** Guarded by itself; only touched on the main thread in practice, but chat claims arrive from async. */
     private final List<Pending> pending = new ArrayList<>();
+    /** Auto GG vetoes by plugin name, from {@link #vetoAutoGg}. */
+    private final Map<String, Veto> vetoes = new ConcurrentHashMap<>();
     private String table;
     private Pattern welcomeBackPattern;
     private Pattern welcomePattern;
@@ -246,7 +253,43 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
         Pending entry = new Pending(Kind.GG, victim.getUniqueId(),
                 System.currentTimeMillis() + seconds("karma.death-window-seconds", 60));
         add(entry);
-        scheduleAuto(entry, Mode.GG, "gg", 5L + ThreadLocalRandom.current().nextLong(20L));
+        if (!vetoed(victim, true)) {
+            scheduleAuto(entry, Mode.GG, "gg", 5L + ThreadLocalRandom.current().nextLong(20L));
+        }
+    }
+
+    /**
+     * Lets another plugin keep auto GG out of places where it does not fit, such as minigame
+     * worlds. {@code noGgFor} is asked when a player dies: true means nobody says GG for them
+     * automatically. {@code noGgFrom} is asked of each player who could be picked to say it:
+     * true leaves them out. Saying "gg" by hand still earns karma either way.
+     *
+     * <p>One pair per plugin; registering again replaces it, and it is dropped when that plugin
+     * disables. The signature uses only JDK and Bukkit types, so a plugin can call it by
+     * reflection without compiling against OpenCore. Both are called on the main thread.
+     */
+    public void vetoAutoGg(Plugin owner, Predicate<Player> noGgFor, Predicate<Player> noGgFrom) {
+        vetoes.put(owner.getName(), new Veto(owner, noGgFor, noGgFrom));
+    }
+
+    @EventHandler
+    public void onPluginDisable(PluginDisableEvent event) {
+        vetoes.remove(event.getPlugin().getName());
+    }
+
+    /** Whether a plugin's veto applies to {@code player}, as the one who died or as a speaker. */
+    private boolean vetoed(Player player, boolean died) {
+        for (Veto veto : vetoes.values()) {
+            Predicate<Player> test = died ? veto.getNoGgFor() : veto.getNoGgFrom();
+            try {
+                if (test != null && test.test(player)) {
+                    return true;
+                }
+            } catch (Throwable throwable) {
+                plugin.logWarning("Auto GG veto from " + veto.getOwner().getName() + " failed: " + throwable);
+            }
+        }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -309,7 +352,7 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
             for (Player online : Bukkit.getOnlinePlayers()) {
                 Row row = cache.get(online.getUniqueId());
                 if (row != null && !online.getUniqueId().equals(entry.getSubject())
-                        && (mode == Mode.WELCOME_BACK ? row.isAutoWb() : row.isAutoGg())) {
+                        && (mode == Mode.WELCOME_BACK ? row.isAutoWb() : row.isAutoGg() && !vetoed(online, false))) {
                     candidates.add(online);
                 }
             }
@@ -361,6 +404,14 @@ public final class KarmaModule implements Module, PlayerLifecycle.PlayerData, Li
         private final String column;
         /** The {@code karma.toggle.<key>} messages. */
         private final String key;
+    }
+
+    @Getter
+    @AllArgsConstructor
+    private static final class Veto {
+        private final Plugin owner;
+        private final Predicate<Player> noGgFor;
+        private final Predicate<Player> noGgFrom;
     }
 
     private enum Kind {
