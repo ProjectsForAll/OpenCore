@@ -7,6 +7,10 @@
 + Crate currencies have singular and plural names.
   + Set them under types.<TYPE>.display in crates.yml.
 + /god, /fly and /notarget now toggle offline players too.
++ /fly now toggles reliably and accepts true or false.
+  + Toggles from whether you can fly right now.
+  + Enabling lets you fly without launching you up.
+  + Tells you when flight is already on or off.
 + /god toggles again instead of WorldGuard's /god.
   + Removed /ungod; /god turns it off.
 + All menu, item and prompt text is editable in messages.yml.
