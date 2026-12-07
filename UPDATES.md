@@ -44,13 +44,6 @@
   + God mode, no-target, flying and double jump are off.
   + Teleports and TPA into or out of dungeons are refused.
   + Dungeon deaths and kit items never reach /back or backups.
-+ OpenDonut is now called OpenCore.
-  + plugins/OpenDonut moves to plugins/OpenCore automatically.
-  + Placeholders are now %opencore_...%; %opendonut_...% still works.
-  + Configs are updated to the new placeholder prefix.
-  + /opendonut still works as an alias of /opencore.
-  + Custom items and placed blocks keep working after the rename.
-  + Item IDs opendonut:<id> still work alongside opencore:<id>.
 + Permissions are now opencore.*, old donut* permissions still work.
   + For example, donuthomes.5 is now opencore.homes.5.
   + Wildcards like donutsmpcore.* keep working too.
