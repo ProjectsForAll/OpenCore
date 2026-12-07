@@ -28,10 +28,9 @@ public class StatsSync {
 
     /**
      * Runs {@code sync} once per database, a few seconds after a startup with {@code wanted}
-     * true (so the 2.x import has finished), and records {@code marker} in the migrations
-     * table once it has read the stats folder. Players on a server that switched from 2.x's
-     * vanilla-statistics mode have nothing saved until this runs, and boards rank only what
-     * is saved.
+     * true, and records {@code marker} in the migrations table once it has read the stats
+     * folder. Players who have not joined since the sync was turned on have nothing saved
+     * until this runs, and boards rank only what is saved.
      */
     public static void once(String marker, Supplier<Boolean> wanted, Supplier<CompletableFuture<Result>> sync) {
         OpenCore plugin = OpenCore.getInstance();

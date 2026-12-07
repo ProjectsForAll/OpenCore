@@ -33,8 +33,8 @@ class DatabaseConfigTest {
             "    host: db.example",
             "    password: \"secret\"",
             "",
-            "legacy-migration:",
-            "  enabled: true",
+            "features:",
+            "  economy-enabled: true",
             "",
             "stats:",
             "  # Kept.",
@@ -71,7 +71,7 @@ class DatabaseConfigTest {
         assertFalse(text.contains("The stats database"), text);
         assertFalse(text.contains("host:"), text);
         assertTrue(text.contains("  # Kept.\n  save-interval-seconds: 300\n\n# Next section.\npunishments:"), text);
-        assertTrue(text.startsWith("config-version: 4\n\nlegacy-migration:\n  enabled: true\n\nstats:"), text);
+        assertTrue(text.startsWith("config-version: 4\n\nfeatures:\n  economy-enabled: true\n\nstats:"), text);
 
         // Runs once: the file now exists.
         assertFalse(DatabaseConfig.extract(folder.toFile(), DatabaseConfigTest::lobbyResource));

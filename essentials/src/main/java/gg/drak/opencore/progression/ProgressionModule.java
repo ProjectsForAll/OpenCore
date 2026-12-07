@@ -66,7 +66,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * that is read from elsewhere are kept as an adjustment on top of the source.
  *
  * <p>With {@code progression-sync-stats} on, the categories OpenCore counts or reads from
- * {@code /stats} are floored at the player's vanilla statistics, using 2.x's mapping
+ * {@code /stats} are floored at the player's vanilla statistics
  * (blocks mined and placed, items crafted and picked up, games quit), so history from
  * before OpenCore counted is included. The floor is refreshed on join and at each save;
  * staff adjustments still apply on top of it.
@@ -325,7 +325,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
         return FLOORED.contains(stat) && syncing();
     }
 
-    /** Every category vanilla keeps a figure for, by 2.x's mapping. Chat messages and joins have none. */
+    /** Every category vanilla keeps a figure for, by that mapping. Chat messages and joins have none. */
     public static Map<ProgressionStat, Double> fromVanilla(VanillaStats stats) {
         Map<ProgressionStat, Double> values = new EnumMap<>(ProgressionStat.class);
         values.put(ProgressionStat.BROKEN_BLOCKS, (double) stats.sum(VanillaStats.Typed.MINED));

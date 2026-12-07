@@ -5,15 +5,8 @@
 # ============================================================================
 
 # The format version of this file; older versions are upgraded on startup. Do not
-# change it: a config.yml without it is treated as a 2.x install, and the old files are
-# moved into legacy-v2/ on startup.
+# change it.
 config-version: 4
-
-# Imports the data of an OpenDonut 2.x install (its database.db or MySQL database, and
-# bans.json) into this version at startup. Each part runs once; results are written to
-# migration-v2-report.txt. The 2.x data is only read and is backed up first.
-legacy-migration:
-  enabled: true
 
 # Feature toggles. Every toggle can also be flipped live in /serversettings.
 features:

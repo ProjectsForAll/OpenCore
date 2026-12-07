@@ -1,4 +1,4 @@
-// The simple edition: the lean survival core in :common (buy orders included), without the 2.x systems.
+// The simple edition: the lean survival core in :common (buy orders included), without the essentials systems.
 tasks.named('shadowJar') {
     archiveBaseName.set('OpenCore-Simple')
 }

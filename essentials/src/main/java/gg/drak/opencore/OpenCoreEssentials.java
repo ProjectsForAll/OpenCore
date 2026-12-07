@@ -5,8 +5,6 @@ import gg.drak.opencore.collections.CollectionsConfig;
 import gg.drak.opencore.collections.CollectionsModule;
 import gg.drak.opencore.community.CommunityGoalsModule;
 import gg.drak.opencore.karma.KarmaModule;
-import gg.drak.opencore.migration.EssentialsMigration;
-import gg.drak.opencore.migration.LegacyMigration;
 import gg.drak.opencore.pacifism.PacifismModule;
 import gg.drak.opencore.progression.ProgressionModule;
 import gg.drak.opencore.slayer.SlayerModule;
@@ -14,9 +12,9 @@ import gg.drak.opencore.toggles.ServerTogglesModule;
 import lombok.Getter;
 
 /**
- * OpenCore's essentials edition: the shared survival core plus the systems recoded from
- * 2.x — progression and stars, karma, collections, bounties, pacifism, server toggles and
- * community goals — plus slayer (kills per mob).
+ * OpenCore's essentials edition: the shared survival core plus progression and stars,
+ * karma, collections, bounties, pacifism, server toggles, community goals and slayer
+ * (kills per mob).
  *
  * <p>Each of those modules plugs into the shared features (placeholders, chat, {@code /stats},
  * leaderboards, {@code /wipe}) through their registries when it enables.
@@ -59,10 +57,5 @@ public final class OpenCoreEssentials extends OpenCore {
     @Override
     protected void moveEditionConfigs() {
         CollectionsConfig.migrate();
-    }
-
-    @Override
-    protected LegacyMigration legacyMigration() {
-        return new EssentialsMigration();
     }
 }

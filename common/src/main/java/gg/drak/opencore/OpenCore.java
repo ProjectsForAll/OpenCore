@@ -12,9 +12,6 @@ import gg.drak.opencore.config.ConfigFiles;
 import gg.drak.opencore.config.ConfigFixer;
 import gg.drak.opencore.config.CoreConfig;
 import gg.drak.opencore.config.DatabaseConfig;
-import gg.drak.opencore.config.DataFolderMove;
-import gg.drak.opencore.config.LegacyConfigs;
-import gg.drak.opencore.migration.LegacyMigration;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.core.PlayerLifecycle;
@@ -168,11 +165,6 @@ public abstract class OpenCore extends BetterPlugin {
     @Override
     public void onBaseLoad() {
         instance = this;
-        try {
-            DataFolderMove.moveLegacyFolder();
-        } catch (RuntimeException exception) {
-            getLogger().log(java.util.logging.Level.SEVERE, "Could not check for a plugins/OpenDonut/ folder to move", exception);
-        }
         // WorldGuard only accepts new flags before it enables.
         DoubleJumpModule.registerFlag();
     }
@@ -182,7 +174,6 @@ public abstract class OpenCore extends BetterPlugin {
         instance = this;
         Text.enable(this);
         PermissionHelper.applyToCommands(this);
-        LegacyConfigs.moveAsideIfLegacy();
         ConfigFixer.fix();
         moveEditionConfigs();
         // Ahead of CoreConfig: it moves the database settings out of config.yml, which
@@ -264,16 +255,6 @@ public abstract class OpenCore extends BetterPlugin {
                 logSevere("Failed to enable " + module.getClass().getSimpleName(), throwable);
             }
         }
-        // Tables exist once every module is enabled; the 2.x import fills them before any player loads.
-        if (legacyMigration().run()) {
-            for (Module module : modules) {
-                try {
-                    module.reloadStoredData();
-                } catch (Throwable throwable) {
-                    logSevere("Failed to reload data of " + module.getClass().getSimpleName(), throwable);
-                }
-            }
-        }
         lifecycle.loadOnline();
         logInfo("OpenCore " + getDescription().getVersion() + " enabled with " + modules.size() + " modules.");
     }
@@ -324,11 +305,6 @@ public abstract class OpenCore extends BetterPlugin {
      * Runs before {@code config.yml} is loaded, so the moved keys are not written back.
      */
     protected void moveEditionConfigs() {
-    }
-
-    /** The 2.x data import, which an edition extends with steps for its own tables. */
-    protected LegacyMigration legacyMigration() {
-        return new LegacyMigration();
     }
 
     /**

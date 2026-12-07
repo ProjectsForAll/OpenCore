@@ -5,13 +5,8 @@
 # ============================================================================
 
 # The format version of this file; older versions are upgraded on startup. Do not
-# change it: a config.yml without it is treated as a 2.x install, and the old files are
-# moved into legacy-v2/ on startup.
+# change it.
 config-version: 4
-
-# The lobby has no survival data to import from OpenDonut 2.x.
-legacy-migration:
-  enabled: false
 
 # Feature toggles. Every toggle can also be flipped live in /serversettings.
 features:

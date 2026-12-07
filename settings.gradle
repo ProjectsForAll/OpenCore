@@ -1,7 +1,7 @@
 rootProject.name = 'OpenCore'
 
 // common: code shared by every edition, shaded into each edition's jar.
-// simple: the lean edition, with buy orders. essentials: simple's feature set plus the 2.x systems
+// simple: the lean edition, with buy orders. essentials: simple's feature set plus extra systems
 // (progression, collections, karma, bounties, pacifism, toggles, community goals).
 // lobby: a hub edition without the survival systems (economy, crates, homes, RTP, teams...),
 // which can show the survival servers' stats through a shared stats database.

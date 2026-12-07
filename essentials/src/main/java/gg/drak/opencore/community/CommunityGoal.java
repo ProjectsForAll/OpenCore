@@ -18,7 +18,7 @@ import lombok.Getter;
  * ({@code stone}, {@code zombie}) plus the catch-all {@code block}/{@code entity}; a
  * {@link CommunityGoalType#BOTH} goal prefixes specific targets with their kind
  * ({@code block:stone}, {@code entity:zombie}) so a block and a mob of the same name stay
- * separate. These keys match the 2.x rows, so imported goals read the same.
+ * separate.
  *
  * <p>Mining keeps a per-player, per-block balance: placing a block takes one away (and its
  * points, while the balance is positive) and breaking adds one, only scoring once the

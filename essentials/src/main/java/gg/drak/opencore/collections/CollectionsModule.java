@@ -57,7 +57,7 @@ import org.bukkit.inventory.ItemStack;
  * <p>The miscellaneous collections follow a vanilla statistic: what it gained since the
  * player joined (or since the last save) is added. With {@code collections-sync-stats} on,
  * every collection is also raised to what the player's vanilla statistics hold, on join and
- * at each save, using 2.x's mapping: blocks mined, drops and catches picked up, buckets
+ * at each save, using this mapping: blocks mined, drops and catches picked up, buckets
  * used. A sync never lowers an amount, so anything counted here beyond vanilla is kept.
  * Daily goals count only what {@link #add} adds, never a sync.
  */

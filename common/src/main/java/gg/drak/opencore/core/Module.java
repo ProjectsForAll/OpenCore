@@ -19,7 +19,7 @@ public interface Module {
 
     /**
      * Re-reads data this module caches from the database or its data files at enable, for
-     * when rows were written behind its back (the 2.x data import runs after enable).
+     * when rows were written behind its back.
      */
     default void reloadStoredData() {
     }
