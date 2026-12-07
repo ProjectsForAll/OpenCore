@@ -23,6 +23,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -46,14 +47,19 @@ final class PermissionsAdmin {
 
     private final OpenCore plugin = OpenCore.getInstance();
 
-    /** Whether {@code sender} may run {@code list}. */
+    /**
+     * Whether {@code sender} may run {@code list}. The console always may: the nodes are
+     * {@code default: false}, which Bukkit leaves false for the console too.
+     */
     static boolean mayList(CommandSender sender) {
-        return PermissionHelper.has(sender, VIEW) && PermissionHelper.has(sender, LIST);
+        return sender instanceof ConsoleCommandSender
+                || PermissionHelper.has(sender, VIEW) && PermissionHelper.has(sender, LIST);
     }
 
     /** Whether {@code sender} may run {@code gui}. */
     static boolean mayOpenGui(CommandSender sender) {
-        return PermissionHelper.has(sender, VIEW) && PermissionHelper.has(sender, GUI);
+        return sender instanceof ConsoleCommandSender
+                || PermissionHelper.has(sender, VIEW) && PermissionHelper.has(sender, GUI);
     }
 
     /** {@code /opencore admin permissions list (<page>)} */
