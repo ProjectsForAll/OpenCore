@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="OpenCore: a survival core plugin for Spigot 1.20.1 through Paper 26.3">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1a17"/>
+      <stop offset="1" stop-color="#18262f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5ee2a0"/>
+      <stop offset="1" stop-color="#2bb3d9"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="320" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="320" rx="24" fill="url(#grid)"/>
+
+  <!-- isometric block with a glowing core -->
+  <g transform="translate(250 160)">
+    <path d="M0 -100L87 -50L0 0L-87 -50Z" fill="#3c8f5a"/>
+    <path d="M-87 -50L0 0V100L-87 50Z" fill="#7a5a3c"/>
+    <path d="M87 -50L0 0V100L87 50Z" fill="#5e452e"/>
+    <path d="M-87 -50L0 0L87 -50" fill="none" stroke="#0f1a17" stroke-opacity="0.35" stroke-width="2"/>
+    <path d="M0 0V100" stroke="#0f1a17" stroke-opacity="0.35" stroke-width="2"/>
+    <g fill="url(#accent)">
+      <path d="M0 -78L22 -50L0 -22L-22 -50Z"/>
+    </g>
+    <g fill="url(#accent)" fill-opacity="0.85">
+      <path d="M-62 -6L-48 2V18L-62 10Z"/>
+      <path d="M-34 28L-24 34V46L-34 40Z"/>
+      <path d="M48 -2L62 -10V6L48 14Z"/>
+      <path d="M26 44L36 38V50L26 56Z"/>
+    </g>
+  </g>
+
+  <text x="420" y="168" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="96" font-weight="800" fill="#ffffff" letter-spacing="-2">Open<tspan fill="url(#accent)">Core</tspan></text>
+  <text x="424" y="222" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="28" font-weight="500" fill="#a9bdb6">Everything a survival server needs, in one plugin.</text>
+  <text x="424" y="262" font-family="'Cascadia Code', Consolas, 'Courier New', monospace" font-size="20" fill="#6c8a80">Spigot 1.20.1 – Paper 26.3  ·  BukkitOfUtils  ·  Java 17+</text>
+</svg>
