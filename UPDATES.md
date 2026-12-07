@@ -5,10 +5,10 @@
 + Fixed an alias error when unloading OpenCore with PlugMan.
 + /opencore reload shows a colored message with reload time.
 + Added /opencore admin permissions list to see every permission.
-  + Needs opencore.permissions.view and opencore.commands.admin.permissions.list.
+  + Needs opencore.commands.admin.permissions.default and .list.
 + Added /opencore admin permissions gui for LuckPerms groups and players.
   + Click a permission to set it true, false or unset.
-  + Needs opencore.permissions.view and opencore.commands.admin.gui.
+  + Needs opencore.commands.admin.permissions.default and .gui.
 + Crate currencies have singular and plural names.
   + Set them under types.<TYPE>.display in crates.yml.
 + /god, /fly and /notarget now toggle offline players too.
@@ -55,6 +55,10 @@
   + For example, donuthomes.5 is now opencore.homes.5.
   + Wildcards like donutsmpcore.* keep working too.
   + Old negated permissions still block, e.g. -donutrtp.use.
++ Permissions renamed to opencore.commands.<command>.<sub> and opencore.<feature>.<sub>.
+  + Old opencore.* names still work, e.g. opencore.rtp.use.
+  + Each command has its own node, e.g. opencore.commands.anvil.default.
+  + /opencore admin permissions list shows every node.
 + MythicMobs kills no longer count toward vanilla slayer tracks.
 + Slayer tracks can be set up for MythicMobs mobs.
   + Add them under slayer.mythic-mobs.tracks in config.yml.
