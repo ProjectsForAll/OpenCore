@@ -143,6 +143,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/unban <player\|banid>` | unoffend | `opencore.punishments.unban` | Lift a ban by player or ban id |
 | `/seereports` | - | `opencore.seereports` | View open player reports |
 | `/opencore <reload\|version>` | opencore, dsc | `opencore.admin` | OpenCore admin |
+| `/opencore admin permissions list (<page>)` | opencore, dsc | `opencore.permissions.view` and `opencore.commands.admin.permissions.list` | List every declared OpenCore permission with its default, a page at a time; click one to copy it |
+| `/opencore admin permissions gui <luckperms-group\|luckperms-player>` | opencore, dsc | `opencore.permissions.view` and `opencore.commands.admin.gui` | Needs LuckPerms. Opens a menu to set any OpenCore permission on a group (checked first) or player: left-click sets true or false, right-click unsets |
 | `/serversettings` | ssettings, livesettings | `opencore.serversettings` | Server settings and live feature toggles |
 | `/maintenance <on (kick message)\|off\|status>` | - | `opencore.maintenance` | Turn maintenance mode on or off |
 | `/maintenance users <add\|remove> <player-name\|player-uuid>` | - | `opencore.maintenance` | Edit the maintenance allow list |
@@ -172,6 +174,9 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | Permission | Default | Description |
 |---|---|---|
 | `opencore.admin` | op | OpenCore admin commands |
+| `opencore.permissions.view` | false | Needed for both `/opencore admin permissions` subcommands |
+| `opencore.commands.admin.permissions.list` | false | `/opencore admin permissions list` (with `opencore.permissions.view`) |
+| `opencore.commands.admin.gui` | false | `/opencore admin permissions gui` (with `opencore.permissions.view`) |
 | `opencore.rtp.use` | true | Use /rtp |
 | `opencore.rtp.bypass-cooldown` | op | Skip the /rtp cooldown |
 | `opencore.rtp.bypass-charges` | op | Use /rtp without spending RTP charges |
