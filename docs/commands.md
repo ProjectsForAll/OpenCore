@@ -106,7 +106,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/feed (player)` | - | `opencore.staff.feed` | Feed yourself or another player |
 | `/extinguish (player)` | - | `opencore.staff.extinguish` | Extinguish yourself or another player |
 | `/air (player)` | - | `opencore.staff.air` | Restore air for yourself or another player |
-| `/fly (player)` | - | `opencore.staff.fly` | Toggle flight |
+| `/fly ((true\|false)\|<player> (true\|false))` | - | `opencore.staff.fly` | Toggle flight, or set it with `true`/`false`. Toggles from whether the player may fly right now |
 | `/flyspeed <1-10> (player)` | - | `opencore.staff.flyspeed` | Set fly speed (1-10) |
 | `/god (player)` | - | `opencore.staff.god` | Toggle god mode (mobs also stop targeting the player) |
 | `/notarget (target)` | - | `opencore.staff.notarget` | Toggle whether mobs target the player |

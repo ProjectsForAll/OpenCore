@@ -288,8 +288,7 @@ still waiting for its map to load is playing survival.
   with `/notarget` on like any other runner.
 - Nobody flies in a run in survival or adventure, whichever plugin granted flight, and anyone flying
   when the run lets them in is grounded. Staff
-  `/fly` is taken away on the way in and given back on the way out; `/fly` used inside a run
-  only changes what they get back.
+  `/fly` is taken away on the way in and given back on the way out; `/fly` does nothing inside a run.
 - Double jump, the chainmail respawn kit, respawn-to-spawn and respawn RTP are off
   (OpenDungeons decides where runners respawn).
 - OpenCore teleports (homes, warps, spawn, TPA, RTP) refuse players in the dungeons world
