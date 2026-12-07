@@ -5,10 +5,10 @@
 + Fixed an alias error when unloading OpenCore with PlugMan.
 + /opencore reload shows a colored message with reload time.
 + Added /opencore admin permissions list to see every permission.
+  + Needs opencore.permissions.view and opencore.commands.admin.permissions.list.
 + Added /opencore admin permissions gui for LuckPerms groups and players.
   + Click a permission to set it true, false or unset.
-  + Needs opencore.permissions.view plus opencore.commands.admin.gui.
-  + The list needs opencore.commands.admin.permissions.list instead.
+  + Needs opencore.permissions.view and opencore.commands.admin.gui.
 + Crate currencies have singular and plural names.
   + Set them under types.<TYPE>.display in crates.yml.
 + /god, /fly and /notarget now toggle offline players too.
