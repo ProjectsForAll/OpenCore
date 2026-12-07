@@ -89,6 +89,7 @@
   + Lasts 256 trees, then becomes a netherite axe.
 + Extra blocks from bore, veinmining and woodchopper cost nothing.
   + No extra tool durability, hunger or saturation used.
+  + Their drops land on the block you broke.
 + Veinmining and replanting now spend one use per break.
   + A whole vein or crop field costs one use.
   + Veinmining grants 512 uses per level.
