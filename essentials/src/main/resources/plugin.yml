@@ -168,7 +168,7 @@ commands:
     aliases: [coladmin, collectionadmin]
   slayer:
     description: Open the slayer menu (kills per mob)
-    usage: /slayer ((player)|open <mob>)
+    usage: /slayer ((player)|open <mob>|collect <<category>|all>)
     aliases: [slayers]
   slayerlb:
     description: Open slayer leaderboards (overall, category, or one mob)

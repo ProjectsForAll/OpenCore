@@ -876,6 +876,15 @@ slayer:
   rewards-disabled: "&#FF5555Slayer rewards are currently disabled."
   karma-unavailable: "&#FF5555Karma rewards are unavailable right now."
   locked: "&#FF5555You have not completed this level yet."
+  # /slayer collect. %count% %target% %karma%
+  collected: "&#00FC88Collected &#FFFFFF%count% &#00FC88slayer reward(s) from &#FFED6A%target% &#00FC88(+&#FFFFFF%karma% karma&#00FC88)"
+  # %target%
+  nothing-to-collect: "&#AAAAAAThere are no completed slayer rewards to collect in &#FFFFFF%target%&#AAAAAA."
+  collect-usage: "&#FF5555Usage: /slayer collect <<category>|all>"
+  # %category%
+  unknown-category: "&#FF5555Unknown slayer category: &#FFFFFF%category%"
+  # %target% of /slayer collect all
+  collect-all-target: "all slayer tracks"
   unknown: "&#FF5555Unknown mob: &#FFFFFF%mob%"
   admin-usage: "&#FF5555Usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all> <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset <player> (mob))"
   admin-invalid-amount: "&#FF5555Not a valid kill count: &#FFFFFF%amount%"

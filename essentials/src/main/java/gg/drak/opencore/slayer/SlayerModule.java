@@ -545,14 +545,64 @@ public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, L
             return ClaimResult.ALREADY_CLAIMED;
         }
         long karma = karmaFor(level);
-        Database db = plugin.getDatabase();
         UUID uuid = player.getUniqueId();
-        String sql = db.upsert(claims, new String[]{"uuid", "mob_id", "tier"}, new String[]{"claimed_at", "karma"});
-        long now = System.currentTimeMillis();
-        db.run(() -> db.update(sql, uuid, definition.id(), level, now, karma));
+        List<Object[]> row = new ArrayList<>(1);
+        row.add(new Object[]{definition.id(), level, karma});
+        storeClaims(uuid, row);
         plugin.getKarma().add(uuid, karma);
         plugin.getMessages().send(player, "slayer.claimed", "level", level, "mob", definition.displayName(), "karma", karma);
         return ClaimResult.CLAIMED;
+    }
+
+    /** What {@link #collect} claimed: {@code result} is {@code CLAIMED} even when nothing was waiting. */
+    public record Collected(ClaimResult result, int count, long karma) {
+    }
+
+    /**
+     * Claims every completed, unclaimed level of the given mobs for an online player and pays
+     * their karma in one sum. Sends no message; the caller reports the totals. Main thread.
+     */
+    public Collected collect(Player player, Collection<SlayerDefinition> definitions) {
+        if (!rewardsEnabled()) {
+            return new Collected(ClaimResult.DISABLED, 0, 0L);
+        }
+        if (plugin.getKarma() == null || !plugin.getConf().feature("karma")) {
+            return new Collected(ClaimResult.KARMA_OFF, 0, 0L);
+        }
+        Progress progress = online.get(player.getUniqueId());
+        if (progress == null) {
+            return new Collected(ClaimResult.LOCKED, 0, 0L);
+        }
+        List<Object[]> rows = new ArrayList<>();
+        long total = 0L;
+        for (SlayerDefinition definition : definitions) {
+            int reached = definition.tier(progress.kills(definition.id()));
+            for (int level = 1; level <= reached; level++) {
+                // The in-memory set is the guard, as in claim: a level already present is skipped.
+                if (progress.getClaimed().add(claimKey(definition.id(), level))) {
+                    long karma = karmaFor(level);
+                    rows.add(new Object[]{definition.id(), level, karma});
+                    total += karma;
+                }
+            }
+        }
+        if (!rows.isEmpty()) {
+            storeClaims(player.getUniqueId(), rows);
+            plugin.getKarma().add(player.getUniqueId(), total);
+        }
+        return new Collected(ClaimResult.CLAIMED, rows.size(), total);
+    }
+
+    /** Queues claim rows of {@code {mob id, level, karma}} for one player. */
+    private void storeClaims(UUID uuid, List<Object[]> rows) {
+        Database db = plugin.getDatabase();
+        String sql = db.upsert(claims, new String[]{"uuid", "mob_id", "tier"}, new String[]{"claimed_at", "karma"});
+        long now = System.currentTimeMillis();
+        db.run(() -> {
+            for (Object[] row : rows) {
+                db.update(sql, uuid, row[0], row[1], now, row[2]);
+            }
+        });
     }
 
     // ---- leaderboards --------------------------------------------------------------------

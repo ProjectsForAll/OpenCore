@@ -320,7 +320,8 @@ slayer:
         tiers: [1, 3, 5, 10, 25, 50, 100, 250, 500, 1000]
 ```
 
-They work like any other track in `/slayer`, `/slayerlb`, `/slayeradmin` and level rewards.
+They work like any other track in `/slayer`, `/slayerlb`, `/slayeradmin` and level rewards,
+including `/slayer collect mythic`.
 The MythicMobs category only shows in the menus while it has tracks. Tracks reload with
 `/opencore reload`. Vanilla stat sync (`slayer-sync-stats`) only touches vanilla tracks; note
 that the vanilla `minecraft:killed` statistic counts MythicMobs kills as their base mob, so a

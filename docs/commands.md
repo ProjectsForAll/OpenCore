@@ -47,6 +47,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/stats (player)` | statistics, stat | - | View player statistics |
 | `/leaderboards (board)` | - | - | Open the leaderboards |
 | `/leaderboard (spawn\|remove\|refresh\|info\|holotp)` | - | - | Open the leaderboards, or manage leaderboard holograms (admin) |
+| `/slayer ((player)\|open <mob>\|collect <<category>\|all>)` | slayers | `opencore.commands.slayer.default` | Open the slayer menu, or claim every completed level's karma in a category or everywhere (`collect`, alias `claim`) |
 | `/profile (player)` | playerprofile | - | View a player's profile |
 | `/playtime (player)` | pt, playtimes | `opencore.commands.playtime.default` | View playtime |
 | `/playtimetop` | pttop, topplaytime, playtimelb | `opencore.commands.playtimetop.default` | The playtime leaderboard |
