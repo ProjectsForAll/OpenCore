@@ -3,11 +3,15 @@ package gg.drak.opencore.sharded;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.util.Text;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
 import lombok.experimental.UtilityClass;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.Tag;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -65,7 +69,7 @@ public class ToolEnchants {
 
     /** Puts {@code enchant} at {@code level} on the tool with its full {@link CustomEnchant#maxUses(int)}. */
     public static void set(ItemStack tool, CustomEnchant enchant, int level) {
-        Compat.editMeta(tool, meta -> {
+        edit(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, enchant.maxUses(level));
             data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, level);
@@ -83,7 +87,7 @@ public class ToolEnchants {
         if (left == 0) {
             remove(tool, enchant);
         } else {
-            Compat.editMeta(tool, meta -> {
+            edit(tool, meta -> {
                 PersistentDataContainer data = meta.getPersistentDataContainer();
                 data.set(enchant.getUsesKey(), PersistentDataType.INTEGER, left);
                 data.set(enchant.getLevelKey(), PersistentDataType.INTEGER, level);
@@ -97,7 +101,7 @@ public class ToolEnchants {
     }
 
     public static void remove(ItemStack tool, CustomEnchant enchant) {
-        Compat.editMeta(tool, meta -> {
+        edit(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             data.remove(enchant.getUsesKey());
             data.remove(enchant.getLevelKey());
@@ -132,7 +136,7 @@ public class ToolEnchants {
         if (tool == null || !tool.hasItemMeta()) {
             return;
         }
-        Compat.editMeta(tool, meta -> {
+        edit(tool, meta -> {
             PersistentDataContainer data = meta.getPersistentDataContainer();
             for (CustomEnchant enchant : CustomEnchant.values()) {
                 if (enchant.getLegacyFlag() != null && data.has(enchant.getLegacyFlag(), PersistentDataType.BYTE)) {
@@ -149,6 +153,25 @@ public class ToolEnchants {
             }
             relore(meta);
         });
+    }
+
+    /**
+     * Edits the tool's meta for its custom enchant data and lines. The tool's vanilla enchants
+     * are part of the same meta and must come through untouched, so any that are missing
+     * afterwards are put back at the level they had.
+     */
+    private static void edit(ItemStack tool, Consumer<ItemMeta> editor) {
+        Map<Enchantment, Integer> enchants = new HashMap<>(tool.getEnchantments());
+        Compat.editMeta(tool, editor);
+        Map<Enchantment, Integer> lost = new HashMap<>();
+        enchants.forEach((enchantment, level) -> {
+            if (tool.getEnchantmentLevel(enchantment) != level) {
+                lost.put(enchantment, level);
+            }
+        });
+        if (!lost.isEmpty()) {
+            tool.addUnsafeEnchantments(lost);
+        }
     }
 
     /** {@code I} to {@code X}, and the plain number beyond that. */
