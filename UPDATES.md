@@ -80,6 +80,7 @@
   + A whole vein or crop field costs one use.
   + Veinmining grants 512 uses per level.
   + Older veinmining tools are capped to the new limit.
++ Worn-off veinmining or replanting keeps the tool's other enchants.
 + Auto GG no longer fires in dungeon and duel worlds.
   + Deaths there get no auto GG.
   + Players there are never picked to say it.
