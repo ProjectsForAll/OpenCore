@@ -41,7 +41,7 @@ info-book:
     - "&#FFFFFFis shown under it. What you see is what you"
     - "&#FFFFFFcan get. You get to choose what you want."
     - ""
-    - '&#FFD700Item Amounts'
+    - '&#FFD700&lItem Amounts'
     - '&#FFFFFFSome items get their quantity'
     - '&#FFFFFFrolled after every purchase.'
     - '&#FFFFFFThis is to remove gambling, while'
@@ -76,7 +76,7 @@ hologram:
 #     material            item type (rewards whose item this server version lacks are skipped), or
 #     custom              a sharded item: veinmining_book, replanting_book, bore_pickaxe, bore_shovel,
 #                         woodchopper_axe, healplate_helmet, healplate_chestplate, healplate_leggings, healplate_boots
-#     level               for veinmining_book / replanting_book: the level it applies (veinmining 512, replanting 1000 uses per level, max 10)
+#     level               for veinmining_book / replanting_book: the level it applies (1000 uses per level, max 10)
 #     count: {min, max}   the rolled amount range
 #     price               what it costs in the crate type's currency (default: types.<TYPE>.price)
 #     display-name        "null" keeps the item's own name
@@ -454,7 +454,7 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 30
         display-name: "null"
         lore: []
       bore-shovel:
@@ -462,7 +462,7 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 30
         display-name: "null"
         lore: []
       woodchopper-axe:
@@ -470,7 +470,7 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 25
         display-name: "null"
         lore: []
 
@@ -486,7 +486,7 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 25
         display-name: "null"
         lore: []
       chestplate:
@@ -494,7 +494,7 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 35
         display-name: "null"
         lore: []
       leggings:
@@ -502,7 +502,7 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 35
         display-name: "null"
         lore: []
       boots:
@@ -510,6 +510,6 @@ crates:
         count:
           min: 1
           max: 1
-        price: 100
+        price: 25
         display-name: "null"
         lore: []
