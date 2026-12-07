@@ -62,6 +62,8 @@ public final class ShardedItemsModule implements Module, Listener {
     private final OpenCore plugin = OpenCore.getInstance();
     /** Players whose extra blocks are being broken right now. */
     private final Set<UUID> breaking = ConcurrentHashMap.newKeySet();
+    /** Where the drops of a player's extra blocks land: the centre of the block the player broke. */
+    private final Map<UUID, Location> dropAt = new ConcurrentHashMap<>();
     private final Map<UUID, Long> healplateReady = new ConcurrentHashMap<>();
 
     @Override
@@ -168,7 +170,7 @@ public final class ShardedItemsModule implements Module, Listener {
                 }
             }
             origin.getWorld().playSound(origin.getLocation().clone().add(0.5, 0.5, 0.5), Sound.ENTITY_GENERIC_EXPLODE, 0.6F, 1F);
-            breakAll(player, targets, tool.getType());
+            breakAll(player, origin, targets, tool.getType());
             spendToolUse(player, sharded);
         } else if (sharded == ShardedItem.WOODCHOPPER_AXE && Tag.LOGS.isTagged(origin.getType())) {
             if (fell(player, origin, tool.getType()) > 0) {
@@ -229,7 +231,8 @@ public final class ShardedItemsModule implements Module, Listener {
                 return;
             }
             event.setDropItems(false);
-            Location at = block.getLocation().add(0.5, 0.5, 0.5);
+            Location origin = dropAt.get(player.getUniqueId());
+            Location at = origin != null ? origin.clone() : block.getLocation().add(0.5, 0.5, 0.5);
             for (ItemStack drop : drops) {
                 block.getWorld().dropItemNaturally(at, drop);
             }
@@ -300,7 +303,7 @@ public final class ShardedItemsModule implements Module, Listener {
                 }
             }
         }
-        return tree.isEmpty() ? 0 : breakAll(player, tree, toolType);
+        return tree.isEmpty() ? 0 : breakAll(player, origin, tree, toolType);
     }
 
     private static void addSeed(List<Seed> seeds, Material tool, Block block) {
@@ -342,7 +345,7 @@ public final class ShardedItemsModule implements Module, Listener {
         if (vein.isEmpty()) {
             return;
         }
-        int broken = breakAll(player, vein, tool.getType());
+        int broken = breakAll(player, origin, vein, tool.getType());
         ItemStack after = player.getInventory().getItemInMainHand();
         if (broken == 0 || after.getType() != tool.getType()) {
             return;
@@ -408,10 +411,14 @@ public final class ShardedItemsModule implements Module, Listener {
         return data instanceof Ageable ageable && ageable.getAge() >= ageable.getMaximumAge();
     }
 
-    /** Breaks each block as the player until the tool in hand breaks or changes; returns how many broke. */
-    private int breakAll(Player player, List<Block> blocks, Material toolType) {
+    /**
+     * Breaks each block as the player until the tool in hand breaks or changes; returns how
+     * many broke. Their drops land at {@code origin}, the block the player broke.
+     */
+    private int breakAll(Player player, Block origin, List<Block> blocks, Material toolType) {
         int broken = 0;
         breaking.add(player.getUniqueId());
+        dropAt.put(player.getUniqueId(), origin.getLocation().add(0.5, 0.5, 0.5));
         try {
             for (Block block : blocks) {
                 if (player.getInventory().getItemInMainHand().getType() != toolType) {
@@ -423,8 +430,31 @@ public final class ShardedItemsModule implements Module, Listener {
             }
         } finally {
             breaking.remove(player.getUniqueId());
+            dropAt.remove(player.getUniqueId());
         }
         return broken;
+    }
+
+    /**
+     * Drops of the blocks a bore, veinmine or woodchopper breaks beyond the first land at the
+     * block the player broke, so they come out in one pile. This runs after replanting has
+     * taken its seed. The item entities in the event are not in the world yet, so the stacks
+     * are taken out of the event and dropped again at that block.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onExtraDrops(BlockDropItemEvent event) {
+        Location at = dropAt.get(event.getPlayer().getUniqueId());
+        if (at == null || event.getItems().isEmpty()) {
+            return;
+        }
+        List<ItemStack> stacks = new ArrayList<>();
+        for (Item drop : event.getItems()) {
+            stacks.add(drop.getItemStack());
+        }
+        event.getItems().clear();
+        for (ItemStack stack : stacks) {
+            at.getWorld().dropItemNaturally(at.clone(), stack);
+        }
     }
 
     // ---- replanting ------------------------------------------------------------------
