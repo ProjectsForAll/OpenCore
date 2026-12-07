@@ -62,6 +62,8 @@
 + MythicMobs kills no longer count toward vanilla slayer tracks.
 + Slayer tracks can be set up for MythicMobs mobs.
   + Add them under slayer.mythic-mobs.tracks in config.yml.
++ Added /slayer collect to claim slayer rewards at once.
+  + Use /slayer collect <category> or /slayer collect all.
 + Default colors use &#RRGGBB, readable through PlaceholderAPI.
   + Existing configs with #RRGGBB keep working.
 + Credit shop ranks can have a time limit.
