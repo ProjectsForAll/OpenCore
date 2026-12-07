@@ -28,7 +28,7 @@ import org.bukkit.entity.Player;
  * </ul>
  */
 final class FfaCommand extends OcCommand {
-    static final String ADMIN = "opencore.ffa.admin";
+    static final String ADMIN = "opencore.commands.ffa.admin";
     private static final List<String> ACTIONS = List.of("set", "remove", "add", "go", "list", "region");
     private static final List<String> REGION_ACTIONS = List.of("wand", "pos1", "pos2", "create", "redefine", "delete",
             "select", "edit", "info", "list", "set-void-y");

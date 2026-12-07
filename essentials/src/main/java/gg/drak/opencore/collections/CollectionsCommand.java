@@ -16,8 +16,8 @@ import org.bukkit.entity.Player;
  * {@code daily} names the daily goals for {@code open} and {@code collect}.
  */
 final class CollectionsCommand extends OcCommand {
-    private static final String PERMISSION = "opencore.collections";
-    private static final String OTHERS = "opencore.collections.others";
+    private static final String PERMISSION = "opencore.commands.collections.default";
+    private static final String OTHERS = "opencore.commands.collections.others";
 
     CollectionsCommand() {
         super("collections", "collections");

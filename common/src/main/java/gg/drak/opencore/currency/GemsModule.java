@@ -12,7 +12,7 @@ import lombok.Getter;
  * gem crates. It cannot be paid between players.
  */
 public final class GemsModule implements Module {
-    public static final String ADMIN = "opencore.gems.admin";
+    public static final String ADMIN = "opencore.commands.gems.admin";
 
     private final OpenCore plugin = OpenCore.getInstance();
     @Getter

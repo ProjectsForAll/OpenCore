@@ -25,8 +25,8 @@ import org.bukkit.entity.Player;
  * records the spot left behind, so a plain {@code /back} twice returns you.
  */
 public final class BackCommand extends OcCommand {
-    private static final String OTHERS = "opencore.back.others";
-    private static final String TELEPORT_OTHERS = "opencore.back.teleportothers";
+    private static final String OTHERS = "opencore.commands.back.others";
+    private static final String TELEPORT_OTHERS = "opencore.commands.back.others.teleport";
 
     private final LocationService locations = OpenCore.getInstance().getLocations();
     private final boolean death;

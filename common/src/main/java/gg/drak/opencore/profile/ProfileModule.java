@@ -27,7 +27,7 @@ import org.bukkit.entity.Player;
 
 /** {@code /profile (player)}, {@code /playtime (player)} and {@code /playtimetop}. */
 public final class ProfileModule implements Module {
-    private static final String HOMES_OTHERS = "opencore.profile.homes";
+    private static final String HOMES_OTHERS = "opencore.commands.profile.homes";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final LeaderboardsModule leaderboards = OpenCore.getInstance().getLeaderboards();
@@ -153,7 +153,7 @@ public final class ProfileModule implements Module {
             if (viewer == null) {
                 return;
             }
-            OfflinePlayer target = target(this, ctx, viewer, "opencore.playtime.others");
+            OfflinePlayer target = target(this, ctx, viewer, "opencore.commands.playtime.others");
             if (target == null) {
                 return;
             }

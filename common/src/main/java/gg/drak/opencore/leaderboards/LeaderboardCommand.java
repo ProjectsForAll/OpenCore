@@ -18,7 +18,7 @@ import org.bukkit.entity.Player;
  * {@code holotp <id>}.
  */
 final class LeaderboardCommand extends OcCommand {
-    private static final String ADMIN = "opencore.admin";
+    private static final String ADMIN = "opencore.commands.leaderboard.admin";
     private final LeaderboardsModule module = OpenCore.getInstance().getLeaderboards();
     private final Holograms holograms = OpenCore.getInstance().getLeaderboards().getHolograms();
 

@@ -35,8 +35,8 @@ import org.bukkit.entity.Player;
  * {@code /time set noon (-s|-f|-sf|-fs)}.
  */
 public final class TimeModule implements Module {
-    public static final String VIEW = "opencore.time";
-    public static final String CHANGE = "opencore.time.set";
+    public static final String VIEW = "opencore.commands.time.default";
+    public static final String CHANGE = "opencore.commands.time.set";
     private static final Pattern TOKEN = Pattern.compile("%(?:opencore|opendonut)_(time_[a-z0-9_]+)%");
     /** Named times that are also commands of their own. */
     private static final List<String> SHORTCUTS = List.of("noon", "midnight", "day", "dawn", "morning", "sundown", "dusk");

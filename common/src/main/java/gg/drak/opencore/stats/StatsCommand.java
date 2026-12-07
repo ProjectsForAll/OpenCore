@@ -22,7 +22,7 @@ import org.bukkit.entity.Player;
 
 /** {@code /stats (player)} — a player's statistics, laid out by {@code guis/statsgui.yml}. */
 final class StatsCommand extends OcCommand {
-    private static final String OTHERS = "opencore.stats.others";
+    private static final String OTHERS = "opencore.commands.stats.others";
     private final StatsModule stats = OpenCore.getInstance().getStats();
 
     StatsCommand() {

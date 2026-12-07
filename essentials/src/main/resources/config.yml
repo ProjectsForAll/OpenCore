@@ -445,9 +445,9 @@ strict-op:
     action: DROP
     warn-staff:
       enabled: true
-      permission: "opencore.roles.staff.admin"
+      permission: "opencore.strictop.notify"
 
-# Legacy CMI homes viewer (/cmihomes). Requires opencore.homes.cmi.
+# Legacy CMI homes viewer (/cmihomes). Requires opencore.commands.cmihomes.default.
 cmi-homes:
   database-path: "plugins/CMI/cmi.sqlite.db"
 

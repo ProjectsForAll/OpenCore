@@ -13,7 +13,7 @@ import lombok.Getter;
  * {@code votecredits %player% add 1}. They cannot be paid between players.
  */
 public final class VoteCreditsModule implements Module {
-    public static final String ADMIN = "opencore.votecredits.admin";
+    public static final String ADMIN = "opencore.commands.votecredits.admin";
 
     private final OpenCore plugin = OpenCore.getInstance();
     @Getter

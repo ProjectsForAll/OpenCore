@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 /** {@code /collectionshop}: the collection shop, also opened from {@code /collections}. */
 final class CollectionShopCommand extends OcCommand {
-    static final String PERMISSION = "opencore.collections.shop";
+    static final String PERMISSION = "opencore.commands.collectionshop.default";
 
     CollectionShopCommand() {
         super("collectionshop", "collections");

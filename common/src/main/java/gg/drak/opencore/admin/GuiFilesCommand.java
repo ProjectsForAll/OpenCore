@@ -31,7 +31,7 @@ import java.util.jar.JarFile;
  * menus read their layout when they open, so open menus keep the old one until reopened.
  */
 final class GuiFilesCommand extends OcCommand {
-    private static final String PERMISSION = "opencore.guis.admin";
+    private static final String PERMISSION = "opencore.commands.donutguis.default";
     private static final String FOLDER = "guis/";
 
     GuiFilesCommand() {

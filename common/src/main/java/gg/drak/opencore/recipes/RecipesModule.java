@@ -130,7 +130,7 @@ public final class RecipesModule implements Module {
         @Override
         protected void execute(CommandContext ctx) {
             if (arg(ctx, 0).equalsIgnoreCase("refresh")) {
-                if (permitted(ctx, "opencore.recipes.refresh")) {
+                if (permitted(ctx, "opencore.commands.recipes.refresh")) {
                 synchronized (RecipesModule.this) {
                     cache = null;
                 }

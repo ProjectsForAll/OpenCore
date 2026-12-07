@@ -63,7 +63,10 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class CollectionsModule implements Module, PlayerLifecycle.PlayerData, Listener {
     private static final long BOARD_CACHE_MILLIS = 60_000L;
-    public static final String ADMIN = "opencore.collections.admin";
+    /** Add, set and remove collection points with {@code /collectionpoints}. */
+    public static final String ADMIN = "opencore.commands.collectionpoints.admin";
+    /** Sync players' collections with {@code /collectionsadmin}. */
+    public static final String SYNC = "opencore.commands.collectionsadmin.default";
     public static final int BOARD_SIZE = 100;
     /** The id {@code /collections collect} and {@code /collections open} use for the daily goals. */
     public static final String DAILY = "daily";
@@ -119,7 +122,7 @@ public final class CollectionsModule implements Module, PlayerLifecycle.PlayerDa
         new CollectionsLeaderboardCommand();
         new CollectionShopCommand();
         new CurrencyCommand("collectionpoints", "collections", this::getPoints, "collection-points", ADMIN);
-        new StatsSyncCommand("collectionsadmin", "collections", ADMIN, "collections", "Collections",
+        new StatsSyncCommand("collectionsadmin", "collections", SYNC, "collections", "Collections",
                 this::sync, this::syncAll);
         // Only cached (online) balances: an offline read would block the main thread on the database.
         plugin.getValues().addResolver(() -> List.of("collection_points"),

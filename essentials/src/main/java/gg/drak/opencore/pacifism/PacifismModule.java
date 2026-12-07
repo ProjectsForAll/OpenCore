@@ -27,9 +27,9 @@ import org.bukkit.entity.Player;
  * {@code pacifism.worlds} filter excludes, everyone can fight.
  */
 public final class PacifismModule implements Module, PlayerLifecycle.PlayerData {
-    public static final String TOGGLE = "opencore.pacifism.toggle";
-    public static final String TOGGLE_OTHERS = "opencore.pacifism.toggle.others";
-    public static final String FORCE = "opencore.pacifism.force";
+    public static final String TOGGLE = "opencore.commands.togglepvp.default";
+    public static final String TOGGLE_OTHERS = "opencore.commands.togglepvp.others";
+    public static final String FORCE = "opencore.commands.togglepvp.force";
 
     private final OpenCore plugin = OpenCore.getInstance();
     /** Stored preferences of online players who have one. */

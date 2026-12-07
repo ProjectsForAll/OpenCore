@@ -43,7 +43,7 @@ import org.bukkit.event.player.PlayerGameModeChangeEvent;
  */
 public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Listener {
     public static final String OTHERS = "opencore.staff.others";
-    public static final String FLY = "opencore.staff.fly";
+    public static final String FLY = "opencore.commands.fly.default";
 
     /** Changes that wait for an offline player's next join. */
     enum Pending { HEAL, FEED, EXTINGUISH, AIR, FLY, FLYSPEED, GOD, NOTARGET, GAMEMODE }

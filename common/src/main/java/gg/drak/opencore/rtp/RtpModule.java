@@ -37,7 +37,7 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
  */
 public final class RtpModule implements Module, Listener {
     public static final String BYPASS_COOLDOWN = "opencore.rtp.bypass-cooldown";
-    public static final String BYPASS_RESPAWN = "opencore.respawnrtp.bypass";
+    public static final String BYPASS_RESPAWN = "opencore.rtp.respawn.bypass";
     public static final String BYPASS_CHARGES = "opencore.rtp.bypass-charges";
     private static final String CHARGES_PREFIX = "opencore.rtp.charges.max.";
 

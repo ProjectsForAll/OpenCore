@@ -77,7 +77,7 @@ public final class StreamingModule implements Module {
             UUID streamer;
             String name;
             if (argCount(ctx) >= 2) {
-                if (!permitted(ctx, "opencore.cc.live.go-live.others")) {
+                if (!permitted(ctx, "opencore.commands.imlive.others")) {
                     return;
                 }
                 OfflinePlayer target = known(ctx, arg(ctx, 1)).orElse(null);
@@ -88,7 +88,7 @@ public final class StreamingModule implements Module {
                 name = target.getName();
             } else {
                 Player player = player(ctx);
-                if (player == null || !permitted(ctx, "opencore.cc.live.go-live")) {
+                if (player == null || !permitted(ctx, "opencore.commands.imlive.default")) {
                     return;
                 }
                 streamer = player.getUniqueId();

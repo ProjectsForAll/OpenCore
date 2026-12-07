@@ -61,7 +61,7 @@ commands:
   homeother:
     description: Teleport to another player's home by number or name
     usage: /homeother <player> <home>
-    permission: opencore.homes.others
+    permission: opencore.commands.homeother.default
   sethome:
     description: Save a home in the next free slot, optionally with a name
     usage: /sethome (name)
@@ -84,11 +84,11 @@ commands:
   back:
     description: Return to a previous location
     usage: /back (<player> (target)|<n> <player> (target))
-    permission: opencore.back.use.back
+    permission: opencore.commands.back.default
   dback:
     description: Return to your last death location
     usage: /dback (<player> (target))
-    permission: opencore.back.use.death
+    permission: opencore.commands.dback.default
   tpa:
     description: Ask to teleport to a player
     usage: /tpa <player>
@@ -110,7 +110,7 @@ commands:
   rtp:
     description: Random teleport to a quadrant of a world
     usage: /rtp (<world> (quadrant))
-    permission: opencore.rtp.use
+    permission: opencore.commands.rtp.default
   team:
     description: Team menu and management
     usage: /team (subcommand)
@@ -126,7 +126,7 @@ commands:
   afk:
     description: Toggle AFK
     usage: /afk
-    permission: opencore.afk
+    permission: opencore.commands.afk.default
   stats:
     description: View player statistics
     usage: /stats (player)
@@ -142,7 +142,7 @@ commands:
   progressionadmin:
     description: Sync players' progression with their vanilla statistics
     usage: /progressionadmin sync <all|<player>>
-    permission: opencore.progression.admin
+    permission: opencore.commands.progressionadmin.default
     aliases: [progadmin]
   collections:
     description: Open the collections menu, collect completed rewards, or open the collection shop
@@ -151,7 +151,7 @@ commands:
   collectionshop:
     description: Spend collection points on money and items
     usage: /collectionshop
-    permission: opencore.collections.shop
+    permission: opencore.commands.collectionshop.default
     aliases: [colshop, cshop, collectionsshop]
   collectionpoints:
     description: View collection points, or manage a player's collection points
@@ -164,7 +164,7 @@ commands:
   collectionsadmin:
     description: Sync players' collections with their vanilla statistics
     usage: /collectionsadmin sync <all|<player>>
-    permission: opencore.collections.admin
+    permission: opencore.commands.collectionsadmin.default
     aliases: [coladmin, collectionadmin]
   slayer:
     description: Open the slayer menu (kills per mob)
@@ -177,7 +177,7 @@ commands:
   slayeradmin:
     description: Edit players' slayer kills or sync them with vanilla statistics
     usage: /slayeradmin (sync <all|<player>>|set <player> <mob|all> <kills>|add <player> <mob|all> <kills>|remove <player> <mob|all> <kills>|reset <player> (mob))
-    permission: opencore.slayer.admin
+    permission: opencore.commands.slayeradmin.default
     aliases: [sladmin]
   wb:
     description: Toggle auto welcome-back messages for karma
@@ -202,17 +202,17 @@ commands:
     description: View playtime
     usage: /playtime (player)
     aliases: [pt, playtimes]
-    permission: opencore.playtime
+    permission: opencore.commands.playtime.default
   playtimetop:
     description: The playtime leaderboard
     usage: /playtimetop
     aliases: [pttop, topplaytime, playtimelb]
-    permission: opencore.playtime
+    permission: opencore.commands.playtimetop.default
   enderchest:
     description: Open your ender chest (or another player's)
     usage: /enderchest (player)
     aliases: [ec, ender]
-    permission: opencore.enderchest.use
+    permission: opencore.commands.enderchest.default
   reports:
     description: Report a player to staff
     usage: /reports <player> <reason>
@@ -220,66 +220,66 @@ commands:
   repair:
     description: Repair the held item, or everything
     usage: /repair (hand|all) (player)
-    permission: opencore.repair.use
+    permission: opencore.commands.repair.default
   rename:
     description: Rename the held item
     usage: /rename <name> | /rename clear
     aliases: [itemname, renameitem]
-    permission: opencore.items.rename
+    permission: opencore.commands.rename.default
   enchant:
     description: Enchant the held item
     usage: /enchant <enchantment> (level|remove)
     aliases: [enchantment, enchantitem]
-    permission: opencore.items.enchant
+    permission: opencore.commands.enchant.default
   trashcan:
     description: Throw items away
     usage: /trashcan
     aliases: [trash]
-    permission: opencore.trash.use
+    permission: opencore.commands.trashcan.default
   workbench:
     description: Open a virtual workstation
     usage: /workbench <type>
     aliases: [workbenches]
-    permission: opencore.workbench
+    permission: opencore.commands.workbench.default
   craft:
     description: Open a crafting table
     usage: /craft
-    permission: opencore.workbench
+    permission: opencore.commands.craft.default
   anvil:
     description: Open an anvil
     usage: /anvil
-    permission: opencore.workbench
+    permission: opencore.commands.anvil.default
   stonecutter:
     description: Open a stonecutter
     usage: /stonecutter
-    permission: opencore.workbench
+    permission: opencore.commands.stonecutter.default
   smith:
     description: Open a smithing table
     usage: /smith
     aliases: [smithing]
-    permission: opencore.workbench
+    permission: opencore.commands.smith.default
   grindstone:
     description: Open a grindstone
     usage: /grindstone
-    permission: opencore.workbench
+    permission: opencore.commands.grindstone.default
   loom:
     description: Open a loom
     usage: /loom
-    permission: opencore.workbench
+    permission: opencore.commands.loom.default
   cartography:
     description: Open a cartography table
     usage: /cartography
-    permission: opencore.workbench
+    permission: opencore.commands.cartography.default
   enchanting:
     description: Open an enchanting table
     usage: /enchanting
     aliases: [etable]
-    permission: opencore.workbench
+    permission: opencore.commands.enchanting.default
   nv:
     description: Toggle night vision
     usage: /nv
     aliases: [nightvision]
-    permission: opencore.nv
+    permission: opencore.commands.nv.default
   ping:
     description: Check your ping or another player's
     usage: /ping (player)
@@ -306,7 +306,7 @@ commands:
     description: Browse server recipes
     usage: /recipes (workstation|refresh)
     aliases: [recipe]
-    permission: opencore.recipes
+    permission: opencore.commands.recipes.default
   imlive:
     description: Announce that you are live
     usage: /imlive <link> (streamer)
@@ -314,258 +314,258 @@ commands:
   nick:
     description: Set a nickname
     usage: /nick <display> (player) | /nick reset (player)
-    permission: opencore.nick.use
+    permission: opencore.commands.nick.default
 
   # ---- staff & admin -----------------------------------------------------------------
   eco:
     description: Economy admin
     usage: /eco <give|take|set|reset> <player> (amount)
     aliases: [economy]
-    permission: opencore.admin
+    permission: opencore.commands.eco.default
   creditseditor:
     description: Edit the credits shop
     usage: /creditseditor
-    permission: opencore.credits.admin
+    permission: opencore.commands.creditseditor.default
   tag:
     description: Manage chat tags
     usage: /tag <create|set|remove|grant|revoke|list|group> ...
-    permission: opencore.tags.admin
+    permission: opencore.commands.tag.default
   setspawn:
     description: Manage spawn points
     usage: /setspawn <location|wand|region|max|remove|list> (spawn-id) (amount)
-    permission: opencore.admin
+    permission: opencore.commands.setspawn.default
   healplate:
     description: Recharge the healplate armor you are wearing with shards
     usage: /healplate
   customenchant:
     description: Get a custom enchant book, or apply or remove a custom enchant on the tool you hold
     usage: /customenchant <custom-enchantment> <get|apply|remove> (level)
-    permission: opencore.customenchant.admin
+    permission: opencore.commands.customenchant.default
   setcrate:
     description: Make the next block you break or click a crate
     usage: /setcrate <vote|gem|shard> <crate-name>
-    permission: opencore.crates.admin
+    permission: opencore.commands.setcrate.default
   delcrate:
     description: Remove the crate at the next block you break or click
     usage: /delcrate
-    permission: opencore.crates.admin
+    permission: opencore.commands.delcrate.default
   setmainspawn:
     description: Set the main spawn to your location
     usage: /setmainspawn
-    permission: opencore.admin
+    permission: opencore.commands.setmainspawn.default
   mainspawnjoin:
     description: Toggle sending players to the main spawn on every join
     usage: /mainspawnjoin
-    permission: opencore.admin
+    permission: opencore.commands.mainspawnjoin.default
   donutcorewand:
     description: Get the selection wand
     usage: /donutcorewand
-    permission: opencore.admin
+    permission: opencore.commands.donutcorewand.default
   setwarp:
     description: Create or move a warp at your location
     usage: /setwarp <name> (permission)
-    permission: opencore.admin
+    permission: opencore.commands.setwarp.default
   delwarp:
     description: Delete a warp
     usage: /delwarp <name>
-    permission: opencore.admin
+    permission: opencore.commands.delwarp.default
   rtpzone:
     description: Manage RTP zones
     usage: /rtpzone <create <id> (destination)|delete <id>|list|info|reload|wand>
-    permission: opencore.admin
+    permission: opencore.commands.rtpzone.default
   cmihomes:
     description: View or import homes from a legacy CMI database
     usage: /cmihomes (player) | /cmihomes import <player|all>
-    permission: opencore.homes.cmi
+    permission: opencore.commands.cmihomes.default
   donuthomes:
     description: Import homes from another plugin
     usage: /donuthomes import cmi (<player>|all)
-    permission: opencore.homes.cmi
+    permission: opencore.commands.donuthomes.default
   heal:
     description: Heal yourself or another player
     usage: /heal (player)
-    permission: opencore.staff.heal
+    permission: opencore.commands.heal.default
   feed:
     description: Feed yourself or another player
     usage: /feed (player)
-    permission: opencore.staff.feed
+    permission: opencore.commands.feed.default
   extinguish:
     description: Extinguish yourself or another player
     usage: /extinguish (player)
-    permission: opencore.staff.extinguish
+    permission: opencore.commands.extinguish.default
   air:
     description: Restore air for yourself or another player
     usage: /air (player)
-    permission: opencore.staff.air
+    permission: opencore.commands.air.default
   fly:
     description: Toggle flight
     usage: /fly ((true|false)|<player> (true|false))
-    permission: opencore.staff.fly
+    permission: opencore.commands.fly.default
   flyspeed:
     description: Set fly speed (1-10)
     usage: /flyspeed <1-10> (player)
-    permission: opencore.staff.flyspeed
+    permission: opencore.commands.flyspeed.default
   time:
     description: Get or change the world's time, smoothly by default
     usage: /time (get (days|12hr|24hr|ticks|full)|set <time> (-s|-f|-sf|-fs)|<add|remove> <amount> (-s|-f|-sf|-fs))
   noon:
     description: Set the time to noon (/time set noon)
     usage: /noon (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.noon.default
   midnight:
     description: Set the time to midnight (/time set midnight)
     usage: /midnight (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.midnight.default
   day:
     description: Set the time to day (/time set day)
     usage: /day (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.day.default
   dawn:
     description: Set the time to dawn (/time set dawn)
     usage: /dawn (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.dawn.default
   morning:
     description: Set the time to morning (/time set morning)
     usage: /morning (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.morning.default
   sundown:
     description: Set the time to sundown (/time set sundown)
     usage: /sundown (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.sundown.default
   dusk:
     description: Set the time to dusk (/time set dusk)
     usage: /dusk (-s|-f|-sf|-fs)
-    permission: opencore.time.set
+    permission: opencore.commands.dusk.default
   god:
     description: Toggle god mode
     usage: /god (player)
-    permission: opencore.staff.god
+    permission: opencore.commands.god.default
   notarget:
     description: Toggle whether mobs target a player
     usage: /notarget (target)
-    permission: opencore.staff.notarget
+    permission: opencore.commands.notarget.default
   gmc:
     description: Creative mode
     usage: /gmc (player)
-    permission: opencore.staff.gamemode
+    permission: opencore.commands.gmc.default
   gms:
     description: Survival mode
     usage: /gms (player)
-    permission: opencore.staff.gamemode
+    permission: opencore.commands.gms.default
   gma:
     description: Adventure mode
     usage: /gma (player)
-    permission: opencore.staff.gamemode
+    permission: opencore.commands.gma.default
   gmsp:
     description: Spectator mode
     usage: /gmsp (player)
-    permission: opencore.staff.gamemode
+    permission: opencore.commands.gmsp.default
   tp:
     description: Teleport to a player or coordinates
     usage: /tp <target> (player) | /tp <x> <y> <z> (yaw) (pitch)
-    permission: opencore.staff.tp
+    permission: opencore.commands.tp.default
   tpo:
     description: Teleport to a player or coordinates
     usage: /tpo <target> (player)
-    permission: opencore.staff.tp
+    permission: opencore.commands.tpo.default
   tphere:
     description: Teleport a player to you
     usage: /tphere <player>
-    permission: opencore.staff.tphere
+    permission: opencore.commands.tphere.default
   tpohere:
     description: Teleport a player to you
     usage: /tpohere <player>
-    permission: opencore.staff.tphere
+    permission: opencore.commands.tpohere.default
   tppos:
     description: Teleport to coordinates
     usage: /tppos (player) <x> <y> <z> (yaw) (pitch)
-    permission: opencore.staff.tppos
+    permission: opencore.commands.tppos.default
   tpopos:
     description: Teleport to coordinates
     usage: /tpopos (player) <x> <y> <z> (yaw) (pitch)
-    permission: opencore.staff.tppos
+    permission: opencore.commands.tpopos.default
   jump:
     description: Teleport onto the block you are looking at
     usage: /jump
-    permission: opencore.staff.jump
+    permission: opencore.commands.jump.default
   top:
     description: Teleport to the highest block above you
     usage: /top
-    permission: opencore.staff.top
+    permission: opencore.commands.top.default
   down:
     description: Teleport down one floor
     usage: /down
-    permission: opencore.staff.down
+    permission: opencore.commands.down.default
   upper:
     description: Teleport up one floor
     usage: /upper
     aliases: [up]
-    permission: opencore.staff.upper
+    permission: opencore.commands.upper.default
   i:
     description: Give items
     usage: /i <item> (amount) (player)
-    permission: opencore.staff.item
+    permission: opencore.commands.i.default
   hat:
     description: Wear the held item, or a player's head
     usage: /hat (player)
-    permission: opencore.staff.hat
+    permission: opencore.commands.hat.default
   head:
     description: Get a player's head
     usage: /head (player)
     aliases: [skull]
-    permission: opencore.staff.head
+    permission: opencore.commands.head.default
   freeze:
     description: Freeze or unfreeze a player
     usage: /freeze <player>
-    permission: opencore.staff.freeze
+    permission: opencore.commands.freeze.default
   sudo:
     description: Make a player run a command or chat
     usage: /sudo <player> <command...> | /sudo <player> c:<message>
-    permission: opencore.staff.sudo
+    permission: opencore.commands.sudo.default
   broadcast:
     description: Broadcast a message
     usage: /broadcast <message>
     aliases: [bc, bcast]
-    permission: opencore.staff.broadcast
+    permission: opencore.commands.broadcast.default
   near:
     description: List nearby players
     usage: /near (distance)
-    permission: opencore.staff.near
+    permission: opencore.commands.near.default
   findplayer:
     description: Find where a player is
     usage: /findplayer <player>
     aliases: [fp, locate, locateplayer]
-    permission: opencore.staff.findplayer
+    permission: opencore.commands.findplayer.default
   kill:
     description: Kill a player (after confirming)
     usage: /kill <player>
-    permission: opencore.kill
+    permission: opencore.commands.kill.default
   wipe:
     description: Reset a player's data
     usage: /wipe <player>
-    permission: opencore.admin.wipe
+    permission: opencore.commands.wipe.default
   invsee:
     description: View and edit a player's inventory
     usage: /invsee <player>
     aliases: [inv, cinv, oi]
-    permission: opencore.staff.invsee
+    permission: opencore.commands.invsee.default
   donutinvs:
     description: Restore inventory backups
     usage: /donutinvs restore <player>
-    permission: opencore.invs.restore
+    permission: opencore.commands.donutinvs.default
   offend:
     description: Ban a player
     usage: /offend <player> <reason> (time)
-    permission: opencore.punishments.offend
+    permission: opencore.commands.offend.default
   unban:
     description: Lift a ban by player or ban id
     usage: /unban <player|banid>
     aliases: [unoffend]
-    permission: opencore.punishments.unban
+    permission: opencore.commands.unban.default
   seereports:
     description: View open player reports
     usage: /seereports
-    permission: opencore.seereports
+    permission: opencore.commands.seereports.default
   donutsmpcore:
     description: OpenCore admin
     usage: /opencore (reload|version|admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>))
@@ -573,37 +573,37 @@ commands:
   donutdb:
     description: Move OpenCore data to another database type
     usage: /donutdb migrate <sqlite|mysql> (overwrite)
-    permission: opencore.admin
+    permission: opencore.commands.donutdb.default
   serversettings:
     description: Server settings and live feature toggles
     usage: /serversettings
     aliases: [ssettings, livesettings]
-    permission: opencore.serversettings
+    permission: opencore.commands.serversettings.default
   ffa:
     description: Teleport to a random FFA arena spawn, or manage FFA spawns and regions
     usage: /ffa (set <id>|remove <id>|add|go <id>|list|region ...)
   maintenance:
     description: Turn maintenance mode on or off and manage who may still join
     usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>
-    permission: opencore.maintenance
+    permission: opencore.commands.maintenance.default
   donutguis:
     description: List, reload or reset menu layouts
     usage: /donutguis (list|reload|reset <all|<gui-id>>)
     aliases: [odguis]
-    permission: opencore.guis.admin
+    permission: opencore.commands.donutguis.default
   streamer:
     description: Manage registered streamers
     usage: /streamer <add|remove|list> (player)
     aliases: [streamers]
-    permission: opencore.cc.live.streamer
+    permission: opencore.commands.streamer.default
   placeholders:
     description: List OpenCore's placeholders with your own values
     usage: /placeholders (<page>|<search> (page))
-    permission: opencore.placeholders
+    permission: opencore.commands.placeholders.default
   aliaseditor:
     description: Manage custom command aliases
     usage: /aliaseditor (list (page)|info <alias>|add <alias> <line>|set <alias> <line#> <line>|remove <alias> (line#)|toggle <alias>|perm <alias> <node|default|none>|tab <alias> <suggestions|none>|reload)
-    permission: opencore.alias.admin
+    permission: opencore.commands.aliaseditor.default
   bounty:
     description: View, place or check bounties
     usage: /bounty (<player>|add <player> <amount>|remove <player>)
@@ -611,17 +611,17 @@ commands:
     description: Toggle your PVP (pacifism)
     usage: /togglepvp ((player) (-f))
     aliases: [tpvp, pvp]
-    permission: opencore.pacifism.toggle
+    permission: opencore.commands.togglepvp.default
   withertoggle:
     description: Toggle whether wither spawning is blocked server-wide
     usage: /withertoggle <on|off|status|temp> (duration)
     aliases: [wtoggle]
-    permission: opencore.withertoggle
+    permission: opencore.commands.withertoggle.default
   explosiontoggle:
     description: Toggle whether explosions are blocked server-wide
     usage: /explosiontoggle <on|off|status|temp> (duration)
     aliases: [etoggle]
-    permission: opencore.explosiontoggle
+    permission: opencore.commands.explosiontoggle.default
   order:
     description: Open buy orders, or post one
     usage: /order (create (<amount> <price each> (item))|mine)
@@ -634,28 +634,82 @@ commands:
 # Permissions. Nodes not listed here default to operators only.
 # ---------------------------------------------------------------------------------------
 permissions:
-  opencore.placeholders:
+  opencore.commands.placeholders.default:
     description: Use /placeholders
     default: op
-  opencore.time:
+  opencore.commands.time.default:
     description: See the world's time with /time get
     default: true
-  opencore.time.set:
+  opencore.commands.time.set:
     description: Change the world's time with /time set|add|remove
     default: op
-  opencore.admin:
-    description: OpenCore admin commands
+  opencore.commands.noon.default:
+    description: Use /noon
+    default: op
+  opencore.commands.midnight.default:
+    description: Use /midnight
+    default: op
+  opencore.commands.day.default:
+    description: Use /day
+    default: op
+  opencore.commands.dawn.default:
+    description: Use /dawn
+    default: op
+  opencore.commands.morning.default:
+    description: Use /morning
+    default: op
+  opencore.commands.sundown.default:
+    description: Use /sundown
+    default: op
+  opencore.commands.dusk.default:
+    description: Use /dusk
+    default: op
+  opencore.commands.eco.default:
+    description: Use /eco
     default: false
-  opencore.permissions.view:
+  opencore.commands.setspawn.default:
+    description: Use /setspawn
+    default: false
+  opencore.commands.setmainspawn.default:
+    description: Use /setmainspawn
+    default: false
+  opencore.commands.mainspawnjoin.default:
+    description: Use /mainspawnjoin
+    default: false
+  opencore.commands.donutcorewand.default:
+    description: Use /donutcorewand
+    default: false
+  opencore.commands.setwarp.default:
+    description: Use /setwarp
+    default: false
+  opencore.commands.delwarp.default:
+    description: Use /delwarp
+    default: false
+  opencore.commands.rtpzone.default:
+    description: Use /rtpzone
+    default: false
+  opencore.commands.donutdb.default:
+    description: Use /donutdb
+    default: false
+  opencore.commands.reload.default:
+    description: Reload OpenCore with /opencore reload
+    default: false
+  opencore.commands.version.default:
+    description: See the OpenCore version with /opencore version
+    default: false
+  opencore.commands.leaderboard.admin:
+    description: Spawn, remove and refresh leaderboard holograms with /leaderboard
+    default: false
+  opencore.commands.admin.permissions.default:
     description: Needed for /opencore admin permissions list and gui
     default: false
   opencore.commands.admin.permissions.list:
-    description: List every OpenCore permission with /opencore admin permissions list (also needs opencore.permissions.view)
+    description: List every OpenCore permission with /opencore admin permissions list (also needs opencore.commands.admin.permissions.default)
     default: false
-  opencore.commands.admin.gui:
-    description: Set OpenCore permissions on LuckPerms groups and players with /opencore admin permissions gui (also needs opencore.permissions.view)
+  opencore.commands.admin.permissions.gui:
+    description: Set OpenCore permissions on LuckPerms groups and players with /opencore admin permissions gui (also needs opencore.commands.admin.permissions.default)
     default: false
-  opencore.rtp.use:
+  opencore.commands.rtp.default:
     description: Use /rtp
     default: true
   opencore.rtp.bypass-cooldown:
@@ -664,7 +718,7 @@ permissions:
   opencore.rtp.bypass-charges:
     description: Use /rtp without spending RTP charges
     default: op
-  opencore.respawnrtp.bypass:
+  opencore.rtp.respawn.bypass:
     description: Respawn normally instead of being sent to a random location
     default: false
   opencore.teleport.bypass-warmup:
@@ -673,79 +727,112 @@ permissions:
   opencore.combat.bypass:
     description: Ignore combat tag command and teleport blocks, and log out safely
     default: false
-  opencore.afk:
+  opencore.commands.afk.default:
     description: Use /afk
     default: true
-  opencore.playtime:
-    description: Use /playtime and /playtimetop
+  opencore.commands.playtime.default:
+    description: Use /playtime
     default: true
-  opencore.playtime.others:
+  opencore.commands.playtimetop.default:
+    description: Use /playtimetop
+    default: true
+  opencore.commands.playtime.others:
     description: View another player's playtime
     default: true
-  opencore.stats.others:
+  opencore.commands.stats.others:
     description: View another player's /stats
     default: true
-  opencore.progression.admin:
-    description: Change players' progression XP with /progression exp set|add|remove, and use /progressionadmin
+  opencore.commands.progressionadmin.default:
+    description: Sync players' progression with /progressionadmin
     default: op
-  opencore.collections:
+  opencore.commands.progression.admin:
+    description: Change players' progression XP with /progression exp set|add|remove
+    default: op
+  opencore.commands.collections.default:
     description: Open the collections menu
     default: true
-  opencore.collections.others:
+  opencore.commands.collections.others:
     description: View another player's collections
     default: true
-  opencore.collections.shop:
+  opencore.commands.collectionshop.default:
     description: Open the collection shop
     default: true
-  opencore.collections.admin:
-    description: Sync players' collections with /collectionsadmin, and change collection points
+  opencore.commands.collectionsadmin.default:
+    description: Sync players' collections with /collectionsadmin
     default: op
-  opencore.slayer:
+  opencore.commands.collectionpoints.admin:
+    description: Add, set and remove collection points
+    default: op
+  opencore.commands.slayer.default:
     description: Open the slayer menu
     default: true
-  opencore.slayer.others:
+  opencore.commands.slayer.others:
     description: View another player's slayer progress
     default: true
-  opencore.slayer.admin:
+  opencore.commands.slayeradmin.default:
     description: Edit and sync players' slayer kills with /slayeradmin
     default: op
   opencore.karma.admin:
     description: Toggle auto wb/gg for other players, and add, set and remove karma
     default: op
-  opencore.profile.homes:
+  opencore.commands.profile.homes:
     description: See another player's home locations on their /profile
     default: op
-  opencore.enderchest.use:
+  opencore.commands.enderchest.default:
     description: Open your ender chest with /ec
     default: true
-  opencore.enderchest.others:
+  opencore.commands.enderchest.others:
     description: View another player's ender chest
     default: op
-  opencore.enderchest.edit:
+  opencore.commands.enderchest.edit:
     description: Edit another player's ender chest, including while they are offline
     default: op
-  opencore.repair.use:
+  opencore.commands.repair.default:
     description: Repair the held item
     default: true
-  opencore.repair.all:
+  opencore.commands.repair.all:
     description: Repair everything in your inventory
     default: false
-  opencore.repair.others:
+  opencore.commands.repair.others:
     description: Repair another player's items
     default: false
-  opencore.trash.use:
+  opencore.commands.trashcan.default:
     description: Use /trashcan
     default: false
-  opencore.workbench:
-    description: Open virtual workstations
+  opencore.commands.workbench.default:
+    description: Use /workbench
     default: true
-  opencore.nv:
+  opencore.commands.craft.default:
+    description: Use /craft
+    default: true
+  opencore.commands.anvil.default:
+    description: Use /anvil
+    default: true
+  opencore.commands.stonecutter.default:
+    description: Use /stonecutter
+    default: true
+  opencore.commands.smith.default:
+    description: Use /smith
+    default: true
+  opencore.commands.grindstone.default:
+    description: Use /grindstone
+    default: true
+  opencore.commands.loom.default:
+    description: Use /loom
+    default: true
+  opencore.commands.cartography.default:
+    description: Use /cartography
+    default: true
+  opencore.commands.enchanting.default:
+    description: Use /enchanting
+    default: true
+  opencore.commands.nv.default:
     description: Toggle night vision
     default: op
-  opencore.recipes:
+  opencore.commands.recipes.default:
     description: Browse recipes
     default: true
-  opencore.recipes.refresh:
+  opencore.commands.recipes.refresh:
     description: Re-read the recipe list
     default: op
   opencore.chat.color:
@@ -757,62 +844,77 @@ permissions:
   opencore.msg.spy:
     description: See every private message
     default: false
-  opencore.nick.use:
+  opencore.commands.nick.default:
     description: Set your own nickname
     default: false
-  opencore.nick.others:
+  opencore.commands.nick.others:
     description: Set another player's nickname
     default: false
-  opencore.nick.color:
+  opencore.commands.nick.color:
     description: Use colour codes in nicknames
     default: false
-  opencore.shards.admin:
+  opencore.commands.shards.admin:
     description: Add, set and remove shards
     default: op
-  opencore.customenchant.admin:
+  opencore.commands.customenchant.default:
     description: Use /customenchant
     default: op
-  opencore.crates.admin:
-    description: Place and remove crates
+  opencore.commands.setcrate.default:
+    description: Use /setcrate
     default: op
-  opencore.gems.admin:
+  opencore.commands.delcrate.default:
+    description: Use /delcrate
+    default: op
+  opencore.commands.gems.admin:
     description: Add, set and remove gems
     default: op
-  opencore.votecredits.admin:
+  opencore.commands.votecredits.admin:
     description: Add, set and remove vote credits (the console has it, for vote plugin rewards)
     default: op
-  opencore.credits.use:
-    description: View credits and open /creditshop
+  opencore.commands.credits.default:
+    description: View credits with /credits
     default: true
-  opencore.credits.pay:
+  opencore.commands.creditshop.default:
+    description: Open the credits shop with /creditshop
+    default: true
+  opencore.commands.credits.pay:
     description: Pay and request credits
     default: true
-  opencore.credits.gift:
+  opencore.commands.gift.default:
     description: Gift ranks and chat tags to other players with /gift
     default: true
-  opencore.credits.admin:
-    description: Manage credits and the credits shop
+  opencore.commands.creditseditor.default:
+    description: Edit the credits shop with /creditseditor
     default: false
-  opencore.tags.admin:
+  opencore.commands.credits.admin:
+    description: Manage players' credits with /credits
+    default: false
+  opencore.commands.tag.default:
     description: Manage chat tags
     default: false
-  opencore.back.use.back:
+  opencore.commands.back.default:
     description: Use /back
     default: true
-  opencore.back.use.death:
+  opencore.commands.dback.default:
     description: Use /dback
     default: true
-  opencore.back.others:
+  opencore.commands.back.others:
     description: Use another player's back locations
     default: op
-  opencore.back.teleportothers:
+  opencore.commands.back.others.teleport:
     description: Send another player to a back location
     default: op
-  opencore.homes.cmi:
-    description: View and import legacy CMI homes
+  opencore.commands.cmihomes.default:
+    description: Use /cmihomes
     default: false
-  opencore.homes.others:
-    description: View another player's homes and teleport to them (/homes <player>, /homeother)
+  opencore.commands.donuthomes.default:
+    description: Use /donuthomes
+    default: false
+  opencore.commands.homeother.default:
+    description: Teleport to another player's homes with /homeother
+    default: op
+  opencore.commands.homes.others:
+    description: View another player's homes with /homes <player>
     default: op
   opencore.homes.unlimited:
     description: Unlimited homes
@@ -848,93 +950,99 @@ permissions:
   opencore.lobby.doublejump.max.1:
     description: One double jump per air time where double jump is allowed
     default: true
-  opencore.items.rename:
+  opencore.commands.rename.default:
     description: Rename the held item
     default: true
-  opencore.items.rename.color.hex:
+  opencore.commands.rename.color.hex:
     description: Use hex colours in /rename
     default: false
-  opencore.items.enchant:
+  opencore.commands.enchant.default:
     description: Enchant the held item
     default: true
-  opencore.items.enchant.unsafe:
+  opencore.commands.enchant.unsafe:
     description: Enchant above vanilla levels or onto items that do not fit
     default: false
   opencore.staff.others:
     description: Use staff commands on other players
     default: false
-  opencore.staff.invsee.edit:
+  opencore.commands.invsee.edit:
     description: Edit inventories opened with /invsee
     default: false
-  opencore.staff.invsee.preventmodify:
+  opencore.commands.invsee.preventmodify:
     description: Stop other staff editing your inventory through /invsee
     default: false
-  opencore.staff.invsee.location:
+  opencore.commands.invsee.location:
     description: See and teleport to a player's location from /invsee
     default: false
-  opencore.staff.findplayer:
+  opencore.commands.findplayer.default:
     description: Use /findplayer
     default: op
-  opencore.seereports:
-    description: See and manage player reports
+  opencore.commands.seereports.default:
+    description: See and manage player reports with /seereports
     default: op
-  opencore.punishments.offend:
+  opencore.reports.bypass-cooldown:
+    description: Send reports without waiting between them
+    default: op
+  opencore.reports.notify:
+    description: Get told about new player reports
+    default: op
+  opencore.commands.offend.default:
     description: Ban players
     default: op
-  opencore.punishments.unban:
+  opencore.commands.unban.default:
     description: Unban players
     default: op
-  opencore.invs.restore:
+  opencore.commands.donutinvs.default:
     description: Restore inventory backups
     default: false
-  opencore.serversettings:
+  opencore.commands.serversettings.default:
     description: Change server settings and toggle features live with /serversettings
     default: op
-  opencore.ffa.admin:
+  opencore.commands.ffa.admin:
     description: Manage FFA spawns and regions with /ffa
     default: op
-  opencore.maintenance:
+  opencore.commands.maintenance.default:
     description: Use /maintenance
     default: op
   opencore.maintenance.bypass:
     description: Not kicked when maintenance mode is turned on (joining still needs the allow list or operator status)
     default: op
-  opencore.guis.admin:
+  opencore.commands.donutguis.default:
     description: Reload and reset menu layouts with /donutguis
     default: op
-  opencore.cc.live.go-live:
+  opencore.commands.imlive.default:
     description: Announce yourself as live
     default: false
-  opencore.cc.live.go-live.others:
+  opencore.commands.imlive.others:
     description: Announce another streamer as live
     default: op
-  opencore.cc.live.streamer:
+  opencore.commands.streamer.default:
     description: Manage streamers
     default: op
-  opencore.alias.admin:
+  opencore.commands.aliaseditor.default:
     description: Manage aliases
     default: false
-  opencore.bounty.admin:
+  opencore.commands.bounty.admin:
     description: Remove bounties with /bounty remove
     default: op
-  opencore.pacifism.toggle:
+  opencore.commands.togglepvp.default:
     description: Toggle your own PVP with /tpvp or /togglepvp
     default: true
-  opencore.pacifism.toggle.others:
+  opencore.commands.togglepvp.others:
     description: Toggle another player's PVP
     default: op
-  opencore.pacifism.force:
+  opencore.commands.togglepvp.force:
     description: Force-toggle PVP ignoring combat tag and cooldown
     default: op
-  opencore.withertoggle:
+  opencore.commands.withertoggle.default:
     description: Toggle server-wide wither spawn blocking with /withertoggle
     default: op
-  opencore.explosiontoggle:
+  opencore.commands.explosiontoggle.default:
     description: Toggle server-wide explosion blocking with /explosiontoggle
     default: op
-  opencore.orders.admin:
+  opencore.commands.order.admin:
     description: Cancel any player's order from the order menu (shift-right-click), refunding its owner
     default: op
-  opencore.community.admin:
+  opencore.commands.community.admin:
     description: Create, configure, start, finish, and cancel community goals
     default: op

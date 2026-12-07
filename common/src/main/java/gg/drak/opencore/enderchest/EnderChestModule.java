@@ -43,7 +43,7 @@ import org.bukkit.inventory.ItemStack;
  * an edit is applied at the owner's next join.
  */
 public final class EnderChestModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    private static final String EDIT_OTHERS = "opencore.enderchest.edit";
+    private static final String EDIT_OTHERS = "opencore.commands.enderchest.edit";
     private static final int VANILLA = 27;
     private static final int SIZE = 54;
 
@@ -230,7 +230,7 @@ public final class EnderChestModule implements Module, PlayerLifecycle.PlayerDat
                 }
                 return;
             }
-            if (!permitted(ctx, "opencore.enderchest.others") && !PermissionHelper.has(viewer, EDIT_OTHERS)) {
+            if (!permitted(ctx, "opencore.commands.enderchest.others") && !PermissionHelper.has(viewer, EDIT_OTHERS)) {
                 return;
             }
             OfflinePlayer target = known(ctx, arg(ctx, 0)).orElse(null);

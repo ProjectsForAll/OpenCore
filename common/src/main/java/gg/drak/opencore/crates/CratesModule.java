@@ -48,8 +48,6 @@ import org.bukkit.inventory.ItemStack;
  * blocks, which are protected from breaking, explosions and pistons.
  */
 public final class CratesModule implements Module, Listener, PlayerLifecycle.PlayerData {
-    static final String ADMIN = "opencore.crates.admin";
-
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<String, Crate> crates = new LinkedHashMap<>();
     /** Block key ({@code world;x;y;z}) to crate id. */

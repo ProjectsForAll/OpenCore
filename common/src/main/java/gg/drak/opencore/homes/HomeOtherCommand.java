@@ -15,6 +15,7 @@ import org.bukkit.entity.Player;
  * An offline player's homes are read from the database off the main thread.
  */
 final class HomeOtherCommand extends OcCommand {
+    private static final String PERMISSION = "opencore.commands.homeother.default";
     private final HomesModule homes = OpenCore.getInstance().getHomes();
 
     HomeOtherCommand() {
@@ -24,7 +25,7 @@ final class HomeOtherCommand extends OcCommand {
     @Override
     protected void execute(CommandContext ctx) {
         Player player = player(ctx);
-        if (player == null || !permitted(ctx, HomesCommand.OTHERS_PERMISSION)) {
+        if (player == null || !permitted(ctx, PERMISSION)) {
             return;
         }
         if (argCount(ctx) < 2) {
@@ -51,7 +52,7 @@ final class HomeOtherCommand extends OcCommand {
 
     @Override
     protected List<String> complete(CommandContext ctx) {
-        if (!PermissionHelper.has(ctx.getCommandSender(), HomesCommand.OTHERS_PERMISSION)) {
+        if (!PermissionHelper.has(ctx.getCommandSender(), PERMISSION)) {
             return List.of();
         }
         if (argCount(ctx) == 1) {

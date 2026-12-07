@@ -129,7 +129,7 @@ public final class StrictOpModule implements Module, Listener {
         }
         plugin.logWarning("strict-op: " + name + " held operator status without being in only-allow; action: " + action);
         if (plugin.getConf().bool("strict-op.on-non.warn-staff.enabled", true)) {
-            String permission = plugin.getConf().string("strict-op.on-non.warn-staff.permission", "opencore.roles.staff.admin");
+            String permission = plugin.getConf().string("strict-op.on-non.warn-staff.permission", "opencore.strictop.notify");
             for (Player staff : Bukkit.getOnlinePlayers()) {
                 if (PermissionHelper.has(staff, permission)) {
                     plugin.getMessages().send(staff, "strict-op.warn-staff", "player", name, "action", action.name());

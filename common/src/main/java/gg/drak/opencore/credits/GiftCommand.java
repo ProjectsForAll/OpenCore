@@ -21,7 +21,7 @@ import org.bukkit.inventory.ItemStack;
  * confirmation before the credits are taken, and is counted in {@link GiftStats}.
  */
 final class GiftCommand extends OcCommand {
-    private static final String GIFT = "opencore.credits.gift";
+    private static final String GIFT = "opencore.commands.gift.default";
     private final CreditsModule credits = OpenCore.getInstance().getCredits();
 
     GiftCommand() {

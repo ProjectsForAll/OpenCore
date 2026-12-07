@@ -57,9 +57,9 @@ import org.bukkit.potion.PotionEffect;
  * crafting grid is shown but not editable.
  */
 final class InvSee implements Listener {
-    private static final String EDIT = "opencore.staff.invsee.edit";
-    private static final String PREVENT = "opencore.staff.invsee.preventmodify";
-    private static final String LOCATION = "opencore.staff.invsee.location";
+    private static final String EDIT = "opencore.commands.invsee.edit";
+    private static final String PREVENT = "opencore.commands.invsee.preventmodify";
+    private static final String LOCATION = "opencore.commands.invsee.location";
     private static final NamespacedKey PLACEHOLDER = Keys.of("invsee_placeholder");
 
     private static final int HELMET = 0;

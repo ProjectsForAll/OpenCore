@@ -72,7 +72,10 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * staff adjustments still apply on top of it.
  */
 public final class ProgressionModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    public static final String ADMIN = "opencore.progression.admin";
+    /** Change players' progression XP with {@code /progression exp set|add|remove}. */
+    public static final String ADMIN = "opencore.commands.progression.admin";
+    /** Sync players' progression with {@code /progressionadmin}. */
+    public static final String SYNC = "opencore.commands.progressionadmin.default";
     private static final String FEATURE = "progression";
     /** Categories not read from vanilla that a sync floors at a vanilla statistic. */
     private static final Set<ProgressionStat> FLOORED = EnumSet.of(ProgressionStat.BROKEN_BLOCKS,
@@ -112,7 +115,7 @@ public final class ProgressionModule implements Module, PlayerLifecycle.PlayerDa
         starTask = TaskManager.runTaskTimer(this::checkStars, 100L, 100L);
         new ProgressionCommand();
         new ProgressionBoardCommand();
-        new StatsSyncCommand("progressionadmin", FEATURE, ADMIN, "progression", "Progression", this::sync, this::syncAll);
+        new StatsSyncCommand("progressionadmin", FEATURE, SYNC, "progression", "Progression", this::sync, this::syncAll);
         plugin.getServerSettings().offer(ServerSetting.PROGRESSION_SYNC_STATS);
         StatsSync.once("v3:progression-stats-sync", this::syncing, this::syncAll);
         registerHooks();

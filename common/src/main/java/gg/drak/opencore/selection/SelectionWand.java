@@ -86,7 +86,8 @@ public final class SelectionWand implements Module, Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (!PermissionHelper.has(player, "opencore.admin") && !PermissionHelper.has(player, "opencore.ffa.admin")) {
+        if (!PermissionHelper.has(player, "opencore.commands.donutcorewand.default")
+                && !PermissionHelper.has(player, "opencore.commands.ffa.admin")) {
             return;
         }
         int index;

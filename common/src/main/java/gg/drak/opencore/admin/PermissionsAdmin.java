@@ -40,9 +40,9 @@ import org.bukkit.permissions.Permission;
  * to an explicit {@code false} to turn them off.
  */
 final class PermissionsAdmin {
-    static final String VIEW = "opencore.permissions.view";
+    static final String VIEW = "opencore.commands.admin.permissions.default";
     static final String LIST = "opencore.commands.admin.permissions.list";
-    static final String GUI = "opencore.commands.admin.gui";
+    static final String GUI = "opencore.commands.admin.permissions.gui";
     private static final int PAGE_SIZE = 10;
 
     private final OpenCore plugin = OpenCore.getInstance();

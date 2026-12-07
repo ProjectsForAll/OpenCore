@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
  * player's homes. Teleporting by name is {@code /home}; see {@link HomeCommand}.
  */
 final class HomesCommand extends OcCommand {
-    static final String OTHERS_PERMISSION = "opencore.homes.others";
+    static final String OTHERS_PERMISSION = "opencore.commands.homes.others";
 
     private final HomesModule homes = OpenCore.getInstance().getHomes();
 

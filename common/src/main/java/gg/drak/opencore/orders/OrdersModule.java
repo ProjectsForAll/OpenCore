@@ -45,7 +45,7 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
  * refunds whatever money it still holds; delivered items stay collectable either way.
  */
 public final class OrdersModule implements Module, Listener {
-    public static final String ADMIN_PERMISSION = "opencore.orders.admin";
+    public static final String ADMIN_PERMISSION = "opencore.commands.order.admin";
     private static final String LIMIT_PREFIX = "opencore.orders.limit.";
     private static final long EXPIRY_CHECK_TICKS = 20L * 30;
     private static final int DELIVERY_SLOTS = 36;

@@ -174,7 +174,7 @@ class ModerationCommands {
                 String text = plugin.getMessages().raw(target.isOnline() ? "staff.findplayer-online" : "staff.findplayer-offline",
                         "player", target.getName(), "location", StoredLocation.describe(location));
                 Component line = Text.component(text);
-                if (PermissionHelper.has(ctx.getCommandSender(), "opencore.staff.tp")) {
+                if (PermissionHelper.has(ctx.getCommandSender(), "opencore.commands.tp.default")) {
                     line = line.clickEvent(ClickEvent.runCommand("/tp " + target.getName()));
                 }
                 Text.send(ctx.getCommandSender(), line);

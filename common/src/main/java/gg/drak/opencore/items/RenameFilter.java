@@ -26,7 +26,7 @@ class RenameFilter {
 
     static String apply(Permissible who, String input) {
         StringBuilder out = new StringBuilder(input.length());
-        boolean hex = PermissionHelper.has(who, "opencore.items.rename.color.hex");
+        boolean hex = PermissionHelper.has(who, "opencore.commands.rename.color.hex");
         int i = 0;
         while (i < input.length()) {
             char c = input.charAt(i);
@@ -62,8 +62,8 @@ class RenameFilter {
                 String style = STYLES.get(code);
                 if (color != null || style != null) {
                     boolean allowed = color != null
-                            ? PermissionHelper.has(who, "opencore.items.rename.color." + color)
-                            : PermissionHelper.has(who, "opencore.items.rename.style." + style);
+                            ? PermissionHelper.has(who, "opencore.commands.rename.color." + color)
+                            : PermissionHelper.has(who, "opencore.commands.rename.style." + style);
                     if (allowed) {
                         out.append('&').append(code);
                     }

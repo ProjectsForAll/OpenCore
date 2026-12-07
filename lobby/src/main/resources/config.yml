@@ -212,7 +212,7 @@ strict-op:
     action: DROP
     warn-staff:
       enabled: true
-      permission: "opencore.roles.staff.admin"
+      permission: "opencore.strictop.notify"
 
 streaming:
   announce-cooldown-seconds: 600

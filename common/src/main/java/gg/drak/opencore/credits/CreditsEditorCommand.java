@@ -32,7 +32,7 @@ final class CreditsEditorCommand extends OcCommand {
     @Override
     protected void execute(CommandContext ctx) {
         Player player = player(ctx);
-        if (player != null && permitted(ctx, "opencore.credits.admin")) {
+        if (player != null && permitted(ctx, "opencore.commands.creditseditor.default")) {
             new Main(player).open();
         }
     }

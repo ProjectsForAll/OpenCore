@@ -32,9 +32,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * (LuckPerms prefix/suffix plus nickname), the tab-list name, and join/quit messages.
  */
 public final class DisplayModule implements Module, PlayerLifecycle.PlayerData, Listener {
-    private static final String NICK_USE = "opencore.nick.use";
-    private static final String NICK_OTHERS = "opencore.nick.others";
-    private static final String NICK_COLOR = "opencore.nick.color";
+    private static final String NICK_USE = "opencore.commands.nick.default";
+    private static final String NICK_OTHERS = "opencore.commands.nick.others";
+    private static final String NICK_COLOR = "opencore.commands.nick.color";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<UUID, String> nicknames = new ConcurrentHashMap<>();

@@ -45,11 +45,13 @@ public final class AdminModule implements Module {
     /**
      * {@code /opencore (reload|version|admin permissions (list (<page>)|gui <luckperms-group|luckperms-player>))}
      * (aliases {@code /donutsmpcore}, {@code /dsc}). The command has no {@code plugin.yml}
-     * permission, so each subcommand checks its own: {@code opencore.admin} for reload and
-     * version, and the {@link PermissionsAdmin} nodes for {@code admin permissions}.
+     * permission, so each subcommand checks its own: {@code opencore.commands.reload.default},
+     * {@code opencore.commands.version.default}, and the {@link PermissionsAdmin} nodes for
+     * {@code admin permissions}.
      */
     private final class CoreCommand extends OcCommand {
-        private static final String ADMIN = "opencore.admin";
+        private static final String RELOAD = "opencore.commands.reload.default";
+        private static final String VERSION = "opencore.commands.version.default";
         private final PermissionsAdmin permissions = new PermissionsAdmin();
 
         CoreCommand() {
@@ -63,18 +65,29 @@ public final class AdminModule implements Module {
                 admin(ctx);
                 return;
             }
-            if (!permitted(ctx, ADMIN)) {
-                return;
-            }
             switch (action) {
                 case "reload" -> {
+                    if (!permitted(ctx, RELOAD)) {
+                        return;
+                    }
                     long start = System.nanoTime();
                     plugin.reloadAll();
                     msg(ctx, "general.reload-success", "ms", (System.nanoTime() - start) / 1_000_000L);
                 }
-                case "version" -> msg(ctx, "admin.version", "version", plugin.getDescription().getVersion(),
-                        "database", plugin.getDatabase().isMysql() ? "MySQL" : "SQLite");
-                default -> msg(ctx, "admin.usage");
+                case "version" -> {
+                    if (permitted(ctx, VERSION)) {
+                        msg(ctx, "admin.version", "version", plugin.getDescription().getVersion(),
+                                "database", plugin.getDatabase().isMysql() ? "MySQL" : "SQLite");
+                    }
+                }
+                default -> {
+                    if (gg.drak.opencore.util.PermissionHelper.has(ctx.getCommandSender(), RELOAD)
+                            || gg.drak.opencore.util.PermissionHelper.has(ctx.getCommandSender(), VERSION)) {
+                        msg(ctx, "admin.usage");
+                    } else {
+                        msg(ctx, "general.no-permission");
+                    }
+                }
             }
         }
 
@@ -120,8 +133,11 @@ public final class AdminModule implements Module {
             boolean gui = PermissionsAdmin.mayOpenGui(sender);
             if (argCount(ctx) == 1) {
                 List<String> options = new ArrayList<>();
-                if (gg.drak.opencore.util.PermissionHelper.has(sender, ADMIN)) {
-                    options.addAll(List.of("reload", "version"));
+                if (gg.drak.opencore.util.PermissionHelper.has(sender, RELOAD)) {
+                    options.add("reload");
+                }
+                if (gg.drak.opencore.util.PermissionHelper.has(sender, VERSION)) {
+                    options.add("version");
                 }
                 if (list || gui) {
                     options.add("admin");

@@ -54,7 +54,7 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public final class SlayerModule implements Module, PlayerLifecycle.PlayerData, Listener {
     private static final long BOARD_CACHE_MILLIS = 60_000L;
-    public static final String ADMIN = "opencore.slayer.admin";
+    public static final String ADMIN = "opencore.commands.slayeradmin.default";
     public static final int BOARD_SIZE = 100;
 
     private static final NamespacedKey SPAWNER_KEY = Keys.of("spawner");

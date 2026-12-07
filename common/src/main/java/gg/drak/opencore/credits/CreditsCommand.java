@@ -20,9 +20,9 @@ import org.bukkit.entity.Player;
  * keep working because web store deliveries are set up with those commands.
  */
 final class CreditsCommand extends OcCommand {
-    private static final String USE = "opencore.credits.use";
-    private static final String PAY = "opencore.credits.pay";
-    private static final String ADMIN = "opencore.credits.admin";
+    private static final String USE = "opencore.commands.credits.default";
+    private static final String PAY = "opencore.commands.credits.pay";
+    private static final String ADMIN = "opencore.commands.credits.admin";
     private final CreditsModule credits = OpenCore.getInstance().getCredits();
 
     CreditsCommand() {

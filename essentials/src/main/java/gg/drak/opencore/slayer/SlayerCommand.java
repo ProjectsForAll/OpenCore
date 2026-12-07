@@ -11,8 +11,8 @@ import org.bukkit.entity.Player;
 
 /** {@code /slayer ((player)|open <mob>)} */
 final class SlayerCommand extends OcCommand {
-    private static final String PERMISSION = "opencore.slayer";
-    private static final String OTHERS = "opencore.slayer.others";
+    private static final String PERMISSION = "opencore.commands.slayer.default";
+    private static final String OTHERS = "opencore.commands.slayer.others";
 
     SlayerCommand() {
         super("slayer", "slayer");
