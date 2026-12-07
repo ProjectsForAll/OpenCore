@@ -191,7 +191,7 @@ commands:
     permission: opencore.staff.air
   fly:
     description: Toggle flight
-    usage: /fly (player)
+    usage: /fly ((true|false)|<player> (true|false))
     permission: opencore.staff.fly
   flyspeed:
     description: Set fly speed (1-10)

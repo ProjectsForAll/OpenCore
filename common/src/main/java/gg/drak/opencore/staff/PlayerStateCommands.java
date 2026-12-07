@@ -2,11 +2,13 @@ package gg.drak.opencore.staff;
 
 import host.plas.bou.commands.CommandContext;
 import host.plas.bou.scheduling.TaskManager;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
+import org.bukkit.entity.Player;
 
 /**
  * The self-or-other staff toggles and restores: {@code /heal}, {@code /feed},
@@ -60,30 +62,79 @@ class PlayerStateCommands {
         }
     }
 
-    /** {@code /fly (player)} */
+    /**
+     * {@code /fly ((true|false)|<player> (true|false))}. With no value it toggles from the
+     * target's live {@code allowFlight} flag; see the /fly contract in {@link StaffModule}
+     * and "/fly" in AGENTS.md.
+     */
     static final class Fly extends StaffCommand {
+        private static final List<String> VALUES = List.of("true", "false");
+
         Fly() {
             super("fly");
         }
 
+        /** {@code true} / {@code false}, or null for anything else. */
+        private static Boolean value(String arg) {
+            return switch (arg.toLowerCase(Locale.ROOT)) {
+                case "true" -> Boolean.TRUE;
+                case "false" -> Boolean.FALSE;
+                default -> null;
+            };
+        }
+
         @Override
         protected void execute(CommandContext ctx) {
-            Target target = target(ctx, 0, true);
+            Boolean value = argCount(ctx) >= 1 ? value(arg(ctx, 0)) : null;
+            Target target;
+            if (value != null) {
+                target = target(ctx, 1, true);
+            } else {
+                target = target(ctx, 0, true);
+                if (target != null && argCount(ctx) >= 2) {
+                    value = value(arg(ctx, 1));
+                    if (value == null) {
+                        msg(ctx, "staff.fly-usage");
+                        return;
+                    }
+                }
+            }
             if (target == null) {
                 return;
             }
             if (target.online() == null) {
-                toggleOffline(this, ctx, target, StaffModule.Pending.FLY, "fly");
+                if (value == null) {
+                    toggleOffline(this, ctx, target, StaffModule.Pending.FLY, "fly");
+                } else {
+                    staff.queue(target.offline().getUniqueId(), StaffModule.Pending.FLY, String.valueOf(value));
+                    report(ctx, target, value ? "fly-enabled" : "fly-disabled");
+                }
                 return;
             }
-            boolean enable = !gg.drak.opencore.gameplay.StaffFlight.has(target.online().getUniqueId());
-            staff.setFlight(target.online(), enable);
-            report(ctx, target, enable ? "fly-enabled" : "fly-disabled");
+            Player player = target.online();
+            boolean wanted = value == null ? !StaffModule.hasFlying(player) : value;
+            String who = target.isSelf(ctx.getCommandSender()) ? "-self" : "-other";
+            switch (staff.setFlying(player, wanted)) {
+                case ENABLED -> report(ctx, target, "fly-enabled");
+                case DISABLED -> report(ctx, target, "fly-disabled");
+                case ALREADY_SET -> msg(ctx, "staff.fly-already-" + (wanted ? "enabled" : "disabled") + who,
+                        "player", target.name());
+                case GAME_MODE -> msg(ctx, "staff.fly-game-mode" + who, "player", target.name());
+                case IN_DUNGEON -> msg(ctx, "staff.fly-in-dungeon" + who, "player", target.name());
+            }
         }
 
         @Override
         protected List<String> complete(CommandContext ctx) {
-            return playerCompletion(ctx, 0);
+            if (argCount(ctx) == 1) {
+                List<String> options = new ArrayList<>(filter(VALUES, arg(ctx, 0)));
+                options.addAll(playerCompletion(ctx, 0));
+                return options;
+            }
+            if (argCount(ctx) == 2 && value(arg(ctx, 0)) == null) {
+                return filter(VALUES, arg(ctx, 1));
+            }
+            return List.of();
         }
     }
 

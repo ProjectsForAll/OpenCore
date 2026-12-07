@@ -188,7 +188,13 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
             case FEED -> feed(player);
             case EXTINGUISH -> player.setFireTicks(0);
             case AIR -> player.setRemainingAir(player.getMaximumAir());
-            case FLY -> setFlight(player, Boolean.parseBoolean(value));
+            case FLY -> {
+                // A change queued while offline is kept even when the player joins in
+                // creative or a dungeon run, so it applies once they can fly.
+                boolean enabled = Boolean.parseBoolean(value);
+                rememberFlight(player.getUniqueId(), enabled);
+                setFlying(player, enabled);
+            }
             case FLYSPEED -> player.setFlySpeed(Math.max(0.1F, Math.min(1F, Float.parseFloat(value))));
             case GOD -> setGod(player.getUniqueId(), Boolean.parseBoolean(value));
             case NOTARGET -> setNoTarget(player.getUniqueId(), Boolean.parseBoolean(value));
@@ -293,20 +299,72 @@ public final class StaffModule implements Module, PlayerLifecycle.PlayerData, Li
 
     // ---- flight ------------------------------------------------------------------------
 
-    /**
-     * Grants or removes staff flight. Creative and spectator players fly by game mode, and
-     * players in a dungeon run do not fly, so only the remembered intent changes for them.
+    /*
+     * /fly CONTRACT. Keep it exactly like this; see "/fly" in AGENTS.md.
+     *
+     *   hasFlying(player)        = player.getAllowFlight(), the live flag and nothing else.
+     *   setFlying(player, true)  = setAllowFlight(true). Never setFlying(true): the player
+     *                              starts flying themselves by double-tapping jump.
+     *   setFlying(player, false) = setAllowFlight(false) and setFlying(false).
+     *   setFlying(player, value) when value == hasFlying(player) changes nothing and
+     *                              returns ALREADY_SET.
+     *   toggleFlying(player)     = setFlying(player, !hasFlying(player)).
+     *
+     * /fly toggles from hasFlying(), never from StaffFlight. StaffFlight only remembers the
+     * last value staff asked for, so it can be saved, given back on join, world change and
+     * leaving a dungeon run, and kept clear of double jump.
      */
-    void setFlight(Player player, boolean enabled) {
-        StaffFlight.set(player.getUniqueId(), enabled);
-        saveState(player.getUniqueId());
-        if (selfFlying(player) || Integrations.inDungeon(player)) {
-            return;
+
+    /** What {@link #setFlying(Player, boolean)} did. */
+    public enum FlightResult {
+        ENABLED,
+        DISABLED,
+        /** The player's flight was already what was asked for; nothing changed. */
+        ALREADY_SET,
+        /** Creative or spectator: the game mode owns flight. Nothing changed. */
+        GAME_MODE,
+        /** In a dungeon run, where nobody flies. Nothing changed. */
+        IN_DUNGEON;
+
+        public boolean worked() {
+            return this == ENABLED || this == DISABLED;
         }
-        player.setAllowFlight(enabled);
-        if (!enabled) {
-            player.setFlying(false);
+    }
+
+    /** Whether the player may fly right now: their live {@code allowFlight} flag. */
+    public static boolean hasFlying(Player player) {
+        return player != null && player.isOnline() && player.getAllowFlight();
+    }
+
+    /** Allows or stops the player's flight. See the /fly contract above. */
+    FlightResult setFlying(Player player, boolean enabled) {
+        if (selfFlying(player)) {
+            return FlightResult.GAME_MODE;
         }
+        if (Integrations.inDungeon(player)) {
+            return FlightResult.IN_DUNGEON;
+        }
+        rememberFlight(player.getUniqueId(), enabled);
+        if (enabled == hasFlying(player)) {
+            return FlightResult.ALREADY_SET;
+        }
+        if (enabled) {
+            player.setAllowFlight(true);
+            return FlightResult.ENABLED;
+        }
+        player.setAllowFlight(false);
+        player.setFlying(false);
+        return FlightResult.DISABLED;
+    }
+
+    FlightResult toggleFlying(Player player) {
+        return setFlying(player, !hasFlying(player));
+    }
+
+    /** Records and saves the flight staff asked for, so it is given back later. */
+    private void rememberFlight(UUID uuid, boolean enabled) {
+        StaffFlight.set(uuid, enabled);
+        saveState(uuid);
     }
 
     /**
