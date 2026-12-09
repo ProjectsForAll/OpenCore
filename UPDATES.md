@@ -35,6 +35,8 @@
 + Collection settings moved to their own collections.yml.
   + Existing servers have them moved over automatically.
 + Clearer /togglepvp messages showing the PVP change.
++ Players with PVP off are never combat-tagged.
+  + Lands combat tags are removed for them too.
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
   + Switches over right away, no restart needed.
