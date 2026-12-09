@@ -11,6 +11,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -27,7 +29,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
  * The combat tag. Hitting or being hit by another player tags both for
  * {@code combat.duration-seconds}. While tagged, most commands and OpenCore teleports
  * are blocked, and logging out can kill the player ({@code combat.kill-on-combat-log}).
- * {@code opencore.combat.bypass} ignores the command and teleport blocks.
+ * {@code opencore.combat.bypass} ignores the command and teleport blocks. Fights involving
+ * an {@linkplain #addExemption exempt} player tag no one.
  */
 public final class CombatModule implements Module, Listener {
     public static final String BYPASS = "opencore.combat.bypass";
@@ -36,6 +39,8 @@ public final class CombatModule implements Module, Listener {
     private final Map<UUID, Long> taggedUntil = new ConcurrentHashMap<>();
     /** The player who last hit, or was last hit by, each tagged player. */
     private final Map<UUID, UUID> opponents = new ConcurrentHashMap<>();
+    /** Players any of these match are never tagged, and neither is whoever they fight. */
+    private final List<Predicate<Player>> exemptions = new CopyOnWriteArrayList<>();
     private MyScheduledTask task;
 
     @Override
@@ -73,6 +78,20 @@ public final class CombatModule implements Module, Listener {
         return opponent == null ? null : Bukkit.getPlayer(opponent);
     }
 
+    /** Keeps players matching {@code exemption} out of combat tags, for example pacifists. */
+    public void addExemption(Predicate<Player> exemption) {
+        exemptions.add(exemption);
+    }
+
+    public boolean isExempt(Player player) {
+        for (Predicate<Player> exemption : exemptions) {
+            if (exemption.test(player)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void tag(Player player) {
         long duration = Math.max(1, plugin.getConf().integer("combat.duration-seconds", 10)) * 1000L;
         taggedUntil.put(player.getUniqueId(), System.currentTimeMillis() + duration);
@@ -107,7 +126,7 @@ public final class CombatModule implements Module, Listener {
             return;
         }
         Player attacker = attacker(event.getDamager());
-        if (attacker == null || attacker.equals(victim)) {
+        if (attacker == null || attacker.equals(victim) || isExempt(victim) || isExempt(attacker)) {
             return;
         }
         boolean fresh = !isTagged(victim);

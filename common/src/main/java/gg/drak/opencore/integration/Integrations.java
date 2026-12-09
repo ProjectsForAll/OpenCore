@@ -46,6 +46,22 @@ public class Integrations {
         return Bukkit.getPluginManager().isPluginEnabled("MythicMobs");
     }
 
+    public static boolean lands() {
+        return Bukkit.getPluginManager().isPluginEnabled("Lands");
+    }
+
+    /** Ends the player's Lands combat tag, if Lands is installed and has one on them. */
+    public static void clearLandsCombatTag(Player player) {
+        if (player == null || !lands()) {
+            return;
+        }
+        try {
+            LandsHook.clearCombatTag(player);
+        } catch (Throwable throwable) {
+            // An unexpected Lands version; its tag then stays as Lands set it.
+        }
+    }
+
     /** The MythicMobs internal name of {@code entity}, or null when it is a plain vanilla mob. */
     public static String mythicMobType(Entity entity) {
         return entity != null && mythicMobs() ? MythicMobsHook.type(entity) : null;

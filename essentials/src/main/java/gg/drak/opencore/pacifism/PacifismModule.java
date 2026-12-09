@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.core.PlayerLifecycle;
+import gg.drak.opencore.integration.Integrations;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -25,6 +26,8 @@ import org.bukkit.entity.Player;
  * <p>Only players who have toggled have a stored preference; everyone else follows
  * {@code pacifism.default-pvp-enabled}. With the feature off, or in a world the
  * {@code pacifism.worlds} filter excludes, everyone can fight.
+ *
+ * <p>Pacifists are never combat-tagged, by OpenCore or by Lands.
  */
 public final class PacifismModule implements Module, PlayerLifecycle.PlayerData {
     public static final String TOGGLE = "opencore.commands.togglepvp.default";
@@ -54,6 +57,9 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
         plugin.registerListener(listener);
         listener.registerKnockback();
         new TogglePvpCommand();
+        if (plugin.getCombat() != null) {
+            plugin.getCombat().addExemption(this::isPacifist);
+        }
         plugin.getValues().addResolver(() -> List.of("pvp"), (player, key) -> key.equals("pvp")
                 ? player == null ? "true" : String.valueOf(isPvpEnabled(player.getUniqueId())) : null);
         plugin.getStaff().addWipePart(Material.SHIELD, "pvp-toggle", player -> wipe(player.getUniqueId()));
@@ -137,7 +143,18 @@ public final class PacifismModule implements Module, PlayerLifecycle.PlayerData 
         plugin.getDatabase().run(() -> plugin.getDatabase().update(
                 plugin.getDatabase().upsert(table, new String[]{"uuid"}, new String[]{"pvp_enabled", "last_toggle"}),
                 uuid, enabled ? 1 : 0, now));
+        if (isPacifist(player)) {
+            clearCombatTags(player);
+        }
         return enabled ? ToggleResult.ENABLED : ToggleResult.DISABLED;
+    }
+
+    /** Ends the player's OpenCore and Lands combat tags; pacifists are never in combat. */
+    public void clearCombatTags(Player player) {
+        if (plugin.getCombat() != null) {
+            plugin.getCombat().clear(player);
+        }
+        Integrations.clearLandsCombatTag(player);
     }
 
     /** Whether a pacifist other than {@code exclude} stands within {@code radius} of {@code location}. */

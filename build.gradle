@@ -128,6 +128,9 @@ configure([project(':common'), project(':simple'), project(':essentials'), proje
 
         compileOnly 'net.luckperms:api:5.4'
 
+        // Optional at runtime: pacifists' Lands combat tags are removed when it is installed.
+        compileOnly 'com.github.angeschossen:LandsAPI:7.25.4'
+
         // Optional at runtime: only the anti-health-indicator uses it.
         compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
 

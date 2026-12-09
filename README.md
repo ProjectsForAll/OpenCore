@@ -77,6 +77,7 @@ Some features need a newer server and switch themselves off on older ones; see
 | [packetevents](https://modrinth.com/plugin/packetevents) | Anti health indicator |
 | OpenDungeons | Keeps survival features out of dungeon runs |
 | [MythicMobs](https://mythiccraft.io) | Slayer tracks for MythicMobs mobs (Essentials) |
+| [Lands](https://www.spigotmc.org/resources/53313/) | Players with /togglepvp off get no Lands combat tag (Essentials) |
 
 ### 💾 Storage
 

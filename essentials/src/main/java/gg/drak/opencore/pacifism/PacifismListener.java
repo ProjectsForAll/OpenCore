@@ -2,6 +2,7 @@ package gg.drak.opencore.pacifism;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.OpenCoreEssentials;
+import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.util.Compat;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Locale;
@@ -81,6 +82,32 @@ final class PacifismListener implements Listener {
         }
         if (!attacker.equals(victim) && blockAndNotify(attacker, victim)) {
             event.setCancelled(true);
+        }
+    }
+
+    /**
+     * Lands tags both fighters from its own damage listener, which can run before the hit is
+     * blocked here, so a pacifist's Lands tag is removed once the hit is through, and again a
+     * tick later for a tag Lands sets after this listener.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onLandsCombatTag(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player victim) || !Integrations.lands()) {
+            return;
+        }
+        Player attacker = attacker(event.getDamager());
+        if (attacker == null || attacker.equals(victim)) {
+            return;
+        }
+        for (Player player : new Player[]{victim, attacker}) {
+            if (pacifism.isPacifist(player)) {
+                Integrations.clearLandsCombatTag(player);
+                TaskManager.runTaskLater(player, () -> {
+                    if (player.isOnline()) {
+                        Integrations.clearLandsCombatTag(player);
+                    }
+                }, 1L);
+            }
         }
     }
 
