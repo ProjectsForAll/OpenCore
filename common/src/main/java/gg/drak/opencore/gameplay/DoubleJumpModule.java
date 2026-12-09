@@ -4,15 +4,13 @@ import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.integration.Integrations;
+import gg.drak.opencore.util.Sounds;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.GameMode;
-import org.bukkit.Registry;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -155,7 +153,7 @@ public final class DoubleJumpModule implements Module, Listener {
                 .setY(plugin.getConf().decimal("double-jump.up", 0.7));
         player.setVelocity(velocity);
         player.setFallDistance(0F);
-        Sound sound = sound(plugin.getConf().string("double-jump.sound", "ENTITY_FIREWORK_ROCKET_LAUNCH"));
+        Sound sound = Sounds.byName(plugin.getConf().string("double-jump.sound", "ENTITY_FIREWORK_ROCKET_LAUNCH"));
         if (sound != null) {
             player.playSound(player.getLocation(), sound, 0.7F, 1.35F);
         }
@@ -172,22 +170,5 @@ public final class DoubleJumpModule implements Module, Listener {
     /** Whether the block under the player's feet is solid; the client's own on-ground flag can be spoofed. */
     private static boolean standing(Player player) {
         return player.getLocation().subtract(0, 0.05, 0).getBlock().getType().isSolid();
-    }
-
-    /** A sound by constant name ({@code ENTITY_FIREWORK_ROCKET_LAUNCH}) or key ({@code entity.firework_rocket.launch}). */
-    private static Sound sound(String name) {
-        if (name == null || name.isBlank()) {
-            return null;
-        }
-        try {
-            Object constant = Sound.class.getField(name.toUpperCase(Locale.ROOT)).get(null);
-            if (constant instanceof Sound sound) {
-                return sound;
-            }
-        } catch (ReflectiveOperationException ignored) {
-            // Not a constant name; try it as a registry key below.
-        }
-        NamespacedKey key = NamespacedKey.fromString(name.toLowerCase(Locale.ROOT));
-        return key == null ? null : Registry.SOUNDS.get(key);
     }
 }
