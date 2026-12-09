@@ -40,6 +40,10 @@
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
   + Switches over right away, no restart needed.
++ Added /pling to play an alert sound for a player.
+  + Usage: /pling (player) (volume) (pitch).
+  + Sound, category, volume and pitch set in config.yml.
+  + Needs opencore.commands.pling.default; .others for other players.
 + Survival features stay out of OpenDungeons dungeons.
   + Works with OpenDungeons, the renamed DungeonQuest.
   + Players spectating a run are covered too.
