@@ -63,6 +63,7 @@ commands:
   nightvision: true
   media: true
   ping: true
+  pling: true
   findplayer: true
   help: true
   rules: true
@@ -70,6 +71,13 @@ commands:
   guide: true
 
 discord-link: "https://discord.gg/donutsmp"   # %opencore_server_discord_link%
+
+# /pling (player) (volume) (pitch): an alert sound for a player, who is told who pinged them.
+pling:
+  sound: BLOCK_NOTE_BLOCK_PLING   # a Sound constant, or a key such as block.note_block.pling
+  category: MASTER               # MASTER, MUSIC, RECORDS, WEATHER, BLOCKS, HOSTILE, NEUTRAL, PLAYERS, AMBIENT, VOICE
+  volume: 1.0                    # used when /pling gives no volume
+  pitch: 1.0                     # used when /pling gives no pitch; clients clamp it to 0.5-2.0
 
 # The server's name, for %opencore_server_name% and %opencore_server_name_display%.
 server:

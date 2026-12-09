@@ -566,6 +566,10 @@ utility:
   nv-off: "&#FF5555Night vision off."
   ping-self: "&#AAAAAAYour ping: &#00A6FF%ping%ms"
   ping-other: "&#00A6FF%player%&#AAAAAA's ping: &#00A6FF%ping%ms"
+  pling-pinged: "&#00A6FF%player% &#AAAAAApinged you!"
+  pling-sent: "&#AAAAAAPinged &#00A6FF%player%&#AAAAAA."
+  pling-usage: "&#FF5555Usage: /pling (player) (volume) (pitch)"
+  pling-unknown-sound: "&#FF5555The pling sound in config.yml does not exist on this server."
   discord:
     - ""
     - "   &#2399FFᴊᴏɪɴ ᴛʜᴇ ᴅɪѕᴄᴏʀᴅ ᴄᴏᴍᴍᴜɴɪᴛʏ!"

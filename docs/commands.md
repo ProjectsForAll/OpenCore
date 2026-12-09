@@ -68,6 +68,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/enchanting` | etable | `opencore.commands.enchanting.default` | Open an enchanting table |
 | `/nv` | nightvision | `opencore.commands.nv.default` | Toggle night vision |
 | `/ping (player)` | - | - | Check your ping or another player's |
+| `/pling (player) (volume) (pitch)` | - | `opencore.commands.pling.default` | Play an alert sound for yourself or another player |
 | `/time get (days\|12hr\|24hr\|ticks\|full)` | - | `opencore.commands.time.default` | Show the world's time |
 | `/discord` | dc | - | Show the Discord link |
 | `/help` | - | - | Server information |
@@ -253,6 +254,8 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.cartography.default` | true | Use /cartography |
 | `opencore.commands.enchanting.default` | true | Use /enchanting |
 | `opencore.commands.nv.default` | op | Toggle night vision |
+| `opencore.commands.pling.default` | op | Use /pling on yourself |
+| `opencore.commands.pling.others` | op | Use /pling on other players |
 | `opencore.commands.recipes.default` | true | Browse recipes |
 | `opencore.commands.recipes.refresh` | op | Re-read the recipe list |
 | `opencore.chat.color` | op | Use colour codes in chat and private messages |

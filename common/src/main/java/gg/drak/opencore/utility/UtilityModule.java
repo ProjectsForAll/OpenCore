@@ -4,6 +4,9 @@ import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.util.Compat;
+import gg.drak.opencore.util.PermissionHelper;
+import gg.drak.opencore.util.Players;
+import gg.drak.opencore.util.Sounds;
 import gg.drak.opencore.util.Text;
 import host.plas.bou.commands.CommandContext;
 import java.util.Arrays;
@@ -11,6 +14,8 @@ import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.potion.PotionEffect;
@@ -18,7 +23,7 @@ import org.bukkit.potion.PotionEffectType;
 
 /**
  * Small player utilities: {@code /trashcan}, the virtual workbenches, {@code /nv},
- * {@code /ping} and {@code /discord}.
+ * {@code /ping}, {@code /pling} and {@code /discord}.
  */
 public final class UtilityModule implements Module {
     private final OpenCore plugin = OpenCore.getInstance();
@@ -32,6 +37,7 @@ public final class UtilityModule implements Module {
         }
         new NightVision();
         new Ping();
+        new Pling();
         new Discord();
     }
 
@@ -198,6 +204,82 @@ public final class UtilityModule implements Module {
         @Override
         protected List<String> complete(CommandContext ctx) {
             return argCount(ctx) == 1 ? onlineNames(arg(ctx, 0)) : List.of();
+        }
+    }
+
+    /**
+     * {@code /pling (player) (volume) (pitch)}: plays the {@code pling} sound for a player
+     * and tells them who pinged them. With no player, or when the first argument is a
+     * number and no online player has that name, the sender is the target. Volume and
+     * pitch fall back to {@code pling.volume} and {@code pling.pitch}.
+     */
+    private final class Pling extends OcCommand {
+        static final String OTHERS = "opencore.commands.pling.others";
+
+        Pling() {
+            super("pling", "cmd:pling");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            int index = 0;
+            Player target = null;
+            if (argCount(ctx) > index && (Players.exact(arg(ctx, index)) != null || number(arg(ctx, index)) == null)) {
+                target = online(ctx, arg(ctx, index++));
+                if (target == null) {
+                    return;
+                }
+            }
+            if (target == null) {
+                target = player(ctx);
+                if (target == null) {
+                    return;
+                }
+            }
+            if (!target.equals(ctx.getCommandSender()) && !permitted(ctx, OTHERS)) {
+                return;
+            }
+            Float volume = level(ctx, index++, "pling.volume");
+            Float pitch = level(ctx, index++, "pling.pitch");
+            if (volume == null || pitch == null || argCount(ctx) > index) {
+                msg(ctx, "utility.pling-usage");
+                return;
+            }
+            Sound sound = Sounds.byName(plugin.getConf().string("pling.sound", "BLOCK_NOTE_BLOCK_PLING"));
+            if (sound == null) {
+                msg(ctx, "utility.pling-unknown-sound");
+                return;
+            }
+            SoundCategory category = Sounds.category(plugin.getConf().string("pling.category", "MASTER"), SoundCategory.MASTER);
+            target.playSound(target.getLocation(), sound, category, volume, pitch);
+            msg(target, "utility.pling-pinged", "player", ctx.getCommandSender().getName());
+            if (!target.equals(ctx.getCommandSender())) {
+                msg(ctx, "utility.pling-sent", "player", target.getName());
+            }
+        }
+
+        /** The argument at {@code index} as a non-negative level, the config default when absent, or null when invalid. */
+        private Float level(CommandContext ctx, int index, String path) {
+            if (argCount(ctx) <= index) {
+                return (float) Math.max(0, plugin.getConf().decimal(path, 1.0));
+            }
+            Double given = number(arg(ctx, index));
+            return given == null || given < 0 || given > Float.MAX_VALUE ? null : given.floatValue();
+        }
+
+        /** A plain decimal such as {@code 0.5}, or null when the text is not a finite number. */
+        private static Double number(String text) {
+            try {
+                double value = Double.parseDouble(text.trim());
+                return Double.isFinite(value) ? value : null;
+            } catch (NumberFormatException notNumber) {
+                return null;
+            }
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            return argCount(ctx) == 1 && PermissionHelper.has(ctx.getCommandSender(), OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
         }
     }
 

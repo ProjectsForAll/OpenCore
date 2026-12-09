@@ -226,6 +226,10 @@ commands:
   ping:
     description: Check your ping or another player's
     usage: /ping (player)
+  pling:
+    description: Play an alert sound for yourself or another player
+    usage: /pling (player) (volume) (pitch)
+    permission: opencore.commands.pling.default
   discord:
     description: Show the Discord link
     usage: /discord
@@ -717,6 +721,12 @@ permissions:
     default: true
   opencore.commands.nv.default:
     description: Toggle night vision
+    default: op
+  opencore.commands.pling.default:
+    description: Use /pling on yourself
+    default: op
+  opencore.commands.pling.others:
+    description: Use /pling on other players
     default: op
   opencore.commands.recipes.default:
     description: Browse recipes
