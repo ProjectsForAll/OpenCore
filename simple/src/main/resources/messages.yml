@@ -3,6 +3,8 @@
 #  Colours: &a style codes and &#RRGGBB hex (bare #RRGGBB also works).
 #  Set a message to "" to stop it being sent. A list sends one line per entry.
 #  %placeholders% are filled in by the plugin; each message lists what it gets.
+#  %opencore_<value>% and PlaceholderAPI placeholders work in any message,
+#  filled for the player who receives it.
 # ============================================================================
 
 general:
