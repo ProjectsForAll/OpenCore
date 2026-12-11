@@ -290,6 +290,7 @@ colors:
   shards: "&#A503FC"
   gems: "&#8FDCFF"
   credits: "&#FFD700"
+  vote_credits: "&#38C1FC"
   kills: "&#FF0000"
   deaths: "&#FC7703"
   playtime: "&#FFE600"

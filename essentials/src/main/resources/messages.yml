@@ -264,20 +264,20 @@ sharded:
   healplate-empty: "&cYour &#FF7A59%item% &cis out of charges. Recharge it with &#FF7A59/healplate&c."   # %item%
 
 healplate:
-  recharged: "&#00FC88Recharged your &#FF7A59%item% &#00FC88for &#FFFFFF%cost% shards&#00FC88."   # %item% %cost%
-  recharged-all: "&#00FC88Recharged &#FFFFFF%pieces% &#00FC88healplate piece(s) for &#FFFFFF%cost% shards&#00FC88."   # %pieces% %cost%
+  recharged: "&#00FC88Recharged your &#FF7A59%item% &#00FC88for &#FFFFFF%cost% %opencore_colors_shards%Shards&#00FC88."   # %item% %cost%
+  recharged-all: "&#00FC88Recharged &#FFFFFF%pieces% &#00FC88healplate piece(s) for &#FFFFFF%cost% %opencore_colors_shards%Shards&#00FC88."   # %pieces% %cost%
   already-full: "&#FF5555Your &#FF7A59%item% &#FF5555is already fully charged."   # %item%
   nothing-to-charge: "&#FF5555None of the healplate armor you're wearing needs charging."
-  not-enough-shards: "&#FF5555You need &#FFFFFF%cost% shards &#FF5555but have &#FFFFFF%shards%&#FF5555."   # %cost% %shards%
+  not-enough-shards: "&#FF5555You need &#FFFFFF%cost% %opencore_colors_shards%Shards &#FF5555but have &#FFFFFF%shards%&#FF5555."   # %cost% %shards%
 
 shards:
-  balance: "&7Your &#00FC88Shards&7: &f%amount%"
-  balance-other: "&f%player% &7has &f%amount% %opencore_colors_shards%Shards."
+  balance: "&#AAAAAAYou have &#FFFFFF%amount% %opencore_colors_shards%Shards&#AAAAAA."
+  balance-other: "&#00A6FF%player% &#AAAAAAhas &#FFFFFF%amount% %opencore_colors_shards%Shards&#AAAAAA."
   usage: "&#FF5555Usage: /shards (<target> (get|<add|set|remove> <amount>))"
   invalid-amount: "&#FF5555Invalid amount."
-  admin-success: "&#00FC88Updated &#00A6FF%player%&#00FC88's %opencore_colors_shards%Shards&#00FC88. New balance: &f%amount%"
+  admin-success: "&#00FC88Updated &#00A6FF%player%&#00FC88's %opencore_colors_shards%Shards&#00FC88. New balance: &#FFFFFF%amount%"
   admin-failed: "&#FF5555Could not update &#00A6FF%player%&#FF5555's shards."
-  playtime-earned: "&#AAAAAAYou earned &f%amount% %opencore_colors_shards%Shards &#AAAAAAfor playing."
+  playtime-earned: "&#AAAAAAYou earned &#FFFFFF%amount% %opencore_colors_shards%Shards &#AAAAAAfor playing."
 
 bounty:
   usage: "&#FF5555Usage: /bounty (<player>|add <player> <amount>)"
@@ -329,24 +329,24 @@ toggles:
     status: "&#AAAAAAExplosion toggle: &#FFFFFF%status%&#AAAAAA."
 
 credits:
-  balance: "&#AAAAAAYou have &#FFD700%amount% &#AAAAAAcredits."
-  balance-other: "&#00A6FF%player% &#AAAAAAhas &#FFD700%amount% &#AAAAAAcredits."
+  balance: "&#AAAAAAYou have &#FFD700%amount% %opencore_colors_credits%Credits&#AAAAAA."
+  balance-other: "&#00A6FF%player% &#AAAAAAhas &#FFD700%amount% %opencore_colors_credits%Credits&#AAAAAA."
   usage: "&#FF5555Usage: /credits (<target> (get|<add|set|remove> <amount>)|pay <player> <amount>|ask <player> <amount>|accept|deny)"
   self: "&#FF5555You can't do that with yourself."
   invalid-amount: "&#FF5555Invalid amount."
   insufficient: "&#FF5555You don't have enough credits."
-  pay-success: "&#AAAAAAYou paid &#00A6FF%player% &#FFD700%amount% &#AAAAAAcredits."
-  pay-received: "&#AAAAAAYou received &#FFD700%amount% &#AAAAAAcredits from &#00A6FF%player%&#AAAAAA."
-  admin-success: "&#00FC88Updated &#00A6FF%player%&#00FC88's credits. New balance: &#FFD700%amount%"
+  pay-success: "&#AAAAAAYou paid &#00A6FF%player% &#FFD700%amount% %opencore_colors_credits%Credits&#AAAAAA."
+  pay-received: "&#AAAAAAYou received &#FFD700%amount% %opencore_colors_credits%Credits &#AAAAAAfrom &#00A6FF%player%&#AAAAAA."
+  admin-success: "&#00FC88Updated &#00A6FF%player%&#00FC88's %opencore_colors_credits%Credits&#00FC88. New balance: &#FFD700%amount%"
   admin-failed: "&#FF5555Failed to update credits."
-  ask-sent: "&#AAAAAAYou requested &#FFD700%amount% &#AAAAAAcredits from &#00A6FF%player%&#AAAAAA."
-  ask-received: "&#00A6FF%player% &#AAAAAAis requesting &#FFD700%amount% &#AAAAAAcredits from you."
+  ask-sent: "&#AAAAAAYou requested &#FFD700%amount% %opencore_colors_credits%Credits &#AAAAAAfrom &#00A6FF%player%&#AAAAAA."
+  ask-received: "&#00A6FF%player% &#AAAAAAis requesting &#FFD700%amount% %opencore_colors_credits%Credits &#AAAAAAfrom you."
   ask-accept-button: "&#00FC88[Accept]"
   ask-deny-button: "&#FF5555[Deny]"
   ask-accept-hover: "&#00FC88Click to pay the request"
   ask-deny-hover: "&#FF5555Click to deny the request"
   ask-accepted-target: "&#AAAAAAYou paid &#FFD700%amount% &#AAAAAAcredits to &#00A6FF%player%&#AAAAAA."
-  ask-accepted-sender: "&#AAAAAAYou received &#FFD700%amount% &#AAAAAAcredits from &#00A6FF%player%&#AAAAAA."
+  ask-accepted-sender: "&#AAAAAAYou received &#FFD700%amount% %opencore_colors_credits%Credits &#AAAAAAfrom &#00A6FF%player%&#AAAAAA."
   ask-denied-target: "&#FF5555You denied the credit request."
   ask-denied-sender: "&#FF5555%player% denied your credit request."
   no-pending-request: "&#FF5555You have no pending credit requests."
@@ -789,19 +789,19 @@ strict-op:
   ban-reason: "Unauthorized operator status"
 
 collection-points:
-  balance: "&#AAAAAAYou have &#00FC88%amount% &#AAAAAAcollection points."
-  balance-other: "&#FFFFFF%player% &#AAAAAAhas &#00FC88%amount% &#AAAAAAcollection points."
+  balance: "&#AAAAAAYou have &#00FC88%amount% Collection Points&#AAAAAA."
+  balance-other: "&#FFFFFF%player% &#AAAAAAhas &#00FC88%amount% Collection Points&#AAAAAA."
   usage: "&#FF5555Usage: /collectionpoints (<target> (get|<add|set|remove> <amount>))"
   invalid-amount: "&#FF5555Invalid amount."
-  admin-success: "&#00FC88Updated &#FFFFFF%player%&#00FC88's collection points. New balance: &#00FC88%amount%"
+  admin-success: "&#00FC88Updated &#FFFFFF%player%&#00FC88's Collection Points. New balance: &#00FC88%amount%"
   admin-failed: "&#FF5555Could not update &#FFFFFF%player%&#FF5555's collection points."
 
 karma:
-  balance: "&#AAAAAAYou have &#00FC88%amount% &#AAAAAAkarma."
-  balance-other: "&#FFFFFF%player% &#AAAAAAhas &#00FC88%amount% &#AAAAAAkarma."
+  balance: "&#AAAAAAYou have &#00FC88%amount% Karma&#AAAAAA."
+  balance-other: "&#FFFFFF%player% &#AAAAAAhas &#00FC88%amount% Karma&#AAAAAA."
   usage: "&#FF5555Usage: /karma (<target> (get|<add|set|remove> <amount>))"
   invalid-amount: "&#FF5555Invalid amount."
-  admin-success: "&#00FC88Updated &#FFFFFF%player%&#00FC88's karma. New total: &#00FC88%amount%"
+  admin-success: "&#00FC88Updated &#FFFFFF%player%&#00FC88's Karma. New total: &#00FC88%amount%"
   admin-failed: "&#FF5555Could not update &#FFFFFF%player%&#FF5555's karma."
   toggle:
     usage: "&#FF5555Usage: /%command% ((on|off) (player))"
