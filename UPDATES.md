@@ -24,6 +24,9 @@
   + Use %opencore_server_name_display% and PlaceholderAPI placeholders.
 + Database settings moved to their own database-config.yml.
   + Existing servers have them moved over automatically.
++ Feature switches moved to their own features.yml.
+  + Sub-features nest under their feature, like rtp > nether.
+  + Old switches in config.yml move over on startup.
 + Collection levels also pay XP and collection points.
 + Shift right-click to collect a category or collection's rewards.
   + Or use /collections collect <all|daily|category|collection>.
