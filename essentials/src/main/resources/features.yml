@@ -1,6 +1,6 @@
 # OpenCore feature switches. Each feature has an enabled key, and some hold
 # sub-features with their own. A sub-feature is on only while it and every feature
-# above it are on; a switch left out of this file counts as on.
+# above it are on; a switch removed from this file comes back with its default.
 #
 # Every switch can also be flipped live in /serversettings.
 features:

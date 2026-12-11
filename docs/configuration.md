@@ -4,7 +4,8 @@ All files live in `plugins/OpenCore/`. `/opencore reload` re-reads them.
 
 | File | What it holds |
 |---|---|
-| `config.yml` | Feature and command switches, and every feature's settings. Keys added in new versions are written in on startup. |
+| `config.yml` | Command switches (`commands:`) and every feature's settings. Keys added in new versions are written in on startup. |
+| `features.yml` | The on/off switch of every feature, as a tree: each feature has an `enabled` key, and sub-features (`rtp.nether`, `leaderboards.ranks`) are on only while every feature above them is on. Also flipped live in `/serversettings`. Older installs have their flat `features:` switches moved here from `config.yml` automatically. |
 | `database-config.yml` | Database connection settings (and, on a lobby, the survival servers' stats database under `stats-database`). Read only on startup. Older installs have theirs moved here from `config.yml` automatically. |
 | `messages.yml` | Every player-facing message. `""` switches a message off; a list sends several lines. The `menus:` section holds the text of menus, items, holograms and chat prompts (names, lore, titles), including names of server settings, leaderboards, recipe stations, `/wipe` parts, sharded items and collection, slayer and progression categories. Bore, woodchopper and tool-enchant lore stays fixed, since existing items are matched by it. New keys are written in on startup. |
 | `donutrtpconfig.yml` | RTP destinations (world, radii, shape, height range, biome filter). |

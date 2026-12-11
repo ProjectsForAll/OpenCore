@@ -29,7 +29,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * </pre>
  *
  * <p>A feature is named by its dotted path ({@code rtp.overworld}) and is on only while it
- * and every feature above it are on. A switch missing from the file and the bundled copy
+ * and every feature above it are on. A switch missing from both the file and the bundled copy
  * counts as on.
  *
  * <p>Installs from before this file kept flat {@code features.<name>-enabled} keys in
