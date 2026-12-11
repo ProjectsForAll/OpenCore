@@ -53,7 +53,7 @@ Put **one** OpenCore edition in `plugins/`, next to BukkitOfUtils:
 | `OpenCore-Essentials` | The same core plus progression and stars, collections, karma, bounties, pacifism (`/togglepvp`), wither and explosion toggles, community goals, and slayer (`/slayer`) |
 
 Both editions are the plugin `OpenCore` with the same data folder and tables, so a server can
-switch between them. `OpenCore-Libs` is an optional companion; neither edition needs it.
+switch between them.
 
 ### Install
 
@@ -111,7 +111,7 @@ You need a **JDK 25** installed (Gradle's toolchain finds it); the jars target J
 .\gradlew.bat build
 ```
 
-This builds `OpenCore-Simple`, `OpenCore-Essentials` and `OpenCore-Libs` into each subproject's
+This builds `OpenCore-Simple`, `OpenCore-Essentials` and `OpenCore-Lobby` into each subproject's
 `build/libs/` and copies them to `deploy/`.
 
 <details>
@@ -136,7 +136,6 @@ Run `build` again afterwards before deploying; a `-PpaperApi` compile writes the
 | `common` | Code and resources both editions share; shaded into each edition's jar |
 | `simple` | The Simple edition: its main class and bundled config, menus and messages |
 | `essentials` | The Essentials edition: progression, collections, karma, slayer and the other extra systems |
-| `libs` | The optional OpenCore-Libs companion plugin |
 
 </details>
 
@@ -158,7 +157,6 @@ questions or chat on [Discord](https://dsc.gg/streamline).
 |---|---|
 | [BukkitOfUtils](https://modrinth.com/plugin/bukkitofutils) | The plugin framework OpenCore is built on |
 | [Adventure](https://github.com/KyoriPowered/adventure) | Text, MiniMessage and titles (shaded) |
-| [FastBoard](https://github.com/MrMicky-FR/FastBoard) | Vendored in the optional OpenCore-Libs |
 
 ## ⚖️ License
 

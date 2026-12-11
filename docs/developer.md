@@ -5,7 +5,7 @@
 The build has four subprojects. `common` holds everything both editions share; `simple`
 and `essentials` each hold an edition's main class and bundled resources (`plugin.yml`,
 `config.yml`, `messages.yml`, the menus that differ), and essentials also holds its own
-features. Each edition shades `common` into its jar. `libs` is the OpenCore-Libs plugin.
+features. Each edition shades `common` into its jar.
 All share the `gg.drak.opencore` packages.
 
 ```text
@@ -85,10 +85,7 @@ and removes other plugins' `ungod` (WorldGuard registers both before OpenCore en
 ## Jars
 
 `build` produces `OpenCore-Simple-<version>.jar` and `OpenCore-Essentials-<version>.jar`
-(the two editions; each shades only `common`) and `OpenCore-<version>-libs.jar`, the
-optional OpenCore-Libs companion that ships vendored helpers (FastBoard, plus
-FoliaLib/SignGUI/ConfigUpdater when `fromjar/OpenCore-Libs.jar` is present). Neither
-edition depends on it.
+(the two editions; each shades only `common`).
 
 ## Building
 

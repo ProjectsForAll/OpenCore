@@ -158,14 +158,6 @@ configure([project(':common'), project(':simple'), project(':essentials'), proje
     }
 }
 
-// The libs plugin's Adventure FastBoard is only used on servers that ship Adventure (Paper).
-configure(project(':libs')) {
-    dependencies {
-        compileOnly "net.kyori:adventure-api:${adventureVersion}"
-        compileOnly "net.kyori:adventure-text-serializer-legacy:${adventureVersion}"
-    }
-}
-
 // Each edition's deployable plugin is its shadow jar, which shades in :common and
 // nothing else: BOU, Paper and optional integrations are all provided by the server.
 configure([project(':simple'), project(':essentials'), project(':lobby')]) {
@@ -195,9 +187,6 @@ configure([project(':simple'), project(':essentials'), project(':lobby')]) {
     }
 }
 
-// libsJar is registered by libs/build.gradle, which runs after this file unless asked for.
-evaluationDependsOn(':libs')
-
 tasks.register('assembleDist') {
     group = 'build'
     description = 'Copy deployable plugin jars into deploy/ only when contents changed.'
@@ -205,8 +194,7 @@ tasks.register('assembleDist') {
     def jarTasks = [
             project(':simple').tasks.named('shadowJar', Jar),
             project(':essentials').tasks.named('shadowJar', Jar),
-            project(':lobby').tasks.named('shadowJar', Jar),
-            project(':libs').tasks.named('libsJar', Jar)
+            project(':lobby').tasks.named('shadowJar', Jar)
     ]
 
     dependsOn jarTasks
