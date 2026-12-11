@@ -291,6 +291,8 @@ colors:
   gems: "&#8FDCFF"
   credits: "&#FFD700"
   vote_credits: "&#38C1FC"
+  collection_points: "&#00FC88"
+  karma: "&#00FC88"
   kills: "&#FF0000"
   deaths: "&#FC7703"
   playtime: "&#FFE600"
