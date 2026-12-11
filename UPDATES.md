@@ -3,6 +3,8 @@
   + Some newer-version features are unavailable on older servers.
   + Long gradient scoreboard titles no longer error on Spigot.
 + Fixed an alias error when unloading OpenCore with PlugMan.
++ OpenCore-Libs is gone; OpenCore never needed it.
+  + Delete OpenCore-Libs or OpenDonut-Libs from plugins.
 + /opencore reload shows a colored message with reload time.
 + Added /opencore admin permissions list to see every permission.
   + Needs opencore.commands.admin.permissions.default and .list.
