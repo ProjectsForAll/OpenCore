@@ -24,6 +24,11 @@
   + Find it under the new menus: section.
 + PlaceholderAPI placeholders work in every messages.yml message.
   + %opencore_...% placeholders work there too.
++ Currency messages share one format, like "You have 10 Shards."
+  + Credits, Karma and Collection Points use their config colors.
+  + Each currency has a color under colors: in config.yml.
++ Messages use the same colors and punctuation throughout.
++ Fixed /togglepvp showing a stray 8 after player names.
 + /help, /guide, /rules, /media and /store menus show placeholders.
   + Use %opencore_server_name_display% and PlaceholderAPI placeholders.
 + Database settings moved to their own database-config.yml.
