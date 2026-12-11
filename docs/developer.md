@@ -27,6 +27,13 @@ Each feature is a `Module` (`enable`, `disable`, `reload`). Modules are always e
 feature's switch is read when its commands and listeners run, which is what lets
 `/serversettings` change features without a restart.
 
+Switches live in each edition's bundled `features.yml` as a tree of `enabled` keys.
+`getConf().feature("rtp.overworld")` is true only while `features.rtp.enabled` and
+`features.rtp.overworld.enabled` are both on; a switch missing everywhere counts as on.
+`FeaturesConfig.extract` turns an older `config.yml`'s flat `features.<name>-enabled` keys
+into that tree on startup; add a mapping to its `FLAT_NAMES` when a flat key's feature is not
+just its name without `-enabled`.
+
 Commands extend `OcCommand` and must be declared in `plugin.yml`; BOU binds each by name
 in the constructor, so each is constructed once per enable.
 

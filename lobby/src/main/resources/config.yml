@@ -8,32 +8,6 @@
 # change it.
 config-version: 4
 
-# Feature toggles. Every toggle can also be flipped live in /serversettings.
-features:
-  tags-enabled: true
-  tpa-enabled: true
-  spawn-enabled: true
-  warps-enabled: true
-  stats-enabled: true
-  leaderboards-enabled: true
-  # LuckPerms groups for top players. Leave this to the survival server that records the
-  # stats, so the two servers do not fight over who holds a group.
-  leaderboard-ranks-enabled: false
-  workbenches-enabled: false        # /craft /anvil /stonecutter ...
-  chat-enabled: true                # custom chat format with hover. Turn off to let another chat plugin format chat.
-  msg-enabled: true
-  settings-enabled: true
-  scoreboard-enabled: true
-  respawn-kit-enabled: false
-  double-jump-enabled: true
-  aliases-enabled: true
-  streaming-enabled: true
-  reports-enabled: true
-  punishments-enabled: true
-  bat-phantom-membrane-drops: false
-  hologram-transparent-background-enabled: false # holograms without the grey background box
-  time-enabled: true                # /time with smooth changes, and the %opencore_time_...% placeholders
-
 # Small command toggles. A disabled command answers with general.command-disabled.
 commands:
   kill: true
@@ -110,7 +84,7 @@ chat:
   format: "%displayname%%tag-left% &8» &r%message%"
   hover-enabled: true
   # Typing the placeholder in chat shows the item in your main hand, with its tooltip
-  # on hover. Needs chat-enabled and the opencore.chat.item permission (everyone by default).
+  # on hover. Needs the chat feature and the opencore.chat.item permission (everyone by default).
   item:
     enabled: false
     placeholder: "[item]"           # matched in any case
@@ -160,7 +134,7 @@ region-name: "NA East"
 
 # Leaderboard holograms are drawn by FancyHolograms when it is installed, and by the
 # server's own text displays otherwise. Their background follows
-# features.hologram-transparent-background-enabled.
+# hologram-transparent-background in features.yml.
 holograms:
   view-distance: 48               # blocks
 

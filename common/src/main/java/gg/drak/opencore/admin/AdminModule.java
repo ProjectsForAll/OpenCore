@@ -2,6 +2,7 @@ package gg.drak.opencore.admin;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
+import gg.drak.opencore.config.FeaturesConfig;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.database.DonutDbCommand;
@@ -170,23 +171,41 @@ public final class AdminModule implements Module {
         }
     }
 
-    private record Toggle(String path, String label) {
+    /**
+     * A switch in {@code /serversettings}: a feature of {@code features.yml} by its dotted
+     * name, or a {@code commands.<name>} key of {@code config.yml}.
+     */
+    private record Toggle(String name, boolean feature) {
+        String path() {
+            return feature ? FeaturesConfig.ROOT + "." + name + ".enabled" : "commands." + name;
+        }
+
+        String label() {
+            return feature ? name.replace(".", " > ") : "/" + name;
+        }
     }
 
     private List<Toggle> toggles() {
         List<Toggle> out = new ArrayList<>();
-        for (String root : List.of("features", "commands")) {
-            ConfigurationSection section = plugin.getConf().yaml().getConfigurationSection(root);
-            if (section == null) {
-                continue;
-            }
-            for (String key : section.getKeys(false)) {
-                if (section.isBoolean(key)) {
-                    out.add(new Toggle(root + "." + key, (root.equals("commands") ? "/" : "") + key.replace("-enabled", "")));
+        for (String name : plugin.getConf().features().names()) {
+            out.add(new Toggle(name, true));
+        }
+        ConfigurationSection commands = plugin.getConf().yaml().getConfigurationSection("commands");
+        if (commands != null) {
+            for (String key : commands.getKeys(false)) {
+                if (commands.isBoolean(key)) {
+                    out.add(new Toggle(key, false));
                 }
             }
         }
         return out;
+    }
+
+    /** The toggle's own switch; a sub-feature shows its own value even while a parent is off. */
+    private boolean isOn(Toggle toggle) {
+        return toggle.feature()
+                ? plugin.getConf().features().own(toggle.name())
+                : plugin.getConf().yaml().getBoolean(toggle.path());
     }
 
     /** {@code /serversettings} */
@@ -301,7 +320,7 @@ public final class AdminModule implements Module {
 
         @Override
         protected ItemStack render(Toggle toggle) {
-            boolean on = plugin.getConf().yaml().getBoolean(toggle.path());
+            boolean on = isOn(toggle);
             return Items.of(on ? Material.LIME_DYE : Material.GRAY_DYE)
                     .name(Lang.either(on, "menus.server-settings.toggle.name-on", "menus.server-settings.toggle.name-off",
                             "toggle", toggle.label()))
@@ -312,10 +331,14 @@ public final class AdminModule implements Module {
 
         @Override
         protected void onClick(Toggle toggle, InventoryClickEvent event) {
-            boolean next = !plugin.getConf().yaml().getBoolean(toggle.path());
-            plugin.getConf().yaml().set(toggle.path(), next);
-            plugin.getConf().save();
-            if (toggle.path().equals(TextHologram.TRANSPARENT_TOGGLE)) {
+            boolean next = !isOn(toggle);
+            if (toggle.feature()) {
+                plugin.getConf().setFeature(toggle.name(), next);
+            } else {
+                plugin.getConf().yaml().set(toggle.path(), next);
+                plugin.getConf().save();
+            }
+            if (toggle.feature() && toggle.name().equals(TextHologram.TRANSPARENT_TOGGLE)) {
                 TextHologram.refreshBackgrounds();
             }
             plugin.getMessages().send(getPlayer(), "admin.toggled", "setting", toggle.path(), "state", next ? "on" : "off");

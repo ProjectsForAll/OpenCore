@@ -3,16 +3,25 @@ package gg.drak.opencore.config;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-/** {@code config.yml}, with shortcuts for the feature toggles. */
+/** {@code config.yml}, with the feature switches of {@code features.yml} alongside. */
 public final class CoreConfig {
+    private final FeaturesConfig features;
     private final YamlFile file;
 
     public CoreConfig() {
+        // Ahead of config.yml: it moves the feature switches out of that file, which this
+        // class would otherwise hold in memory and write back on its next save.
+        this.features = new FeaturesConfig();
         this.file = new YamlFile("config.yml", true);
     }
 
     public void reload() {
+        features.reload();
         file.reload();
+    }
+
+    public FeaturesConfig features() {
+        return features;
     }
 
     public void save() {
@@ -24,19 +33,20 @@ public final class CoreConfig {
     }
 
     /**
-     * {@code features.<name>-enabled}, or {@code commands.<rest>} for a name written as
-     * {@code cmd:<rest>}. Anything missing counts as on.
+     * Whether the feature {@code name} (a dotted path in {@code features.yml}, such as
+     * {@code rtp.overworld}) and every feature above it are on, or {@code commands.<rest>}
+     * in {@code config.yml} for a name written as {@code cmd:<rest>}. Anything missing
+     * counts as on.
      */
     public boolean feature(String name) {
         if (name.startsWith("cmd:")) {
             return file.getYaml().getBoolean("commands." + name.substring(4), true);
         }
-        return file.getYaml().getBoolean("features." + name + "-enabled", true);
+        return features.enabled(name);
     }
 
     public void setFeature(String name, boolean enabled) {
-        file.getYaml().set("features." + name + "-enabled", enabled);
-        file.save();
+        features.set(name, enabled);
     }
 
     public ConfigurationSection section(String path) {

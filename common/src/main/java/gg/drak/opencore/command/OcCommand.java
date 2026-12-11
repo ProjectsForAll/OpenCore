@@ -32,7 +32,7 @@ public abstract class OcCommand extends SimplifiedCommand {
     }
 
     /**
-     * @param feature a {@code features.<feature>-enabled} key gating the command, or null
+     * @param feature the feature gating the command (see {@link gg.drak.opencore.config.CoreConfig#feature}), or null
      */
     protected OcCommand(String name, String feature) {
         super(name, OpenCore.getInstance());

@@ -30,7 +30,7 @@ import org.bukkit.permissions.PermissionAttachmentInfo;
 /**
  * Random teleport: {@code /rtp}, first-join RTP, respawn RTP and RTP zones. Destinations
  * come from {@code donutrtpconfig.yml}; each can be switched off there, and the three
- * standard ones also by their {@code features.rtp-<world>-enabled} toggle.
+ * standard ones also by their {@code rtp.<world>} feature in {@code features.yml}.
  *
  * <p>Every destination is split into four {@link Quadrant}s at its center. {@code /rtp}
  * lands in the quadrant the player picks; RTPs with no menu pick one at random.

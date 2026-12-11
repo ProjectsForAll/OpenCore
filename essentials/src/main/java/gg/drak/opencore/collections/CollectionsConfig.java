@@ -19,7 +19,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 /**
  * {@code collections.yml}: tracking, level rewards, daily goals and the collection shop.
- * The on/off switch stays in {@code config.yml} as {@code features.collections-enabled}.
+ * The on/off switch is the {@code collections} feature in {@code features.yml}.
  *
  * <p>Installs from before this file kept these settings in {@code config.yml} under
  * {@code collections}. While {@code collections.yml} does not exist yet, {@link #extract}

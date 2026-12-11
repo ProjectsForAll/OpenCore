@@ -1,5 +1,5 @@
 # Collections: blocks broken, mob drops, fish and bucket fills count toward collections.
-# Turn the whole system on or off with features.collections-enabled in config.yml.
+# Turn the whole system on or off with the collections feature in features.yml.
 # Apply edits with /opencore reload.
 
 track-block-break: true

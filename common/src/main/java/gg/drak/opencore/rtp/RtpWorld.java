@@ -54,9 +54,9 @@ record RtpWorld(String key, boolean enabled, String worldName, boolean useWorldB
     /** The feature toggle that also governs this destination, for the three standard keys. */
     String featureKey() {
         return switch (key) {
-            case "overworld" -> "rtp-overworld";
-            case "nether" -> "rtp-nether";
-            case "end" -> "rtp-end";
+            case "overworld" -> "rtp.overworld";
+            case "nether" -> "rtp.nether";
+            case "end" -> "rtp.end";
             default -> null;
         };
     }

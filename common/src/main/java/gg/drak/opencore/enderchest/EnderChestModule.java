@@ -32,7 +32,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Double-size ender chests. With {@code features.enderchest-enabled} on, ender chests
+ * Double-size ender chests. With the {@code enderchest} feature on, ender chests
  * (the block and {@code /ec}) open 54 slots: the first 27 are the player's vanilla ender
  * chest and stay in vanilla data, the other 27 are stored by OpenCore. Turning the
  * feature off returns everyone to vanilla chests with no loss; the extra rows wait in

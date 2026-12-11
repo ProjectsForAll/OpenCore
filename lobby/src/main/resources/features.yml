@@ -1,0 +1,50 @@
+# OpenCore feature switches. Each feature has an enabled key, and some hold
+# sub-features with their own. A sub-feature is on only while it and every feature
+# above it are on; a switch left out of this file counts as on.
+#
+# Every switch can also be flipped live in /serversettings.
+features:
+  tags:
+    enabled: true
+  tpa:
+    enabled: true
+  spawn:
+    enabled: true
+  warps:
+    enabled: true
+  stats:
+    enabled: true
+  leaderboards:
+    enabled: true
+    # LuckPerms groups for top players. Leave this to the survival server that records the
+    # stats, so the two servers do not fight over who holds a group.
+    ranks:
+      enabled: false
+  workbenches:
+    enabled: false             # /craft /anvil /stonecutter ...
+  chat:
+    enabled: true              # custom chat format with hover. Turn off to let another chat plugin format chat.
+  msg:
+    enabled: true
+  settings:
+    enabled: true
+  scoreboard:
+    enabled: true
+  respawn-kit:
+    enabled: false
+  double-jump:
+    enabled: true
+  aliases:
+    enabled: true
+  streaming:
+    enabled: true
+  reports:
+    enabled: true
+  punishments:
+    enabled: true
+  bat-phantom-membrane-drops:
+    enabled: false
+  hologram-transparent-background:
+    enabled: false             # holograms without the grey background box
+  time:
+    enabled: true              # /time with smooth changes, and the %opencore_time_...% placeholders

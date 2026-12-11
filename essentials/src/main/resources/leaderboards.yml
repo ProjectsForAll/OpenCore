@@ -1,5 +1,5 @@
 # LuckPerms groups for leaderboard positions (needs LuckPerms, and
-# features.leaderboard-ranks-enabled). The group moves automatically when someone
+# leaderboards.ranks in features.yml). The group moves automatically when someone
 # else takes the spot.
 #
 # A reward ranks by `board` (everyone, online or offline):

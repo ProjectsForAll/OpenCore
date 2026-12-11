@@ -42,7 +42,7 @@ final class RankRewards {
     }
 
     private void apply() {
-        if (!plugin.getConf().feature("leaderboard-ranks") || !Integrations.luckPerms()) {
+        if (!plugin.getConf().feature("leaderboards.ranks") || !Integrations.luckPerms()) {
             return;
         }
         YamlConfiguration config = plugin.getFiles().get("leaderboards.yml");

@@ -1,32 +1,45 @@
 # Features
 
-Every feature has a switch under `features:` in `config.yml` (and small commands under
-`commands:`), all of which can be flipped live in `/serversettings`. Commands for a switched
-off feature reply with `general.command-disabled`.
+Every feature has a switch in `features.yml`, a tree where each feature holds an
+`enabled` key and some hold sub-features with their own (`rtp` → `rtp.overworld`). A
+sub-feature is on only while it and every feature above it are on. Small commands have
+switches under `commands:` in `config.yml`. All of them can be flipped live in
+`/serversettings`. Commands for a switched off feature reply with `general.command-disabled`.
+
+```yaml
+features:
+  rtp:
+    enabled: true
+    nether:
+      enabled: false
+```
+
+Servers that kept flat `features.<name>-enabled` keys in `config.yml` have them moved into
+`features.yml` on startup.
 
 ## Currencies
 
-- **Money** (`economy-enabled`, `economy.enabled`): with `economy.enabled: true` OpenCore
+- **Money** (`economy`, `economy.enabled`): with `economy.enabled: true` OpenCore
   stores balances and registers as the Vault economy. Set it to `false` if another plugin
   (Essentials, CMI...) owns the economy; `/bal`, `/pay` and the scoreboard then use that
   provider, and `/baltop` is unavailable. `/eco give|take|set|reset` for admins.
-- **Shards** (`shards-enabled`): a whole-number second currency, earned by playtime spent
+- **Shards** (`shards`): a whole-number second currency, earned by playtime spent
   not AFK (`shards.playtime-reward`: 1 every 10 minutes by default; partial time carries over
   between sessions). Same command shape as `/gems`, with add/set/remove needing
   `opencore.commands.shards.admin`.
-- **Gems** (`gems-enabled`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
+- **Gems** (`gems`): earned by time spent AFK (`gems.afk-reward`: 1 every 10 minutes
   by default) and spent in gem crates. Cannot be paid to other players.
   `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opencore.commands.gems.admin`.
   Placeholders `%opencore_gems%` / `_raw`.
-- **Vote credits** (`vote-credits-enabled`): spent in vote crates. OpenCore does not receive
+- **Vote credits** (`vote-credits`): spent in vote crates. OpenCore does not receive
   votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
   shape as `/gems`. Placeholders `%opencore_vote_credits%` / `_raw`.
-- **Credits** (`credits-enabled`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
+- **Credits** (`credits`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
   and the `/gems` shape for viewing and admin edits (`/credits <target> <add|set|remove> <amount>`). Spent in `/creditshop` on chat tags, ranks and command
   packages, which admins set up in `/creditseditor` (prices, commands, icons are typed in chat).
   A rank is a LuckPerms group with a tier: a player in that group, or in the group of a
   higher-tier rank, already owns it.
-- **Gifting** (part of `credits-enabled`): `/gift <player>` buys a rank or chat tag from the
+- **Gifting** (part of `credits`): `/gift <player>` buys a rank or chat tag from the
   credit shop for another online player, Hypixel-style, with a confirm screen before the
   credits are taken. Gifts are announced server-wide unless `credits.broadcast-gifts` is
   false. Each gift is logged (`credit_gifts` table); the sender's totals show in the `/gift`
@@ -37,45 +50,45 @@ Players can refuse payments and hide payment alerts in `/settings`.
 
 ## Chat, names and tags
 
-- **Chat** (`chat-enabled`): `chat.format` with `%prefix%` `%suffix%` (LuckPerms),
+- **Chat** (`chat`): `chat.format` with `%prefix%` `%suffix%` (LuckPerms),
   `%displayname%`, `%tag%`/`%tag-left%`/`%tag-right%`, `%message%` and any PlaceholderAPI
   placeholder. Hovering the sender shows `chat.hover` from `messages.yml`; clicking starts
   a `/msg`. Player text is never parsed for colours unless they have
   `opencore.chat.color`. Turn the switch off to let another chat plugin format chat.
-- **Item showcase** (`chat.item.enabled`, part of `chat-enabled`): typing `[item]` in chat
+- **Item showcase** (`chat.item.enabled`, part of `chat`): typing `[item]` in chat
   shows the item in your main hand, with its name, enchantments, lore and durability on
   hover. Off by default in Simple and Lobby, on in Essentials. The placeholder and look are
   `chat.item.placeholder`, `chat.item.format` and `chat.item.amount-format`. Needs
   `opencore.chat.item` (everyone by default).
 - **Display names**: `display-name.format` (prefix + nickname + suffix) is used for the
   display name, the tab list and join/quit messages (`connection-messages`). `/nick`.
-- **Tags** (`tags-enabled`): `/tags` to pick one; `/tag` to create, group and grant them.
+- **Tags** (`tags`): `/tags` to pick one; `/tag` to create, group and grant them.
   Access is via grants, `opencore.tags.tag.<id>` or `opencore.tags.group.<group>`.
-- **Private messages** (`msg-enabled`): `/msg`, `/r`. Staff with `opencore.msg.spy` see all.
+- **Private messages** (`msg`): `/msg`, `/r`. Staff with `opencore.msg.spy` see all.
 
 ## Teleports
 
 All player teleports share a stand-still warmup (`tpa.teleport-countdown`); moving or taking
 damage cancels it, `opencore.teleport.bypass-warmup` skips it, and the combat tag blocks it.
 
-- **Homes** (`homes-enabled`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
+- **Homes** (`homes`): `/sethome (name)`, `/home <name|number>`, `/delhome`, and the
   `/homes` menu (beds teleport, dyes delete, shift-click renames, team home banner); staff with `opencore.commands.homes.others` can open `/homes <player>`, and with `opencore.commands.homeother.default` use `/homeother <player> <home>`.
   Limits come from `opencore.homes.<N>` / `opencore.homes.unlimited`. `/cmihomes` views legacy CMI
   homes; `/cmihomes import <player|all>` or `/donuthomes import cmi (<player>|all)` copies
   them into OpenCore, skipping home names a player already has.
-- **TPA** (`tpa-enabled`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
+- **TPA** (`tpa`): `/tpa`, `/tpahere`, `/tpaccept`, `/tpdeny`, `/tpacancel`, `/tpauto`.
   Players can turn off request types and the confirm menus in `/settings`.
-- **Spawn** (`spawn-enabled`): `/spawn` goes to the main spawn (or opens the menu when
+- **Spawn** (`spawn`): `/spawn` goes to the main spawn (or opens the menu when
   none is set), `/spawn <id>` to a numbered spawn, and `/spawns` opens the menu. Admins set points with
   `/setspawn location <id>`, give them an area with the wand (`/donutcorewand`, then
   `/setspawn region <id>`) and a capacity (`/setspawn max`). First-join and respawn
   spawning are under `spawns:`. A separate main spawn is set with `/setmainspawn` and
   reached with `/mainspawn`; `/mainspawnjoin` opens a menu toggling whether every join
   (first joins included) lands there, which takes precedence over first-join spawning.
-- **Warps** (`warps-enabled`): `/warp`, `/setwarp <name> (permission)`, `/delwarp`.
-- **Back** (`back-enabled`): `/back` keeps the last `back.history-size` teleport origins;
+- **Warps** (`warps`): `/warp`, `/setwarp <name> (permission)`, `/delwarp`.
+- **Back** (`back`): `/back` keeps the last `back.history-size` teleport origins;
   `/dback` returns to the last death. Both take other players with permissions.
-- **RTP** (`rtp-enabled`, plus `rtp-overworld/nether/end-enabled`): destinations in
+- **RTP** (`rtp`, plus `rtp.overworld`/`nether`/`end`): destinations in
   `donutrtpconfig.yml`, each split at its center into four quadrants (`+x+z`, `+x-z`,
   `-x-z`, `-x+z`). `/rtp` picks a destination, then a quadrant; `/rtp <world> <quadrant>`
   goes straight there. Safe spots are found with async chunk loading. First-join and
@@ -84,42 +97,42 @@ damage cancels it, `opencore.teleport.bypass-warmup` skips it, and the combat ta
   Each `/rtp` spends an RTP charge (`rtp.charges`): players have `default-max` (1),
   or `<n>` with `opencore.rtp.charges.max.<n>`. The first charge spent starts a
   `refresh` timer (10m), after which all charges come back.
-- **RTP zones** (`rtp-zone-enabled`): select a box with the wand, `/rtpzone create <id>`;
+- **RTP zones** (`rtp.zone`, off when `rtp` is): select a box with the wand, `/rtpzone create <id>`;
   standing inside for `rtp-zone.countdown-seconds` sends the player to a random spot.
 
 ## Teams
 
-`/team` (`teams-enabled`): create, invite, join, kick, promote/demote (managers can invite,
+`/team` (`teams`): create, invite, join, kick, promote/demote (managers can invite,
 kick, set the home and toggle PvP), transfer, rename (colours only), team home, friendly
 fire toggle, team chat (`/team chat` toggles, or `/team chat <message>`). Name colours on
 the scoreboard follow `team-colors`. Other plugins can read teams through the API.
 
 ## Status, scoreboard and stats
 
-- **Combat tag** (`combat-enabled`): see `combat:`. Blocks commands (except
+- **Combat tag** (`combat`): see `combat:`. Blocks commands (except
   `allowed-commands`) and OpenCore teleports; logging out can kill the player.
-- **AFK** (`afk-enabled`): `/afk`, auto-AFK after `afk.idle-seconds`, `[AFK]` in the tab list.
-- **Scoreboard** (`scoreboard-enabled`): `scoreboard.lines` with `%opencore_*%` and
+- **AFK** (`afk`): `/afk`, auto-AFK after `afk.idle-seconds`, `[AFK]` in the tab list.
+- **Scoreboard** (`scoreboard`): `scoreboard.lines` with `%opencore_*%` and
   PlaceholderAPI placeholders, built on Paper's own scoreboard API. Players can hide it.
   The default lines take their colours from `colors:` through `%opencore_colors_money%`,
   `_shards`, `_gems`, `_credits`, `_kills`, `_deaths`, `_playtime` and `_team`.
-- **Stats** (`stats-enabled`): `/stats`. OpenCore counts blocks broken/placed, AFK time and
+- **Stats** (`stats`): `/stats`. OpenCore counts blocks broken/placed, AFK time and
   FFA kills; kills, deaths, mob kills and playtime come from vanilla statistics.
   Kills in FFA regions count only as `ffa_kills`, never as `kills`.
-- **Leaderboards** (`leaderboards-enabled`): `/leaderboards` (money, shards, gems, credits, kills, deaths,
+- **Leaderboards** (`leaderboards`): `/leaderboards` (money, shards, gems, credits, kills, deaths,
   playtime, mob kills, blocks, FFA kills), holograms via `/leaderboard spawn <board>`, and LuckPerms
-  group rewards in `leaderboards.yml` (`leaderboard-ranks-enabled`).
+  group rewards in `leaderboards.yml` (`leaderboards.ranks`).
 - **Profile / playtime**: `/profile`, `/playtime`, `/playtimetop`.
 
 ## Player utilities
 
-`/settings`, `/enderchest` (54 slots with `enderchest-enabled`; the first 27 stay vanilla),
+`/settings`, `/enderchest` (54 slots with `enderchest`; the first 27 stay vanilla),
 `/repair`, `/rename`, `/enchant`, `/trashcan`, `/craft` `/anvil` `/stonecutter` `/smith`
 `/grindstone` `/loom` `/cartography` `/enchanting` and `/workbench <type>`
-(`workbenches-enabled`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
+(`workbenches`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
-Crates (`crates-enabled`, `crates.yml`): blocks that open a shop of rewards, each with its
+Crates (`crates`, `crates.yml`): blocks that open a shop of rewards, each with its
 own `price` in the crate type's currency: vote credits for vote crates, gems for gem crates
 (Featured: 26.3 items such as poplar saplings, cushions and shelf mushrooms; Simple) and
 shards for shard crates (Tool: Veinmining and Replanting books 10, Bore tools and Woodchopper axe 100; Armor:
@@ -140,7 +153,7 @@ Holograms (leaderboards, crates, RTP zones) are drawn by FancyHolograms when it 
 otherwise. `hologram-transparent-background` in `/serversettings` switches every hologram
 between no background and the vanilla grey box, live.
 
-Sharded items (`sharded-items-enabled`), handed out by the shard crates:
+Sharded items (`sharded-items`), handed out by the shard crates:
 - **Veinmining book**: drag it onto an axe, pickaxe, shears, shovel or hoe in your inventory.
   Levels 1-10; each level grants 512 uses (crate rewards take a `level:`).
   Breaking a block mines the connected vein of the same block: logs with an axe (up to 128),
@@ -180,14 +193,14 @@ saturation; only the block you broke yourself does.
 Sharded items and custom-enchanted tools from older versions are updated to the current
 name, lore and data when a player joins, opens a chest or other container, or picks one up.
 
-Gameplay extras: the chainmail kit on respawn (`respawn-kit-enabled`, players can opt out),
-bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard flag
+Gameplay extras: the chainmail kit on respawn (`respawn-kit`, players can opt out),
+bat phantom membrane drops, lobby double jump (`double-jump`; WorldGuard flag
 `double-jump-allowed`), hiding other players and stopping monster spawns nearby (both in
 `/settings`), and the anti health indicator (needs packetevents).
 
 ## Buy orders
 
-- **Orders** (`orders-enabled`): `/order` lists every open order; `/order create (<amount>
+- **Orders** (`orders`): `/order` lists every open order; `/order create (<amount>
   <price each> (item))` posts one for the named item, or for exactly the item in hand;
   `/order mine` shows your own. Posting takes amount x price at once. Other players deliver
   through a chest and are paid from that money; the owner collects the items from
@@ -200,11 +213,11 @@ bat phantom membrane drops, lobby double jump (`double-jump-enabled`; WorldGuard
 
 ## Collections (essentials)
 
-Collection settings live in `collections.yml`; only the `collections-enabled` switch stays in
-`config.yml`. Servers that kept them under `collections:` in `config.yml` have them moved over
+Collection settings live in `collections.yml`; the `collections` switch is in
+`features.yml`. Servers that kept them under `collections:` in `config.yml` have them moved over
 on startup.
 
-- **Collections** (`collections-enabled`): `/collections` tracks what each player gathers,
+- **Collections** (`collections`): `/collections` tracks what each player gathers,
   with ten levels per collection. Claiming a level pays karma, experience points and
   collection points (`tier-rewards`). Shift right-click a category, a collection
   or the daily goals to claim everything completed there, or use
@@ -238,15 +251,15 @@ on startup.
   effects, info, location and an ender-chest button above the inventory), `/i`, `/hat`, `/head`, `/freeze`, `/sudo`, `/broadcast`, `/near`,
   `/findplayer`, `/jump` `/top` `/down` `/upper`, `/kill` (confirm menu), `/wipe` (pick data
   to reset).
-- **Bans** (`punishments-enabled`): `/offend <player> <reason> (time|perm)`, `/unban`;
+- **Bans** (`punishments`): `/offend <player> <reason> (time|perm)`, `/unban`;
   checked at login; optional Discord webhook.
-- **Reports** (`reports-enabled`): `/reports`, `/seereports`.
-- **Inventory backups** (`inventory-backup-enabled`, off by default): snapshots on join,
+- **Reports** (`reports`): `/reports`, `/seereports`.
+- **Inventory backups** (`inventory-backup`, off by default): snapshots on join,
   leave, death and world change; `/donutinvs restore <player>` to preview, restore or copy.
 
 ## FFA arenas
 
-`ffa-enabled`. `/ffa` sends a player to a random spawn from the list admins build with
+`ffa`. `/ffa` sends a player to a random spawn from the list admins build with
 `/ffa add`, `/ffa set <id>` and `/ffa remove <id>`. Regions are boxes made from the selection
 wand (or a WorldEdit selection) with `/ffa region create <region-id>`, each with its own
 settings (`/ffa region edit <region-id> setting <setting> <value>`):
@@ -363,7 +376,7 @@ with that name and take the same flags. `/time add|remove <amount>` takes the sa
 ## Admin
 
 `/opencore reload|version`, `/serversettings`, `/aliaseditor` (custom commands in
-`aliases.yml`), `/imlive` and `/streamer` (`streaming-enabled`).
+`aliases.yml`), `/imlive` and `/streamer` (`streaming`).
 
 `/serversettings` opens a hub: **feature toggles** (every switch under `features:` and
 `commands:` in `config.yml`) and **server settings**, stored in the database:

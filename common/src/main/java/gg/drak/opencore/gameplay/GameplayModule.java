@@ -121,7 +121,7 @@ public final class GameplayModule implements Module, Listener {
     @EventHandler(priority = EventPriority.HIGH)
     public void onBatDeath(EntityDeathEvent event) {
         if (event.getEntityType() != EntityType.BAT
-                || !plugin.getConf().bool("features.bat-phantom-membrane-drops", false)
+                || !plugin.getConf().feature("bat-phantom-membrane-drops")
                 || event.getEntity().getKiller() == null) {
             return;
         }

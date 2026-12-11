@@ -8,54 +8,6 @@
 # change it.
 config-version: 4
 
-# Feature toggles. Every toggle can also be flipped live in /serversettings.
-features:
-  economy-enabled: true
-  shards-enabled: true
-  credits-enabled: true
-  gems-enabled: true                # earned by AFK time, spent in gem crates
-  crates-enabled: true              # vote/gem/shard crates (crates.yml)
-  sharded-items-enabled: true       # veinmining/replanting books, bore and woodchopper tools, healplate armor (from shard crates)
-  vote-credits-enabled: true        # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
-  tags-enabled: true
-  homes-enabled: true
-  tpa-enabled: true
-  spawn-enabled: true
-  warps-enabled: true
-  back-enabled: true
-  rtp-enabled: true
-  rtp-overworld-enabled: true
-  rtp-nether-enabled: true
-  rtp-end-enabled: true
-  rtp-zone-enabled: true
-  teams-enabled: true
-  stats-enabled: true
-  profile-enabled: true
-  leaderboards-enabled: true
-  leaderboard-ranks-enabled: true   # LuckPerms groups for top players (see leaderboards.yml)
-  playtime-enabled: true
-  afk-enabled: true                 # /afk + idle AFK
-  enderchest-enabled: false         # 54-slot ender chests. Off by default for safety.
-  workbenches-enabled: true         # /craft /anvil /stonecutter ...
-  chat-enabled: true                # custom chat format with hover. Turn off to let another chat plugin format chat.
-  msg-enabled: true
-  settings-enabled: true
-  scoreboard-enabled: true
-  combat-enabled: true
-  respawn-kit-enabled: true         # chainmail-on-respawn kit (players can opt out in /settings)
-  recipes-enabled: true
-  double-jump-enabled: true
-  aliases-enabled: true
-  streaming-enabled: true
-  reports-enabled: true
-  punishments-enabled: true
-  inventory-backup-enabled: false
-  bat-phantom-membrane-drops: false # bats drop a phantom membrane (Looting adds more)
-  hologram-transparent-background-enabled: false # holograms without the grey background box
-  ffa-enabled: true                 # /ffa arenas and the rules of FFA regions
-  time-enabled: true                # /time with smooth changes, and the %opencore_time_...% placeholders
-  orders-enabled: true              # /order buy orders (see orders: below)
-
 # Small command toggles. A disabled command answers with general.command-disabled.
 commands:
   kill: true
@@ -238,7 +190,7 @@ chat:
   format: "%displayname%%tag-left% &8» &r%message%"
   hover-enabled: true
   # Typing the placeholder in chat shows the item in your main hand, with its tooltip
-  # on hover. Needs chat-enabled and the opencore.chat.item permission (everyone by default).
+  # on hover. Needs the chat feature and the opencore.chat.item permission (everyone by default).
   item:
     enabled: false
     placeholder: "[item]"           # matched in any case
@@ -334,7 +286,7 @@ anti-health-indicator:
 
 # Leaderboard, crate and RTP zone holograms are drawn by FancyHolograms when it is
 # installed, and by the server's own text displays otherwise. Their background follows
-# features.hologram-transparent-background-enabled.
+# hologram-transparent-background in features.yml.
 holograms:
   view-distance: 48               # blocks, crate holograms included
 

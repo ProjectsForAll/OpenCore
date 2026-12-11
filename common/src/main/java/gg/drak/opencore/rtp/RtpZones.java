@@ -77,7 +77,7 @@ final class RtpZones {
     }
 
     private void tick() {
-        if (!plugin.getConf().feature("rtp-zone")) {
+        if (!plugin.getConf().feature("rtp.zone")) {
             countdowns.clear();
             zones.values().forEach(Zone::removeHologram);
             return;

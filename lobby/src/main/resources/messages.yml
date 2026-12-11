@@ -842,8 +842,8 @@ menus:
     hub-toggles:
       name: "&#FFD700ꜰᴇᴀᴛᴜʀᴇ ᴛᴏɢɢʟᴇѕ"
       lore:
-        - "&#AAAAAAEvery on/off switch under"
-        - "&#AAAAAAfeatures: and commands: in config.yml"
+        - "&#AAAAAAEvery on/off switch in features.yml"
+        - "&#AAAAAAand under commands: in config.yml"
         - ""
         - "&#FFFFFFClick to open"
     # An allow/deny/unset setting. %setting% %description% %value% %default%
@@ -865,7 +865,7 @@ menus:
         - "%state%"
         - ""
         - "&#FFFFFFClick to toggle"
-    # A features:/commands: switch from config.yml. %toggle% %path% %state%
+    # A feature from features.yml or a commands: switch from config.yml. %toggle% %path% %state%
     toggle:
       name-on: "&#00FC88%toggle%"
       name-off: "&#FF5555%toggle%"

@@ -51,7 +51,7 @@ info-book:
 
 # Holograms above crate blocks; each player sees their own (placeholders are per player).
 # Drawn by FancyHolograms when it is installed. The background is set by
-# features.hologram-transparent-background-enabled in config.yml (/serversettings).
+# hologram-transparent-background in features.yml (/serversettings).
 # They are seen within holograms.view-distance in config.yml.
 hologram:
   height: 1.3           # blocks above the crate block's base

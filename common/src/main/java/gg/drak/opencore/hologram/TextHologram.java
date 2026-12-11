@@ -11,11 +11,11 @@ import org.bukkit.entity.Player;
 /**
  * A floating text hologram. Backed by FancyHolograms when that plugin is installed, and by
  * a non-persistent {@link org.bukkit.entity.TextDisplay} otherwise. Either way the
- * background follows {@link #TRANSPARENT_TOGGLE} from {@code config.yml}.
+ * background follows the {@link #TRANSPARENT_TOGGLE} feature in {@code features.yml}.
  */
 public abstract class TextHologram {
     /** On: holograms have no background. Off: the vanilla translucent grey box. */
-    public static final String TRANSPARENT_TOGGLE = "features.hologram-transparent-background-enabled";
+    public static final String TRANSPARENT_TOGGLE = "hologram-transparent-background";
 
     private static final Set<TextHologram> LIVE = ConcurrentHashMap.newKeySet();
     /** Set once FancyHolograms fails to create a hologram, so the rest of the session uses text displays. */
@@ -49,7 +49,7 @@ public abstract class TextHologram {
     }
 
     public static boolean transparentBackground() {
-        return OpenCore.getInstance().getConf().bool(TRANSPARENT_TOGGLE, false);
+        return OpenCore.getInstance().getConf().feature(TRANSPARENT_TOGGLE);
     }
 
     /** Applies the current background setting to every live hologram. */
