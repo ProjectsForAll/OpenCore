@@ -42,6 +42,11 @@ Players can refuse payments and hide payment alerts in `/settings`.
   placeholder. Hovering the sender shows `chat.hover` from `messages.yml`; clicking starts
   a `/msg`. Player text is never parsed for colours unless they have
   `opencore.chat.color`. Turn the switch off to let another chat plugin format chat.
+- **Item showcase** (`chat.item.enabled`, part of `chat-enabled`): typing `[item]` in chat
+  shows the item in your main hand, with its name, enchantments, lore and durability on
+  hover. Off by default in Simple and Lobby, on in Essentials. The placeholder and look are
+  `chat.item.placeholder`, `chat.item.format` and `chat.item.amount-format`. Needs
+  `opencore.chat.item` (everyone by default).
 - **Display names**: `display-name.format` (prefix + nickname + suffix) is used for the
   display name, the tab list and join/quit messages (`connection-messages`). `/nick`.
 - **Tags** (`tags-enabled`): `/tags` to pick one; `/tag` to create, group and grant them.

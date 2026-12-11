@@ -259,6 +259,7 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.recipes.default` | true | Browse recipes |
 | `opencore.commands.recipes.refresh` | op | Re-read the recipe list |
 | `opencore.chat.color` | op | Use colour codes in chat and private messages |
+| `opencore.chat.item` | true | Show your held item in chat by typing `[item]` |
 | `opencore.msg.bypass` | op | Message players who turned private messages off |
 | `opencore.msg.spy` | false | See every private message |
 | `opencore.commands.nick.default` | false | Set your own nickname |

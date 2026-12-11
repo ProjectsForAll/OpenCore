@@ -237,6 +237,14 @@ chat:
   # %tag-right%, %message%, plus any PlaceholderAPI placeholder when installed.
   format: "%displayname%%tag-left% &8» &r%message%"
   hover-enabled: true
+  # Typing the placeholder in chat shows the item in your main hand, with its tooltip
+  # on hover. Needs chat-enabled and the opencore.chat.item permission (everyone by default).
+  item:
+    enabled: false
+    placeholder: "[item]"           # matched in any case
+    # %item% is the item's name; %amount% is amount-format when holding more than one.
+    format: "&8[%item%%amount%&8]"
+    amount-format: " &7x%amount%"
 
 display-name:
   # %prefix% / %suffix% come from LuckPerms; %nickname% is the /nick name or the username.

@@ -737,6 +737,9 @@ permissions:
   opencore.chat.color:
     description: Use colour codes in chat and private messages
     default: op
+  opencore.chat.item:
+    description: Show your held item in chat by typing [item]
+    default: true
   opencore.msg.bypass:
     description: Message players who turned private messages off
     default: op

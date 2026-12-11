@@ -13,7 +13,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import org.bukkit.entity.Player;
@@ -21,6 +23,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * Public chat. Players who switched public chat off in {@code /settings} stop receiving
@@ -32,9 +35,13 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
  * event cannot carry. So once the event has gone through every other listener, OpenCore
  * sends the line to its recipients itself, leaves the event no recipients, and sets the
  * format to the line's legacy-coloured form for the console log.
+ *
+ * <p>With {@code chat.item.enabled}, typing {@code [item]} shows the held item in the line
+ * (see {@link ItemShowcase}).
  */
 public final class ChatModule implements Module, Listener {
     private static final String COLOR_PERMISSION = "opencore.chat.color";
+    private static final String ITEM_PERMISSION = "opencore.chat.item";
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final DisplayModule display = OpenCore.getInstance().getDisplay();
@@ -81,6 +88,7 @@ public final class ChatModule implements Module, Listener {
         Component message = PermissionHelper.has(sender, COLOR_PERMISSION)
                 ? Text.component(event.getMessage())
                 : Component.text(event.getMessage());
+        message = showcaseItem(sender, message);
         Component line = format(sender, message);
         List<Player> recipients = new ArrayList<>(event.getRecipients());
         event.getRecipients().clear();
@@ -119,6 +127,34 @@ public final class ChatModule implements Module, Listener {
             line = line.append(Text.component(Integrations.placeholders(sender, after)));
         }
         return line;
+    }
+
+    /**
+     * Replaces {@code chat.item.placeholder} (any case) in {@code message} with the item in
+     * the sender's main hand, named per {@code chat.item.format} and hoverable for its
+     * tooltip. Left as typed when the showcase is off, the sender lacks
+     * {@code opencore.chat.item}, or the hand is empty.
+     */
+    private Component showcaseItem(Player sender, Component message) {
+        if (!plugin.getConf().bool("chat.item.enabled", false)
+                || !PermissionHelper.has(sender, ITEM_PERMISSION)) {
+            return message;
+        }
+        String placeholder = plugin.getConf().string("chat.item.placeholder", "[item]");
+        if (placeholder.isEmpty()) {
+            return message;
+        }
+        ItemStack item = sender.getInventory().getItemInMainHand();
+        if (item == null || item.getType().isAir()) {
+            return message;
+        }
+        Component shown = ItemShowcase.render(item,
+                plugin.getConf().string("chat.item.format", "&8[%item%&8]"),
+                plugin.getConf().string("chat.item.amount-format", " &7x%amount%"));
+        return message.replaceText(TextReplacementConfig.builder()
+                .match(Pattern.compile(Pattern.quote(placeholder), Pattern.CASE_INSENSITIVE))
+                .replacement(shown)
+                .build());
     }
 
     private Component hover(Player player) {
