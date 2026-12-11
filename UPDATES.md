@@ -99,3 +99,7 @@
 + Auto GG no longer fires in dungeon and duel worlds.
   + Deaths there get no auto GG.
   + Players there are never picked to say it.
++ Type [item] in chat to show your held item.
+  + Hover it to see enchantments, lore and durability.
+  + On by default in Essentials, off in Simple and Lobby.
+  + Turn it on or off with chat.item.enabled in config.yml.
