@@ -20,6 +20,8 @@
   + Removed /ungod; /god turns it off.
 + All menu, item and prompt text is editable in messages.yml.
   + Find it under the new menus: section.
++ PlaceholderAPI placeholders work in every messages.yml message.
+  + %opencore_...% placeholders work there too.
 + /help, /guide, /rules, /media and /store menus show placeholders.
   + Use %opencore_server_name_display% and PlaceholderAPI placeholders.
 + Database settings moved to their own database-config.yml.
