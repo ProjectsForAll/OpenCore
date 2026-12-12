@@ -115,3 +115,6 @@
   + Hover it to see enchantments, lore and durability.
   + On by default in Essentials, off in Simple and Lobby.
   + Turn it on or off with chat.item.enabled in config.yml.
++ Added /transferpet <player> to give away the pet you look at.
+  + Admins can add -force to transfer anyone's pet.
+  + The new owner can be offline.
