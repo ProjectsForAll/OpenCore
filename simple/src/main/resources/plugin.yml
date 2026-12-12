@@ -230,6 +230,10 @@ commands:
     description: Play an alert sound for yourself or another player
     usage: /pling (player) (volume) (pitch)
     permission: opencore.commands.pling.default
+  transferpet:
+    description: Give the pet you are looking at to another player
+    usage: /transferpet <player> (-force)
+    permission: opencore.commands.transferpet.default
   discord:
     description: Show the Discord link
     usage: /discord
@@ -727,6 +731,12 @@ permissions:
     default: op
   opencore.commands.pling.others:
     description: Use /pling on other players
+    default: op
+  opencore.commands.transferpet.default:
+    description: Give your own pets to other players with /transferpet
+    default: true
+  opencore.commands.transferpet.force:
+    description: Use /transferpet -force on any tamed animal
     default: op
   opencore.commands.recipes.default:
     description: Browse recipes

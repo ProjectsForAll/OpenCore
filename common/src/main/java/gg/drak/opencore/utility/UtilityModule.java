@@ -12,18 +12,25 @@ import host.plas.bou.commands.CommandContext;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Tameable;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.RayTraceResult;
 
 /**
  * Small player utilities: {@code /trashcan}, the virtual workbenches, {@code /nv},
- * {@code /ping}, {@code /pling} and {@code /discord}.
+ * {@code /ping}, {@code /pling}, {@code /discord} and {@code /transferpet}.
  */
 public final class UtilityModule implements Module {
     private final OpenCore plugin = OpenCore.getInstance();
@@ -39,6 +46,7 @@ public final class UtilityModule implements Module {
         new Ping();
         new Pling();
         new Discord();
+        new TransferPet();
     }
 
     /**
@@ -280,6 +288,118 @@ public final class UtilityModule implements Module {
         @Override
         protected List<String> complete(CommandContext ctx) {
             return argCount(ctx) == 1 && PermissionHelper.has(ctx.getCommandSender(), OTHERS) ? onlineNames(arg(ctx, 0)) : List.of();
+        }
+    }
+
+    /**
+     * {@code /transferpet <player> (-force)}: gives the tamed animal the sender is looking
+     * at to another player, who may be offline. Only the pet's owner can give it away;
+     * {@code -force} lets holders of {@link #FORCE} transfer any tamed animal.
+     */
+    private final class TransferPet extends OcCommand {
+        static final String FORCE = "opencore.commands.transferpet.force";
+        static final String FORCE_FLAG = "-force";
+        static final double REACH = 6.0;
+
+        TransferPet() {
+            super("transferpet", "cmd:transferpet");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            Player player = player(ctx);
+            if (player == null) {
+                return;
+            }
+            String name = null;
+            boolean force = false;
+            for (int i = 0; i < argCount(ctx); i++) {
+                String given = arg(ctx, i);
+                if (given.equalsIgnoreCase(FORCE_FLAG)) {
+                    force = true;
+                } else if (name == null) {
+                    name = given;
+                } else {
+                    name = null;
+                    break;
+                }
+            }
+            if (name == null) {
+                msg(player, "utility.transferpet-usage");
+                return;
+            }
+            if (force && !permitted(ctx, FORCE)) {
+                return;
+            }
+            Tameable pet = targetPet(player);
+            if (pet == null) {
+                msg(player, "utility.transferpet-no-pet");
+                return;
+            }
+            AnimalTamer owner = pet.getOwner();
+            boolean owns = owner != null && owner.getUniqueId().equals(player.getUniqueId());
+            if (!owns && !force) {
+                msg(player, "utility.transferpet-not-yours");
+                return;
+            }
+            OfflinePlayer target = known(ctx, name).orElse(null);
+            if (target == null) {
+                return;
+            }
+            String petName = petName(pet);
+            if (owner != null && owner.getUniqueId().equals(target.getUniqueId())) {
+                msg(player, "utility.transferpet-already-owner", "player", target.getName(), "pet", petName);
+                return;
+            }
+            pet.setOwner(target);
+            msg(player, "utility.transferpet-success", "player", target.getName(), "pet", petName);
+            Player online = target.getPlayer();
+            if (online != null && !online.equals(player)) {
+                msg(online, "utility.transferpet-received", "player", player.getName(), "pet", petName);
+            }
+        }
+
+        /** The tamed animal under the player's crosshair within reach, with blocks in the way blocking it. */
+        private Tameable targetPet(Player player) {
+            Location eye = player.getEyeLocation();
+            RayTraceResult hit = player.getWorld().rayTrace(eye, eye.getDirection(), REACH, FluidCollisionMode.NEVER, true, 0.2,
+                    entity -> !entity.equals(player));
+            if (hit != null && hit.getHitEntity() instanceof Tameable tameable && tameable.isTamed()) {
+                return tameable;
+            }
+            return null;
+        }
+
+        /** The pet's custom name, or its type written as words ({@code Wolf}, {@code Skeleton Horse}). */
+        private String petName(Tameable pet) {
+            String custom = pet.getCustomName();
+            if (custom != null && !custom.isBlank()) {
+                return custom;
+            }
+            String[] words = pet.getType().name().toLowerCase(Locale.ROOT).split("_");
+            StringBuilder out = new StringBuilder();
+            for (String word : words) {
+                if (!word.isEmpty()) {
+                    out.append(out.length() == 0 ? "" : " ").append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+                }
+            }
+            return out.toString();
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            boolean canForce = PermissionHelper.has(ctx.getCommandSender(), FORCE);
+            if (argCount(ctx) == 1) {
+                List<String> names = onlineNames(arg(ctx, 0));
+                return canForce ? Stream.concat(names.stream(), filter(List.of(FORCE_FLAG), arg(ctx, 0)).stream()).toList() : names;
+            }
+            if (argCount(ctx) == 2) {
+                if (arg(ctx, 0).equalsIgnoreCase(FORCE_FLAG)) {
+                    return onlineNames(arg(ctx, 1));
+                }
+                return canForce ? filter(List.of(FORCE_FLAG), arg(ctx, 1)) : List.of();
+            }
+            return List.of();
         }
     }
 

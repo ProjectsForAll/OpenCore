@@ -16,6 +16,7 @@ commands:
   media: true
   ping: true
   pling: true
+  transferpet: true
   findplayer: true
   help: true
   rules: true
