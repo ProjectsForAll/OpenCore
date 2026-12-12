@@ -575,9 +575,9 @@ utility:
   transferpet-usage: "&#FF5555Usage: /transferpet <player> (-force)"
   transferpet-no-pet: "&#FF5555Look at a tamed pet to transfer it."
   transferpet-not-yours: "&#FF5555That pet isn't yours."
-  transferpet-already-owner: "&#00A6FF%player% &#FF5555already owns that &#00A6FF%pet%&#FF5555."
-  transferpet-success: "&#00FC88Gave &#00A6FF%pet% &#00FC88to &#00A6FF%player%&#00FC88."
-  transferpet-received: "&#00A6FF%player% &#00FC88gave you their &#00A6FF%pet%&#00FC88."
+  transferpet-already-owner: "&#FF5555%player% already owns that %pet%."
+  transferpet-success: "&#AAAAAAYou gave &#00A6FF%pet% &#AAAAAAto &#00A6FF%player%&#AAAAAA."
+  transferpet-received: "&#AAAAAAYou received &#00A6FF%pet% &#AAAAAAfrom &#00A6FF%player%&#AAAAAA."
   discord:
     - ""
     - "   &#2399FFᴊᴏɪɴ ᴛʜᴇ ᴅɪѕᴄᴏʀᴅ ᴄᴏᴍᴍᴜɴɪᴛʏ!"
