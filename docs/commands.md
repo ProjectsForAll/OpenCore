@@ -71,6 +71,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/pling (player) (volume) (pitch)` | - | `opencore.commands.pling.default` | Play an alert sound for yourself or another player |
 | `/time get (days\|12hr\|24hr\|ticks\|full)` | - | `opencore.commands.time.default` | Show the world's time |
 | `/discord` | dc | - | Show the Discord link |
+| `/transferpet <player> (-force)` | - | `opencore.commands.transferpet.default` | Give the pet you are looking at to another player |
 | `/help` | - | - | Server information |
 | `/rules` | - | - | Server rules |
 | `/media` | - | - | Media rank information |
@@ -256,6 +257,8 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.nv.default` | op | Toggle night vision |
 | `opencore.commands.pling.default` | op | Use /pling on yourself |
 | `opencore.commands.pling.others` | op | Use /pling on other players |
+| `opencore.commands.transferpet.default` | true | Give your own pets to other players with /transferpet |
+| `opencore.commands.transferpet.force` | op | Use /transferpet -force on any tamed animal |
 | `opencore.commands.recipes.default` | true | Browse recipes |
 | `opencore.commands.recipes.refresh` | op | Re-read the recipe list |
 | `opencore.chat.color` | op | Use colour codes in chat and private messages |
