@@ -620,16 +620,6 @@ commands:
     usage: /togglepvp ((player) (-f))
     aliases: [tpvp, pvp]
     permission: opencore.commands.togglepvp.default
-  withertoggle:
-    description: Toggle whether wither spawning is blocked server-wide
-    usage: /withertoggle <on|off|status|temp> (duration)
-    aliases: [wtoggle]
-    permission: opencore.commands.withertoggle.default
-  explosiontoggle:
-    description: Toggle whether explosions are blocked server-wide
-    usage: /explosiontoggle <on|off|status|temp> (duration)
-    aliases: [etoggle]
-    permission: opencore.commands.explosiontoggle.default
   order:
     description: Open buy orders, or post one
     usage: /order (create (<amount> <price each> (item))|mine)
@@ -1056,12 +1046,6 @@ permissions:
     default: op
   opencore.commands.togglepvp.force:
     description: Force-toggle PVP ignoring combat tag and cooldown
-    default: op
-  opencore.commands.withertoggle.default:
-    description: Toggle server-wide wither spawn blocking with /withertoggle
-    default: op
-  opencore.commands.explosiontoggle.default:
-    description: Toggle server-wide explosion blocking with /explosiontoggle
     default: op
   opencore.commands.order.admin:
     description: Cancel any player's order from the order menu (shift-right-click), refunding its owner

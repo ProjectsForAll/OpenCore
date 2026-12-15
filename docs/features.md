@@ -403,8 +403,7 @@ With a sync setting on, amounts are raised to what the server's vanilla statisti
 `/progressionadmin sync <all|<player>>` run it on demand after a confirmation menu.
 
 Denying only the block half of an explosion keeps its damage to players and mobs, and the
-other way round; denying both stops the explosion. In the essentials edition,
-`/withertoggle` and `/explosiontoggle` still block when one of these is set to allow.
+other way round; denying both stops the explosion.
 
 **Maintenance** (`maintenance.yml`): `/maintenance on (kick message)` kicks everyone not on
 `users.allow` (names or UUIDs; edit with `/maintenance users <add|remove> <player-name|player-uuid>`)

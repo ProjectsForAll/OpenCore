@@ -50,7 +50,7 @@ Put **one** OpenCore edition in `plugins/`, next to BukkitOfUtils:
 | Edition | What it has |
 |---|---|
 | `OpenCore-Simple` | The survival core above, including buy orders (`/order`) |
-| `OpenCore-Essentials` | The same core plus progression and stars, collections, karma, bounties, pacifism (`/togglepvp`), wither and explosion toggles, community goals, and slayer (`/slayer`) |
+| `OpenCore-Essentials` | The same core plus progression and stars, collections, karma, bounties, pacifism (`/togglepvp`), community goals, and slayer (`/slayer`) |
 
 Both editions are the plugin `OpenCore` with the same data folder and tables, so a server can
 switch between them.

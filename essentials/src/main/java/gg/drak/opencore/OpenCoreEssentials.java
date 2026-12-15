@@ -8,12 +8,11 @@ import gg.drak.opencore.karma.KarmaModule;
 import gg.drak.opencore.pacifism.PacifismModule;
 import gg.drak.opencore.progression.ProgressionModule;
 import gg.drak.opencore.slayer.SlayerModule;
-import gg.drak.opencore.toggles.ServerTogglesModule;
 import lombok.Getter;
 
 /**
  * OpenCore's essentials edition: the shared survival core plus progression and stars,
- * karma, collections, bounties, pacifism, server toggles, community goals and slayer
+ * karma, collections, bounties, pacifism, community goals and slayer
  * (kills per mob).
  *
  * <p>Each of those modules plugs into the shared features (placeholders, chat, {@code /stats},
@@ -33,8 +32,6 @@ public final class OpenCoreEssentials extends OpenCore {
     @Getter
     private PacifismModule pacifism;
     @Getter
-    private ServerTogglesModule toggles;
-    @Getter
     private CommunityGoalsModule communityGoals;
 
     /** The running plugin as the essentials edition. */
@@ -50,7 +47,6 @@ public final class OpenCoreEssentials extends OpenCore {
         slayer = add(new SlayerModule());
         bounties = add(new BountyModule());
         pacifism = add(new PacifismModule());
-        toggles = add(new ServerTogglesModule());
         communityGoals = add(new CommunityGoalsModule());
     }
 

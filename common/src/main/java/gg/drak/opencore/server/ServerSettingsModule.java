@@ -48,9 +48,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
  * <p>Each allow/deny/unset setting follows {@link Rule}: deny blocks, allow overrides a
  * block from a plugin that ran earlier, unset leaves vanilla and other plugins alone. The
  * block and entity halves of an explosion setting are separate: denying only one keeps
- * the other, and denying both stops the explosion. Listeners run at HIGH, ahead of the
- * essentials edition's {@code /withertoggle} and {@code /explosiontoggle}, so those still
- * block even when a setting here allows.
+ * the other, and denying both stops the explosion. Listeners run at HIGH.
  */
 public final class ServerSettingsModule implements Module, Listener {
     private static final int FIRE_RADIUS = 2;

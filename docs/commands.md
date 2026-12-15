@@ -328,8 +328,6 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.togglepvp.default` | true | Toggle your own PVP with /tpvp or /togglepvp |
 | `opencore.commands.togglepvp.others` | op | Toggle another player's PVP |
 | `opencore.commands.togglepvp.force` | op | Force-toggle PVP ignoring combat tag and cooldown |
-| `opencore.commands.withertoggle.default` | op | Toggle server-wide wither spawn blocking with /withertoggle |
-| `opencore.commands.explosiontoggle.default` | op | Toggle server-wide explosion blocking with /explosiontoggle |
 | `opencore.commands.order.admin` | op | Cancel any player's order from the order menu (shift-right-click), refunding its owner |
 | `opencore.orders.limit.<n>` | - | Set the player's order slots to `<n>` (replaces `orders.default-limit`) |
 | `opencore.commands.community.admin` | op | Create, configure, start, finish, and cancel community goals |

@@ -98,7 +98,6 @@ public class PermissionHelper {
         gate(renamed, "staff.down", "down");
         gate(renamed, "items.enchant", "enchant");
         gate(renamed, "enderchest.use", "enderchest");
-        gate(renamed, "explosiontoggle", "explosiontoggle");
         gate(renamed, "staff.extinguish", "extinguish");
         gate(renamed, "staff.feed", "feed");
         gate(renamed, "staff.findplayer", "findplayer");
@@ -144,7 +143,6 @@ public class PermissionHelper {
         gate(renamed, "punishments.unban", "unban");
         gate(renamed, "staff.upper", "upper");
         gate(renamed, "admin.wipe", "wipe");
-        gate(renamed, "withertoggle", "withertoggle");
         gate(renamed, "workbench", "workbench", "craft", "anvil", "stonecutter", "smith", "grindstone",
                 "loom", "cartography", "enchanting");
         // Command gates checked in code, for commands without a plugin.yml permission.
