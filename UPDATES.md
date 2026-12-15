@@ -119,3 +119,5 @@
   + Look at the pet, then run it.
   + Admins can add -force to transfer anyone's pet.
   + The new owner can be offline.
++ Removed /withertoggle and /explosiontoggle for now.
+  + Wither and explosion rules remain in /serversettings.
