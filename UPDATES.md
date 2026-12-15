@@ -99,7 +99,16 @@
   + Veinmining on a bore follows veins through the bored area.
 + Added the Woodchopper Axe to the tool crate.
   + Fells the whole tree in one break.
-  + Lasts 256 trees, then becomes a netherite axe.
+  + Each charge fells one tree, up to 256.
++ Added /charges to recharge bore and woodchopper tools.
+  + Click a tool from your inventory, or recharge all.
+  + 1 shard buys 10 charges, rounded up per tool.
++ Bore and woodchopper tools no longer turn plain when empty.
+  + At 0 charges they break single blocks until recharged.
+  + Fixed empty bores destroying blocks without dropping them.
++ /healplate now charges only for missing charges.
+  + 1 shard buys 10 charges, rounded up per piece.
+  + Set prices with charges-per-shard in config.yml.
 + Extra blocks from bore, veinmining and woodchopper cost nothing.
   + No extra tool durability, hunger or saturation used.
   + Their drops land on the block you broke.
