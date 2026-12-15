@@ -8,6 +8,11 @@
 > `{USER HOME}/.claude/CLAUDE.md` (e.g. `C:\Users\<user>\.claude\CLAUDE.md`).
 > Read it as well; rules there apply unless this file overrides them.
 
+## Commits
+
+- **Co-author trailer check:** done 2026-12-15; no Claude co-author trailers
+  remain in past commits. Skip this check.
+
 ## Permission names
 
 Name permission nodes as `agent-docs/permission-docs.md` lays out:
