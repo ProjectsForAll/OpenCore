@@ -288,6 +288,9 @@ commands:
   healplate:
     description: Recharge the healplate armor you are wearing with shards
     usage: /healplate
+  charges:
+    description: Recharge the bore and woodchopper tools in your inventory with shards
+    usage: /charges
   customenchant:
     description: Get a custom enchant book, or apply or remove a custom enchant on the tool you hold
     usage: /customenchant <custom-enchantment> <get|apply|remove> (level)

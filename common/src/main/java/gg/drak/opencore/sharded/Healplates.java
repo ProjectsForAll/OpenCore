@@ -29,9 +29,10 @@ public class Healplates {
         return Math.max(1, OpenCore.getInstance().getConf().integer("healplate.max-charges", 100));
     }
 
-    /** Shards to refill one piece to full, whatever it has left. */
-    public static long rechargeCost() {
-        return Math.max(0, OpenCore.getInstance().getConf().number("healplate.recharge-cost", 50));
+    /** Shards to refill {@code item} to full: one per {@code healplate.charges-per-shard} missing charges. */
+    public static long rechargeCost(ItemStack item) {
+        return Recharging.cost(maxCharges() - charges(item),
+                OpenCore.getInstance().getConf().integer("healplate.charges-per-shard", 10));
     }
 
     public static int regenSeconds() {

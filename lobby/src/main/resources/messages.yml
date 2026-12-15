@@ -260,7 +260,7 @@ sharded:
   applied: "&#00FC88Applied &#5CE1E6%item% &#00FC88to your tool."
   already-applied: "&#FF5555This tool already has &#5CE1E6%item%&#FF5555."
   enchant-worn: "&#5CE1E6%enchant% &#FF5555on your tool has worn off after &#5CE1E6%uses% &#FF5555uses."   # %enchant% %uses%
-  bore-worn: "&#FF5555Your &#5CE1E6%item% &#FF5555wore out after &#5CE1E6%uses% &#FF5555uses and is now a plain netherite tool."   # %item% %uses%
+  tool-empty: "&#FF5555Your &#5CE1E6%item% &#FF5555is out of charges. Recharge it with &#5CE1E6/charges&#FF5555."   # %item%
   healplate-empty: "&#FF5555Your &#FF7A59%item% &#FF5555is out of charges. Recharge it with &#FF7A59/healplate&#FF5555."   # %item%
 
 healplate:
@@ -269,6 +269,12 @@ healplate:
   already-full: "&#FF5555Your &#FF7A59%item% &#FF5555is already fully charged."   # %item%
   nothing-to-charge: "&#FF5555None of the healplate armor you're wearing needs charging."
   not-enough-shards: "&#FF5555You need &#FFFFFF%cost% %opencore_colors_shards%Shards &#FF5555but have &#FFFFFF%shards%&#FF5555."   # %cost% %shards%
+
+charges:
+  recharged: "&#00FC88Recharged your &#5CE1E6%item% &#00FC88for &#FFFFFF%cost% %opencore_colors_shards%Shards&#00FC88."   # %item% %cost%
+  recharged-all: "&#00FC88Recharged &#FFFFFF%tools% &#00FC88tool(s) for &#FFFFFF%cost% %opencore_colors_shards%Shards&#00FC88."   # %tools% %cost%
+  already-full: "&#FF5555Your &#5CE1E6%item% &#FF5555is already fully charged."   # %item%
+  nothing-to-charge: "&#FF5555None of the bore or woodchopper tools in your inventory need charging."
 
 shards:
   balance: "&#AAAAAAYou have &#FFFFFF%amount% %opencore_colors_shards%Shards&#AAAAAA."

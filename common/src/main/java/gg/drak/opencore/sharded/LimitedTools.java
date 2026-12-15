@@ -13,11 +13,11 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Uses of the sharded tools that wear out ({@link ShardedItem#hasUses()}): the bore pickaxe
+ * Uses of the sharded tools that run on charges ({@link ShardedItem#hasUses()}): the bore pickaxe
  * and shovel ({@code bore.uses} in config.yml) and the woodchopper axe
- * ({@code woodchopper.uses}). Each bore break or felled tree spends one use, and at 0 the
- * tool becomes the plain netherite tool. A tool without stored uses counts as having all of
- * them.
+ * ({@code woodchopper.uses}). Players see them as charges. Each bore break or felled tree
+ * spends one, and at 0 the tool breaks single blocks until it is recharged in
+ * {@code /charges}. A tool without stored uses counts as having all of them.
  *
  * <p>Each tool also stores the maximum its uses were counted against. When the configured
  * maximum differs, the uses already spent carry over: a bore at 980/1000 reads as 236/256.
@@ -32,13 +32,40 @@ public class LimitedTools {
     private static final NamespacedKey MAX = Keys.of("bore_max_uses");
     /** The maximum that bores storing uses without {@link #MAX} were made with. */
     private static final int LEGACY_MAX = 1000;
-    private static final String USES_PREFIX = "Uses left: ";
+    private static final String CHARGES_PREFIX = "Charges: ";
+    private static final String RECHARGE_HINT = "Recharge with /charges.";
+    /** The prefix of the charges line that tools already in the world may carry. */
+    private static final String LEGACY_USES_PREFIX = "Uses left: ";
     /** Description lines that bores already in the world may carry. */
     private static final List<String> LEGACY_DESCRIPTIONS = List.of("Breaks a 3x3 area facing you.", "Digs a 3x3 area facing you.");
 
     public static int maxUses(ShardedItem sharded) {
-        String path = sharded == ShardedItem.WOODCHOPPER_AXE ? "woodchopper.uses" : "bore.uses";
-        return Math.max(1, OpenCore.getInstance().getConf().integer(path, 256));
+        return Math.max(1, OpenCore.getInstance().getConf().integer(section(sharded) + ".uses", 256));
+    }
+
+    /** Shards to refill {@code item} to full: one per {@code charges-per-shard} missing uses. */
+    public static long rechargeCost(ItemStack item) {
+        if (!isLimited(item)) {
+            return 0;
+        }
+        ShardedItem sharded = ShardedItem.of(item);
+        return Recharging.cost(maxUses(sharded) - uses(item),
+                OpenCore.getInstance().getConf().integer(section(sharded) + ".charges-per-shard", 10));
+    }
+
+    /** The tool's section in config.yml. */
+    private static String section(ShardedItem sharded) {
+        return sharded == ShardedItem.WOODCHOPPER_AXE ? "woodchopper" : "bore";
+    }
+
+    /** Whether {@code item} is a bore or woodchopper tool. */
+    public static boolean isLimited(ItemStack item) {
+        ShardedItem sharded = ShardedItem.of(item);
+        return sharded != null && sharded.hasUses();
+    }
+
+    public static boolean isFull(ItemStack item) {
+        return isLimited(item) && uses(item) >= maxUses(ShardedItem.of(item));
     }
 
     public static int uses(ItemStack item) {
@@ -69,18 +96,10 @@ public class LimitedTools {
             meta.getPersistentDataContainer().set(MAX, PersistentDataType.INTEGER, max);
             List<String> lore = withoutOwnLines(meta.getLore());
             lore.add(Text.itemLegacy("&#FFFFFF" + description(sharded)));
-            lore.add(Text.itemLegacy("&#AAAAAA" + USES_PREFIX + "&#FFFFFF" + value + "&#AAAAAA/" + max));
+            lore.add(Text.itemLegacy("&#AAAAAA" + CHARGES_PREFIX + (value <= 0 ? "&#FF5555" : "&#FFFFFF")
+                    + value + "&#AAAAAA/" + max));
+            lore.add(Text.itemLegacy("&#AAAAAA" + RECHARGE_HINT));
             meta.setLore(lore);
-        });
-    }
-
-    /** Takes the use data and lore lines off {@code item}, keeping any enchant lines. */
-    static void clear(ItemStack item) {
-        Compat.editMeta(item, meta -> {
-            meta.getPersistentDataContainer().remove(USES);
-            meta.getPersistentDataContainer().remove(MAX);
-            List<String> lore = withoutOwnLines(meta.getLore());
-            meta.setLore(lore.isEmpty() ? null : lore);
         });
     }
 
@@ -93,7 +112,8 @@ public class LimitedTools {
     }
 
     private static boolean isOwnLine(String plain) {
-        if (plain.startsWith(USES_PREFIX) || LEGACY_DESCRIPTIONS.contains(plain)) {
+        if (plain.startsWith(CHARGES_PREFIX) || plain.equals(RECHARGE_HINT)
+                || plain.startsWith(LEGACY_USES_PREFIX) || LEGACY_DESCRIPTIONS.contains(plain)) {
             return true;
         }
         for (ShardedItem sharded : ShardedItem.values()) {

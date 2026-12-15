@@ -72,18 +72,26 @@ public final class ShardedItemsModule implements Module, Listener {
         plugin.registerListener(new ItemUpdater());
         new CustomEnchantCommand();
         new HealplateCommand();
+        new ChargesCommand();
         registerItems();
-        dropStaleBoreSetting();
+        dropStaleSettings();
     }
 
     /**
      * config.yml files from earlier 3.0 builds hold {@code bore.max-uses} at its old 1000
-     * default; the setting is {@code bore.uses}, so the stale key is removed rather than left
-     * looking like it does something.
+     * default, and {@code healplate.recharge-cost}, a flat price per refill. The settings are
+     * {@code bore.uses} and {@code healplate.charges-per-shard}, so the stale keys are removed
+     * rather than left looking like they do something.
      */
-    private void dropStaleBoreSetting() {
-        if (plugin.getConf().yaml().contains("bore.max-uses", true)) {
-            plugin.getConf().yaml().set("bore.max-uses", null);
+    private void dropStaleSettings() {
+        boolean changed = false;
+        for (String path : List.of("bore.max-uses", "healplate.recharge-cost")) {
+            if (plugin.getConf().yaml().contains(path, true)) {
+                plugin.getConf().yaml().set(path, null);
+                changed = true;
+            }
+        }
+        if (changed) {
             plugin.getConf().save();
         }
     }
@@ -146,7 +154,8 @@ public final class ShardedItemsModule implements Module, Listener {
     /**
      * A bore breaks the 3x3x3 around the block, and a woodchopper fells the tree. Veinmining
      * on the tool then runs from the broken block and from every block the bore took, so
-     * veins that run through the bored area are still followed.
+     * veins that run through the bored area are still followed. A bore or woodchopper at 0
+     * charges breaks only the one block, with any veinmining on it still working.
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent event) {
@@ -157,12 +166,13 @@ public final class ShardedItemsModule implements Module, Listener {
         ItemStack tool = player.getInventory().getItemInMainHand();
         ShardedItem sharded = ShardedItem.of(tool);
         Block origin = event.getBlock();
+        boolean charged = LimitedTools.uses(tool) > 0;
         boolean veinmining = CustomEnchant.VEINMINING.uses(tool) > 0;
         List<Seed> seeds = new ArrayList<>();
         if (veinmining) {
             addSeed(seeds, tool.getType(), origin);
         }
-        if (sharded != null && sharded.isBore()) {
+        if (charged && sharded.isBore()) {
             List<Block> targets = boreTargets(origin);
             if (veinmining) {
                 for (Block block : targets) {
@@ -172,7 +182,7 @@ public final class ShardedItemsModule implements Module, Listener {
             origin.getWorld().playSound(origin.getLocation().clone().add(0.5, 0.5, 0.5), Sound.ENTITY_GENERIC_EXPLODE, 0.6F, 1F);
             breakAll(player, origin, targets, tool.getType());
             spendToolUse(player, sharded);
-        } else if (sharded == ShardedItem.WOODCHOPPER_AXE && Tag.LOGS.isTagged(origin.getType())) {
+        } else if (charged && sharded == ShardedItem.WOODCHOPPER_AXE && Tag.LOGS.isTagged(origin.getType())) {
             if (fell(player, origin, tool.getType()) > 0) {
                 spendToolUse(player, sharded);
             }
@@ -206,7 +216,7 @@ public final class ShardedItemsModule implements Module, Listener {
     /**
      * A bore breaks any block, so a block its own tool cannot harvest (such as stone under a
      * bore shovel) drops what the netherite tool that harvests it would drop, with the bore's
-     * enchants.
+     * enchants. This holds at 0 charges too, so an empty bore never destroys a block's drops.
      */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBoreDrops(BlockBreakEvent event) {
@@ -240,22 +250,19 @@ public final class ShardedItemsModule implements Module, Listener {
         }
     }
 
-    /** One use per bore break or felled tree; at 0 the tool in hand becomes the plain netherite tool. */
+    /** One use per bore break or felled tree; at 0 the tool stays in hand, empty until recharged. */
     private void spendToolUse(Player player, ShardedItem sharded) {
         ItemStack after = player.getInventory().getItemInMainHand();
         if (ShardedItem.of(after) != sharded) {
             return;
         }
         int left = LimitedTools.uses(after) - 1;
-        if (left > 0) {
-            LimitedTools.setUses(after, left);
-            player.getInventory().setItemInMainHand(after);
-            return;
+        LimitedTools.setUses(after, left);
+        player.getInventory().setItemInMainHand(after);
+        if (left <= 0) {
+            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 1F, 1F);
+            plugin.getMessages().send(player, "sharded.tool-empty", "item", Text.strip(sharded.getName()));
         }
-        player.getInventory().setItemInMainHand(strip(after));
-        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_BREAK, 1F, 1F);
-        plugin.getMessages().send(player, "sharded.bore-worn", "item", Text.strip(sharded.getName()),
-                "uses", LimitedTools.maxUses(sharded));
     }
 
     /**
@@ -572,26 +579,16 @@ public final class ShardedItemsModule implements Module, Listener {
     }
 
     /**
-     * A plain copy of a healplate, bore or woodchopper tool: no sharded tag, label, charges or uses, and
-     * none of its own lore. Enchants, custom enchants, a custom name and durability stay.
+     * A plain copy of a healplate piece: no sharded tag, label, charges or lore. Enchants, a
+     * custom name and durability stay.
      */
-    static ItemStack strip(ItemStack item) {
-        ShardedItem sharded = ShardedItem.of(item);
+    private static ItemStack strip(ItemStack item) {
         ItemStack copy = item.clone();
-        if (sharded == null) {
-            return copy;
-        }
-        if (sharded.hasUses()) {
-            LimitedTools.clear(copy);
-        } else if (sharded.isHealplate()) {
-            Healplates.clear(copy);
-        }
+        Healplates.clear(copy);
         Compat.editMeta(copy, meta -> {
             meta.getPersistentDataContainer().remove(ShardedItem.KEY);
             Compat.itemName(meta, null);
-            if (sharded.isHealplate()) {
-                meta.setLore(null);
-            }
+            meta.setLore(null);
         });
         return copy;
     }

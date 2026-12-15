@@ -103,23 +103,26 @@ pacifism:
     radius: 4.5
 
 # Healplate armor. Each piece holds max-charges charges; every time the regeneration
-# triggers, each worn piece with charges left spends one. /healplate refills a piece to full
-# for recharge-cost shards, however many charges it has left.
+# triggers, each worn piece with charges left spends one. /healplate refills a piece to full:
+# 1 shard per charges-per-shard missing charges, rounded up (99 missing at 10 costs 10).
 healplate:
   max-charges: 100
-  recharge-cost: 50
+  charges-per-shard: 10
   regen-seconds: 3
   cooldown-seconds: 15
 
 # Bore pickaxe and shovel: break the 3x3x3 around the block, of any type. Each break spends
-# one use; at 0 the tool becomes a plain netherite pickaxe or shovel.
+# one use (charge); at 0 the tool breaks single blocks until recharged in /charges, for
+# 1 shard per charges-per-shard missing charges, rounded up.
 bore:
   uses: 256
+  charges-per-shard: 10
 
 # Woodchopper axe: breaking a log fells every connected log of that type, up to max-logs.
-# Each felled tree spends one use; at 0 the tool becomes a plain netherite axe.
+# Each felled tree spends one use (charge); at 0 it breaks single logs until recharged in /charges.
 woodchopper:
   uses: 256
+  charges-per-shard: 10
   max-logs: 256
 
 # Vote credits: OpenCore does not receive votes itself. Have your vote plugin run

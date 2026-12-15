@@ -1,0 +1,60 @@
+# /charges menu (5 rows): recharge the bore and woodchopper tools in your inventory with
+# shards. The edge is a black border with corner-color corners (a BOU corner colour: WHITE,
+# ORANGE, MAGENTA, LIGHT_BLUE, YELLOW, LIME, PINK, GRAY, LIGHT_GRAY, CYAN, PURPLE, BLUE,
+# BROWN, GREEN, RED, BLACK). Charges and prices are set under bore: and woodchopper: in
+# config.yml. <color> in an icon's text is that icon's color.
+# Tools fill the middle rows; page arrows use slots 39 and 41 when they don't all fit.
+title: "ᴄʜᴀʀɢᴇѕ"
+corner-color: CYAN
+
+# %credits% %gems% %shards% %money%
+info:
+  slot: 4
+  material: BOOK
+  color: "&#5CE1E6"
+  name: "<color>Info"
+  lore:
+    - "&7Credits: <color>%credits%"
+    - "&7Gems: <color>%gems%"
+    - "&7Shards: <color>%shards%"
+    - "&7Money: <color>%money%"
+
+# Added below each tool's own lore. %cost% (shards), %charges%, %max%
+tool:
+  color: "&#5CE1E6"
+  recharge-lore:
+    - ""
+    - "&7Recharge to full: <color>%cost% Shards"
+    - "&eClick to recharge!"
+  full-lore:
+    - ""
+    - "&aFully charged!"
+
+# Shown when there are no bore or woodchopper tools in the inventory.
+empty:
+  slot: 22
+  material: GRAY_DYE
+  color: "&#FF5555"
+  name: "<color>No Tools to Recharge"
+  lore:
+    - "&7Bore and woodchopper tools in"
+    - "&7your inventory show up here."
+
+# %tools% (tools that need charging), %cost% (shards for all of them)
+recharge-all:
+  slot: 42
+  material: NETHER_STAR
+  color: "&#5CE1E6"
+  name: "<color>Recharge All"
+  lore:
+    - "&7Recharges every bore and woodchopper"
+    - "&7tool that is not full."
+    - ""
+    - "&7Tools: <color>%tools%"
+    - "&7Cost: <color>%cost% Shards"
+    - ""
+    - "&eClick to recharge all!"
+
+# The close button is the standard barrier; only its slot is set here.
+close:
+  slot: 40

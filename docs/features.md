@@ -169,16 +169,20 @@ Sharded items (`sharded-items`), handed out by the shard crates:
   per break. A block the tool cannot harvest itself, such as stone under the shovel, drops what
   the right netherite tool would drop, with the bore's enchants. With veinmining on a bore,
   veins are followed from every block the bore broke. Each break uses one of 256 uses
-  (`bore.uses`); at 0 the tool becomes a plain netherite pickaxe or shovel (enchants and name
-  kept).
+  (`bore.uses`), shown as charges; at 0 it stays a bore but breaks only single blocks until
+  recharged.
 - **Woodchopper axe**: a netherite axe that fells the whole tree when you break a log: every
   connected log of the same type, up to `woodchopper.max-logs` (256). Each felled tree uses
-  one of 256 uses (`woodchopper.uses`); at 0 it becomes a plain netherite axe.
+  one of 256 uses (`woodchopper.uses`), shown as charges; at 0 it breaks single logs until recharged.
+- `/charges` opens a menu of the bore and woodchopper tools in your inventory. Click one to
+  recharge it to full, or recharge all of them at once. 1 shard buys 10 charges, rounded up
+  per tool (`bore.charges-per-shard`, `woodchopper.charges-per-shard`).
 - **Healplate helmet / chestplate / leggings / boots**: netherite armor. Taking damage gives
   Regeneration for 3 seconds with a 15 second cooldown: I with 1-2 pieces, II with 3, III with
   4, counting only pieces that still have charges. Each piece holds 100 charges and every
   regeneration spends one from each charged piece worn. `/healplate` opens a menu that recharges
-  a worn piece to full for 50 shards, or every piece that needs it at once (all `healplate.*`
+  a worn piece to full, or every piece that needs it at once. 1 shard buys 10 charges, rounded
+  up per piece, so a piece missing 99 charges costs 10 shards (all `healplate.*`
   in config.yml). Killed by a player while worn, each piece becomes plain netherite armor
   (enchants and name kept).
 

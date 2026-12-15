@@ -94,7 +94,7 @@ public enum ShardedItem {
         return name().startsWith("BORE_");
     }
 
-    /** Whether the item wears out into the plain netherite tool after its {@link LimitedTools} uses. */
+    /** Whether the item runs on {@link LimitedTools} uses, recharged in {@code /charges}. */
     public boolean hasUses() {
         return isBore() || this == WOODCHOPPER_AXE;
     }

@@ -15,6 +15,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/shards (<target> (get\|<add\|set\|remove> <amount>))` | - | `opencore.commands.shards.admin` for add/set/remove | View shards, or manage a player's shards |
 | `/credits (<target> (get\|<add\|set\|remove> <amount>)\|pay <player> <amount>\|ask <player> <amount>\|accept\|deny)` | credit | `opencore.commands.credits.admin` for add/set/remove | View, send or request credits, or manage a player's credits |
 | `/healplate` | - | - | Recharge the healplate armor you are wearing with shards |
+| `/charges` | - | - | Recharge the bore and woodchopper tools in your inventory with shards |
 | `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opencore.commands.gems.admin` for add/set/remove | View gems, or manage a player's gems |
 | `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opencore.commands.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
 | `/creditshop` | - | - | Open the credits shop |

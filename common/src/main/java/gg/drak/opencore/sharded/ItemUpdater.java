@@ -54,12 +54,7 @@ public final class ItemUpdater implements Listener {
             if (sharded.isHealplate()) {
                 Healplates.setCharges(copy, Healplates.charges(copy));
             } else if (sharded.hasUses()) {
-                int uses = LimitedTools.uses(copy);
-                if (uses <= 0) {
-                    // Already spent more than the configured maximum allows.
-                    return ShardedItemsModule.strip(copy);
-                }
-                LimitedTools.setUses(copy, uses);
+                LimitedTools.setUses(copy, LimitedTools.uses(copy));
             }
         }
         ToolEnchants.refresh(copy);
