@@ -201,6 +201,15 @@ chat:
     # %item% is the item's name; %amount% is amount-format when holding more than one.
     format: "&8[%item%%amount%&8]"
     amount-format: " &7x%amount%"
+  # Saying an online player's username or nickname in chat highlights it and plays them
+  # a sound (unless they turned sound notifications off in /settings). Needs the chat feature.
+  ping:
+    enabled: true
+    format: "&a&o%name%"
+    sound: BLOCK_NOTE_BLOCK_FLUTE
+    volume: 1.0
+    pitch: 1.0
+    nickname-min-length: 3          # shorter nicknames don't ping; usernames always do
 
 display-name:
   # %prefix% / %suffix% come from LuckPerms; %nickname% is the /nick name or the username.

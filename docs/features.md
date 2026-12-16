@@ -60,6 +60,11 @@ Players can refuse payments and hide payment alerts in `/settings`.
   hover. Off by default in Simple and Lobby, on in Essentials. The placeholder and look are
   `chat.item.placeholder`, `chat.item.format` and `chat.item.amount-format`. Needs
   `opencore.chat.item` (everyone by default).
+- **Chat pings** (`chat.ping.enabled`, part of `chat`): saying an online player's username
+  or nickname in public chat shows it as `chat.ping.format` (`&a&o%name%`) and plays them
+  `chat.ping.sound` (a flute note). Names match in any case, as whole words. Players who
+  turned sound notifications off in `/settings` hear nothing; players hidden from the
+  sender are neither highlighted nor pinged.
 - **Display names**: `display-name.format` (prefix + nickname + suffix) is used for the
   display name, the tab list and join/quit messages (`connection-messages`). `/nick`.
 - **Tags** (`tags`): `/tags` to pick one; `/tag` to create, group and grant them.

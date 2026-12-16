@@ -7,10 +7,14 @@ import gg.drak.opencore.display.DisplayModule;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.placeholders.PlayerValues;
 import gg.drak.opencore.settings.Setting;
+import gg.drak.opencore.util.Sounds;
 import gg.drak.opencore.util.Text;
+import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -18,6 +22,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -38,6 +43,9 @@ import org.bukkit.inventory.ItemStack;
  *
  * <p>With {@code chat.item.enabled}, typing {@code [item]} shows the held item in the line
  * (see {@link ItemShowcase}).
+ *
+ * <p>With {@code chat.ping.enabled}, typing an online player's username or nickname
+ * highlights it in the line and plays {@code chat.ping.sound} to that player.
  */
 public final class ChatModule implements Module, Listener {
     private static final String COLOR_PERMISSION = "opencore.chat.color";
@@ -88,13 +96,62 @@ public final class ChatModule implements Module, Listener {
         Component message = PermissionHelper.has(sender, COLOR_PERMISSION)
                 ? Text.component(event.getMessage())
                 : Component.text(event.getMessage());
+        List<Player> recipients = new ArrayList<>(event.getRecipients());
+        Set<Player> pinged = new HashSet<>();
+        // Names are looked up before the item goes in, so an item's name or lore pings nobody.
+        message = highlightNames(sender, message, recipients, pinged);
         message = showcaseItem(sender, message);
         Component line = format(sender, message);
-        List<Player> recipients = new ArrayList<>(event.getRecipients());
         event.getRecipients().clear();
         event.setFormat(Text.legacy(line).replace("%", "%%"));
         for (Player recipient : recipients) {
             Text.send(recipient, line);
+        }
+        playPing(pinged);
+    }
+
+    /**
+     * Highlights the usernames and nicknames of {@code recipients} in {@code message} per
+     * {@code chat.ping.format}, and collects the players named in {@code pinged}. Players
+     * hidden from the sender are left out, since a highlight would reveal them.
+     */
+    private Component highlightNames(Player sender, Component message, List<Player> recipients, Set<Player> pinged) {
+        if (!plugin.getConf().bool("chat.ping.enabled", true)) {
+            return message;
+        }
+        int minLength = plugin.getConf().integer("chat.ping.nickname-min-length", 3);
+        ChatPings<Player> pings = new ChatPings<>();
+        for (Player player : recipients) {
+            if (!player.equals(sender) && !sender.canSee(player)) {
+                continue;
+            }
+            pings.add(player.getName(), player);
+            String nickname = Text.strip(display.nickname(player));
+            if (nickname.length() >= minLength) {
+                pings.add(nickname, player);
+            }
+        }
+        String item = plugin.getConf().bool("chat.item.enabled", false)
+                ? plugin.getConf().string("chat.item.placeholder", "[item]") : "";
+        return pings.highlight(message, plugin.getConf().string("chat.ping.format", "&a&o%name%"), item, pinged);
+    }
+
+    /** Plays {@code chat.ping.sound} to each player who has sound notifications on. */
+    private void playPing(Set<Player> pinged) {
+        if (pinged.isEmpty()) {
+            return;
+        }
+        Sound sound = Sounds.byName(plugin.getConf().string("chat.ping.sound", "BLOCK_NOTE_BLOCK_FLUTE"));
+        if (sound == null) {
+            return;
+        }
+        float volume = (float) plugin.getConf().decimal("chat.ping.volume", 1.0);
+        float pitch = (float) plugin.getConf().decimal("chat.ping.pitch", 1.0);
+        for (Player player : pinged) {
+            if (plugin.getPlayerSettings().is(player, Setting.SOUND_NOTIFICATIONS)) {
+                // Chat is handled off the main thread; the sound plays on the player's own.
+                TaskManager.runTask(player, () -> player.playSound(player.getLocation(), sound, volume, pitch));
+            }
         }
     }
 
