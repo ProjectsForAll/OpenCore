@@ -124,6 +124,11 @@
   + Hover it to see enchantments, lore and durability.
   + On by default in Essentials, off in Simple and Lobby.
   + Turn it on or off with chat.item.enabled in config.yml.
++ Saying a player's name or nickname in chat pings them.
+  + They hear a flute note.
+  + The name shows in green italics.
+  + Turn sound notifications off in /settings to mute it.
+  + Change the look and sound under chat.ping in config.yml.
 + Added /transferpet <player> to give away your pets.
   + Look at the pet, then run it.
   + Admins can add -force to transfer anyone's pet.
