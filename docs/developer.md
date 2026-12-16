@@ -167,7 +167,7 @@ prefix at startup.
 `money`, `money_raw`, `shards`, `shards_raw`, `credits`, `credits_raw`, `kills`, `deaths`,
 `mob_kills`, `playtime`, `playtime_raw` (seconds), `team`, `ping`, `region`, `server_name`, `server_name_display`,
 `server_discord_link`, `user_displayname`, `user_nickname`, `tag`,
-`tag_left`, `tag_right`, `afk`, `combat`, `combat_seconds`, `homes`, `homes_max`,
+`tag_left`, `tag_right`, `tag_<tag-id>` (that tag's display, for any player), `afk`, `combat`, `combat_seconds`, `homes`, `homes_max`,
 `blocks_broken`, `blocks_placed`, `ffa_kills`.
 
 ## Database tables

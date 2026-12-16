@@ -22,7 +22,7 @@ import org.bukkit.entity.Player;
  * {@code %opencore_<value>%} placeholders (which work with or without PlaceholderAPI).
  */
 public final class PlayerValues {
-    private static final Pattern TOKEN = Pattern.compile("%(?:opencore|opendonut)_([a-z0-9_]+)%");
+    private static final Pattern TOKEN = Pattern.compile("%(?:opencore|opendonut)_([a-z0-9_-]+)%");
 
     private final OpenCore plugin = OpenCore.getInstance();
     /** The names {@link #resolve} answers itself, in the order {@code /placeholders} lists them. */

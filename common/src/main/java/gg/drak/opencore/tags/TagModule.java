@@ -21,6 +21,12 @@ import org.bukkit.entity.Player;
  * active selection are cached per online player.
  */
 public final class TagModule implements Module, PlayerLifecycle.PlayerData {
+    /**
+     * {@code %opencore_tag_<tag-id>%} is that tag's display, whoever it is shown to. The built-in
+     * {@code tag_left} and {@code tag_right} values win over tags with those ids.
+     */
+    private static final String PLACEHOLDER_PREFIX = "tag_";
+
     private final OpenCore plugin = OpenCore.getInstance();
     private final Map<String, String> displays = new ConcurrentHashMap<>();
     private final Map<String, Set<String>> groups = new ConcurrentHashMap<>();
@@ -48,6 +54,8 @@ public final class TagModule implements Module, PlayerLifecycle.PlayerData {
                 "CREATE TABLE IF NOT EXISTS " + activeTable + " (uuid VARCHAR(36) NOT NULL PRIMARY KEY, tag_id VARCHAR(64) NOT NULL)");
         loadDefinitions();
         plugin.getLifecycle().register(this);
+        plugin.getValues().addResolver(() -> ids().stream().map(id -> PLACEHOLDER_PREFIX + id).toList(),
+                (player, key) -> key.startsWith(PLACEHOLDER_PREFIX) ? display(key.substring(PLACEHOLDER_PREFIX.length())) : null);
         new TagsCommand();
         new TagCommand();
     }
