@@ -133,6 +133,7 @@
   + The name shows in green italics.
   + Turn sound notifications off in /settings to mute it.
   + Change the look and sound under chat.ping in config.yml.
++ Added %opencore_tag_<tag-id>% to show any tag's display.
 + Added /transferpet <player> to give away your pets.
   + Look at the pet, then run it.
   + Admins can add -force to transfer anyone's pet.
