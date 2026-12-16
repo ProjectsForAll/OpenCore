@@ -93,6 +93,10 @@
   + Everyone gets one charge, refilling after 10 minutes.
   + Change the refill time with rtp.charges.refresh.
   + opencore.rtp.charges.max.<n> gives more charges.
++ /rtp can return you to your last location.
+  + Asks when you have been in that world before.
+  + Returning uses no RTP charge or cooldown.
+  + Choose Continue to RTP for a random spot.
 + Bore tools now break a full 3x3x3 around the block.
   + They break any block type, not just stone or dirt.
   + Blocks the tool can't harvest still drop their items.
