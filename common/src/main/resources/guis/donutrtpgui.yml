@@ -1,5 +1,5 @@
 # /rtp menu. Each key under buttons must match a destination in donutrtpconfig.yml;
-# clicking one opens that destination's quadrant menu (below).
+# clicking one opens that destination's last-location menu or quadrant menu (both below).
 # Placeholders: %players% (players in that world), %ping% (the viewer's ping)
 gui:
   title: "ʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ"
@@ -36,7 +36,36 @@ buttons:
       - "&7Players: &b%players%"
       - "&7Ping: &b%ping%ms"
 
-# Second screen: the chosen destination split into four quadrants at its center
+# Shown before the quadrants when the player has been in the destination's world before
+# and is not in it now. "return" goes back to where they last were there (no RTP charge or
+# cooldown), "continue" opens the quadrants.
+# Placeholders: %world% (quadrants.world-names below), %x% %y% %z% (the last location),
+# %ping% (the viewer's ping)
+last-location:
+  title: "ʀᴛᴘ » %world%"
+  size: 27
+  back-slot: 22
+  background:
+    material: BLACK_STAINED_GLASS_PANE
+  buttons:
+    return:
+      slot: 11
+      material: RECOVERY_COMPASS
+      name: "&#1FFD98Return to Last Location?"
+      lore:
+        - "&fClick to go back to where you"
+        - "&flast were in the %world%"
+        - ""
+        - "&7Location: &b%x%, %y%, %z%"
+    continue:
+      slot: 15
+      material: ENDER_PEARL
+      name: "&#1FFD98Continue to RTP"
+      lore:
+        - "&fClick to pick a quadrant for"
+        - "&fa random teleport"
+
+# Quadrant screen: the chosen destination split into four quadrants at its center
 # (center-x / center-z in donutrtpconfig.yml, or the world border's center).
 # +X is east and +Z is south, so north is at the top of this layout.
 # Button keys may be +x+z / +x-z / -x-z / -x+z or south-east / north-east / north-west / south-west.

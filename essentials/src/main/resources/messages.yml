@@ -123,6 +123,8 @@ rtp:
   cooldown: "&#FF5555Please wait &#FFFFFF%time% &#FF5555before using RTP again."
   no-charges: "&#FF5555You have no RTP charges left. They refill in &#FFFFFF%time%&#FF5555."
   charge-used: "&#AAAAAARTP charges left: &#FFFFFF%charges%/%max% &#AAAAAA(refill in &#FFFFFF%time%&#AAAAAA)"
+  returned: "&#00FC88Teleported to your last location."
+  last-location-unsafe: "&#FF5555Your last location is not safe. Use Continue to RTP instead."
   first-join-failed: "&#FF5555Could not find a safe location. Use /rtp to try again."
   respawn-failed: "&#FF5555Teleport failed. Please try /rtp."
   world-not-exist: "&#FF5555That RTP destination does not exist!"

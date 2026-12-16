@@ -5,6 +5,7 @@ import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
+import gg.drak.opencore.util.StoredLocation;
 import host.plas.bou.commands.CommandContext;
 import java.util.Arrays;
 import java.util.List;
@@ -17,7 +18,8 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * {@code /rtp (<world> (quadrant))}. With no arguments it opens the destination menu, with a
- * destination the quadrant menu for it, and with both it teleports straight away.
+ * destination the quadrant menu for it, and with both it teleports straight away. Players who
+ * have been in the destination's world before are first offered a return to where they last were.
  */
 final class RtpCommand extends OcCommand {
     private static final String LAYOUT = "guis/donutrtpgui.yml";
@@ -44,7 +46,7 @@ final class RtpCommand extends OcCommand {
             return;
         }
         if (argCount(ctx) == 1) {
-            openQuadrants(player, world);
+            openDestination(player, world);
             return;
         }
         // "+x +z" arrives as two arguments; the quadrant is everything after the destination.
@@ -71,12 +73,17 @@ final class RtpCommand extends OcCommand {
         return List.of();
     }
 
-    private void openQuadrants(Player player, RtpWorld world) {
+    private void openDestination(Player player, RtpWorld world) {
         if (!rtp.available(world)) {
             msg(player, "rtp.world-disabled");
             return;
         }
-        new QuadrantMenu(player, world).open();
+        StoredLocation last = rtp.lastLocation(player, world);
+        if (last != null) {
+            new ReturnMenu(player, world, last).open();
+        } else {
+            new QuadrantMenu(player, world).open();
+        }
     }
 
     private YamlConfiguration layout() {
@@ -108,14 +115,51 @@ final class RtpCommand extends OcCommand {
                     }
                     int players = world.world() == null ? 0 : world.world().getPlayers().size();
                     set(button.getInt("slot"), Items.from(button, "players", players, "ping", getPlayer().getPing()).build(),
-                            Click.of(() -> openQuadrants(getPlayer(), world)));
+                            Click.of(() -> openDestination(getPlayer(), world)));
                 }
             }
             fillEmpty(background(layout.getConfigurationSection("gui.background")));
         }
     }
 
-    /** The second screen: the destination's four quadrants, laid out with north at the top. */
+    /** Shown before the quadrants to players who have been in the destination's world before. */
+    private final class ReturnMenu extends Menu {
+        private final YamlConfiguration layout = layout();
+        private final RtpWorld world;
+        private final StoredLocation last;
+
+        ReturnMenu(Player player, RtpWorld world, StoredLocation last) {
+            super(player, layout().getString("last-location.title", "ʀᴛᴘ » %world%").replace("%world%", displayName(world)),
+                    layout().getInt("last-location.size", 27) / 9);
+            this.world = world;
+            this.last = last;
+        }
+
+        @Override
+        protected void draw() {
+            Object[] placeholders = {"world", displayName(world), "x", (int) Math.floor(last.x()),
+                    "y", (int) Math.floor(last.y()), "z", (int) Math.floor(last.z()), "ping", getPlayer().getPing()};
+            button("return", 11, placeholders, () -> {
+                getPlayer().closeInventory();
+                rtp.returnToLast(getPlayer(), world, last);
+            });
+            button("continue", 15, placeholders, () -> new QuadrantMenu(getPlayer(), world).open());
+            int back = layout.getInt("last-location.back-slot", 22);
+            if (back >= 0 && back < size()) {
+                set(back, Items.back(), Click.of(() -> new WorldMenu(getPlayer()).open()));
+            }
+            fillEmpty(background(layout.getConfigurationSection("last-location.background")));
+        }
+
+        private void button(String key, int slot, Object[] placeholders, Runnable action) {
+            ConfigurationSection button = layout.getConfigurationSection("last-location.buttons." + key);
+            if (button != null) {
+                set(button.getInt("slot", slot), Items.from(button, placeholders).build(), Click.of(action));
+            }
+        }
+    }
+
+    /** The last screen: the destination's four quadrants, laid out with north at the top. */
     private final class QuadrantMenu extends Menu {
         private final YamlConfiguration layout = layout();
         private final RtpWorld world;

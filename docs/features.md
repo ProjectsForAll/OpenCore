@@ -96,7 +96,9 @@ damage cancels it, `opencore.teleport.bypass-warmup` skips it, and the combat ta
 - **RTP** (`rtp`, plus `rtp.overworld`/`nether`/`end`): destinations in
   `donutrtpconfig.yml`, each split at its center into four quadrants (`+x+z`, `+x-z`,
   `-x-z`, `-x+z`). `/rtp` picks a destination, then a quadrant; `/rtp <world> <quadrant>`
-  goes straight there. Safe spots are found with async chunk loading. First-join and
+  goes straight there. Players who have been in that world before (and are not in it now)
+  first choose between **Return to Last Location?** and **Continue to RTP**; returning has
+  the usual warmup but no charge or cooldown, and lands on the closest safe spot. Safe spots are found with async chunk loading. First-join and
   respawn RTP are under `first-join-rtp` / `respawn-rtp` (respawns land instantly from a
   pool of pre-found spots); these, like RTP zones, use a random quadrant.
   Each `/rtp` spends an RTP charge (`rtp.charges`): players have `default-max` (1),

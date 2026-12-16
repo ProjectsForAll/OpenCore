@@ -84,7 +84,12 @@ public final class WipeCommand extends OcCommand {
         }
         parts.add(new Part(Material.OAK_SIGN, "nickname", target -> plugin.getDisplay().wipe(target.getUniqueId())));
         parts.add(new Part(Material.COMPARATOR, "settings", target -> plugin.getPlayerSettings().wipe(target.getUniqueId())));
-        parts.add(new Part(Material.COMPASS, "back-locations", target -> plugin.getLocations().wipe(target.getUniqueId())));
+        parts.add(new Part(Material.COMPASS, "back-locations", target -> {
+            plugin.getLocations().wipe(target.getUniqueId());
+            if (plugin.getRtp() != null) {
+                plugin.getRtp().wipeLastLocations(target.getUniqueId());
+            }
+        }));
         parts.add(new Part(Material.GOLDEN_HELMET, "staff-states", target -> plugin.getStaff().wipe(target.getUniqueId())));
         if (plugin.getBackups() != null) {
             parts.add(new Part(Material.BARREL, "inventory-backups", target -> plugin.getBackups().wipe(target.getUniqueId())));

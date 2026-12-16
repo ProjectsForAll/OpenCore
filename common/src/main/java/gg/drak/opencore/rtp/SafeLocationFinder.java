@@ -1,10 +1,13 @@
 package gg.drak.opencore.rtp;
 
 import gg.drak.opencore.util.Compat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 import lombok.experimental.UtilityClass;
+import org.bukkit.Chunk;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -24,6 +27,13 @@ class SafeLocationFinder {
             Material.POWDER_SNOW, Material.SWEET_BERRY_BUSH, Material.CAMPFIRE, Material.SOUL_CAMPFIRE,
             Material.POINTED_DRIPSTONE, Material.BEDROCK, Material.WITHER_ROSE, Material.KELP, Material.SEAGRASS,
             Material.TALL_SEAGRASS, Material.BUBBLE_COLUMN);
+    /** Blocks that hurt a player standing in or on them, or carry them off to another world. */
+    private static final Set<Material> HAZARDS = Set.of(
+            Material.LAVA, Material.FIRE, Material.SOUL_FIRE, Material.CACTUS, Material.MAGMA_BLOCK,
+            Material.POWDER_SNOW, Material.SWEET_BERRY_BUSH, Material.CAMPFIRE, Material.SOUL_CAMPFIRE,
+            Material.WITHER_ROSE, Material.NETHER_PORTAL, Material.END_PORTAL, Material.END_GATEWAY);
+    /** How far {@link #near} looks around a spot that is not safe itself. */
+    private static final int NEAR_RADIUS = 5;
 
     /** A safe spot in {@code quadrant} of the destination, or null after {@code attempts} misses. */
     static CompletableFuture<Location> find(RtpWorld config, Quadrant quadrant, int attempts) {
@@ -34,6 +44,68 @@ class SafeLocationFinder {
         CompletableFuture<Location> result = new CompletableFuture<>();
         attempt(world, config, quadrant, attempts, result);
         return result;
+    }
+
+    /**
+     * {@code spot} itself when it is safe to stand or swim there, else the closest safe place
+     * around it, else the ground or water below it. Null when there is none.
+     */
+    static CompletableFuture<Location> near(Location spot) {
+        World world = spot.getWorld();
+        List<CompletableFuture<Chunk>> chunks = new ArrayList<>();
+        for (int x = (spot.getBlockX() - NEAR_RADIUS) >> 4; x <= (spot.getBlockX() + NEAR_RADIUS) >> 4; x++) {
+            for (int z = (spot.getBlockZ() - NEAR_RADIUS) >> 4; z <= (spot.getBlockZ() + NEAR_RADIUS) >> 4; z++) {
+                chunks.add(Compat.chunkAtAsync(world, x, z));
+            }
+        }
+        return CompletableFuture.allOf(chunks.toArray(CompletableFuture[]::new)).thenApply(ignored -> checkNear(world, spot));
+    }
+
+    private static Location checkNear(World world, Location spot) {
+        int x = spot.getBlockX();
+        int y = spot.getBlockY();
+        int z = spot.getBlockZ();
+        Block feet = world.getBlockAt(x, y, z);
+        Block floor = world.getBlockAt(x, y - 1, z);
+        if (clear(feet) && clear(world.getBlockAt(x, y + 1, z)) && !HAZARDS.contains(floor.getType())
+                && (feet.getType() == Material.WATER || floor.getType().isSolid())) {
+            return spot;
+        }
+        int[] closest = null;
+        int closestDistance = Integer.MAX_VALUE;
+        for (int dx = -NEAR_RADIUS; dx <= NEAR_RADIUS; dx++) {
+            for (int dy = -NEAR_RADIUS; dy <= NEAR_RADIUS; dy++) {
+                for (int dz = -NEAR_RADIUS; dz <= NEAR_RADIUS; dz++) {
+                    int distance = dx * dx + dy * dy + dz * dz;
+                    if (distance < closestDistance && standable(world, x + dx, y + dy - 1, z + dz)) {
+                        closestDistance = distance;
+                        closest = new int[]{x + dx, y + dy, z + dz};
+                    }
+                }
+            }
+        }
+        if (closest != null) {
+            return at(spot, closest[0], closest[1], closest[2]);
+        }
+        for (int below = y; below > world.getMinHeight(); below--) {
+            Block block = world.getBlockAt(x, below, z);
+            if (block.getType() == Material.WATER) {
+                return at(spot, x, below, z);
+            }
+            if (!clear(block)) {
+                return standable(world, x, below, z) ? at(spot, x, below + 1, z) : null;
+            }
+        }
+        return null;
+    }
+
+    /** The middle of a block in {@code spot}'s world, facing the way {@code spot} does. */
+    private static Location at(Location spot, int x, int y, int z) {
+        return new Location(spot.getWorld(), x + 0.5D, y, z + 0.5D, spot.getYaw(), spot.getPitch());
+    }
+
+    private static boolean clear(Block block) {
+        return block.isPassable() && !HAZARDS.contains(block.getType());
     }
 
     private static void attempt(World world, RtpWorld config, Quadrant quadrant, int remaining,
@@ -97,7 +169,7 @@ class SafeLocationFinder {
         Block feet = world.getBlockAt(x, y + 1, z);
         Block head = world.getBlockAt(x, y + 2, z);
         return floor.getType().isSolid() && !UNSAFE_FLOOR.contains(floor.getType())
-                && feet.isPassable() && !feet.isLiquid() && !UNSAFE_FLOOR.contains(feet.getType())
-                && head.isPassable() && !head.isLiquid();
+                && clear(feet) && !feet.isLiquid() && !UNSAFE_FLOOR.contains(feet.getType())
+                && clear(head) && !head.isLiquid();
     }
 }

@@ -6,6 +6,7 @@ import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.util.Durations;
+import gg.drak.opencore.util.StoredLocation;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.Deque;
@@ -49,12 +50,15 @@ public final class RtpModule implements Module, Listener {
     /** Pre-found safe spots for respawn RTP, so a respawn can land instantly. */
     private final Map<String, Deque<Location>> respawnPool = new ConcurrentHashMap<>();
     private RtpZones zones;
+    private LastLocations lastLocations;
     private MyScheduledTask task;
 
     @Override
     public void enable() {
         loadWorlds();
         plugin.registerListener(this);
+        lastLocations = new LastLocations(this);
+        lastLocations.enable();
         new RtpCommand();
         zones = new RtpZones();
         zones.enable();
@@ -96,6 +100,46 @@ public final class RtpModule implements Module, Listener {
 
     RtpWorld world(String key) {
         return key == null ? null : worlds.get(key);
+    }
+
+    /** Whether any destination is in the world named {@code worldName}. */
+    boolean isDestination(String worldName) {
+        return worlds.values().stream().anyMatch(world -> world.worldName().equals(worldName));
+    }
+
+    /**
+     * Where the player last was in {@code world}. Null when they have not been there, and
+     * while they are in it, since that is where they already are.
+     */
+    StoredLocation lastLocation(Player player, RtpWorld world) {
+        return player.getWorld().equals(world.world()) ? null : lastLocations.get(player, world.worldName());
+    }
+
+    /**
+     * Warmup teleport back to {@link #lastLocation}, or the closest safe spot to it. It is not
+     * a random teleport, so it needs no charge and ignores the cooldown.
+     */
+    void returnToLast(Player player, RtpWorld world, StoredLocation last) {
+        Location spot = last.toLocation();
+        if (spot == null || !available(world)) {
+            plugin.getMessages().send(player, "rtp.world-disabled");
+            return;
+        }
+        SafeLocationFinder.near(spot).whenComplete((location, error) -> TaskManager.runTask(player, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (error != null || location == null) {
+                plugin.getMessages().send(player, "rtp.last-location-unsafe");
+                return;
+            }
+            plugin.getTeleports().teleport(player, () -> location, "rtp.returned");
+        }));
+    }
+
+    /** Forgets every last location stored for a player (used by {@code /wipe}). */
+    public void wipeLastLocations(UUID uuid) {
+        lastLocations.wipe(uuid);
     }
 
     /** Whether players may RTP to {@code world} right now. */
