@@ -55,6 +55,8 @@
 + Added vote rewards through NuVotifier or azuvotifier.
   + Set rewards in the new voting.yml.
   + Give commands, items, EXP or any currency per vote.
+  + COMMAND_PLAYER runs as the voter, COMMAND_CONSOLE from the console.
+  + The console logs each vote, and says if rewards wait.
   + Offline players get their rewards when they next join.
 + Added vote parties, every 10 votes by default.
   + Reward everyone online, plus the last voter.
