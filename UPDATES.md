@@ -149,3 +149,5 @@
   + The new owner can be offline.
 + Removed /withertoggle and /explosiontoggle for now.
   + Wither and explosion rules remain in /serversettings.
++ Click an item in a /recipes recipe to view its recipe.
+  + Items with several recipes let you pick one.
