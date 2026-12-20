@@ -21,7 +21,9 @@ class VotesTest {
 
     @Test
     void readsRewards() {
-        assertEquals(new VoteReward(VoteReward.Type.COMMAND, "give %voter% diamond 1", 2),
+        assertEquals(new VoteReward(VoteReward.Type.COMMAND_PLAYER, "spawn", 1), parse("COMMAND_PLAYER", "spawn", 1));
+        assertEquals(VoteReward.Type.COMMAND_CONSOLE, parse("COMMAND_CONSOLE", "say hi", 1).type());
+        assertEquals(new VoteReward(VoteReward.Type.COMMAND_CONSOLE, "give %voter% diamond 1", 2),
                 parse("command", "give %voter% diamond 1", 2));
         assertEquals(new VoteReward(VoteReward.Type.EXP, "", 100), parse("EXP", null, 100));
         assertEquals(new VoteReward(VoteReward.Type.VALUE, "MONEY", 0.5), parse("VALUE", "MONEY", 0.5));

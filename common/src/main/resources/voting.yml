@@ -19,14 +19,16 @@ link: "https://tsmp.lol/vote"
 # %opencore_...% and PlaceholderAPI placeholders work too, filled for the voter.
 on-vote:
   # Every reward is given for each vote. Types:
-  #   COMMAND   runs "value" from the console; count = times it is run
-  #   ITEM      gives the item named in "value"; count = amount of the item
-  #   EXP       gives experience points, no "value" needed; count = points
-  #   VALUE     pays VOTE_TOKENS, MONEY, SHARDS, GEMS or CREDITS; count = amount
-  #             (VOTE_TOKENS are the Vote Credits spent in vote crates)
+  #   COMMAND_PLAYER    runs "value" as the player, with their permissions; count = times it is run
+  #   COMMAND_CONSOLE   runs "value" from the console; count = times it is run
+  #   ITEM              gives the item named in "value"; count = amount of the item
+  #   EXP               gives experience points, no "value" needed; count = points
+  #   VALUE             pays VOTE_TOKENS, MONEY, SHARDS, GEMS or CREDITS; count = amount
+  #                     (VOTE_TOKENS are the Vote Credits spent in vote crates)
+  # All rewards, commands included, wait until the voter is online.
   rewards:
     0:
-      type: COMMAND
+      type: COMMAND_CONSOLE
       value: "give %voter% diamond 1"
       count: 1
     1:
@@ -48,7 +50,7 @@ vote-party:
     # Given to every player online when the party starts.
     all:
       0:
-        type: COMMAND
+        type: COMMAND_CONSOLE
         value: "give %voter% diamond 1"
         count: 1
       1:

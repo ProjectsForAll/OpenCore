@@ -56,7 +56,8 @@ voting sites, then list the rewards in `voting.yml`:
 
 | Type | `value` | `count` |
 |---|---|---|
-| `COMMAND` | A console command | Times it is run |
+| `COMMAND_PLAYER` | A command run as the player, with their permissions | Times it is run |
+| `COMMAND_CONSOLE` | A command run from the console (`COMMAND` also works) | Times it is run |
 | `ITEM` | An item, such as `DIAMOND` | Amount of the item |
 | `EXP` | Not needed | Experience points |
 | `VALUE` | `VOTE_TOKENS` (vote credits), `MONEY`, `SHARDS`, `GEMS` or `CREDITS` | Amount |

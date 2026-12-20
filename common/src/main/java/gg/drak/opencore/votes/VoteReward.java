@@ -7,6 +7,7 @@ import host.plas.bou.scheduling.TaskManager;
 import java.util.Locale;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -17,10 +18,18 @@ import org.bukkit.inventory.ItemStack;
  */
 record VoteReward(Type type, String value, double count) {
     enum Type {
-        COMMAND,
+        /** Runs a command as the player receiving the reward, with their permissions. */
+        COMMAND_PLAYER,
+        /** Runs a command from the console. A plain {@code COMMAND} in the file means this too. */
+        COMMAND_CONSOLE,
         ITEM,
         EXP,
-        VALUE
+        VALUE;
+
+        static Type parse(String name) {
+            String key = name.trim().toUpperCase(Locale.ROOT);
+            return key.equals("COMMAND") ? COMMAND_CONSOLE : valueOf(key);
+        }
     }
 
     /**
@@ -33,9 +42,10 @@ record VoteReward(Type type, String value, double count) {
         String typeName = section.getString("type", "");
         Type type;
         try {
-            type = Type.valueOf(typeName.trim().toUpperCase(Locale.ROOT));
+            type = Type.parse(typeName);
         } catch (IllegalArgumentException exception) {
-            throw new IllegalArgumentException("unknown type '" + typeName + "' (use COMMAND, ITEM, EXP or VALUE)");
+            throw new IllegalArgumentException("unknown type '" + typeName
+                    + "' (use COMMAND_PLAYER, COMMAND_CONSOLE, ITEM, EXP or VALUE)");
         }
         String value = section.getString("value", "").trim();
         double count = section.getDouble("count", 1);
@@ -67,15 +77,9 @@ record VoteReward(Type type, String value, double count) {
                 "current", current, "needed", needed,
                 "server-name", plugin.getConf().string("server.name.normal", "OpenCore"));
         switch (type) {
-            case COMMAND -> {
-                String command = filled.startsWith("/") ? filled.substring(1) : filled;
-                // Console commands belong to the global region on Folia, not the player's.
-                TaskManager.runTask(() -> {
-                    for (int i = 0; i < (int) count; i++) {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
-                    }
-                });
-            }
+            case COMMAND_PLAYER -> run(player, filled);
+            // Console commands belong to the global region on Folia, not the player's.
+            case COMMAND_CONSOLE -> TaskManager.runTask(() -> run(Bukkit.getConsoleSender(), filled));
             case ITEM -> giveItems(player, material(filled), (int) count);
             case EXP -> player.giveExp((int) count);
             case VALUE -> {
@@ -84,6 +88,13 @@ record VoteReward(Type type, String value, double count) {
                             + "; is the currency switched on in features.yml?");
                 }
             }
+        }
+    }
+
+    private void run(CommandSender sender, String filled) {
+        String command = filled.startsWith("/") ? filled.substring(1) : filled;
+        for (int i = 0; i < (int) count; i++) {
+            Bukkit.dispatchCommand(sender, command);
         }
     }
 

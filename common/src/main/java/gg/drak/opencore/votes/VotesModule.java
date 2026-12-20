@@ -207,6 +207,8 @@ public final class VotesModule implements Module, Listener {
         database.run(() -> history.add(name, from, now));
         store(name, from, RewardList.VOTE);
         countTowardsParty(name, from);
+        plugin.logInfo("Received a vote from " + from + " for " + name + (Players.exact(name) == null
+                ? "; they are not online, so its rewards are saved until they join." : "."));
         deliverNow(name);
     }
 
