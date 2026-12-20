@@ -52,6 +52,10 @@
 + Added /donutdb migrate to switch between SQLite and MySQL.
   + Copies all data, then updates database-config.yml.
   + Switches over right away, no restart needed.
++ Added vote rewards through NuVotifier or azuvotifier.
+  + Set rewards in the new voting.yml.
+  + Give commands, items, EXP or any currency per vote.
+  + Offline players get their rewards when they next join.
 + Added /pling to play an alert sound for a player.
   + Usage: /pling (player) (volume) (pitch).
   + Sound, category, volume and pitch set in config.yml.
