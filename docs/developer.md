@@ -169,7 +169,7 @@ prefix at startup.
 `server_discord_link`, `user_displayname`, `user_nickname`, `tag`,
 `tag_left`, `tag_right`, `tag_<tag-id>` (that tag's display, for any player), `afk`, `combat`, `combat_seconds`, `homes`, `homes_max`,
 `blocks_broken`, `blocks_placed`, `ffa_kills`, `voteparty_count_current`, `voteparty_count_needed`,
-`voteparty_player_last_username`, `voteparty_player_ago_<n>_username`, `voteparty_service_last`.
+`voteparty_player_last_username`, `voteparty_player_ago_<n>_username`, `voteparty_service_last`, `voting_link`.
 
 ## Database tables
 

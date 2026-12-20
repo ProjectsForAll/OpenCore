@@ -6,6 +6,9 @@
 votifier:
   enabled: true
 
+# Where players vote, shown by %opencore_voting_link%.
+link: "https://tsmp.lol/vote"
+
 # Placeholders for "value":
 #   %voter%         the voter's username
 #   %service%       the voting site's service name

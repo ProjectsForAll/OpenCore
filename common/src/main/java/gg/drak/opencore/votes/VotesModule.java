@@ -14,6 +14,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,7 @@ public final class VotesModule implements Module, Listener {
     /** How often votes received by other servers sharing the database are read. */
     private static final long REFRESH_TICKS = 200L;
     private static final String PLACEHOLDER_PREFIX = "voteparty_";
+    private static final String LINK_PLACEHOLDER = "voting_link";
     private static final Pattern VOTER_AGO = Pattern.compile("player_ago_([0-9]+)_username");
 
     private final OpenCore plugin = OpenCore.getInstance();
@@ -66,6 +68,8 @@ public final class VotesModule implements Module, Listener {
     private final String partyTable = database.table("vote_party");
     private volatile boolean enabled;
     private volatile int partyCount;
+    /** Where players vote, shown by {@code %opencore_voting_link%}. */
+    private volatile String link = "";
     /** The votes counted towards the next party, as last read from the database. */
     private volatile long partyVotes;
     private VoteHistory history;
@@ -91,6 +95,8 @@ public final class VotesModule implements Module, Listener {
                 "voteparty_player_last_username", "voteparty_player_ago_1_username", "voteparty_service_last"),
                 (player, key) -> key.startsWith(PLACEHOLDER_PREFIX)
                         ? placeholder(key.substring(PLACEHOLDER_PREFIX.length())) : null);
+        plugin.getValues().addResolver(() -> List.of(LINK_PLACEHOLDER),
+                (player, key) -> key.equals(LINK_PLACEHOLDER) ? link : null);
         refresh();
         refreshTask = TaskManager.runTaskTimer(this::refresh, REFRESH_TICKS, REFRESH_TICKS);
         if (Integrations.votifier()) {
@@ -154,6 +160,8 @@ public final class VotesModule implements Module, Listener {
         YamlConfiguration yaml = plugin.getFiles().get(FILE);
         enabled = yaml.getBoolean("votifier.enabled");
         partyCount = yaml.getInt("vote-party.count");
+        // The one-argument getString falls back to the bundled file when the key is missing.
+        link = Objects.requireNonNullElse(yaml.getString("link"), "");
         Map<RewardList, List<VoteReward>> loaded = new EnumMap<>(RewardList.class);
         for (RewardList list : RewardList.values()) {
             loaded.put(list, readRewards(yaml, list.path));

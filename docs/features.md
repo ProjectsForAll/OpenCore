@@ -85,6 +85,7 @@ reward that uses these placeholders sees the vote that earned it:
 | `%opencore_voteparty_player_last_username%` | The latest voter |
 | `%opencore_voteparty_player_ago_<n>_username%` | The voter `<n>` votes back; 1 is the latest, and a number past the oldest vote gives the oldest |
 | `%opencore_voteparty_service_last%` | The voting site of the latest vote |
+| `%opencore_voting_link%` | The `link` set in `voting.yml` |
 
 The voter and site are empty until the first vote. Servers sharing a database pick up each
 other's votes within about 10 seconds.
