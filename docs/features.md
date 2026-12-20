@@ -83,7 +83,9 @@ across all players and kept through restarts (`vote_party` table). `vote-party.r
 to everyone online on the server that received the vote, and `vote-party.rewards.last-voter` to
 the player whose vote started the party. Both take the same reward types as `on-vote.rewards`,
 with `%voter%` being the player receiving the reward, and are saved the same way for players
-who cannot receive them yet. `/voteparty` shows the votes so far and the count needed. A `voting.yml` without a `vote-party` section has no parties.
+who cannot receive them yet. `/voteparty` shows the votes so far and the count needed.
+`/votepartyadmin <set|add|remove> <count>` changes the votes so far, never below 0. It does not start
+a party itself: if the count reaches what a party needs, the next vote starts it. A `voting.yml` without a `vote-party` section has no parties.
 
 Every vote is added to the vote history (`vote_history` table) before its rewards run, so a
 reward that uses these placeholders sees the vote that earned it:

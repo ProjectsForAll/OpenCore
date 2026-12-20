@@ -47,6 +47,10 @@ commands:
     description: See how many votes the next vote party needs
     usage: /voteparty
     permission: opencore.commands.voteparty.default
+  votepartyadmin:
+    description: Change how many votes count towards the next vote party
+    usage: /votepartyadmin <set|add|remove> <count>
+    permission: opencore.commands.votepartyadmin.default
   credits:
     description: View, send or request credits
     usage: /credits (<target> (get|<add|set|remove> <amount>)|pay <player> <amount>|ask <player> <amount>|accept|deny)
@@ -901,6 +905,9 @@ permissions:
   opencore.commands.voteparty.default:
     description: See the vote party progress with /voteparty
     default: true
+  opencore.commands.votepartyadmin.default:
+    description: Change the vote party's vote count with /votepartyadmin
+    default: op
   opencore.commands.credits.default:
     description: View credits with /credits
     default: true

@@ -96,6 +96,7 @@ public final class VotesModule implements Module, Listener {
         reload();
         plugin.registerListener(this);
         new VoteParty();
+        new VotePartyAdmin();
         new Vote();
         plugin.getValues().addResolver(() -> List.of("voteparty_count_current", "voteparty_count_needed",
                 "voteparty_player_last_username", "voteparty_player_ago_1_username", "voteparty_service_last"),
@@ -273,10 +274,33 @@ public final class VotesModule implements Module, Listener {
      * single conditional update, so two servers sharing a database never both start the party.
      */
     private boolean countVote(int needed) {
-        database.update(database.upsert(partyTable, new String[]{"id"}, new String[0]), PARTY_ROW);
+        ensurePartyRow();
         database.update("UPDATE " + partyTable + " SET votes = votes + 1 WHERE id = ?", PARTY_ROW);
         return database.update("UPDATE " + partyTable + " SET votes = votes - ? WHERE id = ? AND votes >= ?",
                 needed, PARTY_ROW, needed) > 0;
+    }
+
+    private void ensurePartyRow() {
+        database.update(database.upsert(partyTable, new String[]{"id"}, new String[0]), PARTY_ROW);
+    }
+
+    /**
+     * Changes the party counter and returns its new value, which never goes below 0. Each change
+     * is a single update, so votes counted by another server at the same time are kept. A party
+     * only starts on a vote, since it rewards the voter who completed it.
+     */
+    private long changePartyVotes(CountChange change, int amount) {
+        ensurePartyRow();
+        switch (change) {
+            case SET -> database.update("UPDATE " + partyTable + " SET votes = ? WHERE id = ?", amount, PARTY_ROW);
+            case ADD -> database.update("UPDATE " + partyTable + " SET votes = votes + ? WHERE id = ?",
+                    amount, PARTY_ROW);
+            case REMOVE -> database.update("UPDATE " + partyTable
+                    + " SET votes = CASE WHEN votes > ? THEN votes - ? ELSE 0 END WHERE id = ?",
+                    amount, amount, PARTY_ROW);
+        }
+        partyVotes = readPartyVotes();
+        return partyVotes;
     }
 
     private void startParty(String voter, String service) {
@@ -439,6 +463,63 @@ public final class VotesModule implements Module, Listener {
             int requirement = partyCount;
             database.supply(VotesModule.this::readPartyVotes).thenAccept(votes ->
                     msg(sender, "vote-party.status", "vote-count", votes, "requirement", requirement));
+        }
+    }
+
+    /** {@code /votepartyadmin <set|add|remove> <count>}: changes the votes counted towards the next party. */
+    private final class VotePartyAdmin extends OcCommand {
+        VotePartyAdmin() {
+            super("votepartyadmin");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            if (!partyEnabled()) {
+                msg(ctx, "general.command-disabled");
+                return;
+            }
+            CountChange change = argCount(ctx) == 2 ? CountChange.parse(arg(ctx, 0)) : null;
+            if (change == null) {
+                msg(ctx, "vote-party.admin-usage");
+                return;
+            }
+            int amount = parseCount(arg(ctx, 1));
+            if (amount < 0) {
+                msg(ctx, "vote-party.invalid-count");
+                return;
+            }
+            CommandSender sender = ctx.getCommandSender();
+            int requirement = partyCount;
+            database.supply(() -> changePartyVotes(change, amount)).thenAccept(votes ->
+                    msg(sender, "vote-party.admin-success", "vote-count", votes, "requirement", requirement));
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            return argCount(ctx) <= 1 ? filter(List.of("set", "add", "remove"), arg(ctx, 0)) : List.of();
+        }
+    }
+
+    /** {@code text} as a whole number of votes, or -1 when it is not one. */
+    static int parseCount(String text) {
+        try {
+            return Math.max(-1, Integer.parseInt(text));
+        } catch (NumberFormatException exception) {
+            return -1;
+        }
+    }
+
+    private enum CountChange {
+        SET, ADD, REMOVE;
+
+        /** The change called {@code name}, or null when there is none. */
+        static CountChange parse(String name) {
+            for (CountChange change : values()) {
+                if (change.name().equalsIgnoreCase(name)) {
+                    return change;
+                }
+            }
+            return null;
         }
     }
 

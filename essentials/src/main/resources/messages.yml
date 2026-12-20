@@ -238,6 +238,9 @@ vote-credits:
 
 vote-party:
   status: "&7We currently have &f%vote-count%&7/&f%requirement% &7votes for a &b&lVoteParty&7."   # %vote-count% %requirement%
+  admin-usage: "&#FF5555Usage: /votepartyadmin <set|add|remove> <count>"
+  invalid-count: "&#FF5555Invalid count. Use a whole number, 0 or higher."
+  admin-success: "&#00FC88Updated the vote party count to &#FFFFFF%vote-count%&#00FC88/&#FFFFFF%requirement%&#00FC88."   # %vote-count% %requirement%
 
 crates:
   usage-set: "&#FF5555Usage: /setcrate <vote|gem|shard> <crate-name>"
