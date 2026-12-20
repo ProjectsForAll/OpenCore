@@ -7,6 +7,7 @@ import host.plas.bou.scheduling.TaskManager;
 import java.util.Locale;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -15,8 +16,12 @@ import org.bukkit.inventory.ItemStack;
 /**
  * One entry of a reward list in {@code voting.yml}. Placeholders in {@code value}
  * are filled when the reward is given.
+ *
+ * @param requireOnline whether the reward waits for an offline voter to join. Without it, a
+ *                      console command runs as soon as the vote arrives, and any other reward
+ *                      is dropped when the voter is offline at that moment.
  */
-record VoteReward(Type type, String value, double count) {
+record VoteReward(Type type, String value, double count, boolean requireOnline) {
     enum Type {
         /** Runs a command as the player receiving the reward, with their permissions. */
         COMMAND_PLAYER,
@@ -62,7 +67,21 @@ record VoteReward(Type type, String value, double count) {
                 currency(value);
             }
         }
-        return new VoteReward(type, value, count);
+        return new VoteReward(type, value, count, section.getBoolean("require-online", true));
+    }
+
+    /** Whether the reward runs when the vote arrives, with no need for the voter to be online. */
+    boolean immediate() {
+        return !requireOnline && type == Type.COMMAND_CONSOLE;
+    }
+
+    /**
+     * Runs an {@link #immediate()} reward; runs on the global thread.
+     *
+     * @param viewer the voter, or null when the server has never seen them
+     */
+    void runImmediate(OfflinePlayer viewer, String voter, String service, long current, int needed) {
+        run(Bukkit.getConsoleSender(), fill(viewer, voter, service, current, needed));
     }
 
     /**
@@ -72,10 +91,7 @@ record VoteReward(Type type, String value, double count) {
      * @param needed  the votes a vote party needs
      */
     void give(Player player, String service, long current, int needed) {
-        OpenCore plugin = OpenCore.getInstance();
-        String filled = Messages.fill(player, value, "voter", player.getName(), "service", service,
-                "current", current, "needed", needed,
-                "server-name", plugin.getConf().string("server.name.normal", "OpenCore"));
+        String filled = fill(player, player.getName(), service, current, needed);
         switch (type) {
             case COMMAND_PLAYER -> run(player, filled);
             // Console commands belong to the global region on Folia, not the player's.
@@ -89,6 +105,12 @@ record VoteReward(Type type, String value, double count) {
                 }
             }
         }
+    }
+
+    private String fill(OfflinePlayer viewer, String voter, String service, long current, int needed) {
+        return Messages.fill(viewer, value, "voter", voter, "service", service,
+                "current", current, "needed", needed,
+                "server-name", OpenCore.getInstance().getConf().string("server.name.normal", "OpenCore"));
     }
 
     private void run(CommandSender sender, String filled) {

@@ -21,13 +21,30 @@ class VotesTest {
 
     @Test
     void readsRewards() {
-        assertEquals(new VoteReward(VoteReward.Type.COMMAND_PLAYER, "spawn", 1), parse("COMMAND_PLAYER", "spawn", 1));
+        assertEquals(new VoteReward(VoteReward.Type.COMMAND_PLAYER, "spawn", 1, true), parse("COMMAND_PLAYER", "spawn", 1));
         assertEquals(VoteReward.Type.COMMAND_CONSOLE, parse("COMMAND_CONSOLE", "say hi", 1).type());
-        assertEquals(new VoteReward(VoteReward.Type.COMMAND_CONSOLE, "give %voter% diamond 1", 2),
+        assertEquals(new VoteReward(VoteReward.Type.COMMAND_CONSOLE, "give %voter% diamond 1", 2, true),
                 parse("command", "give %voter% diamond 1", 2));
-        assertEquals(new VoteReward(VoteReward.Type.EXP, "", 100), parse("EXP", null, 100));
-        assertEquals(new VoteReward(VoteReward.Type.VALUE, "MONEY", 0.5), parse("VALUE", "MONEY", 0.5));
+        assertEquals(new VoteReward(VoteReward.Type.EXP, "", 100, true), parse("EXP", null, 100));
+        assertEquals(new VoteReward(VoteReward.Type.VALUE, "MONEY", 0.5, true), parse("VALUE", "MONEY", 0.5));
         assertEquals(1, parse("VALUE", "GEMS", null).count());
+    }
+
+    @Test
+    void onlyConsoleCommandsRunWithoutTheVoter() {
+        assertFalse(offlineReward("COMMAND_CONSOLE", true).immediate());
+        assertTrue(offlineReward("COMMAND_CONSOLE", false).immediate());
+        assertTrue(offlineReward("COMMAND", false).immediate());
+        assertFalse(offlineReward("COMMAND_PLAYER", false).immediate());
+        assertFalse(offlineReward("ITEM", false).immediate());
+    }
+
+    private static VoteReward offlineReward(String type, boolean requireOnline) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("type", type);
+        yaml.set("value", "%voter%");
+        yaml.set("require-online", requireOnline);
+        return VoteReward.parse(yaml);
     }
 
     @Test

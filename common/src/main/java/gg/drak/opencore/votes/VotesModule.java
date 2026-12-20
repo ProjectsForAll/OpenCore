@@ -20,6 +20,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -37,6 +38,8 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  * <p>Every vote is stored first and paid from storage, so one for a player who is offline,
  * dead or in a dungeon run waits until they can keep what it gives. Waiting votes are keyed
  * by name, since a voter may never have joined, and pay the rewards configured at that time.
+ * Rewards with {@code require-online: false} do not wait for an offline voter: console commands
+ * run as the vote arrives, and the others are dropped.
  *
  * <p>Votes also count towards a vote party, which rewards everyone online and the voter who
  * completed it. Party rewards wait in the same storage as votes.
@@ -85,6 +88,7 @@ public final class VotesModule implements Module, Listener {
                 + "voted_at BIGINT NOT NULL)");
         database.tryStatement("ALTER TABLE " + table + " ADD COLUMN reward_list VARCHAR(16) NOT NULL DEFAULT '"
                 + RewardList.VOTE + "'");
+        database.tryStatement("ALTER TABLE " + table + " ADD COLUMN was_online INT NOT NULL DEFAULT 1");
         database.schema("CREATE TABLE IF NOT EXISTS " + partyTable
                 + " (id INT NOT NULL PRIMARY KEY, votes BIGINT NOT NULL DEFAULT 0)");
         database.tryStatement("CREATE INDEX " + table + "_name ON " + table + " (name)");
@@ -205,17 +209,42 @@ public final class VotesModule implements Module, Listener {
         // the history and the party counter are up to date before any reward for this vote runs.
         long now = System.currentTimeMillis();
         database.run(() -> history.add(name, from, now));
-        store(name, from, RewardList.VOTE);
+        store(name, from, RewardList.VOTE, Players.exact(name) != null);
         countTowardsParty(name, from);
         plugin.logInfo("Received a vote from " + from + " for " + name + (Players.exact(name) == null
-                ? "; they are not online, so its rewards are saved until they join." : "."));
+                ? "; they are not online, so rewards that require it wait until they join." : "."));
+        runImmediate(name, from, RewardList.VOTE);
         deliverNow(name);
     }
 
     /** Stores a reward list for {@code name} and pays it right away if they can take it. */
     private void award(String name, String service, RewardList list) {
-        store(name, service, list);
+        store(name, service, list, Players.exact(name) != null);
+        runImmediate(name, service, list);
         deliverNow(name);
+    }
+
+    /**
+     * Runs the rewards of {@code list} that do not need the voter. Goes through the database
+     * queue so the history and the party counter already include the vote.
+     */
+    private void runImmediate(String name, String service, RewardList list) {
+        List<VoteReward> immediate = rewards.getOrDefault(list, List.of()).stream()
+                .filter(VoteReward::immediate).toList();
+        if (immediate.isEmpty()) {
+            return;
+        }
+        database.run(() -> TaskManager.runTask(() -> {
+            OfflinePlayer viewer = Players.known(name).orElse(null);
+            String voter = viewer == null || viewer.getName() == null ? name : viewer.getName();
+            for (VoteReward reward : immediate) {
+                try {
+                    reward.runImmediate(viewer, voter, service, currentVotes(), neededVotes());
+                } catch (RuntimeException exception) {
+                    warnFailed(reward, voter, exception);
+                }
+            }
+        }));
     }
 
     private void deliverNow(String name) {
@@ -334,7 +363,7 @@ public final class VotesModule implements Module, Listener {
                         if (ready(player)) {
                             pay(player, pending);
                         } else {
-                            store(name, pending.service(), pending.list());
+                            store(name, pending.service(), pending.list(), pending.wasOnline());
                         }
                     }
                 });
@@ -349,19 +378,27 @@ public final class VotesModule implements Module, Listener {
 
     private void pay(Player player, Pending pending) {
         for (VoteReward reward : rewards.getOrDefault(pending.list(), List.of())) {
+            if (reward.immediate() || !(reward.requireOnline() || pending.wasOnline())) {
+                continue;
+            }
             try {
                 reward.give(player, pending.service(), currentVotes(), neededVotes());
             } catch (RuntimeException exception) {
-                plugin.logWarning(FILE + ": a " + reward.type() + " reward for " + player.getName() + " failed: "
-                        + exception.getMessage());
+                warnFailed(reward, player.getName(), exception);
             }
         }
     }
 
-    private void store(String name, String service, RewardList list) {
+    private void warnFailed(VoteReward reward, String voter, RuntimeException exception) {
+        plugin.logWarning(FILE + ": a " + reward.type() + " reward for " + voter + " failed: "
+                + exception.getMessage());
+    }
+
+    /** {@code online} is whether the voter is online as the reward is earned. */
+    private void store(String name, String service, RewardList list, boolean online) {
         long now = System.currentTimeMillis();
-        database.run(() -> database.update("INSERT INTO " + table + " (name, service, voted_at, reward_list) VALUES (?, ?, ?, ?)",
-                key(name), service, now, list.name()));
+        database.run(() -> database.update("INSERT INTO " + table + " (name, service, voted_at, reward_list, was_online) VALUES (?, ?, ?, ?, ?)",
+                key(name), service, now, list.name(), online ? 1 : 0));
     }
 
     /**
@@ -369,9 +406,10 @@ public final class VotesModule implements Module, Listener {
      * whose row this call deleted counts, so two servers sharing a database never both pay it.
      */
     private List<Pending> claim(String name) {
-        List<Pending> waiting = database.query("SELECT id, service, reward_list FROM " + table
+        List<Pending> waiting = database.query("SELECT id, service, reward_list, was_online FROM " + table
                         + " WHERE name = ? ORDER BY id",
-                row -> new Pending(row.getLong(1), row.getString(2), RewardList.valueOf(row.getString(3))), key(name));
+                row -> new Pending(row.getLong(1), row.getString(2), RewardList.valueOf(row.getString(3)),
+                        row.getInt(4) != 0), key(name));
         List<Pending> claimed = new ArrayList<>(waiting.size());
         for (Pending pending : waiting) {
             if (database.update("DELETE FROM " + table + " WHERE id = ?", pending.id()) > 0) {
@@ -424,7 +462,7 @@ public final class VotesModule implements Module, Listener {
         }
     }
 
-    private record Pending(long id, String service, RewardList list) {
+    private record Pending(long id, String service, RewardList list, boolean wasOnline) {
     }
 
     /** The reward lists of {@code voting.yml}. The names are stored in the database. */

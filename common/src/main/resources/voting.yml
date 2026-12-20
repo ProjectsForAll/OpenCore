@@ -2,7 +2,7 @@
 # which must be installed and set up with your voting sites.
 #
 # A vote for a player who is offline, dead or in a dungeon is saved and paid when they can
-# receive it. Test with: /votifier test <player>
+# receive it, except for rewards with "require-online: false" (see below). Test with: /votifier test <player>
 votifier:
   enabled: true
 
@@ -25,12 +25,17 @@ on-vote:
   #   EXP               gives experience points, no "value" needed; count = points
   #   VALUE             pays VOTE_TOKENS, MONEY, SHARDS, GEMS or CREDITS; count = amount
   #                     (VOTE_TOKENS are the Vote Credits spent in vote crates)
-  # All rewards, commands included, wait until the voter is online.
+  #
+  # Each reward can also set "require-online" (true when left out):
+  #   true    an offline voter gets the reward when they next join
+  #   false   the reward never waits for an offline voter: COMMAND_CONSOLE runs right away,
+  #           and every other type is dropped. Use it for broadcasts.
   rewards:
     0:
       type: COMMAND_CONSOLE
       value: "give %voter% diamond 1"
       count: 1
+      require-online: true
     1:
       type: ITEM
       value: "DIAMOND"

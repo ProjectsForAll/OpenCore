@@ -62,6 +62,11 @@ voting sites, then list the rewards in `voting.yml`:
 | `EXP` | Not needed | Experience points |
 | `VALUE` | `VOTE_TOKENS` (vote credits), `MONEY`, `SHARDS`, `GEMS` or `CREDITS` | Amount |
 
+Each reward can set `require-online` (`true` when left out). With `true`, an offline voter gets
+the reward when they next join. With `false`, the reward never waits for an offline voter:
+`COMMAND_CONSOLE` runs as soon as the vote arrives, which suits broadcasts, and every other type
+is dropped. A voter counts as offline when they are not on the server that received the vote.
+
 `value` can use `%voter%`, `%service%`, `%server-name%`, `%current%` and `%needed%` (votes so
 far towards the next vote party, and votes it needs), `%opencore_...%` and PlaceholderAPI
 placeholders. Votes for players who are offline, dead or in a dungeon run are saved
