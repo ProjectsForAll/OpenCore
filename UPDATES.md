@@ -66,6 +66,7 @@
   + %opencore_voteparty_player_last_username% shows the latest voter.
   + %opencore_voteparty_player_ago_<n>_username% shows earlier voters; 1 is the latest.
   + %opencore_voteparty_service_last% shows the latest voting site.
+  + Use %current% and %needed% in voting.yml rewards too.
   + Vote history starts with votes received after updating.
 + Added /pling to play an alert sound for a player.
   + Usage: /pling (player) (volume) (pitch).
