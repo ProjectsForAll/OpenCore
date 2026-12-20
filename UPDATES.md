@@ -65,6 +65,9 @@
   + Reward everyone online, plus the last voter.
   + Set them under vote-party: in voting.yml.
   + See the progress with /voteparty.
+  + Change the count with /votepartyadmin <set|add|remove> <count>.
+    + The party itself starts on the next vote.
+    + Needs opencore.commands.votepartyadmin.default, which operators have.
   + Existing voting.yml files need that section added.
 + Added /vote, a menu that sends the voting link.
   + Set the link under link: in voting.yml.
