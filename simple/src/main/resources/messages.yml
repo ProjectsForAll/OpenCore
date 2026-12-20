@@ -237,7 +237,7 @@ vote-credits:
   admin-failed: "&#FF5555Could not update &#FFFFFF%player%&#FF5555's %opencore_colors_vote_credits%Vote Credits&#FF5555."
 
 vote-party:
-  status: "&7We currently have &f%vote-count%&7/&f%requirement%&7."   # %vote-count% %requirement%
+  status: "&7We currently have &f%vote-count%&7/&f%requirement% &7votes for a &b&lVoteParty&7."   # %vote-count% %requirement%
 
 crates:
   usage-set: "&#FF5555Usage: /setcrate <vote|gem|shard> <crate-name>"
