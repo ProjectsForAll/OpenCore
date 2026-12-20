@@ -122,13 +122,23 @@ public final class VotesModule implements Module, Listener {
                 row -> row.getLong(1), PARTY_ROW).orElse(0L);
     }
 
+    /** The votes counted towards the next party, or 0 while parties are off. */
+    private long currentVotes() {
+        return partyEnabled() ? partyVotes : 0L;
+    }
+
+    /** The votes a party needs, or 0 while parties are off. */
+    private int neededVotes() {
+        return partyEnabled() ? partyCount : 0;
+    }
+
     /** The value of {@code %opencore_voteparty_<name>%}, or null if unknown. */
     private String placeholder(String name) {
         switch (name) {
             case "count_current":
-                return String.valueOf(partyEnabled() ? partyVotes : 0L);
+                return String.valueOf(currentVotes());
             case "count_needed":
-                return String.valueOf(partyEnabled() ? partyCount : 0);
+                return String.valueOf(neededVotes());
             case "player_last_username":
                 return history.voter("1");
             case "service_last":
@@ -309,7 +319,7 @@ public final class VotesModule implements Module, Listener {
     private void pay(Player player, Pending pending) {
         for (VoteReward reward : rewards.getOrDefault(pending.list(), List.of())) {
             try {
-                reward.give(player, pending.service());
+                reward.give(player, pending.service(), currentVotes(), neededVotes());
             } catch (RuntimeException exception) {
                 plugin.logWarning(FILE + ": a " + reward.type() + " reward for " + player.getName() + " failed: "
                         + exception.getMessage());

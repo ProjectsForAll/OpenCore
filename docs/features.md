@@ -61,7 +61,8 @@ voting sites, then list the rewards in `voting.yml`:
 | `EXP` | Not needed | Experience points |
 | `VALUE` | `VOTE_TOKENS` (vote credits), `MONEY`, `SHARDS`, `GEMS` or `CREDITS` | Amount |
 
-`value` can use `%voter%`, `%service%`, `%server-name%`, `%opencore_...%` and PlaceholderAPI
+`value` can use `%voter%`, `%service%`, `%server-name%`, `%current%` and `%needed%` (votes so
+far towards the next vote party, and votes it needs), `%opencore_...%` and PlaceholderAPI
 placeholders. Votes for players who are offline, dead or in a dungeon run are saved
 (`pending_votes` table) and paid once the player can receive them. Votes whose username is not
 a valid Minecraft name are ignored, since the name is used in console commands. If several

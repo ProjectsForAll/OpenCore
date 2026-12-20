@@ -10,6 +10,9 @@ votifier:
 #   %voter%         the voter's username
 #   %service%       the voting site's service name
 #   %server-name%   the server's name (server.name.normal in config.yml)
+#   %current%       votes so far towards the next vote party, this vote included
+#   %needed%        votes needed for a vote party
+# The vote that starts a party is taken off the count first, so %current% is then usually 0.
 # %opencore_...% and PlaceholderAPI placeholders work too, filled for the voter.
 on-vote:
   # Every reward is given for each vote. Types:

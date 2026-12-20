@@ -55,10 +55,16 @@ record VoteReward(Type type, String value, double count) {
         return new VoteReward(type, value, count);
     }
 
-    /** Gives the reward; runs on the player's thread. */
-    void give(Player player, String service) {
+    /**
+     * Gives the reward; runs on the player's thread.
+     *
+     * @param current the votes counted towards the next vote party
+     * @param needed  the votes a vote party needs
+     */
+    void give(Player player, String service, long current, int needed) {
         OpenCore plugin = OpenCore.getInstance();
         String filled = Messages.fill(player, value, "voter", player.getName(), "service", service,
+                "current", current, "needed", needed,
                 "server-name", plugin.getConf().string("server.name.normal", "OpenCore"));
         switch (type) {
             case COMMAND -> {
