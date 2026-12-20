@@ -56,6 +56,10 @@
   + Set rewards in the new voting.yml.
   + Give commands, items, EXP or any currency per vote.
   + Offline players get their rewards when they next join.
++ Added vote parties, every 10 votes by default.
+  + Reward everyone online, plus the last voter.
+  + Set them under vote-party: in voting.yml.
+  + Existing voting.yml files need that section added.
 + Added /pling to play an alert sound for a player.
   + Usage: /pling (player) (volume) (pitch).
   + Sound, category, volume and pitch set in config.yml.
