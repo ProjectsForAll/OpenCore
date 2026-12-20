@@ -67,6 +67,13 @@ placeholders. Votes for players who are offline, dead or in a dungeon run are sa
 a valid Minecraft name are ignored, since the name is used in console commands. If several
 servers share one database, send each vote to only one of them, or it is paid more than once.
 
+A vote party starts every `vote-party.count` votes (10 by default; 0 turns it off), counted
+across all players and kept through restarts (`vote_party` table). `vote-party.rewards.all` goes
+to everyone online on the server that received the vote, and `vote-party.rewards.last-voter` to
+the player whose vote started the party. Both take the same reward types as `on-vote.rewards`,
+with `%voter%` being the player receiving the reward, and are saved the same way for players
+who cannot receive them yet. A `voting.yml` without a `vote-party` section has no parties.
+
 ## Chat, names and tags
 
 - **Chat** (`chat`): `chat.format` with `%prefix%` `%suffix%` (LuckPerms),

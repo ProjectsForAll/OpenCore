@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * One entry of {@code on-vote.rewards} in {@code voting.yml}. Placeholders in {@code value}
+ * One entry of a reward list in {@code voting.yml}. Placeholders in {@code value}
  * are filled when the reward is given.
  */
 record VoteReward(Type type, String value, double count) {

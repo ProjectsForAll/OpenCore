@@ -7,9 +7,12 @@ import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.util.Players;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -27,6 +30,9 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  * <p>Every vote is stored first and paid from storage, so one for a player who is offline,
  * dead or in a dungeon run waits until they can keep what it gives. Waiting votes are keyed
  * by name, since a voter may never have joined, and pay the rewards configured at that time.
+ *
+ * <p>Votes also count towards a vote party, which rewards everyone online and the voter who
+ * completed it. Party rewards wait in the same storage as votes.
  */
 public final class VotesModule implements Module, Listener {
     private static final String FILE = "voting.yml";
@@ -39,12 +45,16 @@ public final class VotesModule implements Module, Listener {
      */
     private static final Pattern USERNAME = Pattern.compile("[.*+!~-]?[A-Za-z0-9_]{1,31}");
     private static final int SERVICE_LENGTH = 64;
+    /** The key of the only row in the vote party table. */
+    private static final int PARTY_ROW = 1;
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Database database = plugin.getDatabase();
     private final String table = database.table("pending_votes");
+    private final String partyTable = database.table("vote_party");
     private volatile boolean enabled;
-    private volatile List<VoteReward> rewards = List.of();
+    private volatile int partyCount;
+    private volatile Map<RewardList, List<VoteReward>> rewards = Map.of();
 
     @Override
     public void enable() {
@@ -52,6 +62,10 @@ public final class VotesModule implements Module, Listener {
                 + "name VARCHAR(32) NOT NULL, "
                 + "service VARCHAR(" + SERVICE_LENGTH + ") NOT NULL, "
                 + "voted_at BIGINT NOT NULL)");
+        database.tryStatement("ALTER TABLE " + table + " ADD COLUMN reward_list VARCHAR(16) NOT NULL DEFAULT '"
+                + RewardList.VOTE + "'");
+        database.schema("CREATE TABLE IF NOT EXISTS " + partyTable
+                + " (id INT NOT NULL PRIMARY KEY, votes BIGINT NOT NULL DEFAULT 0)");
         database.tryStatement("CREATE INDEX " + table + "_name ON " + table + " (name)");
         reload();
         plugin.registerListener(this);
@@ -67,8 +81,17 @@ public final class VotesModule implements Module, Listener {
     public void reload() {
         YamlConfiguration yaml = plugin.getFiles().get(FILE);
         enabled = yaml.getBoolean("votifier.enabled");
+        partyCount = yaml.getInt("vote-party.count");
+        Map<RewardList, List<VoteReward>> loaded = new EnumMap<>(RewardList.class);
+        for (RewardList list : RewardList.values()) {
+            loaded.put(list, readRewards(yaml, list.path));
+        }
+        rewards = loaded;
+    }
+
+    private List<VoteReward> readRewards(YamlConfiguration yaml, String path) {
         List<VoteReward> loaded = new ArrayList<>();
-        ConfigurationSection section = yaml.getConfigurationSection("on-vote.rewards");
+        ConfigurationSection section = yaml.getConfigurationSection(path);
         if (section != null) {
             for (String key : section.getKeys(false)) {
                 ConfigurationSection entry = section.getConfigurationSection(key);
@@ -78,11 +101,11 @@ public final class VotesModule implements Module, Listener {
                     }
                     loaded.add(VoteReward.parse(entry));
                 } catch (IllegalArgumentException exception) {
-                    plugin.logWarning(FILE + ": skipped reward '" + key + "': " + exception.getMessage());
+                    plugin.logWarning(FILE + ": skipped reward '" + path + "." + key + "': " + exception.getMessage());
                 }
             }
         }
-        rewards = List.copyOf(loaded);
+        return List.copyOf(loaded);
     }
 
     /** Stores a vote and pays it right away if the voter can take it. Safe from any thread. */
@@ -96,11 +119,56 @@ public final class VotesModule implements Module, Listener {
             plugin.logWarning("Ignored a vote from " + from + ": the username is not a valid Minecraft name.");
             return;
         }
-        store(name, from);
+        award(name, from, RewardList.VOTE);
+        countTowardsParty(name, from);
+    }
+
+    /** Stores a reward list for {@code name} and pays it right away if they can take it. */
+    private void award(String name, String service, RewardList list) {
+        store(name, service, list);
         Player player = Players.exact(name);
         if (player != null) {
             TaskManager.runTask(player, () -> deliver(player));
         }
+    }
+
+    /** Adds a vote to the party counter and starts the party when it completes the count. */
+    private void countTowardsParty(String voter, String service) {
+        int needed = partyCount;
+        if (needed < 1 || !has(RewardList.PARTY_ALL) && !has(RewardList.PARTY_LAST_VOTER)) {
+            return;
+        }
+        database.run(() -> {
+            if (countVote(needed)) {
+                startParty(voter, service);
+            }
+        });
+    }
+
+    /**
+     * Counts one vote and returns whether it completed a party. The count is taken off in a
+     * single conditional update, so two servers sharing a database never both start the party.
+     */
+    private boolean countVote(int needed) {
+        database.update(database.upsert(partyTable, new String[]{"id"}, new String[0]), PARTY_ROW);
+        database.update("UPDATE " + partyTable + " SET votes = votes + 1 WHERE id = ?", PARTY_ROW);
+        return database.update("UPDATE " + partyTable + " SET votes = votes - ? WHERE id = ? AND votes >= ?",
+                needed, PARTY_ROW, needed) > 0;
+    }
+
+    private void startParty(String voter, String service) {
+        if (has(RewardList.PARTY_ALL)) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                award(player.getName(), service, RewardList.PARTY_ALL);
+            }
+        }
+        if (has(RewardList.PARTY_LAST_VOTER)) {
+            award(voter, service, RewardList.PARTY_LAST_VOTER);
+        }
+    }
+
+    private boolean has(RewardList list) {
+        return !rewards.getOrDefault(list, List.of()).isEmpty();
     }
 
     static boolean validUsername(String name) {
@@ -135,20 +203,20 @@ public final class VotesModule implements Module, Listener {
         TaskManager.runTaskLater(player, () -> deliver(player), JOIN_DELAY_TICKS);
     }
 
-    /** Takes the player's waiting votes out of storage and pays each one. */
+    /** Takes the player's waiting rewards out of storage and pays each one. */
     private void deliver(Player player) {
         if (!enabled || !ready(player)) {
             return;
         }
         String name = player.getName();
-        database.supply(() -> claim(name)).thenAccept(services -> {
-            if (!services.isEmpty()) {
+        database.supply(() -> claim(name)).thenAccept(waiting -> {
+            if (!waiting.isEmpty()) {
                 TaskManager.runTask(player, () -> {
-                    for (String service : services) {
+                    for (Pending pending : waiting) {
                         if (ready(player)) {
-                            pay(player, service);
+                            pay(player, pending);
                         } else {
-                            store(name, service);
+                            store(name, pending.service(), pending.list());
                         }
                     }
                 });
@@ -161,10 +229,10 @@ public final class VotesModule implements Module, Listener {
         return player.isOnline() && !player.isDead() && !Integrations.inDungeon(player);
     }
 
-    private void pay(Player player, String service) {
-        for (VoteReward reward : rewards) {
+    private void pay(Player player, Pending pending) {
+        for (VoteReward reward : rewards.getOrDefault(pending.list(), List.of())) {
             try {
-                reward.give(player, service);
+                reward.give(player, pending.service());
             } catch (RuntimeException exception) {
                 plugin.logWarning(FILE + ": a " + reward.type() + " reward for " + player.getName() + " failed: "
                         + exception.getMessage());
@@ -172,23 +240,24 @@ public final class VotesModule implements Module, Listener {
         }
     }
 
-    private void store(String name, String service) {
+    private void store(String name, String service, RewardList list) {
         long now = System.currentTimeMillis();
-        database.run(() -> database.update("INSERT INTO " + table + " (name, service, voted_at) VALUES (?, ?, ?)",
-                key(name), service, now));
+        database.run(() -> database.update("INSERT INTO " + table + " (name, service, voted_at, reward_list) VALUES (?, ?, ?, ?)",
+                key(name), service, now, list.name()));
     }
 
     /**
-     * Removes the player's waiting votes and returns their services, oldest first. Only a vote
+     * Removes the player's waiting rewards and returns them, oldest first. Only one
      * whose row this call deleted counts, so two servers sharing a database never both pay it.
      */
-    private List<String> claim(String name) {
-        List<Pending> waiting = database.query("SELECT id, service FROM " + table + " WHERE name = ? ORDER BY id",
-                row -> new Pending(row.getLong(1), row.getString(2)), key(name));
-        List<String> claimed = new ArrayList<>(waiting.size());
-        for (Pending vote : waiting) {
-            if (database.update("DELETE FROM " + table + " WHERE id = ?", vote.id()) > 0) {
-                claimed.add(vote.service());
+    private List<Pending> claim(String name) {
+        List<Pending> waiting = database.query("SELECT id, service, reward_list FROM " + table
+                        + " WHERE name = ? ORDER BY id",
+                row -> new Pending(row.getLong(1), row.getString(2), RewardList.valueOf(row.getString(3))), key(name));
+        List<Pending> claimed = new ArrayList<>(waiting.size());
+        for (Pending pending : waiting) {
+            if (database.update("DELETE FROM " + table + " WHERE id = ?", pending.id()) > 0) {
+                claimed.add(pending);
             }
         }
         return claimed;
@@ -198,6 +267,16 @@ public final class VotesModule implements Module, Listener {
         return name.toLowerCase(Locale.ROOT);
     }
 
-    private record Pending(long id, String service) {
+    private record Pending(long id, String service, RewardList list) {
+    }
+
+    /** The reward lists of {@code voting.yml}. The names are stored in the database. */
+    @RequiredArgsConstructor
+    private enum RewardList {
+        VOTE("on-vote.rewards"),
+        PARTY_ALL("vote-party.rewards.all"),
+        PARTY_LAST_VOTER("vote-party.rewards.last-voter");
+
+        private final String path;
     }
 }

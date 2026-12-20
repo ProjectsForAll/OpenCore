@@ -31,3 +31,27 @@ on-vote:
       type: VALUE
       value: "VOTE_TOKENS"
       count: 1
+
+# A vote party starts each time the server receives "count" votes in total, from any players.
+# The count is kept through restarts. Set it to 0, or remove every reward, to turn parties off.
+vote-party:
+  count: 10 # amount of votes to trigger a vote party
+  # Rewards work as in on-vote, with the same types and placeholders, but %voter% is the
+  # player receiving the reward. %service% is the site of the vote that started the party.
+  rewards:
+    # Given to every player online when the party starts.
+    all:
+      0:
+        type: COMMAND
+        value: "give %voter% diamond 1"
+        count: 1
+      1:
+        type: ITEM
+        value: "DIAMOND"
+        count: 1
+      2:
+        type: VALUE
+        value: "VOTE_TOKENS"
+        count: 1
+    # Given to the player whose vote started the party, on top of "all" if they are online.
+    last-voter: {}
