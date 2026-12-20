@@ -159,7 +159,7 @@ commands:
   collections:
     description: Open the collections menu, collect completed rewards, or open the collection shop
     usage: /collections ((player)|open <daily|<collection>>|collect <all|daily|<category>|<collection> (tier)>|shop)
-    aliases: [collection, col]
+    aliases: [collection, col, coll]
   collectionshop:
     description: Spend collection points on money and items
     usage: /collectionshop
