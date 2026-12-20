@@ -236,6 +236,9 @@ vote-credits:
   admin-success: "&#00FC88Updated &#FFFFFF%player%&#00FC88's %opencore_colors_vote_credits%Vote Credits&#00FC88. New balance: &#38C1FC%amount%"
   admin-failed: "&#FF5555Could not update &#FFFFFF%player%&#FF5555's %opencore_colors_vote_credits%Vote Credits&#FF5555."
 
+vote-party:
+  status: "&7We currently have &f%vote-count%&7/&f%requirement%&7."   # %vote-count% %requirement%
+
 crates:
   usage-set: "&#FF5555Usage: /setcrate <vote|gem|shard> <crate-name>"
   unknown: "&#FF5555There is no %type% crate called &#FFFFFF%crate%&#FF5555."

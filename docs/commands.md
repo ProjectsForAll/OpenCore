@@ -18,6 +18,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/charges` | - | - | Recharge the bore and woodchopper tools in your inventory with shards |
 | `/gems (<target> (get\|<add\|set\|remove> <amount>))` | `gem` | `opencore.commands.gems.admin` for add/set/remove | View gems, or manage a player's gems |
 | `/votecredits (<target> (get\|<add\|set\|remove> <amount>))` | - | `opencore.commands.votecredits.admin` for add/set/remove | View vote credits, or manage a player's vote credits |
+| `/voteparty` | - | `opencore.commands.voteparty.default` | See how many votes the next vote party needs |
 | `/creditshop` | - | - | Open the credits shop |
 | `/gift <player>` | - | `opencore.commands.gift.default` | Gift a rank or chat tag to another player with credits |
 | `/tags` | - | - | Choose your chat tag |
@@ -275,6 +276,7 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.delcrate.default` | op | Use /delcrate |
 | `opencore.commands.gems.admin` | op | Add, set and remove gems |
 | `opencore.commands.votecredits.admin` | op | Add, set and remove vote credits (the console has it, for vote plugin rewards) |
+| `opencore.commands.voteparty.default` | true | See the vote party progress with /voteparty |
 | `opencore.commands.credits.default` | true | View credits with /credits |
 | `opencore.commands.creditshop.default` | true | Open the credits shop with /creditshop |
 | `opencore.commands.credits.pay` | true | Pay and request credits |

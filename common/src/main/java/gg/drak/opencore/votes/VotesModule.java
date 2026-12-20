@@ -1,10 +1,12 @@
 package gg.drak.opencore.votes;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.database.Database;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.util.Players;
+import host.plas.bou.commands.CommandContext;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -14,6 +16,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -69,6 +72,7 @@ public final class VotesModule implements Module, Listener {
         database.tryStatement("CREATE INDEX " + table + "_name ON " + table + " (name)");
         reload();
         plugin.registerListener(this);
+        new VoteParty();
         if (Integrations.votifier()) {
             plugin.registerListener(new VotifierHook(this));
         } else if (enabled) {
@@ -135,7 +139,7 @@ public final class VotesModule implements Module, Listener {
     /** Adds a vote to the party counter and starts the party when it completes the count. */
     private void countTowardsParty(String voter, String service) {
         int needed = partyCount;
-        if (needed < 1 || !has(RewardList.PARTY_ALL) && !has(RewardList.PARTY_LAST_VOTER)) {
+        if (!partyEnabled()) {
             return;
         }
         database.run(() -> {
@@ -165,6 +169,11 @@ public final class VotesModule implements Module, Listener {
         if (has(RewardList.PARTY_LAST_VOTER)) {
             award(voter, service, RewardList.PARTY_LAST_VOTER);
         }
+    }
+
+    /** Whether votes count towards a party: it needs a count and something to give. */
+    private boolean partyEnabled() {
+        return enabled && partyCount >= 1 && (has(RewardList.PARTY_ALL) || has(RewardList.PARTY_LAST_VOTER));
     }
 
     private boolean has(RewardList list) {
@@ -265,6 +274,26 @@ public final class VotesModule implements Module, Listener {
 
     private static String key(String name) {
         return name.toLowerCase(Locale.ROOT);
+    }
+
+    /** {@code /voteparty}: how many votes the next vote party has and needs. */
+    private final class VoteParty extends OcCommand {
+        VoteParty() {
+            super("voteparty");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            if (!partyEnabled()) {
+                msg(ctx, "general.command-disabled");
+                return;
+            }
+            CommandSender sender = ctx.getCommandSender();
+            int requirement = partyCount;
+            database.supply(() -> database.queryOne("SELECT votes FROM " + partyTable + " WHERE id = ?",
+                    row -> row.getLong(1), PARTY_ROW).orElse(0L)).thenAccept(votes ->
+                    msg(sender, "vote-party.status", "vote-count", votes, "requirement", requirement));
+        }
     }
 
     private record Pending(long id, String service, RewardList list) {

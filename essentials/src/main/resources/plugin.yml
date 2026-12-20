@@ -39,6 +39,10 @@ commands:
   votecredits:
     description: View vote credits, or manage a player's vote credits
     usage: /votecredits (<target> (get|<add|set|remove> <amount>))
+  voteparty:
+    description: See how many votes the next vote party needs
+    usage: /voteparty
+    permission: opencore.commands.voteparty.default
   credits:
     description: View, send or request credits
     usage: /credits (<target> (get|<add|set|remove> <amount>)|pay <player> <amount>|ask <player> <amount>|accept|deny)
@@ -887,6 +891,9 @@ permissions:
   opencore.commands.votecredits.admin:
     description: Add, set and remove vote credits (the console has it, for vote plugin rewards)
     default: op
+  opencore.commands.voteparty.default:
+    description: See the vote party progress with /voteparty
+    default: true
   opencore.commands.credits.default:
     description: View credits with /credits
     default: true

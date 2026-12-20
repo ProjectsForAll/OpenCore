@@ -72,7 +72,7 @@ across all players and kept through restarts (`vote_party` table). `vote-party.r
 to everyone online on the server that received the vote, and `vote-party.rewards.last-voter` to
 the player whose vote started the party. Both take the same reward types as `on-vote.rewards`,
 with `%voter%` being the player receiving the reward, and are saved the same way for players
-who cannot receive them yet. A `voting.yml` without a `vote-party` section has no parties.
+who cannot receive them yet. `/voteparty` shows the votes so far and the count needed. A `voting.yml` without a `vote-party` section has no parties.
 
 ## Chat, names and tags
 
