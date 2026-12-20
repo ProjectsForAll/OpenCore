@@ -61,6 +61,12 @@
   + Set them under vote-party: in voting.yml.
   + See the progress with /voteparty.
   + Existing voting.yml files need that section added.
++ Added vote placeholders for PlaceholderAPI and OpenCore text.
+  + %opencore_voteparty_count_current% and %opencore_voteparty_count_needed% show party progress.
+  + %opencore_voteparty_player_last_username% shows the latest voter.
+  + %opencore_voteparty_player_ago_<n>_username% shows earlier voters; 1 is the latest.
+  + %opencore_voteparty_service_last% shows the latest voting site.
+  + Vote history starts with votes received after updating.
 + Added /pling to play an alert sound for a player.
   + Usage: /pling (player) (volume) (pitch).
   + Sound, category, volume and pitch set in config.yml.
