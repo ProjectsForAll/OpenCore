@@ -59,6 +59,7 @@
 + Added vote parties, every 10 votes by default.
   + Reward everyone online, plus the last voter.
   + Set them under vote-party: in voting.yml.
+  + See the progress with /voteparty.
   + Existing voting.yml files need that section added.
 + Added /pling to play an alert sound for a player.
   + Usage: /pling (player) (volume) (pitch).
