@@ -2,6 +2,7 @@ package gg.drak.opencore.recipes;
 
 import gg.drak.opencore.config.Lang;
 import gg.drak.opencore.util.Compat;
+import gg.drak.opencore.util.Text;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.gui.Items;
@@ -13,6 +14,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,6 +42,9 @@ import org.bukkit.inventory.StonecuttingRecipe;
  * ({@code opencore.recipes.refresh}) re-reads them.
  */
 public final class RecipesModule implements Module {
+    /** The crafting grid's slots in a recipe's menu. */
+    private static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30};
+
     @RequiredArgsConstructor
     enum Station {
         CRAFTING(Material.CRAFTING_TABLE, "&#FFED6Aᴄʀᴀꜰᴛɪɴɢ"),
@@ -86,6 +91,8 @@ public final class RecipesModule implements Module {
     }
 
     private Map<Station, List<Recipe>> cache;
+    /** The cached recipes by what they make; built together with {@link #cache}. */
+    private Map<Material, List<Recipe>> byResult = Map.of();
 
     @Override
     public void enable() {
@@ -107,9 +114,51 @@ public final class RecipesModule implements Module {
                 }
             }
             built.values().forEach(list -> list.sort(Comparator.comparing(r -> r.getResult().getType().name())));
+            Map<Material, List<Recipe>> results = new EnumMap<>(Material.class);
+            built.values().forEach(list -> list.forEach(recipe ->
+                results.computeIfAbsent(recipe.getResult().getType(), type -> new ArrayList<>()).add(recipe)));
+            byResult = results;
             cache = built;
         }
         return cache;
+    }
+
+    /**
+     * Every recipe that makes {@code item}, whatever the amount. Name, lore and other data must
+     * match too, so a plugin's custom item is not mistaken for the plain one it is based on.
+     */
+    private synchronized List<Recipe> recipesFor(ItemStack item) {
+        recipes();
+        return byResult.getOrDefault(item.getType(), List.of()).stream()
+            .filter(recipe -> recipe.getResult().isSimilar(item)).toList();
+    }
+
+    /** What {@code recipe} takes, as shown in its menu: the item by its slot there. */
+    private static Map<Integer, ItemStack> ingredients(Recipe recipe) {
+        Map<Integer, ItemStack> items = new LinkedHashMap<>();
+        if (recipe instanceof ShapedRecipe shaped) {
+            String[] shape = shaped.getShape();
+            for (int row = 0; row < shape.length; row++) {
+                for (int col = 0; col < shape[row].length(); col++) {
+                    items.put(GRID[row * 3 + col], display(shaped.getChoiceMap().get(shape[row].charAt(col))));
+                }
+            }
+        } else if (recipe instanceof ShapelessRecipe shapeless) {
+            List<RecipeChoice> choices = shapeless.getChoiceList();
+            for (int i = 0; i < choices.size() && i < GRID.length; i++) {
+                items.put(GRID[i], display(choices.get(i)));
+            }
+        } else if (recipe instanceof CookingRecipe<?> cooking) {
+            items.put(20, display(cooking.getInputChoice()));
+        } else if (recipe instanceof StonecuttingRecipe cutting) {
+            items.put(20, display(cutting.getInputChoice()));
+        } else if (recipe instanceof SmithingTransformRecipe smithing) {
+            items.put(19, display(smithing.getTemplate()));
+            items.put(20, display(smithing.getBase()));
+            items.put(21, display(smithing.getAddition()));
+        }
+        items.values().removeIf(Compat::isEmpty);
+        return items;
     }
 
     private static ItemStack display(RecipeChoice choice) {
@@ -213,12 +262,12 @@ public final class RecipesModule implements Module {
         }
     }
 
+    /** One recipe. Clicking an item in it that has recipes of its own goes to them. */
     private final class Detail extends Menu {
-        private static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30};
         private final Recipe recipe;
-        private final StationMenu back;
+        private final Menu back;
 
-        Detail(Player player, Recipe recipe, StationMenu back) {
+        Detail(Player player, Recipe recipe, Menu back) {
             super(player, Lang.text("menus.recipe-detail.title"), 5);
             this.recipe = recipe;
             this.back = back;
@@ -227,54 +276,76 @@ public final class RecipesModule implements Module {
         @Override
         protected void draw() {
             fillEmpty(Items.blackPane());
-            if (recipe instanceof ShapedRecipe shaped) {
-                String[] shape = shaped.getShape();
-                for (int row = 0; row < shape.length; row++) {
-                    for (int col = 0; col < shape[row].length(); col++) {
-                        ItemStack item = display(shaped.getChoiceMap().get(shape[row].charAt(col)));
-                        if (item != null) {
-                            set(GRID[row * 3 + col], item);
-                        }
-                    }
-                }
-            } else if (recipe instanceof ShapelessRecipe shapeless) {
-                List<RecipeChoice> choices = shapeless.getChoiceList();
-                for (int i = 0; i < choices.size() && i < GRID.length; i++) {
-                    ItemStack item = display(choices.get(i));
-                    if (item != null) {
-                        set(GRID[i], item);
-                    }
-                }
-            } else if (recipe instanceof CookingRecipe<?> cooking) {
-                ItemStack item = display(cooking.getInputChoice());
-                if (item != null) {
-                    set(20, item);
-                }
+            ingredients(recipe).forEach(this::setLinked);
+            if (recipe instanceof CookingRecipe<?> cooking) {
                 set(29, Items.of(Material.COAL).name(Lang.text("menus.recipe-detail.cooking.name", "seconds", cooking.getCookingTime() / 20.0))
                         .lore(Lang.lines("menus.recipe-detail.cooking.lore", "xp", cooking.getExperience())).build());
-            } else if (recipe instanceof StonecuttingRecipe cutting) {
-                ItemStack item = display(cutting.getInputChoice());
-                if (item != null) {
-                    set(20, item);
-                }
-            } else if (recipe instanceof SmithingTransformRecipe smithing) {
-                ItemStack template = display(smithing.getTemplate());
-                ItemStack base = display(smithing.getBase());
-                ItemStack addition = display(smithing.getAddition());
-                if (template != null) {
-                    set(19, template);
-                }
-                if (base != null) {
-                    set(20, base);
-                }
-                if (addition != null) {
-                    set(21, addition);
-                }
             }
-            // Other recipe kinds show only their result.
+            // Recipe kinds without known ingredients show only their result.
             set(23, Items.of(Material.ARROW).name(Lang.text("menus.recipe-detail.arrow")).build());
-            set(25, recipe.getResult().clone());
+            setLinked(25, recipe.getResult().clone());
             set(40, Items.back(), Click.of(back::open));
+        }
+
+        /** Places {@code item}, linked to the other recipes that make it, if there are any. */
+        private void setLinked(int slot, ItemStack item) {
+            List<Recipe> others = recipesFor(item).stream().filter(other -> other != recipe).toList();
+            if (others.isEmpty()) {
+                set(slot, item);
+                return;
+            }
+            set(slot, Items.of(item).addLore(Lang.lines("menus.recipes.recipe-lore")).build(), Click.of(() -> {
+                if (others.size() == 1) {
+                    new Detail(getPlayer(), others.get(0), this).open();
+                } else {
+                    new Picker(getPlayer(), others, this).open();
+                }
+            }));
+        }
+    }
+
+    /** Lets the player choose between several recipes for the same item. */
+    private final class Picker extends PagedMenu<Recipe> {
+        private final List<Recipe> options;
+        private final Menu back;
+
+        Picker(Player player, List<Recipe> options, Menu back) {
+            super(player, Lang.text("menus.recipe-picker.title"), 6);
+            this.options = options;
+            this.back = back;
+        }
+
+        @Override
+        protected List<Recipe> entries() {
+            return options;
+        }
+
+        @Override
+        protected int[] contentSlots() {
+            return innerSlots(6);
+        }
+
+        @Override
+        protected void drawChrome() {
+            set(49, Items.back(), Click.of(back::open));
+        }
+
+        /** Every option makes the same item, so the lore tells them apart by station and ingredients. */
+        @Override
+        protected ItemStack render(Recipe recipe) {
+            Map<String, Integer> amounts = new LinkedHashMap<>();
+            ingredients(recipe).values().forEach(item ->
+                amounts.merge(Text.strip(Compat.displayName(item)), item.getAmount(), Integer::sum));
+            List<String> lore = new ArrayList<>(Lang.lines("menus.recipe-picker.station", "station", Station.of(recipe).title()));
+            amounts.forEach((name, amount) ->
+                lore.addAll(Lang.lines("menus.recipe-picker.ingredient", "amount", amount, "item", name)));
+            lore.addAll(Lang.lines("menus.recipes.recipe-lore"));
+            return Items.of(recipe.getResult()).addLore(lore).build();
+        }
+
+        @Override
+        protected void onClick(Recipe recipe, InventoryClickEvent event) {
+            new Detail(getPlayer(), recipe, this).open();
         }
     }
 }

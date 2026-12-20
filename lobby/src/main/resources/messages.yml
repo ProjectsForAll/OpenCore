@@ -1604,6 +1604,13 @@ menus:
     title: "%board% &7ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅ"
     entry: "&#FFD700#%position% &f%player% &7- &#00FC88%value%"
     empty: "&#FFD700#%position% &7---"
+  # Choosing between several recipes for one item
+  recipe-picker:
+    title: "&#FFED6Aᴄʜᴏᴏѕᴇ ᴀ ʀᴇᴄɪᴘᴇ"
+    # %station%
+    station: "%station%"
+    # One line per ingredient. %amount% / %item%
+    ingredient: "&#AAAAAA%amount%x &#FFFFFF%item%"
   recipe-detail:
     title: "&#FFED6Aʀᴇᴄɪᴘᴇ"
     arrow: "&#AAAAAA→"

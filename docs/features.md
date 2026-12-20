@@ -162,7 +162,8 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 `/settings`, `/enderchest` (54 slots with `enderchest`; the first 27 stay vanilla),
 `/repair`, `/rename`, `/enchant`, `/trashcan`, `/craft` `/anvil` `/stonecutter` `/smith`
 `/grindstone` `/loom` `/cartography` `/enchanting` and `/workbench <type>`
-(`workbenches`), `/nv`, `/ping`, `/discord`, `/recipes`, and the YAML menus
+(`workbenches`), `/nv`, `/ping`, `/discord`, `/recipes` (click an item in a
+recipe to see how it is made), and the YAML menus
 `/help`, `/rules`, `/media`, `/guide`, `/store`.
 
 Crates (`crates`, `crates.yml`): blocks that open a shop of rewards, each with its
