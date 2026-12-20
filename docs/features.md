@@ -74,6 +74,20 @@ the player whose vote started the party. Both take the same reward types as `on-
 with `%voter%` being the player receiving the reward, and are saved the same way for players
 who cannot receive them yet. `/voteparty` shows the votes so far and the count needed. A `voting.yml` without a `vote-party` section has no parties.
 
+Every vote is added to the vote history (`vote_history` table) before its rewards run, so a
+reward that uses these placeholders sees the vote that earned it:
+
+| Placeholder | Value |
+|---|---|
+| `%opencore_voteparty_count_current%` | Votes counted towards the next party (0 while parties are off) |
+| `%opencore_voteparty_count_needed%` | Votes a party needs (0 while parties are off) |
+| `%opencore_voteparty_player_last_username%` | The latest voter |
+| `%opencore_voteparty_player_ago_<n>_username%` | The voter `<n>` votes back; 1 is the latest, and a number past the oldest vote gives the oldest |
+| `%opencore_voteparty_service_last%` | The voting site of the latest vote |
+
+The voter and site are empty until the first vote. Servers sharing a database pick up each
+other's votes within about 10 seconds.
+
 ## Chat, names and tags
 
 - **Chat** (`chat`): `chat.format` with `%prefix%` `%suffix%` (LuckPerms),

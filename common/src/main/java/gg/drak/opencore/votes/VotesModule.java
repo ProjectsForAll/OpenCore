@@ -7,12 +7,14 @@ import gg.drak.opencore.database.Database;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.util.Players;
 import host.plas.bou.commands.CommandContext;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -36,6 +38,9 @@ import org.bukkit.event.player.PlayerRespawnEvent;
  *
  * <p>Votes also count towards a vote party, which rewards everyone online and the voter who
  * completed it. Party rewards wait in the same storage as votes.
+ *
+ * <p>A vote enters the {@link VoteHistory} before any of its rewards run, so rewards that
+ * read the {@code voteparty_} placeholders see the vote that earned them.
  */
 public final class VotesModule implements Module, Listener {
     private static final String FILE = "voting.yml";
@@ -50,6 +55,10 @@ public final class VotesModule implements Module, Listener {
     private static final int SERVICE_LENGTH = 64;
     /** The key of the only row in the vote party table. */
     private static final int PARTY_ROW = 1;
+    /** How often votes received by other servers sharing the database are read. */
+    private static final long REFRESH_TICKS = 200L;
+    private static final String PLACEHOLDER_PREFIX = "voteparty_";
+    private static final Pattern VOTER_AGO = Pattern.compile("player_ago_([0-9]+)_username");
 
     private final OpenCore plugin = OpenCore.getInstance();
     private final Database database = plugin.getDatabase();
@@ -57,6 +66,10 @@ public final class VotesModule implements Module, Listener {
     private final String partyTable = database.table("vote_party");
     private volatile boolean enabled;
     private volatile int partyCount;
+    /** The votes counted towards the next party, as last read from the database. */
+    private volatile long partyVotes;
+    private VoteHistory history;
+    private MyScheduledTask refreshTask;
     private volatile Map<RewardList, List<VoteReward>> rewards = Map.of();
 
     @Override
@@ -70,15 +83,60 @@ public final class VotesModule implements Module, Listener {
         database.schema("CREATE TABLE IF NOT EXISTS " + partyTable
                 + " (id INT NOT NULL PRIMARY KEY, votes BIGINT NOT NULL DEFAULT 0)");
         database.tryStatement("CREATE INDEX " + table + "_name ON " + table + " (name)");
+        history = new VoteHistory(database, SERVICE_LENGTH);
         reload();
         plugin.registerListener(this);
         new VoteParty();
+        plugin.getValues().addResolver(() -> List.of("voteparty_count_current", "voteparty_count_needed",
+                "voteparty_player_last_username", "voteparty_player_ago_1_username", "voteparty_service_last"),
+                (player, key) -> key.startsWith(PLACEHOLDER_PREFIX)
+                        ? placeholder(key.substring(PLACEHOLDER_PREFIX.length())) : null);
+        refresh();
+        refreshTask = TaskManager.runTaskTimer(this::refresh, REFRESH_TICKS, REFRESH_TICKS);
         if (Integrations.votifier()) {
             plugin.registerListener(new VotifierHook(this));
         } else if (enabled) {
             plugin.logInfo("No Votifier plugin (NuVotifier, azuvotifier) is installed; votes are not received.");
         }
         Bukkit.getOnlinePlayers().forEach(this::deliverLater);
+    }
+
+    @Override
+    public void disable() {
+        if (refreshTask != null) {
+            refreshTask.cancel();
+            refreshTask = null;
+        }
+    }
+
+    /** Queues a read of the vote history and party counter into memory, for the placeholders. */
+    private void refresh() {
+        database.run(() -> {
+            history.refresh();
+            partyVotes = readPartyVotes();
+        });
+    }
+
+    private long readPartyVotes() {
+        return database.queryOne("SELECT votes FROM " + partyTable + " WHERE id = ?",
+                row -> row.getLong(1), PARTY_ROW).orElse(0L);
+    }
+
+    /** The value of {@code %opencore_voteparty_<name>%}, or null if unknown. */
+    private String placeholder(String name) {
+        switch (name) {
+            case "count_current":
+                return String.valueOf(partyEnabled() ? partyVotes : 0L);
+            case "count_needed":
+                return String.valueOf(partyEnabled() ? partyCount : 0);
+            case "player_last_username":
+                return history.voter("1");
+            case "service_last":
+                return history.lastService();
+            default:
+                Matcher ago = VOTER_AGO.matcher(name);
+                return ago.matches() ? history.voter(ago.group(1)) : null;
+        }
     }
 
     @Override
@@ -123,13 +181,22 @@ public final class VotesModule implements Module, Listener {
             plugin.logWarning("Ignored a vote from " + from + ": the username is not a valid Minecraft name.");
             return;
         }
-        award(name, from, RewardList.VOTE);
+        // Database work runs in the order it is queued, and paying a reward queues a claim, so
+        // the history and the party counter are up to date before any reward for this vote runs.
+        long now = System.currentTimeMillis();
+        database.run(() -> history.add(name, from, now));
+        store(name, from, RewardList.VOTE);
         countTowardsParty(name, from);
+        deliverNow(name);
     }
 
     /** Stores a reward list for {@code name} and pays it right away if they can take it. */
     private void award(String name, String service, RewardList list) {
         store(name, service, list);
+        deliverNow(name);
+    }
+
+    private void deliverNow(String name) {
         Player player = Players.exact(name);
         if (player != null) {
             TaskManager.runTask(player, () -> deliver(player));
@@ -146,6 +213,7 @@ public final class VotesModule implements Module, Listener {
             if (countVote(needed)) {
                 startParty(voter, service);
             }
+            partyVotes = readPartyVotes();
         });
     }
 
@@ -290,8 +358,7 @@ public final class VotesModule implements Module, Listener {
             }
             CommandSender sender = ctx.getCommandSender();
             int requirement = partyCount;
-            database.supply(() -> database.queryOne("SELECT votes FROM " + partyTable + " WHERE id = ?",
-                    row -> row.getLong(1), PARTY_ROW).orElse(0L)).thenAccept(votes ->
+            database.supply(VotesModule.this::readPartyVotes).thenAccept(votes ->
                     msg(sender, "vote-party.status", "vote-count", votes, "requirement", requirement));
         }
     }

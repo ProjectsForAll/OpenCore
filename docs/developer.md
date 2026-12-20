@@ -168,7 +168,8 @@ prefix at startup.
 `mob_kills`, `playtime`, `playtime_raw` (seconds), `team`, `ping`, `region`, `server_name`, `server_name_display`,
 `server_discord_link`, `user_displayname`, `user_nickname`, `tag`,
 `tag_left`, `tag_right`, `tag_<tag-id>` (that tag's display, for any player), `afk`, `combat`, `combat_seconds`, `homes`, `homes_max`,
-`blocks_broken`, `blocks_placed`, `ffa_kills`.
+`blocks_broken`, `blocks_placed`, `ffa_kills`, `voteparty_count_current`, `voteparty_count_needed`,
+`voteparty_player_last_username`, `voteparty_player_ago_<n>_username`, `voteparty_service_last`.
 
 ## Database tables
 

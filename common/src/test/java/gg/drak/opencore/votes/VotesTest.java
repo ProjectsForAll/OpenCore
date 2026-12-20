@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -43,6 +44,18 @@ class VotesTest {
         yaml.set("0.type", "COMMAND");
         yaml.setDefaults(defaults);
         assertThrows(IllegalArgumentException.class, () -> VoteReward.parse(yaml.getConfigurationSection("0")));
+    }
+
+    @Test
+    void countsVotersBackFromTheLatest() {
+        List<String> voters = List.of("First", "Second", "Third");
+        assertEquals("Third", VoteHistory.ago(voters, "1"));
+        assertEquals("First", VoteHistory.ago(voters, "3"));
+        assertEquals("First", VoteHistory.ago(voters, "100"));
+        assertEquals("First", VoteHistory.ago(voters, "99999999999999999999"));
+        assertEquals("Third", VoteHistory.ago(voters, "0"));
+        assertEquals("", VoteHistory.ago(List.of(), "5"));
+        assertNull(VoteHistory.ago(voters, "x"));
     }
 
     @Test
