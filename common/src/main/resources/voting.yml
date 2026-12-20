@@ -6,7 +6,7 @@
 votifier:
   enabled: true
 
-# Where players vote, shown by %opencore_voting_link%.
+# Where players vote, shown by /vote and %opencore_voting_link%. Empty turns /vote off.
 link: "https://tsmp.lol/vote"
 
 # Placeholders for "value":

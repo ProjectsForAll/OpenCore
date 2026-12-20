@@ -6,9 +6,7 @@ import gg.drak.opencore.economy.BalanceStore;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.util.Numbers;
 import gg.drak.opencore.util.Text;
-import host.plas.bou.gui.CornerColor;
 import java.util.List;
-import java.util.Locale;
 import lombok.experimental.UtilityClass;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -39,14 +37,6 @@ class Recharging {
             return false;
         }
         return true;
-    }
-
-    static CornerColor cornerColor(ConfigurationSection layout, CornerColor fallback) {
-        try {
-            return CornerColor.valueOf(layout.getString("corner-color", fallback.name()).trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException exception) {
-            return fallback;
-        }
     }
 
     /** The icon at {@code key} in a menu layout, with {@code <color>} replaced by that icon's color. */

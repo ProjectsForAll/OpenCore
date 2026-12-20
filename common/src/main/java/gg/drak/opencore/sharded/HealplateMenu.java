@@ -64,7 +64,7 @@ final class HealplateMenu extends Menu {
 
     @Override
     protected CornerColor cornerColor() {
-        return Recharging.cornerColor(layout, CornerColor.ORANGE);
+        return cornerColor(layout, CornerColor.ORANGE);
     }
 
     private void recharge(EquipmentSlot slot) {

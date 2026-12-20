@@ -38,7 +38,7 @@ final class ChargesMenu extends PagedMenu<ChargesMenu.Entry> {
 
     @Override
     protected CornerColor cornerColor() {
-        return Recharging.cornerColor(layout, CornerColor.CYAN);
+        return cornerColor(layout, CornerColor.CYAN);
     }
 
     @Override

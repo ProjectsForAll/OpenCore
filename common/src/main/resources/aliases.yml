@@ -19,9 +19,12 @@
 # Variables: [playerName] [currentX] [currentY] [currentZ] [currentWorld] [randomPlayer]
 #            $1 (first argument), $2- (second argument onward), PlaceholderAPI placeholders.
 # permission: "" = everyone, "default" = opencore.alias.use.<alias>, or any node.
-aliases:
-  vote:
-    enabled: true
-    permission: ""
-    commands:
-      - "msg:&#00FC88Vote for us at &#FFFFFFexample.com/vote"
+#
+# Example:
+#   aliases:
+#     website:
+#       enabled: true
+#       permission: ""
+#       commands:
+#         - "msg:&#00FC88Visit us at &#FFFFFFexample.com"
+aliases: {}

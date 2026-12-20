@@ -68,6 +68,10 @@ placeholders. Votes for players who are offline, dead or in a dungeon run are sa
 a valid Minecraft name are ignored, since the name is used in console commands. If several
 servers share one database, send each vote to only one of them, or it is paid more than once.
 
+`/vote` opens a menu (`guis/votegui.yml`) whose sign sends the player the `link` from
+`voting.yml` in chat. It works without a Votifier plugin; an empty `link` turns it off.
+A `vote` alias in `aliases.yml` does not replace the command.
+
 A vote party starts every `vote-party.count` votes (10 by default; 0 turns it off), counted
 across all players and kept through restarts (`vote_party` table). `vote-party.rewards.all` goes
 to everyone online on the server that received the vote, and `vote-party.rewards.last-voter` to

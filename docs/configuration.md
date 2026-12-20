@@ -13,7 +13,7 @@ All files live in `plugins/OpenCore/`. `/opencore reload` re-reads them.
 | `leaderboards.yml` | LuckPerms group rewards for leaderboard positions. |
 | `aliases.yml` | Custom command aliases (also edited with `/aliaseditor`). Lines use CMI's [specialized commands](https://www.zrips.net/cmi/commands/specialized/) (`asConsole!`, `perm:<node>!`, `delay! <seconds>`, ...) plus `delayMs! <millis>`. |
 | `guide.yml`, `store.yml` | The `/guide` and `/store` menus. |
-| `guis/*.yml` | Layouts for `/settings`, `/homes`, `/spawn`, `/rtp`, `/stats`, `/team`, the TPA menus, `/help`, `/rules`, `/media`. Items removed from these files stay removed. Every menu is drawn inside BOU's shell (black border, coloured corners picked from the title's colour), so keep buttons off the corner slots. |
+| `guis/*.yml` | Layouts for `/settings`, `/homes`, `/spawn`, `/rtp`, `/stats`, `/team`, the TPA menus, `/help`, `/rules`, `/media`, `/vote`. Items removed from these files stay removed. Every menu is drawn inside BOU's shell (black border, coloured corners picked from the title's colour), so keep buttons off the corner slots. |
 | `crates.yml` | Crate currencies and default prices per type, the menu info book and purchase lore, hologram settings and lines, and every crate's rewards. Crates or rewards removed from it stay removed. |
 | `data/*.yml` | Plugin-managed data: spawns, crate blocks, warps, RTP zones, holograms, leaderboard rank holders. Edit with the commands rather than by hand. |
 | `storage/opendonut.db` | The SQLite database (when `database.type: sqlite`). |

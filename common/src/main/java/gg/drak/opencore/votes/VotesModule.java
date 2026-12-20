@@ -9,6 +9,7 @@ import gg.drak.opencore.util.Players;
 import host.plas.bou.commands.CommandContext;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -91,6 +92,7 @@ public final class VotesModule implements Module, Listener {
         reload();
         plugin.registerListener(this);
         new VoteParty();
+        new Vote();
         plugin.getValues().addResolver(() -> List.of("voteparty_count_current", "voteparty_count_needed",
                 "voteparty_player_last_username", "voteparty_player_ago_1_username", "voteparty_service_last"),
                 (player, key) -> key.startsWith(PLACEHOLDER_PREFIX)
@@ -279,6 +281,25 @@ public final class VotesModule implements Module, Listener {
         return clean.length() > SERVICE_LENGTH ? clean.substring(0, SERVICE_LENGTH) : clean;
     }
 
+    /**
+     * {@code link} as an address a client accepts in a click event, with {@code https://} put
+     * in front when it has no scheme, or null when it is not a web address. Newer clients
+     * cannot read a chat message whose link is malformed.
+     */
+    static String url(String link) {
+        String url = link.trim();
+        if (!url.contains("://")) {
+            url = "https://" + url;
+        }
+        try {
+            URI uri = URI.create(url);
+            String scheme = uri.getScheme().toLowerCase(Locale.ROOT);
+            return uri.getHost() != null && (scheme.equals("https") || scheme.equals("http")) ? url : null;
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
         deliverLater(event.getPlayer());
@@ -378,6 +399,26 @@ public final class VotesModule implements Module, Listener {
             int requirement = partyCount;
             database.supply(VotesModule.this::readPartyVotes).thenAccept(votes ->
                     msg(sender, "vote-party.status", "vote-count", votes, "requirement", requirement));
+        }
+    }
+
+    /** {@code /vote}: opens the menu with the voting link. Works without a Votifier plugin. */
+    private final class Vote extends OcCommand {
+        Vote() {
+            super("vote");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            Player player = player(ctx);
+            if (player == null) {
+                return;
+            }
+            if (link.isBlank()) {
+                msg(ctx, "general.command-disabled");
+                return;
+            }
+            new VoteMenu(player, link).open();
         }
     }
 

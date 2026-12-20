@@ -47,6 +47,15 @@ class VotesTest {
     }
 
     @Test
+    void onlyWebAddressesAreClickable() {
+        assertEquals("https://tsmp.lol/vote", VotesModule.url("https://tsmp.lol/vote"));
+        assertEquals("https://tsmp.lol/vote", VotesModule.url(" tsmp.lol/vote "));
+        assertNull(VotesModule.url("not a link"));
+        assertNull(VotesModule.url("file:///etc/passwd"));
+        assertNull(VotesModule.url(""));
+    }
+
+    @Test
     void countsVotersBackFromTheLatest() {
         List<String> voters = List.of("First", "Second", "Third");
         assertEquals("Third", VoteHistory.ago(voters, "1"));

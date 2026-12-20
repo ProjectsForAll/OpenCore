@@ -12,12 +12,14 @@ import host.plas.bou.gui.screens.ScreenInstance;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import mc.obliviate.inventory.Icon;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -54,6 +56,15 @@ public abstract class Menu extends ScreenInstance {
     /** The shell's corner colour: by default the closest pane colour to the title's first colour. */
     protected CornerColor cornerColor() {
         return CornerColor.fromDisplayText(rawTitle);
+    }
+
+    /** The {@code corner-color} set in a menu layout, or {@code fallback} when it is not a pane colour. */
+    protected static CornerColor cornerColor(ConfigurationSection layout, CornerColor fallback) {
+        try {
+            return CornerColor.valueOf(layout.getString("corner-color", fallback.name()).trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            return fallback;
+        }
     }
 
     /**
