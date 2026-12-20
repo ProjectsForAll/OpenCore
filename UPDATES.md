@@ -61,6 +61,11 @@
   + Set them under vote-party: in voting.yml.
   + See the progress with /voteparty.
   + Existing voting.yml files need that section added.
++ Added /vote, a menu that sends the voting link.
+  + Set the link under link: in voting.yml.
+  + Edit the menu in guis/votegui.yml.
+  + It replaces any vote alias in aliases.yml.
+  + Needs opencore.commands.vote.default, which everyone has.
 + Added vote placeholders for PlaceholderAPI and OpenCore text.
   + %opencore_voteparty_count_current% and %opencore_voteparty_count_needed% show party progress.
   + %opencore_voteparty_player_last_username% shows the latest voter.
