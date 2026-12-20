@@ -142,7 +142,7 @@ Run `build` again afterwards before deploying; a `-PpaperApi` compile writes the
 
 ## 🤝 Contributing
 
-Open pull requests against the `recode` branch of
+Open pull requests against the `dev/master` branch of
 [ProjectsForAll/OpenCore](https://github.com/ProjectsForAll/OpenCore). Read
 [docs/developer.md](docs/developer.md) first: it covers the version-compatibility rules and how
 permission nodes are named.
