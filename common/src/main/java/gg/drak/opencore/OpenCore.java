@@ -56,6 +56,7 @@ import gg.drak.opencore.streaming.StreamingModule;
 import gg.drak.opencore.teams.TeamModule;
 import gg.drak.opencore.tpa.TpaModule;
 import gg.drak.opencore.utility.UtilityModule;
+import gg.drak.opencore.votes.VotesModule;
 import gg.drak.opencore.warps.WarpModule;
 import gg.drak.opencore.sharded.ShardedItemsModule;
 import gg.drak.opencore.shards.PlaytimeShardsModule;
@@ -246,6 +247,7 @@ public abstract class OpenCore extends BetterPlugin {
         ffa = addSurvival(FfaModule::new);
         add(new TimeModule());
         orders = addSurvival(OrdersModule::new);
+        addSurvival(VotesModule::new);
         addEditionModules();
 
         for (Module module : modules) {

@@ -46,6 +46,11 @@ public class Integrations {
         return Bukkit.getPluginManager().isPluginEnabled("MythicMobs");
     }
 
+    /** NuVotifier and its forks all register under the original plugin's name. */
+    public static boolean votifier() {
+        return Bukkit.getPluginManager().isPluginEnabled("Votifier");
+    }
+
     public static boolean lands() {
         return Bukkit.getPluginManager().isPluginEnabled("Lands");
     }

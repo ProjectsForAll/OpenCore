@@ -75,6 +75,7 @@ Some features need a newer server and switch themselves off on older ones; see
 | [LuckPerms](https://luckperms.net) | Editing a group's or player's OpenCore permissions in a menu |
 | [WorldGuard](https://enginehub.org/worldguard) | Double jump regions |
 | [packetevents](https://modrinth.com/plugin/packetevents) | Anti health indicator |
+| [azuvotifier](https://modrinth.com/plugin/azuvotifier) or NuVotifier | Vote rewards (Simple and Essentials) |
 | OpenDungeons | Keeps survival features out of dungeon runs |
 | [MythicMobs](https://mythiccraft.io) | Slayer tracks for MythicMobs mobs (Essentials) |
 | [Lands](https://www.spigotmc.org/resources/53313/) | Players with /togglepvp off get no Lands combat tag (Essentials) |

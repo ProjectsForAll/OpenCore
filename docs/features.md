@@ -31,8 +31,8 @@ Servers that kept flat `features.<name>-enabled` keys in `config.yml` have them 
   by default) and spent in gem crates. Cannot be paid to other players.
   `/gems (target)`, `/gems <target> get`, and `add|set|remove` with `opencore.commands.gems.admin`.
   Placeholders `%opencore_gems%` / `_raw`.
-- **Vote credits** (`vote-credits`): spent in vote crates. OpenCore does not receive
-  votes; have your vote plugin run `votecredits %player% add 1` as a reward. Same command
+- **Vote credits** (`vote-credits`): spent in vote crates and paid for votes (see Voting).
+  Another vote plugin can also run `votecredits %player% add 1`. Same command
   shape as `/gems`. Placeholders `%opencore_vote_credits%` / `_raw`.
 - **Credits** (`credits`): admin-granted (web store) currency. `/credits pay|ask|accept|deny`,
   and the `/gems` shape for viewing and admin edits (`/credits <target> <add|set|remove> <amount>`). Spent in `/creditshop` on chat tags, ranks and command
@@ -47,6 +47,25 @@ Servers that kept flat `features.<name>-enabled` keys in `config.yml` have them 
   `_ranks`, `_tags`, `%opencore_gifts_rank_<group>%` and `%opencore_gifts_tag_<tag-id>%`.
 
 Players can refuse payments and hide payment alerts in `/settings`.
+
+## Voting
+
+Simple and essentials pay rewards for votes received by NuVotifier or a fork of it, such as
+[azuvotifier](https://github.com/azurejelly/azuvotifier). Install one, set it up with your
+voting sites, then list the rewards in `voting.yml`:
+
+| Type | `value` | `count` |
+|---|---|---|
+| `COMMAND` | A console command | Times it is run |
+| `ITEM` | An item, such as `DIAMOND` | Amount of the item |
+| `EXP` | Not needed | Experience points |
+| `VALUE` | `VOTE_TOKENS` (vote credits), `MONEY`, `SHARDS`, `GEMS` or `CREDITS` | Amount |
+
+`value` can use `%voter%`, `%service%`, `%server-name%`, `%opencore_...%` and PlaceholderAPI
+placeholders. Votes for players who are offline, dead or in a dungeon run are saved
+(`pending_votes` table) and paid once the player can receive them. Votes whose username is not
+a valid Minecraft name are ignored, since the name is used in console commands. If several
+servers share one database, send each vote to only one of them, or it is paid more than once.
 
 ## Chat, names and tags
 

@@ -17,7 +17,7 @@ features:
   sharded-items:
     enabled: true              # veinmining/replanting books, bore and woodchopper tools, healplate armor (from shard crates)
   vote-credits:
-    enabled: true              # granted by a vote plugin (/votecredits <player> add 1), spent in vote crates
+    enabled: true              # paid for votes (voting.yml), spent in vote crates
   tags:
     enabled: true
   homes:

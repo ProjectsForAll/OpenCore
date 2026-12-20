@@ -9,6 +9,7 @@ All files live in `plugins/OpenCore/`. `/opencore reload` re-reads them.
 | `database-config.yml` | Database connection settings (and, on a lobby, the survival servers' stats database under `stats-database`). Read only on startup. Older installs have theirs moved here from `config.yml` automatically. |
 | `messages.yml` | Every player-facing message. `""` switches a message off; a list sends several lines. The `menus:` section holds the text of menus, items, holograms and chat prompts (names, lore, titles), including names of server settings, leaderboards, recipe stations, `/wipe` parts, sharded items and collection, slayer and progression categories. Bore, woodchopper and tool-enchant lore stays fixed, since existing items are matched by it. New keys are written in on startup. |
 | `donutrtpconfig.yml` | RTP destinations (world, radii, shape, height range, biome filter). |
+| `voting.yml` | Rewards for votes received by NuVotifier or azuvotifier. Rewards removed from it stay removed. |
 | `leaderboards.yml` | LuckPerms group rewards for leaderboard positions. |
 | `aliases.yml` | Custom command aliases (also edited with `/aliaseditor`). Lines use CMI's [specialized commands](https://www.zrips.net/cmi/commands/specialized/) (`asConsole!`, `perm:<node>!`, `delay! <seconds>`, ...) plus `delayMs! <millis>`. |
 | `guide.yml`, `store.yml` | The `/guide` and `/store` menus. |

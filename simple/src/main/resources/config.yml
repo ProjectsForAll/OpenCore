@@ -100,8 +100,8 @@ woodchopper:
   charges-per-shard: 10
   max-logs: 256
 
-# Vote credits: OpenCore does not receive votes itself. Have your vote plugin run
-# "votecredits %player% add 1" as a reward.
+# Vote credits: paid for votes by the VOTE_TOKENS reward in voting.yml. Another vote plugin
+# can also pay them by running "votecredits %player% add 1".
 vote-credits:
   starting: 0
 

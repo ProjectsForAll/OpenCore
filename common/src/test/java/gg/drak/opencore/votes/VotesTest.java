@@ -1,0 +1,72 @@
+package gg.drak.opencore.votes;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+class VotesTest {
+    private static VoteReward parse(String type, String value, Object count) {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("type", type);
+        yaml.set("value", value);
+        yaml.set("count", count);
+        return VoteReward.parse(yaml);
+    }
+
+    @Test
+    void readsRewards() {
+        assertEquals(new VoteReward(VoteReward.Type.COMMAND, "give %voter% diamond 1", 2),
+                parse("command", "give %voter% diamond 1", 2));
+        assertEquals(new VoteReward(VoteReward.Type.EXP, "", 100), parse("EXP", null, 100));
+        assertEquals(new VoteReward(VoteReward.Type.VALUE, "MONEY", 0.5), parse("VALUE", "MONEY", 0.5));
+        assertEquals(1, parse("VALUE", "GEMS", null).count());
+    }
+
+    @Test
+    void rejectsBrokenRewards() {
+        assertThrows(IllegalArgumentException.class, () -> parse("POTION", "x", 1));
+        assertThrows(IllegalArgumentException.class, () -> parse("COMMAND", null, 1));
+        assertThrows(IllegalArgumentException.class, () -> parse("COMMAND", "say hi", 0));
+        assertThrows(IllegalArgumentException.class, () -> parse("VALUE", "RUBIES", 1));
+    }
+
+    @Test
+    void missingKeysDoNotComeFromTheBundledReward() {
+        YamlConfiguration defaults = new YamlConfiguration();
+        defaults.set("0.value", "bundled");
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("0.type", "COMMAND");
+        yaml.setDefaults(defaults);
+        assertThrows(IllegalArgumentException.class, () -> VoteReward.parse(yaml.getConfigurationSection("0")));
+    }
+
+    @Test
+    void namesCurrencies() {
+        assertEquals(VoteCurrency.VOTE_TOKENS, VoteCurrency.parse("vote_tokens"));
+        assertEquals(VoteCurrency.VOTE_TOKENS, VoteCurrency.parse("Vote Credits"));
+        assertEquals(VoteCurrency.CREDITS, VoteCurrency.parse("CREDITS"));
+        assertNull(VoteCurrency.parse("RUBIES"));
+    }
+
+    @Test
+    void onlyAcceptsNamesThatAreSafeInCommands() {
+        assertTrue(VotesModule.validUsername("Steve_123"));
+        assertTrue(VotesModule.validUsername(".BedrockSteve"));
+        assertFalse(VotesModule.validUsername(""));
+        assertFalse(VotesModule.validUsername("@a"));
+        assertFalse(VotesModule.validUsername("Steve netherite_block 64"));
+        assertFalse(VotesModule.validUsername("Steve\nop Steve"));
+    }
+
+    @Test
+    void cleansServiceNames() {
+        assertEquals("minecraft-mp.com", VotesModule.cleanService("minecraft-mp.com"));
+        assertEquals("a", VotesModule.cleanService("%a%\n"));
+        assertEquals("unknown", VotesModule.cleanService(null));
+    }
+}

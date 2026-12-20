@@ -131,6 +131,14 @@ configure([project(':common'), project(':simple'), project(':essentials'), proje
         // Optional at runtime: pacifists' Lands combat tags are removed when it is installed.
         compileOnly 'com.github.angeschossen:LandsAPI:7.25.4'
 
+        // Optional at runtime: votes arrive through NuVotifier's event, which azuvotifier shares.
+        compileOnly('com.github.NuVotifier.NuVotifier:nuvotifier-bukkit:2.7.2') {
+            transitive = false
+        }
+        compileOnly('com.github.NuVotifier.NuVotifier:nuvotifier-api:2.7.2') {
+            transitive = false
+        }
+
         // Optional at runtime: only the anti-health-indicator uses it.
         compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
 

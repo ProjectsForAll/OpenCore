@@ -8,9 +8,9 @@ import java.util.UUID;
 import lombok.Getter;
 
 /**
- * Vote credits: a whole-number currency spent in vote crates. OpenCore does not listen
- * for votes itself; a vote plugin grants them with a reward command such as
- * {@code votecredits %player% add 1}. They cannot be paid between players.
+ * Vote credits: a whole-number currency spent in vote crates. Votes grant them through a
+ * {@code VOTE_TOKENS} reward in {@code voting.yml}, or another vote plugin does with a reward
+ * command such as {@code votecredits %player% add 1}. They cannot be paid between players.
  */
 public final class VoteCreditsModule implements Module {
     public static final String ADMIN = "opencore.commands.votecredits.admin";

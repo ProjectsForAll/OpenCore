@@ -1,0 +1,33 @@
+# Vote rewards. Votes are received by NuVotifier, or a fork of it such as azuvotifier,
+# which must be installed and set up with your voting sites.
+#
+# A vote for a player who is offline, dead or in a dungeon is saved and paid when they can
+# receive it. Test with: /votifier test <player>
+votifier:
+  enabled: true
+
+# Placeholders for "value":
+#   %voter%         the voter's username
+#   %service%       the voting site's service name
+#   %server-name%   the server's name (server.name.normal in config.yml)
+# %opencore_...% and PlaceholderAPI placeholders work too, filled for the voter.
+on-vote:
+  # Every reward is given for each vote. Types:
+  #   COMMAND   runs "value" from the console; count = times it is run
+  #   ITEM      gives the item named in "value"; count = amount of the item
+  #   EXP       gives experience points, no "value" needed; count = points
+  #   VALUE     pays VOTE_TOKENS, MONEY, SHARDS, GEMS or CREDITS; count = amount
+  #             (VOTE_TOKENS are the Vote Credits spent in vote crates)
+  rewards:
+    0:
+      type: COMMAND
+      value: "give %voter% diamond 1"
+      count: 1
+    1:
+      type: ITEM
+      value: "DIAMOND"
+      count: 1
+    2:
+      type: VALUE
+      value: "VOTE_TOKENS"
+      count: 1

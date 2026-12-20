@@ -62,7 +62,7 @@ during async pre-login (blocking database calls are fine there), `joined` runs o
 thread after join, and `unload` queues saves on quit. Because loads and writes share the one database thread, a quick rejoin always
 reads what the quit saved.
 
-Soft dependencies (Vault, PlaceholderAPI, LuckPerms, WorldGuard, WorldEdit, packetevents, FancyHolograms, Lands)
+Soft dependencies (Vault, PlaceholderAPI, LuckPerms, WorldGuard, WorldEdit, packetevents, FancyHolograms, Lands, Votifier)
 are only touched from small `*Hook` classes (for FancyHolograms, `hologram.FancyTextHologram`;
 for WorldEdit, `ffa.WorldEditSelections`)
 that are loaded when the plugin is present. Holograms go through `hologram.TextHologram`, which
