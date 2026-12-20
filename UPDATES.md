@@ -39,6 +39,7 @@
 + Collection levels also pay XP and collection points.
 + Shift right-click to collect a category or collection's rewards.
   + Or use /collections collect <all|daily|category|collection>.
++ /coll now opens collections, like /col.
 + Added daily collection goals, new each midnight UTC.
   + Ten goals like mining cobblestone or walking.
 + Added /collectionshop to spend collection points.
