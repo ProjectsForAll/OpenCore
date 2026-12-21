@@ -173,3 +173,6 @@
   + Wither and explosion rules remain in /serversettings.
 + Click an item in a /recipes recipe to view its recipe.
   + Items with several recipes let you pick one.
++ Added /lastonline to see who logged off most recently.
+  + Opens a paged menu, newest first.
+  + /lastonline -chat prints the top 10 in chat.
