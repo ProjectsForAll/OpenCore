@@ -760,7 +760,7 @@ permissions:
     description: View another player's /stats
     default: true
   opencore.commands.lastonline.default:
-    description: See the players who logged off most recently with /lastonline
+    description: See who is online and who logged off most recently with /lastonline
     default: true
   opencore.commands.progressionadmin.default:
     description: Sync players' progression with /progressionadmin

@@ -692,7 +692,7 @@ permissions:
     description: View another player's /stats
     default: true
   opencore.commands.lastonline.default:
-    description: See the players who logged off most recently with /lastonline
+    description: See who is online and who logged off most recently with /lastonline
     default: true
   opencore.commands.profile.homes:
     description: See another player's home locations on their /profile
