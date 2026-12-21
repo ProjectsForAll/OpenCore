@@ -180,8 +180,8 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 - **Stats** (`stats`): `/stats`. OpenCore counts blocks broken/placed, AFK time and
   FFA kills; kills, deaths, mob kills and playtime come from vanilla statistics.
   Kills in FFA regions count only as `ffa_kills`, never as `kills`.
-  `/lastonline` lists online players the viewer can see as "Currently Online", most playtime
-  first, then offline players by when they logged off, newest first, in a paged menu; `/lastonline -chat` prints the top 10 to chat, with `---` for slots nobody has filled.
+  `/lastonline` lists online players the viewer can see as "Currently Online", longest
+  current session first, then offline players by when they logged off, newest first, in a paged menu; `/lastonline -chat` prints the top 10 to chat, with `---` for slots nobody has filled.
 - **Leaderboards** (`leaderboards`): `/leaderboards` (money, shards, gems, credits, kills, deaths,
   playtime, mob kills, blocks, FFA kills), holograms via `/leaderboard spawn <board>`, and LuckPerms
   group rewards in `leaderboards.yml` (`leaderboards.ranks`).

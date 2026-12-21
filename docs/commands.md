@@ -49,7 +49,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/reply <message>` | r | - | Reply to your last private message |
 | `/afk` | - | `opencore.commands.afk.default` | Toggle AFK |
 | `/stats (player)` | statistics, stat | - | View player statistics |
-| `/lastonline (-chat)` | - | `opencore.commands.lastonline.default` | List online players by playtime, then who logged off most recently (`-chat` prints the top 10 to chat) |
+| `/lastonline (-chat)` | - | `opencore.commands.lastonline.default` | List online players by session playtime, then who logged off most recently (`-chat` prints the top 10 to chat) |
 | `/leaderboards (board)` | - | - | Open the leaderboards |
 | `/leaderboard (spawn\|remove\|refresh\|info\|holotp)` | - | - | Open the leaderboards, or manage leaderboard holograms (admin) |
 | `/slayer ((player)\|open <mob>\|collect <<category>\|all>)` | slayers | `opencore.commands.slayer.default` | Open the slayer menu, or claim every completed level's karma in a category or everywhere (`collect`, alias `claim`) |

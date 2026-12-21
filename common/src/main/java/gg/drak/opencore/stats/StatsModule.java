@@ -5,6 +5,7 @@ import gg.drak.opencore.core.Module;
 import gg.drak.opencore.core.PlayerLifecycle;
 import gg.drak.opencore.database.Database;
 import gg.drak.opencore.placeholders.PlayerValues;
+import gg.drak.opencore.util.Compat;
 import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 import host.plas.bou.scheduling.TaskManager;
 import java.util.HashMap;
@@ -52,6 +53,8 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
     private final Map<UUID, Map<String, Long>> counters = new ConcurrentHashMap<>();
     /** Online players' rows as the stats database holds them, while mirroring. */
     private final Map<UUID, Map<String, Double>> mirrored = new ConcurrentHashMap<>();
+    /** When each online player's current session on this server began, in epoch milliseconds. */
+    private final Map<UUID, Long> sessions = new ConcurrentHashMap<>();
     /** Values other features add to the {@code /stats} menu, by {@code statsgui.yml} item key. */
     private final Map<String, Function<OfflinePlayer, String>> menuValues = new ConcurrentHashMap<>();
     /** Other features' statistics that a stats wipe also resets. */
@@ -178,8 +181,25 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         counters.put(uuid, values);
     }
 
+    /**
+     * Starts the session clock. Players already online when the plugin enables keep their real
+     * login time where the server knows it; on Spigot theirs counts from the enable.
+     */
+    @Override
+    public void joined(Player player) {
+        long login = Compat.loginTime(player);
+        sessions.put(player.getUniqueId(), login > 0 ? login : System.currentTimeMillis());
+    }
+
+    /** How long an online player has been on this server since they joined, in milliseconds. */
+    public long sessionMillis(Player player) {
+        long now = System.currentTimeMillis();
+        return Math.max(0L, now - sessions.getOrDefault(player.getUniqueId(), now));
+    }
+
     @Override
     public void unload(Player player) {
+        sessions.remove(player.getUniqueId());
         if (!recording) {
             mirrored.remove(player.getUniqueId());
             return;

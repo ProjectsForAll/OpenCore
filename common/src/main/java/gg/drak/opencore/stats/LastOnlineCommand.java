@@ -16,13 +16,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.Statistic;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * {@code /lastonline (-chat)} — the players online on this server, most playtime first, then
+ * {@code /lastonline (-chat)} — the players online on this server, longest session first, then
  * the players who logged off most recently, newest first. Online players the viewer cannot see
  * are left out. Without {@code -chat} it opens a paged menu of heads; with it (and always from
  * the console) it prints the top {@link #CHAT_SIZE} to chat, filling slots nobody has taken yet
@@ -61,12 +60,12 @@ final class LastOnlineCommand extends OcCommand {
                 .thenAccept(seen -> new LastOnlineMenu(viewer, rows(current, seen)).open());
     }
 
-    /** The online players {@code viewer} can see (all of them for the console), most playtime first. */
+    /** The online players {@code viewer} can see (all of them for the console), longest session first. */
     private List<Row> onlineRows(Player viewer) {
         return Bukkit.getOnlinePlayers().stream()
                 .filter(player -> viewer == null || viewer.equals(player) || viewer.canSee(player))
                 .map(player -> new Row(player.getUniqueId(), player.getName(), true,
-                        plugin.getValues().figure(player, Statistic.PLAY_ONE_MINUTE, "playtime") * 50L))
+                        stats.sessionMillis(player)))
                 .sorted(Comparator.comparingLong(Row::millis).reversed())
                 .toList();
     }
@@ -100,7 +99,7 @@ final class LastOnlineCommand extends OcCommand {
         return argCount(ctx) == 1 ? filter(List.of("-chat"), arg(ctx, 0)) : List.of();
     }
 
-    /** A listed player; {@code millis} is their playtime while online, else the time since they logged off. */
+    /** A listed player; {@code millis} is their session playtime while online, else the time since they logged off. */
     private record Row(UUID uuid, String name, boolean online, long millis) {
         String timeKey() {
             return online ? "playtime" : "time";

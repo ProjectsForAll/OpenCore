@@ -418,7 +418,7 @@ last-online:
   header: "&6&lLast Online"
   # %position% %player% %time%
   entry: "&7%position%. &f%player%&7: &e%time% ago"
-  # A player who is online now: %position% %player% %playtime%
+  # A player who is online now: %position% %player% %playtime% (this session)
   entry-online: "&7%position%. &f%player%&7: &aCurrently Online"
   # %position%: a slot no player has filled yet
   empty: "&7%position%. &8---&7: &8---"
@@ -1361,10 +1361,10 @@ menus:
       name: "&#FFD700#%position% &#FFFFFF%player%"
       lore:
         - "&#AAAAAALast online: &#00FC88%time% ago"
-      # A player who is online now: %playtime%
+      # A player who is online now: %playtime% (this session)
       online-lore:
         - "&#00FC88Currently Online"
-        - "&#AAAAAAPlaytime: &#FFFFFF%playtime%"
+        - "&#AAAAAASession Playtime: &#FFFFFF%playtime%"
   # /leaderboards
   leaderboards:
     title: "&#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ"

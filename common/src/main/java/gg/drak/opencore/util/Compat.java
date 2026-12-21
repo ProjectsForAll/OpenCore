@@ -44,6 +44,13 @@ public class Compat {
     private static final Method GLINT_OVERRIDE = method(ItemMeta.class, "setEnchantmentGlintOverride", Boolean.class);
     private static final Method HIDE_TOOLTIP = method(ItemMeta.class, "setHideTooltip", boolean.class);
 
+    private static final Method LAST_LOGIN = method(OfflinePlayer.class, "getLastLogin");
+
+    /** When an online player logged in, in epoch milliseconds, or 0 on servers that do not say (Spigot). */
+    public static long loginTime(Player player) {
+        return LAST_LOGIN != null && invoke(LAST_LOGIN, player) instanceof Long time ? time : 0L;
+    }
+
     public static boolean hasClass(String name) {
         try {
             Class.forName(name, false, Compat.class.getClassLoader());
