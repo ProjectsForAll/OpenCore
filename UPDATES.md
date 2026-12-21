@@ -82,6 +82,10 @@
   + %opencore_voteparty_service_last% shows the latest voting site.
   + %opencore_voting_link% shows the link set in voting.yml.
   + Use %current% and %needed% in voting.yml rewards too.
+  + Change player votes with /voteadmin <player> <set|add|remove> <count>.
+    + Erase them all with /voteadmin <player> wipe.
+    + Rewards and the vote party count stay the same.
+    + Needs opencore.commands.voteadmin.default, which operators have.
   + Vote history starts with votes received after updating.
 + Added /pling to play an alert sound for a player.
   + Usage: /pling (player) (volume) (pitch).
