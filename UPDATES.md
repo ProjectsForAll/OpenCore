@@ -174,5 +174,7 @@
 + Click an item in a /recipes recipe to view its recipe.
   + Items with several recipes let you pick one.
 + Added /lastonline to see who logged off most recently.
-  + Opens a paged menu, newest first.
+  + Players online now come first, by most playtime.
+  + Offline players follow in a paged menu, newest first.
   + /lastonline -chat prints the top 10 in chat.
++ Fixed player names missing from menus with PlaceholderAPI installed.
