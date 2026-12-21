@@ -6,6 +6,7 @@ import gg.drak.opencore.placeholders.PlayerValues;
 import gg.drak.opencore.util.Text;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -116,14 +117,31 @@ public final class Messages {
             return "";
         }
         if (text.indexOf('%') >= 0) {
-            OpenCore plugin = OpenCore.getInstance();
-            PlayerValues values = plugin == null ? null : plugin.getValues();
-            if (values != null) {
-                text = values.apply(viewer, text);
-            }
-            text = Integrations.placeholders(viewer, text);
+            text = shielded(text, line -> {
+                OpenCore plugin = OpenCore.getInstance();
+                PlayerValues values = plugin == null ? null : plugin.getValues();
+                return Integrations.placeholders(viewer, values == null ? line : values.apply(viewer, line));
+            }, placeholders);
         }
         return apply(text, placeholders);
+    }
+
+    /**
+     * Runs {@code filler} over {@code text} with the named placeholders' tokens hidden from it.
+     * PlaceholderAPI can read a bare {@code %player%} as its Player expansion with no
+     * parameters, which is an empty string when there is no viewer.
+     */
+    static String shielded(String text, UnaryOperator<String> filler, Object... placeholders) {
+        int count = placeholders == null ? 0 : placeholders.length / 2;
+        String out = text;
+        for (int i = 0; i < count; i++) {
+            out = out.replace("%" + placeholders[i * 2] + "%", "\0" + i + "\0");
+        }
+        out = filler.apply(out);
+        for (int i = 0; i < count; i++) {
+            out = out.replace("\0" + i + "\0", "%" + placeholders[i * 2] + "%");
+        }
+        return out;
     }
 
     public static String apply(String text, Object... placeholders) {
