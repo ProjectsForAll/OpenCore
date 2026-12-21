@@ -49,6 +49,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/reply <message>` | r | - | Reply to your last private message |
 | `/afk` | - | `opencore.commands.afk.default` | Toggle AFK |
 | `/stats (player)` | statistics, stat | - | View player statistics |
+| `/lastonline (-chat)` | - | `opencore.commands.lastonline.default` | List the players who logged off most recently (`-chat` prints the top 10 to chat) |
 | `/leaderboards (board)` | - | - | Open the leaderboards |
 | `/leaderboard (spawn\|remove\|refresh\|info\|holotp)` | - | - | Open the leaderboards, or manage leaderboard holograms (admin) |
 | `/slayer ((player)\|open <mob>\|collect <<category>\|all>)` | slayers | `opencore.commands.slayer.default` | Open the slayer menu, or claim every completed level's karma in a category or everywhere (`collect`, alias `claim`) |
@@ -230,6 +231,7 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.playtimetop.default` | true | Use /playtimetop |
 | `opencore.commands.playtime.others` | true | View another player's playtime |
 | `opencore.commands.stats.others` | true | View another player's /stats |
+| `opencore.commands.lastonline.default` | true | See the players who logged off most recently with /lastonline |
 | `opencore.commands.progressionadmin.default` | op | Sync players' progression with /progressionadmin |
 | `opencore.commands.progression.admin` | op | Change players' progression XP with /progression exp set|add|remove |
 | `opencore.commands.collections.default` | true | Open the collections menu |

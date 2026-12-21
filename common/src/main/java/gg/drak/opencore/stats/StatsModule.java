@@ -124,6 +124,7 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         long interval = Math.max(30, plugin.getConf().integer("stats.save-interval-seconds", 300)) * 20L;
         task = TaskManager.runTaskTimer(recording ? this::snapshotOnline : this::refreshMirrored, interval, interval);
         new StatsCommand();
+        new LastOnlineCommand();
     }
 
     private void createTable() {
@@ -322,6 +323,26 @@ public final class StatsModule implements Module, PlayerLifecycle.PlayerData, Li
         return store.query("SELECT uuid, name, " + column + " FROM " + table
                         + " WHERE " + column + " > 0 ORDER BY " + column + " DESC LIMIT ?",
                 row -> new Ranked(UUID.fromString(row.getString(1)), row.getString(2), row.getDouble(3)), limit);
+    }
+
+    public record Seen(UUID uuid, String name, long lastSeen) {
+    }
+
+    /**
+     * Up to {@code limit} players by when they were last seen, newest first, leaving out
+     * {@code skip} (players who are online now). A player's last snapshot is the one taken
+     * when they quit, so for anyone offline {@code last_seen} is their log-off time.
+     * Database thread or async.
+     */
+    public List<Seen> lastSeen(int limit, Set<UUID> skip) {
+        return store.query("SELECT uuid, name, last_seen FROM " + table
+                                + " WHERE last_seen > 0 ORDER BY last_seen DESC LIMIT ?",
+                        row -> new Seen(UUID.fromString(row.getString(1)), row.getString(2), row.getLong(3)),
+                        limit + skip.size())
+                .stream()
+                .filter(seen -> !skip.contains(seen.uuid()))
+                .limit(limit)
+                .toList();
     }
 
     /**

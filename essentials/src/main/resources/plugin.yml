@@ -143,6 +143,10 @@ commands:
     description: View player statistics
     usage: /stats (player)
     aliases: [statistics, stat]
+  lastonline:
+    description: See which players were online most recently
+    usage: /lastonline (-chat)
+    permission: opencore.commands.lastonline.default
   progression:
     description: View your progression stars, category XP and skills
     usage: /progression (gui|stars get (player)|exp <get|set|add|remove> ...|skills (player))
@@ -754,6 +758,9 @@ permissions:
     default: true
   opencore.commands.stats.others:
     description: View another player's /stats
+    default: true
+  opencore.commands.lastonline.default:
+    description: See the players who logged off most recently with /lastonline
     default: true
   opencore.commands.progressionadmin.default:
     description: Sync players' progression with /progressionadmin

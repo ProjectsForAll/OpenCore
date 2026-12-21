@@ -413,6 +413,14 @@ afk:
   placeholder: "AFK"
 
 
+last-online:
+  usage: "&#FF5555Usage: /lastonline (-chat)"
+  header: "&6&lLast Online"
+  # %position% %player% %time%
+  entry: "&7%position%. &f%player%&7: &e%time% ago"
+  # %position%: a slot no player has filled yet
+  empty: "&7%position%. &8---&7: &8---"
+
 leaderboards:
   usage: "&#FF5555Usage: /leaderboard (spawn <board> (id)|remove (id)|refresh|info|holotp <id>)"
   hologram-spawned: "&#00FC88Leaderboard hologram &#FFFFFF%id% &#00FC88(%board%) created."
@@ -1343,6 +1351,14 @@ menus:
         - "&#FFFFFF%rank%"
         - ""
         - "&#AAAAAAClick for the top list"
+  # /lastonline
+  last-online:
+    title: "&#FFD700ʟᴀѕᴛ ᴏɴʟɪɴᴇ"
+    # %position% %player% %time%
+    entry:
+      name: "&#FFD700#%position% &#FFFFFF%player%"
+      lore:
+        - "&#AAAAAALast online: &#00FC88%time% ago"
   # /leaderboards
   leaderboards:
     title: "&#FFD700ʟᴇᴀᴅᴇʀʙᴏᴀʀᴅѕ"

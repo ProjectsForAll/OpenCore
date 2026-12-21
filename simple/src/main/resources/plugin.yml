@@ -143,6 +143,10 @@ commands:
     description: View player statistics
     usage: /stats (player)
     aliases: [statistics, stat]
+  lastonline:
+    description: See which players were online most recently
+    usage: /lastonline (-chat)
+    permission: opencore.commands.lastonline.default
   leaderboards:
     description: Open the leaderboards
     usage: /leaderboards (board)
@@ -686,6 +690,9 @@ permissions:
     default: true
   opencore.commands.stats.others:
     description: View another player's /stats
+    default: true
+  opencore.commands.lastonline.default:
+    description: See the players who logged off most recently with /lastonline
     default: true
   opencore.commands.profile.homes:
     description: See another player's home locations on their /profile
