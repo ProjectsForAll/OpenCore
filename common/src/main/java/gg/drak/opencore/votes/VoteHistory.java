@@ -2,15 +2,24 @@ package gg.drak.opencore.votes;
 
 import gg.drak.opencore.database.Database;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Every vote received, oldest first, in the {@code vote_history} table.
  *
  * <p>The voters' names are also kept in memory, since placeholders are read on the main
  * thread and cannot wait for the database.
+ *
+ * <p>Votes staff add by hand count towards the player's total but are never shown as the
+ * latest voter or voting site, since nobody voted.
  */
 final class VoteHistory {
+    /** The service of votes added by staff. Real service names never contain a {@code #}. */
+    private static final String ADMIN_SERVICE = "#admin";
+
     private final Database database;
     private final String table;
     /** Voters by vote, oldest first. Guarded by itself, as are the two fields below. */
@@ -33,25 +42,92 @@ final class VoteHistory {
         refresh();
     }
 
+    /** The number of votes {@code name} has, in any letter case. Runs on the database thread. */
+    long count(String name) {
+        return database.queryOne("SELECT COUNT(*) FROM " + table + " WHERE LOWER(name) = ?",
+                row -> row.getLong(1), key(name)).orElse(0L);
+    }
+
+    /** Gives {@code name} {@code amount} votes on behalf of staff. Runs on the database thread. */
+    void addByStaff(String name, int amount, long votedAt) {
+        Database.Write insert = new Database.Write(
+                "INSERT INTO " + table + " (name, service, voted_at) VALUES (?, ?, ?)", name, ADMIN_SERVICE, votedAt);
+        database.transaction(Collections.nCopies(amount, insert));
+    }
+
+    /** Erases the latest {@code amount} votes of {@code name}, or all when there are fewer. Runs on the database thread. */
+    void remove(String name, long amount) {
+        if (amount < 1) {
+            return;
+        }
+        Optional<Long> oldestRemoved = database.queryOne("SELECT id FROM " + table
+                + " WHERE LOWER(name) = ? ORDER BY id DESC LIMIT 1 OFFSET ?", row -> row.getLong(1), key(name), amount - 1);
+        if (oldestRemoved.isEmpty()) {
+            wipe(name);
+            return;
+        }
+        database.update("DELETE FROM " + table + " WHERE LOWER(name) = ? AND id >= ?", key(name), oldestRemoved.get());
+        refresh();
+    }
+
+    /** Erases every vote of {@code name} and returns how many there were. Runs on the database thread. */
+    int wipe(String name) {
+        int removed = database.update("DELETE FROM " + table + " WHERE LOWER(name) = ?", key(name));
+        refresh();
+        return removed;
+    }
+
+    private static String key(String name) {
+        return name.toLowerCase(Locale.ROOT);
+    }
+
     /**
-     * Reads the votes stored since the last refresh, including those of other servers sharing
+     * Brings memory up to date with the table, including changes made by other servers sharing
      * the database. Runs on the database thread.
      */
     void refresh() {
+        readNew();
+        long stored = database.queryOne("SELECT COUNT(*) FROM " + table + " WHERE service <> ?",
+                row -> row.getLong(1), ADMIN_SERVICE).orElse(0L);
+        synchronized (voters) {
+            if (stored == voters.size()) {
+                return;
+            }
+        }
+        // New votes are already in memory, so a different count means votes were erased.
+        List<Vote> all = read(0L);
+        synchronized (voters) {
+            voters.clear();
+            lastService = "";
+            lastId = 0L;
+            append(all);
+        }
+    }
+
+    /** Reads the votes stored since the last refresh. */
+    private void readNew() {
         long after;
         synchronized (voters) {
             after = lastId;
         }
-        List<Vote> added = database.query("SELECT id, name, service FROM " + table + " WHERE id > ? ORDER BY id",
-                row -> new Vote(row.getLong(1), row.getString(2).intern(), row.getString(3)), after);
-        if (added.isEmpty()) {
-            return;
-        }
-        Vote last = added.get(added.size() - 1);
+        List<Vote> added = read(after);
         synchronized (voters) {
-            added.forEach(vote -> voters.add(vote.name()));
-            lastService = last.service();
-            lastId = last.id();
+            append(added);
+        }
+    }
+
+    /** The votes players cast with an id above {@code after}, oldest first. */
+    private List<Vote> read(long after) {
+        return database.query("SELECT id, name, service FROM " + table + " WHERE id > ? AND service <> ? ORDER BY id",
+                row -> new Vote(row.getLong(1), row.getString(2).intern(), row.getString(3)), after, ADMIN_SERVICE);
+    }
+
+    /** Adds {@code votes} to memory. The caller holds the lock on {@link #voters}. */
+    private void append(List<Vote> votes) {
+        for (Vote vote : votes) {
+            voters.add(vote.name());
+            lastService = vote.service();
+            lastId = vote.id();
         }
     }
 

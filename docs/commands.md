@@ -21,6 +21,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/vote` | - | `opencore.commands.vote.default` | Open the vote menu, which sends the voting link |
 | `/voteparty` | - | `opencore.commands.voteparty.default` | See how many votes the next vote party needs |
 | `/votepartyadmin <set\|add\|remove> <count>` | - | `opencore.commands.votepartyadmin.default` | Set, add to or remove from the votes counted towards the next vote party |
+| `/voteadmin <player> (<set\|add\|remove> <count>\|wipe)` | - | `opencore.commands.voteadmin.default` | Set, add to, remove from or erase a player's votes |
 | `/creditshop` | - | - | Open the credits shop |
 | `/gift <player>` | - | `opencore.commands.gift.default` | Gift a rank or chat tag to another player with credits |
 | `/tags` | - | - | Choose your chat tag |
@@ -283,6 +284,7 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.vote.default` | true | Open the vote menu with /vote |
 | `opencore.commands.voteparty.default` | true | See the vote party progress with /voteparty |
 | `opencore.commands.votepartyadmin.default` | op | Change the vote party's vote count with /votepartyadmin |
+| `opencore.commands.voteadmin.default` | op | Change or erase a player's votes with /voteadmin |
 | `opencore.commands.credits.default` | true | View credits with /credits |
 | `opencore.commands.creditshop.default` | true | Open the credits shop with /creditshop |
 | `opencore.commands.credits.pay` | true | Pay and request credits |

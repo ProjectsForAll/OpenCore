@@ -51,6 +51,10 @@ commands:
     description: Change how many votes count towards the next vote party
     usage: /votepartyadmin <set|add|remove> <count>
     permission: opencore.commands.votepartyadmin.default
+  voteadmin:
+    description: Change or erase a player's votes
+    usage: /voteadmin <player> (<set|add|remove> <count>|wipe)
+    permission: opencore.commands.voteadmin.default
   credits:
     description: View, send or request credits
     usage: /credits (<target> (get|<add|set|remove> <amount>)|pay <player> <amount>|ask <player> <amount>|accept|deny)
@@ -813,6 +817,9 @@ permissions:
     default: true
   opencore.commands.votepartyadmin.default:
     description: Change the vote party's vote count with /votepartyadmin
+    default: op
+  opencore.commands.voteadmin.default:
+    description: Change or erase a player's votes with /voteadmin
     default: op
   opencore.commands.credits.default:
     description: View credits with /credits

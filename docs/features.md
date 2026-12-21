@@ -102,6 +102,12 @@ reward that uses these placeholders sees the vote that earned it:
 The voter and site are empty until the first vote. Servers sharing a database pick up each
 other's votes within about 10 seconds.
 
+`/voteadmin <player> <set|add|remove> <count>` changes how many votes a player has in the vote
+history, and `/voteadmin <player> wipe` erases them all. Removing takes the latest votes first, and
+counts go up to 10,000. Erased votes no longer appear in the placeholders above; votes added this way
+count towards the player's total but are not shown as the latest voter. Rewards, paid or still
+waiting, and the vote party count do not change. The player does not need to have joined.
+
 ## Chat, names and tags
 
 - **Chat** (`chat`): `chat.format` with `%prefix%` `%suffix%` (LuckPerms),

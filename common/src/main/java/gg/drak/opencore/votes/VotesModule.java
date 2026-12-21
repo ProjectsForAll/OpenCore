@@ -58,6 +58,8 @@ public final class VotesModule implements Module, Listener {
      */
     private static final Pattern USERNAME = Pattern.compile("[.*+!~-]?[A-Za-z0-9_]{1,31}");
     private static final int SERVICE_LENGTH = 64;
+    /** The highest count {@code /voteadmin} takes, since every vote is a row of its own. */
+    private static final int MAX_ADMIN_VOTES = 10_000;
     /** The key of the only row in the vote party table. */
     private static final int PARTY_ROW = 1;
     /** How often votes received by other servers sharing the database are read. */
@@ -97,6 +99,7 @@ public final class VotesModule implements Module, Listener {
         plugin.registerListener(this);
         new VoteParty();
         new VotePartyAdmin();
+        new VoteAdmin();
         new Vote();
         plugin.getValues().addResolver(() -> List.of("voteparty_count_current", "voteparty_count_needed",
                 "voteparty_player_last_username", "voteparty_player_ago_1_username", "voteparty_service_last"),
@@ -497,6 +500,72 @@ public final class VotesModule implements Module, Listener {
         @Override
         protected List<String> complete(CommandContext ctx) {
             return argCount(ctx) <= 1 ? filter(List.of("set", "add", "remove"), arg(ctx, 0)) : List.of();
+        }
+    }
+
+    /** Changes how many votes {@code name} has and returns the new total. Runs on the database thread. */
+    private long changeVotes(String name, CountChange change, int amount) {
+        long difference = switch (change) {
+            case SET -> amount - history.count(name);
+            case ADD -> amount;
+            case REMOVE -> -amount;
+        };
+        if (difference > 0) {
+            history.addByStaff(name, (int) difference, System.currentTimeMillis());
+        } else {
+            history.remove(name, -difference);
+        }
+        return history.count(name);
+    }
+
+    /**
+     * {@code /voteadmin <player> <set|add|remove> <count>} and {@code /voteadmin <player> wipe}:
+     * changes a player's votes in the history. Rewards and the vote party count are left alone.
+     */
+    private final class VoteAdmin extends OcCommand {
+        private static final String WIPE = "wipe";
+
+        VoteAdmin() {
+            super("voteadmin");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            boolean wipe = argCount(ctx) == 2 && arg(ctx, 1).equalsIgnoreCase(WIPE);
+            CountChange change = argCount(ctx) == 3 ? CountChange.parse(arg(ctx, 1)) : null;
+            if (!wipe && change == null) {
+                msg(ctx, "vote-admin.usage");
+                return;
+            }
+            // Voters may never have joined, so any valid name is accepted.
+            String typed = arg(ctx, 0);
+            if (!validUsername(typed)) {
+                msg(ctx, "general.invalid-player");
+                return;
+            }
+            String name = Players.known(typed).map(OfflinePlayer::getName).orElse(typed);
+            CommandSender sender = ctx.getCommandSender();
+            if (wipe) {
+                database.supply(() -> history.wipe(name)).thenAccept(removed ->
+                        msg(sender, "vote-admin.wiped", "player", name, "vote-count", removed));
+                return;
+            }
+            int amount = parseCount(arg(ctx, 2));
+            if (amount < 0 || amount > MAX_ADMIN_VOTES) {
+                msg(ctx, "vote-admin.invalid-count", "max", MAX_ADMIN_VOTES);
+                return;
+            }
+            database.supply(() -> changeVotes(name, change, amount)).thenAccept(votes ->
+                    msg(sender, "vote-admin.success", "player", name, "vote-count", votes));
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            return switch (argCount(ctx)) {
+                case 0, 1 -> onlineNames(arg(ctx, 0));
+                case 2 -> filter(List.of("set", "add", "remove", WIPE), arg(ctx, 1));
+                default -> List.of();
+            };
         }
     }
 
