@@ -2,6 +2,7 @@ package gg.drak.opencore.orders;
 
 import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.PagedMenu;
@@ -48,7 +49,7 @@ public class OrderMenus {
     }
 
     private static int slot(String key, int fallback) {
-        return layout().getInt("slots." + key, fallback);
+        return Layouts.number(layout(), "slots." + key, fallback);
     }
 
     /** An item from {@code section} drawn over the order's own item, so it looks like what is wanted. */
@@ -64,13 +65,13 @@ public class OrderMenus {
                 "total_paid", Numbers.money(order.getPriceEach() * order.getAmount()),
                 "uncollected", Numbers.grouped(order.uncollected()),
                 "expiry", Durations.formatShort(Math.max(0L, order.getExpiresAt() - now)),
-                "status", layout().getString("status-names." + order.getStatus().name().toLowerCase(Locale.ROOT),
+                "status", Layouts.text(layout(), "status-names." + order.getStatus().name().toLowerCase(Locale.ROOT),
                         order.getStatus().name())));
         placeholders.addAll(Arrays.asList(extra));
         Object[] values = placeholders.toArray();
         List<String> lore = section == null ? List.of() : Items.apply(section.getStringList("lore"), values);
         return Items.of(order.getTemplate())
-                .name(Messages.apply(section == null ? "%item_name%" : section.getString("name", "%item_name%"), values))
+                .name(Messages.apply(section == null ? "%item_name%" : Layouts.text(section, "name", "%item_name%"), values))
                 .lore(lore)
                 .hideAttributes()
                 .build();
@@ -81,9 +82,9 @@ public class OrderMenus {
         ConfigurationSection section = layout().getConfigurationSection(key);
         List<String> lore = new ArrayList<>();
         for (String option : optionKeys) {
-            String label = layout().getString(optionsPath + "." + option, option);
+            String label = Layouts.text(layout(), optionsPath + "." + option, option);
             String line = section == null ? "%option%"
-                    : section.getString(option.equals(current) ? "lore-selected" : "lore-unselected", "%option%");
+                    : Layouts.text(section, option.equals(current) ? "lore-selected" : "lore-unselected", "%option%");
             lore.add(line.replace("%option%", label));
         }
         return Items.from(section).lore(lore).build();
@@ -97,7 +98,7 @@ public class OrderMenus {
         private String query = "";
 
         Browse(Player player) {
-            super(player, layout().getString("title", "ᴏʀᴅᴇʀѕ"), 6);
+            super(player, Layouts.text(layout(), "title", "ᴏʀᴅᴇʀѕ"), 6);
         }
 
         @Override
@@ -143,8 +144,8 @@ public class OrderMenus {
                     }));
             set(slot("refresh", 49), Items.from(layout().getConfigurationSection("refresh-button")).build(), Click.of(this::refresh));
             set(slot("search", 50), Items.from(layout().getConfigurationSection("search-button"),
-                    "query", query.isEmpty() ? layout().getString("no-query", "none") : query).build(),
-                    Click.split(() -> ChatPrompt.ask(getPlayer(), layout().getString("search-prompt", "&#00FC88Type what to search for."),
+                    "query", query.isEmpty() ? Layouts.text(layout(), "no-query", "none") : query).build(),
+                    Click.split(() -> ChatPrompt.ask(getPlayer(), Layouts.text(layout(), "search-prompt", "&#00FC88Type what to search for."),
                             text -> {
                                 query = text;
                                 open();
@@ -187,7 +188,7 @@ public class OrderMenus {
 
     static final class Mine extends PagedMenu<Order> {
         Mine(Player player) {
-            super(player, layout().getString("your-orders-title", "ʏᴏᴜʀ ᴏʀᴅᴇʀѕ"), 6);
+            super(player, Layouts.text(layout(), "your-orders-title", "ʏᴏᴜʀ ᴏʀᴅᴇʀѕ"), 6);
         }
 
         @Override
@@ -282,7 +283,7 @@ public class OrderMenus {
         private final Consumer<Material> chosen;
 
         Picker(Player player, List<Material> materials, Consumer<Material> chosen) {
-            super(player, layout().getString("picker-title", "ᴄʜᴏᴏѕᴇ ᴀɴ ɪᴛᴇᴍ"), 6);
+            super(player, Layouts.text(layout(), "picker-title", "ᴄʜᴏᴏѕᴇ ᴀɴ ɪᴛᴇᴍ"), 6);
             this.materials = materials;
             this.chosen = chosen;
         }

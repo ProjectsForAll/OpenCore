@@ -1,6 +1,7 @@
 package gg.drak.opencore.votes;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
@@ -28,7 +29,7 @@ final class VoteMenu extends Menu {
     }
 
     private VoteMenu(Player player, String link, YamlConfiguration layout) {
-        super(player, text(player, layout, layout.getString("title", "")), ROWS);
+        super(player, text(player, layout, Layouts.text(layout, "title", "")), ROWS);
         this.layout = layout;
         this.link = link;
     }
@@ -44,8 +45,8 @@ final class VoteMenu extends Menu {
         if (icon == null) {
             return;
         }
-        set(icon.getInt("slot", 13), Items.from(icon)
-                .name(text(getPlayer(), layout, icon.getString("name", "")))
+        set(Layouts.number(icon, "slot", 13), Items.from(icon)
+                .name(text(getPlayer(), layout, Layouts.text(icon, "name", "")))
                 .lore(icon.getStringList("lore").stream().map(line -> text(getPlayer(), layout, line)).toList())
                 .build(), Click.of(this::sendLink));
     }
@@ -53,12 +54,12 @@ final class VoteMenu extends Menu {
     private void sendLink() {
         Player player = getPlayer();
         player.closeInventory();
-        Component message = Text.component(text(player, layout, layout.getString("link-message", "")));
+        Component message = Text.component(text(player, layout, Layouts.text(layout, "link-message", "")));
         String url = VotesModule.url(link);
         Text.send(player, url == null ? message : message.clickEvent(ClickEvent.openUrl(url)));
     }
 
     private static String text(Player player, YamlConfiguration layout, String text) {
-        return Messages.fill(player, text.replace("<color>", layout.getString("color", "")));
+        return Messages.fill(player, text.replace("<color>", Layouts.text(layout, "color", "")));
     }
 }

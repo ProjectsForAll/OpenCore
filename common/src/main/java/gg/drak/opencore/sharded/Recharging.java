@@ -1,6 +1,7 @@
 package gg.drak.opencore.sharded;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.economy.BalanceStore;
 import gg.drak.opencore.gui.Items;
@@ -45,10 +46,10 @@ class Recharging {
         if (section == null) {
             return Items.of(fallback).build();
         }
-        String color = section.getString("color", "&#FFFFFF");
+        String color = Layouts.text(section, "color", "&#FFFFFF");
         List<String> lore = section.getStringList("lore").stream().map(line -> line.replace("<color>", color)).toList();
         return Items.of(Items.material(section.getString("material"), fallback))
-                .name(Messages.apply(section.getString("name", "").replace("<color>", color), placeholders))
+                .name(Messages.apply(Layouts.text(section, "name", "").replace("<color>", color), placeholders))
                 .lore(Items.apply(lore, placeholders))
                 .hideAttributes()
                 .build();
@@ -62,7 +63,7 @@ class Recharging {
 
     /** {@code item} with the layout's {@code <section>.recharge-lore} or {@code full-lore} below its own lore. */
     static ItemStack chargeIcon(ConfigurationSection layout, String section, ItemStack item, int charges, int max, long cost) {
-        String color = layout.getString(section + ".color", "&#FFFFFF");
+        String color = Layouts.text(layout, section + ".color", "&#FFFFFF");
         List<String> extra = layout.getStringList(section + (charges >= max ? ".full-lore" : ".recharge-lore")).stream()
                 .map(line -> line.replace("<color>", color)).toList();
         return Items.of(item)

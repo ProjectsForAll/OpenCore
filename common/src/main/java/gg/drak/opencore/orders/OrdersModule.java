@@ -1,6 +1,7 @@
 package gg.drak.opencore.orders;
 
 import gg.drak.opencore.util.PermissionHelper;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.util.Compat;
 import org.bukkit.Material;
 import gg.drak.opencore.OpenCore;
@@ -269,7 +270,7 @@ public final class OrdersModule implements Module, Listener {
             send(player, "orders.closed");
             return;
         }
-        String title = plugin.getFiles().get("guis/orders.yml").getString("deliver-title", "&#00FC88ᴅᴇʟɪᴠᴇʀ %item%")
+        String title = Layouts.text(plugin.getFiles().get("guis/orders.yml"), "deliver-title", "&#00FC88ᴅᴇʟɪᴠᴇʀ %item%")
                 .replace("%item%", Text.strip(itemName(order.getTemplate())));
         player.openInventory(new DeliveryChest(order, title).getInventory());
     }

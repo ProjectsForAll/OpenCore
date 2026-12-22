@@ -2,6 +2,7 @@ package gg.drak.opencore.crates;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.util.Numbers;
@@ -91,7 +92,7 @@ final class CrateMenu extends Menu {
         }
         List<String> lore = section.getStringList("lore").stream().map(crate::colored).toList();
         return Items.of(Items.material(section.getString("material"), Material.BOOK))
-                .name(crate.colored(section.getString("name", Lang.text("menus.crates.info-book"))))
+                .name(crate.colored(Layouts.text(section, "name", Lang.text("menus.crates.info-book"))))
                 .lore(Items.apply(lore, placeholders))
                 .build();
     }

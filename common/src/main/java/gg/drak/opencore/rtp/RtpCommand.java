@@ -3,6 +3,7 @@ package gg.drak.opencore.rtp;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.util.StoredLocation;
@@ -100,7 +101,7 @@ final class RtpCommand extends OcCommand {
         private final YamlConfiguration layout = layout();
 
         WorldMenu(Player player) {
-            super(player, layout().getString("gui.title", "ʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ"), layout().getInt("gui.size", 27) / 9);
+            super(player, Layouts.text(layout(), "gui.title", "ʀᴀɴᴅᴏᴍ ᴛᴇʟᴇᴘᴏʀᴛ"), Layouts.number(layout(), "gui.size", 27) / 9);
         }
 
         @Override
@@ -129,8 +130,8 @@ final class RtpCommand extends OcCommand {
         private final StoredLocation last;
 
         ReturnMenu(Player player, RtpWorld world, StoredLocation last) {
-            super(player, layout().getString("last-location.title", "ʀᴛᴘ » %world%").replace("%world%", displayName(world)),
-                    layout().getInt("last-location.size", 27) / 9);
+            super(player, Layouts.text(layout(), "last-location.title", "ʀᴛᴘ » %world%").replace("%world%", displayName(world)),
+                    Layouts.number(layout(), "last-location.size", 27) / 9);
             this.world = world;
             this.last = last;
         }
@@ -144,7 +145,7 @@ final class RtpCommand extends OcCommand {
                 rtp.returnToLast(getPlayer(), world, last);
             });
             button("continue", 15, placeholders, () -> new QuadrantMenu(getPlayer(), world).open());
-            int back = layout.getInt("last-location.back-slot", 22);
+            int back = Layouts.number(layout, "last-location.back-slot", 22);
             if (back >= 0 && back < size()) {
                 set(back, Items.back(), Click.of(() -> new WorldMenu(getPlayer()).open()));
             }
@@ -154,7 +155,7 @@ final class RtpCommand extends OcCommand {
         private void button(String key, int slot, Object[] placeholders, Runnable action) {
             ConfigurationSection button = layout.getConfigurationSection("last-location.buttons." + key);
             if (button != null) {
-                set(button.getInt("slot", slot), Items.from(button, placeholders).build(), Click.of(action));
+                set(Layouts.number(button, "slot", slot), Items.from(button, placeholders).build(), Click.of(action));
             }
         }
     }
@@ -165,8 +166,8 @@ final class RtpCommand extends OcCommand {
         private final RtpWorld world;
 
         QuadrantMenu(Player player, RtpWorld world) {
-            super(player, layout().getString("quadrants.title", "ʀᴛᴘ » %world%").replace("%world%", displayName(world)),
-                    layout().getInt("quadrants.size", 36) / 9);
+            super(player, Layouts.text(layout(), "quadrants.title", "ʀᴛᴘ » %world%").replace("%world%", displayName(world)),
+                    Layouts.number(layout(), "quadrants.size", 36) / 9);
             this.world = world;
         }
 
@@ -189,7 +190,7 @@ final class RtpCommand extends OcCommand {
                     rtp.randomTeleport(getPlayer(), world, quadrant);
                 }));
             }
-            int back = layout.getInt("quadrants.back-slot", 31);
+            int back = Layouts.number(layout, "quadrants.back-slot", 31);
             if (back >= 0 && back < size()) {
                 set(back, Items.back(), Click.of(() -> new WorldMenu(getPlayer()).open()));
             }
@@ -222,6 +223,6 @@ final class RtpCommand extends OcCommand {
 
     /** The destination's name for titles: {@code quadrants.world-names.<id>}, else its id. */
     private String displayName(RtpWorld world) {
-        return layout().getString("quadrants.world-names." + world.key(), world.key());
+        return Layouts.text(layout(), "quadrants.world-names." + world.key(), world.key());
     }
 }

@@ -1,6 +1,7 @@
 package gg.drak.opencore.tpa;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.integration.Integrations;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Messages;
@@ -408,7 +409,7 @@ public final class TpaModule implements Module, Listener {
                     "region", plugin.getConf().string("region-name", "NA East")
             };
             ConfigurationSection cancel = layout.getConfigurationSection("cancel-button");
-            set(layout.getInt("slots.cancel", 10), Items.from(cancel, placeholders).build(), Click.of(() -> {
+            set(Layouts.number(layout, "slots.cancel", 10), Items.from(cancel, placeholders).build(), Click.of(() -> {
                 getPlayer().closeInventory();
                 if (pending != null) {
                     deny(getPlayer(), pending);
@@ -417,23 +418,23 @@ public final class TpaModule implements Module, Listener {
             ConfigurationSection location = layout.getConfigurationSection("location-button");
             if (location != null) {
                 Material icon = Items.material(location.getString("materials." + StoredLocation.dimension(other.getWorld())), Material.BARRIER);
-                set(layout.getInt("slots.location", 12), Items.of(icon)
-                        .name(Messages.apply(location.getString("name", ""), placeholders))
+                set(Layouts.number(layout, "slots.location", 12), Items.of(icon)
+                        .name(Messages.apply(Layouts.text(location, "name", ""), placeholders))
                         .lore(Items.apply(location.getStringList("lore"), placeholders)).build());
             }
             ConfigurationSection head = layout.getConfigurationSection("player-head-button");
             if (head != null) {
-                set(layout.getInt("slots.player-head", 13), Items.head(other)
-                        .name(Messages.apply(head.getString("name", ""), placeholders))
+                set(Layouts.number(layout, "slots.player-head", 13), Items.head(other)
+                        .name(Messages.apply(Layouts.text(head, "name", ""), placeholders))
                         .lore(Items.apply(head.getStringList("lore"), placeholders)).build());
             }
-            set(layout.getInt("slots.ping", 14), Items.from(layout.getConfigurationSection("ping-button"), placeholders).build());
+            set(Layouts.number(layout, "slots.ping", 14), Items.from(layout.getConfigurationSection("ping-button"), placeholders).build());
             ConfigurationSection confirm = layout.getConfigurationSection("confirm-button");
             Items confirmItem = Items.from(confirm, placeholders);
             if (pending != null && confirm != null) {
                 confirmItem.lore(Items.apply(confirm.getStringList("lore-accept"), placeholders));
             }
-            set(layout.getInt("slots.confirm", 16), confirmItem.build(), Click.of(() -> {
+            set(Layouts.number(layout, "slots.confirm", 16), confirmItem.build(), Click.of(() -> {
                 getPlayer().closeInventory();
                 if (!other.isOnline()) {
                     msg(getPlayer(), "tpa.request-expired");
@@ -455,11 +456,11 @@ public final class TpaModule implements Module, Listener {
     private String menuTitle(Request pending, Type type) {
         YamlConfiguration layout = plugin.getFiles().get("guis/tpa/tpagui.yml");
         if (pending == null) {
-            return layout.getString("titles.confirm-request", "ᴄᴏɴꜰɪʀᴍ ʀᴇǫᴜᴇѕᴛ");
+            return Layouts.text(layout, "titles.confirm-request", "ᴄᴏɴꜰɪʀᴍ ʀᴇǫᴜᴇѕᴛ");
         }
         return type == Type.TPA
-                ? layout.getString("titles.accept-request", "ᴀᴄᴄᴇᴘᴛ ʀᴇǫᴜᴇѕᴛ")
-                : layout.getString("titles.accept-tpahere", "ᴀᴄᴄᴇᴘᴛ ᴛᴘᴀʜᴇʀᴇ ʀᴇǫᴜᴇѕᴛ");
+                ? Layouts.text(layout, "titles.accept-request", "ᴀᴄᴄᴇᴘᴛ ʀᴇǫᴜᴇѕᴛ")
+                : Layouts.text(layout, "titles.accept-tpahere", "ᴀᴄᴄᴇᴘᴛ ᴛᴘᴀʜᴇʀᴇ ʀᴇǫᴜᴇѕᴛ");
     }
 
     private static String describe(Player player) {

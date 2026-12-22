@@ -2,6 +2,7 @@ package gg.drak.opencore.spawn;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.PagedMenu;
@@ -20,7 +21,7 @@ final class SpawnMenu extends PagedMenu<Spawn> {
     private final YamlConfiguration layout;
 
     SpawnMenu(Player player) {
-        super(player, OpenCore.getInstance().getFiles().get("guis/spawngui.yml").getString("gui.title", "ѕᴘᴀᴡɴѕ"), 6);
+        super(player, Layouts.text(OpenCore.getInstance().getFiles().get("guis/spawngui.yml"), "gui.title", "ѕᴘᴀᴡɴѕ"), 6);
         this.layout = plugin.getFiles().get("guis/spawngui.yml");
     }
 
@@ -36,19 +37,19 @@ final class SpawnMenu extends PagedMenu<Spawn> {
 
     @Override
     protected int previousSlot() {
-        return layout.getInt("buttons.back.slot", 48);
+        return Layouts.number(layout, "buttons.back.slot", 48);
     }
 
     @Override
     protected int nextSlot() {
-        return layout.getInt("buttons.next.slot", 50);
+        return Layouts.number(layout, "buttons.next.slot", 50);
     }
 
     @Override
     protected void drawChrome() {
         ConfigurationSection random = layout.getConfigurationSection("buttons.random");
         if (random != null) {
-            set(random.getInt("slot", 49), Items.from(random).build(), Click.of(() -> {
+            set(Layouts.number(random, "slot", 49), Items.from(random).build(), Click.of(() -> {
                 Spawn quietest = spawns.quietest();
                 if (quietest != null) {
                     getPlayer().closeInventory();
@@ -67,7 +68,7 @@ final class SpawnMenu extends PagedMenu<Spawn> {
         }
         Object[] placeholders = {"id", spawn.getId(), "players", spawn.population(), "max", spawn.getMaxPlayers()};
         return Items.of(Items.material(item.getString(here ? "material-current" : "material"), Material.ITEM_FRAME))
-                .name(Messages.apply(item.getString(here ? "name-current" : "name", "%id%"), placeholders))
+                .name(Messages.apply(Layouts.text(item, here ? "name-current" : "name", "%id%"), placeholders))
                 .lore(Items.apply(item.getStringList(here ? "lore-current" : "lore"), placeholders))
                 .build();
     }

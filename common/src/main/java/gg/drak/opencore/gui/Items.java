@@ -1,6 +1,7 @@
 package gg.drak.opencore.gui;
 
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.config.Messages;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.util.Skins;
@@ -90,10 +91,10 @@ public final class Items {
         }
         Material material = material(section.getString("material"), Material.STONE);
         Items items = of(material)
-                .name(Messages.apply(section.getString("name", ""), placeholders))
+                .name(Messages.apply(Layouts.text(section, "name", ""), placeholders))
                 .lore(apply(section.isList("lore") ? section.getStringList("lore") : section.getStringList("lores"), placeholders))
-                .amount(section.getInt("amount", 1));
-        if (section.getBoolean("glow", false)) {
+                .amount(Layouts.number(section, "amount", 1));
+        if (Layouts.flag(section, "glow", false)) {
             items.glow();
         }
         String leather = section.getString("leather-color");

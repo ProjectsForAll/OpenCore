@@ -2,6 +2,7 @@ package gg.drak.opencore.teams;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.gui.PagedMenu;
@@ -36,7 +37,7 @@ final class TeamMenu extends Menu {
     private String search = "";
 
     TeamMenu(Player player, Team team) {
-        super(player, OpenCore.getInstance().getFiles().get("guis/teamgui.yml").getString("title", "ᴛᴇᴀᴍ")
+        super(player, Layouts.text(OpenCore.getInstance().getFiles().get("guis/teamgui.yml"), "title", "ᴛᴇᴀᴍ")
                 .replace("%page%", "1").replace("%team_name%", team.getRawDisplayName()), 6);
         this.team = team;
         this.layout = plugin.getFiles().get("guis/teamgui.yml");
@@ -47,7 +48,7 @@ final class TeamMenu extends Menu {
     }
 
     private int slot(String key, int fallback) {
-        return layout.getInt("items." + key + ".slot", fallback);
+        return Layouts.number(layout, "items." + key + ".slot", fallback);
     }
 
     private List<UUID> members() {

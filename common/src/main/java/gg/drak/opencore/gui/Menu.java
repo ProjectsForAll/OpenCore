@@ -1,6 +1,7 @@
 package gg.drak.opencore.gui;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.util.Skins;
 import gg.drak.opencore.util.Text;
@@ -61,7 +62,7 @@ public abstract class Menu extends ScreenInstance {
     /** The {@code corner-color} set in a menu layout, or {@code fallback} when it is not a pane colour. */
     protected static CornerColor cornerColor(ConfigurationSection layout, CornerColor fallback) {
         try {
-            return CornerColor.valueOf(layout.getString("corner-color", fallback.name()).trim().toUpperCase(Locale.ROOT));
+            return CornerColor.valueOf(Layouts.text(layout, "corner-color", fallback.name()).trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException exception) {
             return fallback;
         }

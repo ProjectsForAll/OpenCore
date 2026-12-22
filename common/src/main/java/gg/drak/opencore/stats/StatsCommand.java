@@ -4,6 +4,7 @@ import gg.drak.opencore.util.PermissionHelper;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.placeholders.PlayerValues;
@@ -83,9 +84,9 @@ final class StatsCommand extends OcCommand {
         private final YamlConfiguration layout;
 
         StatsMenu(Player viewer, OfflinePlayer subject, Map<String, String> values) {
-            super(viewer, plugin.getFiles().get("guis/statsgui.yml").getString("title", "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ")
+            super(viewer, Layouts.text(plugin.getFiles().get("guis/statsgui.yml"), "title", "ᴜꜱᴇʀ ѕᴛᴀᴛꜱ")
                     .replace("%player%", subject.getName() == null ? "?" : subject.getName()),
-                    plugin.getFiles().get("guis/statsgui.yml").getInt("size", 36) / 9);
+                    Layouts.number(plugin.getFiles().get("guis/statsgui.yml"), "size", 36) / 9);
             this.subject = subject;
             this.values = values;
             this.layout = plugin.getFiles().get("guis/statsgui.yml");
@@ -104,7 +105,7 @@ final class StatsCommand extends OcCommand {
                     set(item.getInt("slot"), Items.from(item, "value", value, "player", subject.getName()).build());
                 }
             }
-            int headSlot = layout.getInt("head-slot", 4);
+            int headSlot = Layouts.number(layout, "head-slot", 4);
             if (headSlot >= 0) {
                 set(headSlot, Items.head(subject).name(Lang.text("menus.stats.head", "player", subject.getName())).build());
             }

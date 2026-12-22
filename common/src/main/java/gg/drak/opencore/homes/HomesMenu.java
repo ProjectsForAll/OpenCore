@@ -2,6 +2,7 @@ package gg.drak.opencore.homes;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.config.Lang;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.gui.PagedMenu;
@@ -26,8 +27,8 @@ final class HomesMenu extends Menu {
     private final YamlConfiguration layout;
 
     HomesMenu(Player player) {
-        super(player, OpenCore.getInstance().getFiles().get("guis/donuthomesgui.yml").getString("gui.title", "ʜᴏᴍᴇѕ"),
-                OpenCore.getInstance().getFiles().get("guis/donuthomesgui.yml").getInt("gui.rows", 4));
+        super(player, Layouts.text(OpenCore.getInstance().getFiles().get("guis/donuthomesgui.yml"), "gui.title", "ʜᴏᴍᴇѕ"),
+                Layouts.number(OpenCore.getInstance().getFiles().get("guis/donuthomesgui.yml"), "gui.rows", 4));
         this.layout = plugin.getFiles().get("guis/donuthomesgui.yml");
     }
 
@@ -80,7 +81,7 @@ final class HomesMenu extends Menu {
         drawTeam();
         int shown = beds.size();
         if (owned.size() > shown || limit > shown) {
-            set(layout.getInt("slots.all-homes", 31), item("all-homes", "count", owned.size()),
+            set(Layouts.number(layout, "slots.all-homes", 31), item("all-homes", "count", owned.size()),
                     Click.of(() -> new AllHomes(player).open()));
         }
         fillEmpty(Items.blackPane());
@@ -92,8 +93,8 @@ final class HomesMenu extends Menu {
         }
         Player player = getPlayer();
         Team team = homes.getTeams().teamOf(player.getUniqueId());
-        int bannerSlot = layout.getInt("slots.team-banner", 10);
-        int dyeSlot = layout.getInt("slots.team-dye", 19);
+        int bannerSlot = Layouts.number(layout, "slots.team-banner", 10);
+        int dyeSlot = Layouts.number(layout, "slots.team-dye", 19);
         if (team == null) {
             set(bannerSlot, item("team-banner-no-team"));
             set(dyeSlot, item("team-dye-no-team"));
@@ -138,7 +139,7 @@ final class HomesMenu extends Menu {
 
         DeleteConfirm(HomesModule.Home home) {
             super(HomesMenu.this.getPlayer(),
-                    layout.getString("delete-confirm.title", "ᴄᴏɴꜰɪʀᴍ ᴅᴇʟᴇᴛᴇ"), layout.getInt("delete-confirm.rows", 3));
+                    Layouts.text(layout, "delete-confirm.title", "ᴄᴏɴꜰɪʀᴍ ᴅᴇʟᴇᴛᴇ"), Layouts.number(layout, "delete-confirm.rows", 3));
             this.home = home;
         }
 
@@ -147,10 +148,10 @@ final class HomesMenu extends Menu {
             ConfigurationSection section = layout.getConfigurationSection("delete-confirm");
             Object[] placeholders = {"number", home.slot(), "name", home.name() == null ? "" : " (" + home.name() + ")"};
             fillEmpty(Items.blackPane());
-            set(section.getInt("cancel.slot", 11), Items.from(section.getConfigurationSection("cancel"), placeholders).build(),
+            set(Layouts.number(section, "cancel.slot", 11), Items.from(section.getConfigurationSection("cancel"), placeholders).build(),
                     Click.of(() -> new HomesMenu(getPlayer()).open()));
-            set(section.getInt("home-display.slot", 13), Items.from(section.getConfigurationSection("home-display"), placeholders).build());
-            set(section.getInt("confirm.slot", 15), Items.from(section.getConfigurationSection("confirm"), placeholders).build(),
+            set(Layouts.number(section, "home-display.slot", 13), Items.from(section.getConfigurationSection("home-display"), placeholders).build());
+            set(Layouts.number(section, "confirm.slot", 15), Items.from(section.getConfigurationSection("confirm"), placeholders).build(),
                     Click.of(() -> {
                         homes.delete(getPlayer().getUniqueId(), home.slot());
                         plugin.getMessages().send(getPlayer(), "homes.deleted", "home", home.label());
@@ -161,18 +162,18 @@ final class HomesMenu extends Menu {
 
     private final class TeamDeleteConfirm extends Menu {
         TeamDeleteConfirm() {
-            super(HomesMenu.this.getPlayer(), layout.getString("team-delete-confirm.title", "ᴄᴏɴꜰɪʀᴍ ᴅᴇʟᴇᴛᴇ"),
-                    layout.getInt("team-delete-confirm.rows", 3));
+            super(HomesMenu.this.getPlayer(), Layouts.text(layout, "team-delete-confirm.title", "ᴄᴏɴꜰɪʀᴍ ᴅᴇʟᴇᴛᴇ"),
+                    Layouts.number(layout, "team-delete-confirm.rows", 3));
         }
 
         @Override
         protected void draw() {
             ConfigurationSection section = layout.getConfigurationSection("team-delete-confirm");
             fillEmpty(Items.blackPane());
-            set(section.getInt("cancel.slot", 11), Items.from(section.getConfigurationSection("cancel")).build(),
+            set(Layouts.number(section, "cancel.slot", 11), Items.from(section.getConfigurationSection("cancel")).build(),
                     Click.of(() -> new HomesMenu(getPlayer()).open()));
-            set(section.getInt("team-home-icon.slot", 13), Items.from(section.getConfigurationSection("team-home-icon")).build());
-            set(section.getInt("confirm.slot", 15), Items.from(section.getConfigurationSection("confirm")).build(),
+            set(Layouts.number(section, "team-home-icon.slot", 13), Items.from(section.getConfigurationSection("team-home-icon")).build());
+            set(Layouts.number(section, "confirm.slot", 15), Items.from(section.getConfigurationSection("confirm")).build(),
                     Click.of(() -> {
                         getPlayer().performCommand("team delhome");
                         new HomesMenu(getPlayer()).open();
@@ -183,7 +184,7 @@ final class HomesMenu extends Menu {
     /** Every home, for players with more than the main menu shows. */
     private final class AllHomes extends PagedMenu<HomesModule.Home> {
         AllHomes(Player player) {
-            super(player, layout.getString("all-homes-title", "&#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"), 6);
+            super(player, Layouts.text(layout, "all-homes-title", "&#37A2FFᴀʟʟ ʜᴏᴍᴇѕ"), 6);
         }
 
         @Override

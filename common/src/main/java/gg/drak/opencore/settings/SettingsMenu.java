@@ -1,6 +1,7 @@
 package gg.drak.opencore.settings;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import org.bukkit.Bukkit;
@@ -18,8 +19,8 @@ final class SettingsMenu extends Menu {
     private final YamlConfiguration layout;
 
     SettingsMenu(Player player) {
-        super(player, OpenCore.getInstance().getFiles().get("guis/settings.yml").getString("title", "ѕᴇᴛᴛɪɴɢѕ"),
-                OpenCore.getInstance().getFiles().get("guis/settings.yml").getInt("rows", 5));
+        super(player, Layouts.text(OpenCore.getInstance().getFiles().get("guis/settings.yml"), "title", "ѕᴇᴛᴛɪɴɢѕ"),
+                Layouts.number(OpenCore.getInstance().getFiles().get("guis/settings.yml"), "rows", 5));
         this.layout = plugin.getFiles().get("guis/settings.yml");
     }
 
@@ -29,8 +30,8 @@ final class SettingsMenu extends Menu {
         if (items == null) {
             return;
         }
-        String enabled = layout.getString("status-enabled", "&#00FC88Enabled");
-        String disabled = layout.getString("status-disabled", "&#FF5555Disabled");
+        String enabled = Layouts.text(layout, "status-enabled", "&#00FC88Enabled");
+        String disabled = Layouts.text(layout, "status-disabled", "&#FF5555Disabled");
         for (String key : items.getKeys(false)) {
             ConfigurationSection entry = items.getConfigurationSection(key);
             if (entry == null) {

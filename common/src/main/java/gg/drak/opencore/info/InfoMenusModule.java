@@ -2,6 +2,7 @@ package gg.drak.opencore.info;
 
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
@@ -64,7 +65,7 @@ public final class InfoMenusModule implements Module {
         private final ConfigurationSection section;
 
         InfoMenu(Player player, YamlConfiguration root, ConfigurationSection section) {
-            super(player, resolve(player, section.getString("title", "")), rows(section));
+            super(player, resolve(player, Layouts.text(section, "title", "")), rows(section));
             this.root = root;
             this.section = section;
         }
@@ -81,7 +82,7 @@ public final class InfoMenusModule implements Module {
             if (section.contains("rows")) {
                 return section.getInt("rows");
             }
-            return Math.max(1, section.getInt("size", 27) / 9);
+            return Math.max(1, Layouts.number(section, "size", 27) / 9);
         }
 
         @Override
@@ -98,14 +99,14 @@ public final class InfoMenusModule implements Module {
                             lore.add(resolve(player, line));
                         }
                         set(item.getInt("slot"), Items.from(item, "player", player.getName())
-                                        .name(resolve(player, item.getString("name", "").replace("%player%", player.getName())))
+                                        .name(resolve(player, Layouts.text(item, "name", "").replace("%player%", player.getName())))
                                         .lore(lore)
                                         .build(),
                                 Click.of(() -> act(item)));
                     }
                 }
             }
-            if (section.getBoolean("fill", true)) {
+            if (Layouts.flag(section, "fill", true)) {
                 fillEmpty(Items.blackPane());
             }
         }
@@ -123,14 +124,14 @@ public final class InfoMenusModule implements Module {
                     }
                 }
                 case "open-url", "url" -> {
-                    String url = item.getString("url", root.getString("store-url", ""));
+                    String url = item.getString("url", Layouts.text(root, "store-url", ""));
                     if (url.isBlank()) {
                         return;
                     }
                     player.closeInventory();
-                    Text.send(player, Text.component(root.getString("url-click-text", "&#38C1FCClick here to open the link"))
+                    Text.send(player, Text.component(Layouts.text(root, "url-click-text", "&#38C1FCClick here to open the link"))
                             .clickEvent(ClickEvent.openUrl(url))
-                            .hoverEvent(HoverEvent.showText(Text.component(root.getString("url-hover-text", "&#AAAAAA" + url)))));
+                            .hoverEvent(HoverEvent.showText(Text.component(Layouts.text(root, "url-hover-text", "&#AAAAAA" + url)))));
                 }
                 case "open-rules", "rules" -> player.performCommand("rules");
                 case "command" -> {

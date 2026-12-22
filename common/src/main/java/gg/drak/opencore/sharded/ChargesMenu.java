@@ -1,6 +1,7 @@
 package gg.drak.opencore.sharded;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.PagedMenu;
 import gg.drak.opencore.util.Numbers;
@@ -32,7 +33,7 @@ final class ChargesMenu extends PagedMenu<ChargesMenu.Entry> {
     private final YamlConfiguration layout;
 
     ChargesMenu(Player player) {
-        super(player, OpenCore.getInstance().getFiles().get(FILE).getString("title", "ᴄʜᴀʀɢᴇѕ"), ROWS);
+        super(player, Layouts.text(OpenCore.getInstance().getFiles().get(FILE), "title", "ᴄʜᴀʀɢᴇѕ"), ROWS);
         this.layout = plugin.getFiles().get(FILE);
     }
 
@@ -60,20 +61,20 @@ final class ChargesMenu extends PagedMenu<ChargesMenu.Entry> {
 
     @Override
     protected void drawChrome() {
-        set(layout.getInt("info.slot", 4), Recharging.infoIcon(layout, getPlayer()));
+        set(Layouts.number(layout, "info.slot", 4), Recharging.infoIcon(layout, getPlayer()));
         List<Entry> all = entries();
         if (all.isEmpty()) {
-            set(layout.getInt("empty.slot", 22), Recharging.icon(layout, "empty", Material.GRAY_DYE));
+            set(Layouts.number(layout, "empty.slot", 22), Recharging.icon(layout, "empty", Material.GRAY_DYE));
         }
         List<Entry> needing = needingCharge(all);
-        set(layout.getInt("recharge-all.slot", 42), Recharging.icon(layout, "recharge-all", Material.NETHER_STAR,
+        set(Layouts.number(layout, "recharge-all.slot", 42), Recharging.icon(layout, "recharge-all", Material.NETHER_STAR,
                         "tools", needing.size(), "cost", Numbers.compact(totalCost(needing))),
                 event -> {
                     if (event.getClick() != ClickType.DOUBLE_CLICK) {
                         rechargeAll();
                     }
                 });
-        set(layout.getInt("close.slot", 40), Items.close(), Click.of(() -> getPlayer().closeInventory()));
+        set(Layouts.number(layout, "close.slot", 40), Items.close(), Click.of(() -> getPlayer().closeInventory()));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package gg.drak.opencore.sharded;
 
 import gg.drak.opencore.OpenCore;
+import gg.drak.opencore.config.Layouts;
 import gg.drak.opencore.gui.Items;
 import gg.drak.opencore.gui.Menu;
 import gg.drak.opencore.util.Numbers;
@@ -33,13 +34,13 @@ final class HealplateMenu extends Menu {
     private final YamlConfiguration layout;
 
     HealplateMenu(Player player) {
-        super(player, OpenCore.getInstance().getFiles().get(FILE).getString("title", "ʜᴇᴀʟᴘʟᴀᴛᴇ"), 3);
+        super(player, Layouts.text(OpenCore.getInstance().getFiles().get(FILE), "title", "ʜᴇᴀʟᴘʟᴀᴛᴇ"), 3);
         this.layout = plugin.getFiles().get(FILE);
     }
 
     @Override
     protected void draw() {
-        set(layout.getInt("info.slot", 4), Recharging.infoIcon(layout, getPlayer()));
+        set(Layouts.number(layout, "info.slot", 4), Recharging.infoIcon(layout, getPlayer()));
         for (int index = 0; index < PIECES.size(); index++) {
             EquipmentSlot slot = PIECES.get(index);
             ItemStack worn = getPlayer().getInventory().getItem(slot);
@@ -52,14 +53,14 @@ final class HealplateMenu extends Menu {
             }
         }
         List<EquipmentSlot> needing = needingCharge();
-        set(layout.getInt("recharge-all.slot", 16), Recharging.icon(layout, "recharge-all", Material.NETHER_STAR,
+        set(Layouts.number(layout, "recharge-all.slot", 16), Recharging.icon(layout, "recharge-all", Material.NETHER_STAR,
                         "pieces", needing.size(), "cost", Numbers.compact(totalCost(needing))),
                 event -> {
                     if (event.getClick() != ClickType.DOUBLE_CLICK) {
                         rechargeAll();
                     }
                 });
-        set(layout.getInt("close.slot", 22), Items.close(), Click.of(() -> getPlayer().closeInventory()));
+        set(Layouts.number(layout, "close.slot", 22), Items.close(), Click.of(() -> getPlayer().closeInventory()));
     }
 
     @Override
