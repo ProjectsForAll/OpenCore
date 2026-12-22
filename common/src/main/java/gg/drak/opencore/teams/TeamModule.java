@@ -21,6 +21,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -353,9 +354,20 @@ public final class TeamModule implements Module, Listener, ITeamManager {
             return;
         }
         Team team = byMember.get(attacker.getUniqueId());
-        if (team != null && team.isMember(victim.getUniqueId()) && !team.isPvpEnabled()) {
+        if (team != null && team.isMember(victim.getUniqueId()) && !team.isPvpEnabled()
+                && !isPvpWorld(victim.getWorld())) {
             event.setCancelled(true);
         }
+    }
+
+    /**
+     * Whether teammates can always fight in {@code world}, whatever their team's PVP setting.
+     * Configs without {@code teams.pvp-worlds} use OpenDuels' default arena world.
+     */
+    private boolean isPvpWorld(World world) {
+        List<String> worlds = plugin.getConf().yaml().isList("teams.pvp-worlds")
+                ? plugin.getConf().yaml().getStringList("teams.pvp-worlds") : List.of("openduels_arenas");
+        return worlds.stream().anyMatch(name -> name.trim().equalsIgnoreCase(world.getName()));
     }
 
     private static Player attacker(Entity damager) {

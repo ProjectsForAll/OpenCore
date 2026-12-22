@@ -259,6 +259,9 @@ teams:
   name-min-length: 3
   name-max-length: 16
   invite-timeout-seconds: 120
+  # Teammates can always fight in these worlds, even with team PVP off.
+  pvp-worlds:
+  - openduels_arenas
 
 # ---------------------------------------------------------------------------
 # Combat tag
