@@ -186,3 +186,12 @@
 + Fixed player names missing from menus with PlaceholderAPI installed.
 + Fixed blank item names in menus, like the RTP menus.
   + Affected menu files missing sections added by updates.
++ Added /compact to turn your items into blocks.
+  + Works on ingots, nuggets, gems, wheat, coal and more.
+  + Renamed or special items are left alone.
+  + /condense does the same.
++ Added /uncompact to turn held blocks back into items.
+  + /uncondense does the same.
++ Both are operator-only until you grant their permissions.
+  + opencore.commands.compact.default
+  + opencore.commands.uncompact.default
