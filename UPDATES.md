@@ -48,6 +48,8 @@
 + Collection settings moved to their own collections.yml.
   + Existing servers have them moved over automatically.
 + Clearer /togglepvp messages showing the PVP change.
++ Fixed teammates being unable to hurt each other in duels.
+  + Set more worlds under teams.pvp-worlds in config.yml.
 + Players with PVP off are never combat-tagged.
   + Lands combat tags are removed for them too.
 + Added /donutdb migrate to switch between SQLite and MySQL.
