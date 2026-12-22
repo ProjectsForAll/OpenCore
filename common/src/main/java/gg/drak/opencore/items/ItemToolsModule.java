@@ -19,7 +19,7 @@ import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
-/** {@code /repair}, {@code /rename} and {@code /enchant}. */
+/** {@code /repair}, {@code /rename}, {@code /enchant}, {@code /compact} and {@code /uncompact}. */
 public final class ItemToolsModule implements Module {
 
     @Override
@@ -27,6 +27,8 @@ public final class ItemToolsModule implements Module {
         new RepairCommand();
         new RenameCommand();
         new EnchantCommand();
+        new CompactCommand();
+        new UncompactCommand();
     }
 
     static Registry<Enchantment> enchantments() {
@@ -92,6 +94,46 @@ public final class ItemToolsModule implements Module {
             }
             return argCount(ctx) == 2 && PermissionHelper.has(ctx.getCommandSender(), "opencore.commands.repair.others")
                     ? onlineNames(arg(ctx, 1)) : List.of();
+        }
+    }
+
+    /** {@code /compact}: the whole inventory. */
+    private final class CompactCommand extends OcCommand {
+        CompactCommand() {
+            super("compact");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            Player player = player(ctx);
+            if (player == null) {
+                return;
+            }
+            msg(player, switch (Compacting.compact(player)) {
+                case DONE -> "items.compacted";
+                case NOTHING -> "items.compact-nothing";
+                case NO_SPACE -> "items.compact-no-space";
+            });
+        }
+    }
+
+    /** {@code /uncompact}: the held stack. */
+    private final class UncompactCommand extends OcCommand {
+        UncompactCommand() {
+            super("uncompact");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            Player player = player(ctx);
+            if (player == null) {
+                return;
+            }
+            msg(player, switch (Compacting.uncompact(player)) {
+                case DONE -> "items.uncompacted";
+                case NOTHING -> "items.uncompact-nothing";
+                case NO_SPACE -> "items.compact-no-space";
+            });
         }
     }
 

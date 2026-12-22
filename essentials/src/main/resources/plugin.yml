@@ -241,6 +241,16 @@ commands:
     description: Repair the held item, or everything
     usage: /repair (hand|all) (player)
     permission: opencore.commands.repair.default
+  compact:
+    description: Compact the items in your inventory into blocks
+    usage: /compact
+    aliases: [condense]
+    permission: opencore.commands.compact.default
+  uncompact:
+    description: Turn the held blocks back into items
+    usage: /uncompact
+    aliases: [uncondense]
+    permission: opencore.commands.uncompact.default
   rename:
     description: Rename the held item
     usage: /rename <name> | /rename clear
@@ -810,6 +820,12 @@ permissions:
     default: op
   opencore.commands.enderchest.edit:
     description: Edit another player's ender chest, including while they are offline
+    default: op
+  opencore.commands.compact.default:
+    description: Use /compact
+    default: op
+  opencore.commands.uncompact.default:
+    description: Use /uncompact
     default: op
   opencore.commands.repair.default:
     description: Repair the held item

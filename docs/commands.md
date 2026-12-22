@@ -60,6 +60,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/enderchest (player)` | ec, ender | `opencore.commands.enderchest.default` | Open your ender chest (or another player's) |
 | `/reports <player> <reason>` | report | - | Report a player to staff |
 | `/repair (hand\|all) (player)` | - | `opencore.commands.repair.default` | Repair the held item, or everything |
+| `/compact` | condense | `opencore.commands.compact.default` | Turn every nine nuggets, ingots, gems and similar plain items in your inventory into their block form |
+| `/uncompact` | uncondense | `opencore.commands.uncompact.default` | Turn the held blocks (or ingots) back into items, as many as fit |
 | `/rename <name> \| /rename clear` | itemname, renameitem | `opencore.commands.rename.default` | Rename the held item |
 | `/enchant <enchantment> (level\|remove)` | enchantment, enchantitem | `opencore.commands.enchant.default` | Enchant the held item (also takes the custom enchants `veinmining` and `replanting`) |
 | `/trashcan` | trash | `opencore.commands.trashcan.default` | Throw items away |
@@ -251,6 +253,8 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.repair.default` | true | Repair the held item |
 | `opencore.commands.repair.all` | false | Repair everything in your inventory |
 | `opencore.commands.repair.others` | false | Repair another player's items |
+| `opencore.commands.compact.default` | op | Use /compact |
+| `opencore.commands.uncompact.default` | op | Use /uncompact |
 | `opencore.commands.trashcan.default` | false | Use /trashcan |
 | `opencore.commands.workbench.default` | true | Use /workbench |
 | `opencore.commands.craft.default` | true | Use /craft |

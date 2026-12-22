@@ -196,7 +196,7 @@ the scoreboard follow `team-colors`. Other plugins can read teams through the AP
 ## Player utilities
 
 `/settings`, `/enderchest` (54 slots with `enderchest`; the first 27 stay vanilla),
-`/repair`, `/rename`, `/enchant`, `/trashcan`, `/craft` `/anvil` `/stonecutter` `/smith`
+`/repair`, `/rename`, `/enchant`, `/compact`, `/uncompact`, `/trashcan`, `/craft` `/anvil` `/stonecutter` `/smith`
 `/grindstone` `/loom` `/cartography` `/enchanting` and `/workbench <type>`
 (`workbenches`), `/nv`, `/ping`, `/discord`, `/recipes` (click an item in a
 recipe to see how it is made), and the YAML menus
