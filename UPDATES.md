@@ -184,3 +184,5 @@
   + Offline players follow in a paged menu, newest first.
   + /lastonline -chat prints the top 10 in chat.
 + Fixed player names missing from menus with PlaceholderAPI installed.
++ Fixed blank item names in menus, like the RTP menus.
+  + Affected menu files missing sections added by updates.
