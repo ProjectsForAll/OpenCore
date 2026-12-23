@@ -195,3 +195,9 @@
 + Both are operator-only until you grant their permissions.
   + opencore.commands.compact.default
   + opencore.commands.uncompact.default
++ /i now lists and gives modded items on Youer and Mohist.
+  + Use names like create:brass_ingot, or just type brass.
+  + The item list refreshes itself in the background.
++ Added /give <player> <item> (amount), with the same item list.
+  + Replaces Minecraft's /give; selectors and item data still work.
+  + Needs opencore.commands.give.default.
