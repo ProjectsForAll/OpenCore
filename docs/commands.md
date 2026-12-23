@@ -138,7 +138,8 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/top` | - | `opencore.commands.top.default` | Teleport to the highest block above you |
 | `/down` | - | `opencore.commands.down.default` | Teleport down one floor |
 | `/upper` | up | `opencore.commands.upper.default` | Teleport up one floor |
-| `/i <item> (amount) (player)` | - | `opencore.commands.i.default` | Give items |
+| `/i <item> (amount) (player)` | - | `opencore.commands.i.default` | Give items, modded ones included (`create:wrench`) |
+| `/give <player> <item> (amount)` | - | `opencore.commands.give.default` | Give a player items, modded ones included; selectors and item data go to `/minecraft:give` |
 | `/hat (player)` | - | `opencore.commands.hat.default` | Wear the held item, or a player's head |
 | `/head (player)` | skull | `opencore.commands.head.default` | Get a player's head |
 | `/freeze <player>` | - | `opencore.commands.freeze.default` | Freeze or unfreeze a player |

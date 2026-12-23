@@ -2,34 +2,82 @@ package gg.drak.opencore.staff;
 
 import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.gui.Items;
+import gg.drak.opencore.items.ItemCatalog;
 import host.plas.bou.commands.CommandContext;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import lombok.experimental.UtilityClass;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-/** {@code /i}, {@code /hat} and {@code /head}. */
+/** {@code /i}, {@code /give}, {@code /hat} and {@code /head}. */
 @UtilityClass
 class ItemCommands {
+    private static final int MAX_AMOUNT = 2304;
+
+    /** What {@code /i} and {@code /give} share: the cached item list and handing items over. */
+    private abstract static class ItemGiver extends StaffCommand {
+        ItemGiver(String name) {
+            super(name);
+        }
+
+        /** The item named {@code name}, telling the sender when there is none. */
+        protected Material item(CommandContext ctx, String name) {
+            Material material = ItemCatalog.find(name);
+            if (material == null) {
+                msg(ctx, "staff.item-unknown", "item", name);
+            }
+            return material;
+        }
+
+        protected void give(CommandContext ctx, Target target, Material material, int amount) {
+            Player player = target.online();
+            int maxStack = Math.max(1, material.getMaxStackSize());
+            int remaining = amount;
+            while (remaining > 0) {
+                int stack = Math.min(remaining, maxStack);
+                player.getInventory().addItem(new ItemStack(material, stack))
+                        .values().forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
+                remaining -= stack;
+            }
+            report(ctx, target, "item", "amount", amount, "item", ItemCatalog.id(material));
+        }
+
+        /** Suggests from the cached list and looks the items up again for next time. */
+        protected static List<String> completeItem(String typed) {
+            List<String> items = ItemCatalog.complete(typed);
+            ItemCatalog.refresh();
+            return items;
+        }
+
+        protected static List<String> completeAmount(String typed) {
+            return filter(List.of("1", "16", "32", "64"), typed);
+        }
+
+        /** Off, as BOU would drop modded items matched by the part after their namespace. */
+        @Override
+        public boolean alwaysProcessTabCompletes() {
+            return false;
+        }
+    }
+
     /** {@code /i <item> (amount) (player)} */
-    static final class Give extends StaffCommand {
-        Give() {
+    static final class Item extends ItemGiver {
+        Item() {
             super("i");
         }
 
         @Override
         protected void execute(CommandContext ctx) {
+            ItemCatalog.refresh();
             if (argCount(ctx) < 1) {
                 msg(ctx, "staff.item-usage");
                 return;
             }
-            Material material = Material.matchMaterial(arg(ctx, 0).toUpperCase(Locale.ROOT));
-            if (material == null || !material.isItem() || material.isAir()) {
-                msg(ctx, "staff.item-unknown", "item", arg(ctx, 0));
+            Material material = item(ctx, arg(ctx, 0));
+            if (material == null) {
                 return;
             }
             int amount = 1;
@@ -37,35 +85,71 @@ class ItemCommands {
             if (argCount(ctx) >= 2) {
                 int parsed = ctx.getIntArg(1).orElse(-1);
                 if (parsed >= 1) {
-                    amount = Math.min(parsed, 2304);
+                    amount = Math.min(parsed, MAX_AMOUNT);
                     playerIndex = 2;
                 }
             }
             Target target = target(ctx, playerIndex, false);
-            if (target == null) {
-                return;
+            if (target != null) {
+                give(ctx, target, material, amount);
             }
-            int remaining = amount;
-            while (remaining > 0) {
-                int stack = Math.min(remaining, material.getMaxStackSize());
-                target.online().getInventory().addItem(new ItemStack(material, stack))
-                        .values().forEach(left -> target.online().getWorld().dropItem(target.online().getLocation(), left));
-                remaining -= stack;
-            }
-            report(ctx, target, "item", "amount", amount, "item", material.name().toLowerCase(Locale.ROOT));
         }
 
         @Override
         protected List<String> complete(CommandContext ctx) {
-            if (argCount(ctx) == 1) {
-                String prefix = arg(ctx, 0).toLowerCase(Locale.ROOT);
-                return Arrays.stream(Material.values()).filter(m -> m.isItem() && !m.isAir() && !m.isLegacy())
-                        .map(m -> m.name().toLowerCase(Locale.ROOT)).filter(n -> n.startsWith(prefix)).limit(50).toList();
+            return switch (argCount(ctx)) {
+                case 1 -> completeItem(arg(ctx, 0));
+                case 2 -> completeAmount(arg(ctx, 1));
+                default -> playerCompletion(ctx, 2);
+            };
+        }
+    }
+
+    /**
+     * {@code /give <player> <item> (amount)}. Target selectors and item data
+     * ({@code stone[...]}, {@code stone{...}}) are passed on to Minecraft's own command.
+     */
+    static final class Give extends ItemGiver {
+        Give() {
+            super("give");
+        }
+
+        @Override
+        protected void execute(CommandContext ctx) {
+            ItemCatalog.refresh();
+            if (argCount(ctx) < 2) {
+                msg(ctx, "staff.give-usage");
+                return;
             }
-            if (argCount(ctx) == 2) {
-                return filter(List.of("1", "16", "32", "64"), arg(ctx, 1));
+            String name = arg(ctx, 0);
+            String item = arg(ctx, 1);
+            if (name.startsWith("@") || item.indexOf('[') >= 0 || item.indexOf('{') >= 0) {
+                Bukkit.dispatchCommand(ctx.getCommandSender(), "minecraft:give " + joinFrom(ctx, 0));
+                return;
             }
-            return playerCompletion(ctx, 2);
+            int amount = argCount(ctx) == 2 ? 1 : ctx.getIntArg(2).orElse(-1);
+            if (amount < 1 || argCount(ctx) > 3) {
+                msg(ctx, "staff.give-usage");
+                return;
+            }
+            Player player = online(ctx, name);
+            if (player == null) {
+                return;
+            }
+            Material material = item(ctx, item);
+            if (material != null) {
+                give(ctx, new Target(player, player), material, Math.min(amount, MAX_AMOUNT));
+            }
+        }
+
+        @Override
+        protected List<String> complete(CommandContext ctx) {
+            return switch (argCount(ctx)) {
+                case 1 -> onlineNames(arg(ctx, 0));
+                case 2 -> completeItem(arg(ctx, 1));
+                case 3 -> completeAmount(arg(ctx, 2));
+                default -> List.of();
+            };
         }
     }
 

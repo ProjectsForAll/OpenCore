@@ -322,7 +322,7 @@ on startup.
   logged out; moving an offline player queues it for their next join.
 - `/invsee` (live for online players; the saved inventory, with edits applied at next join,
   for offline ones; CMI-style layout with armour, off hand, cursor, crafting grid, potion
-  effects, info, location and an ender-chest button above the inventory), `/i`, `/hat`, `/head`, `/freeze`, `/sudo`, `/broadcast`, `/near`,
+  effects, info, location and an ender-chest button above the inventory), `/i`, `/give`, `/hat`, `/head`, `/freeze`, `/sudo`, `/broadcast`, `/near`,
   `/findplayer`, `/jump` `/top` `/down` `/upper`, `/kill` (confirm menu), `/wipe` (pick data
   to reset).
 - **Bans** (`punishments`): `/offend <player> <reason> (time|perm)`, `/unban`;

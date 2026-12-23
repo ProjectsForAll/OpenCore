@@ -1,5 +1,6 @@
 package gg.drak.opencore.staff;
 
+import gg.drak.opencore.items.ItemCatalog;
 import lombok.experimental.UtilityClass;
 import org.bukkit.GameMode;
 
@@ -32,6 +33,8 @@ class StaffCommands {
         new LayerCommands("down", LayerCommands.Kind.DOWN);
         new LayerCommands("upper", LayerCommands.Kind.UPPER);
 
+        ItemCatalog.refresh();
+        new ItemCommands.Item();
         new ItemCommands.Give();
         new ItemCommands.Hat();
         new ItemCommands.Head();

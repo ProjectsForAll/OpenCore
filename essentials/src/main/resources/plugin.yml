@@ -546,6 +546,10 @@ commands:
     description: Give items
     usage: /i <item> (amount) (player)
     permission: opencore.commands.i.default
+  give:
+    description: Give items to a player
+    usage: /give <player> <item> (amount)
+    permission: opencore.commands.give.default
   hat:
     description: Wear the held item, or a player's head
     usage: /hat (player)

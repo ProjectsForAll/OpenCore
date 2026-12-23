@@ -575,6 +575,7 @@ staff:
   layer-success: "&#00FC88Teleported."
   layer-none: "&#FF5555There is no floor to move to."
   item-usage: "&#FF5555Usage: /i <item> (amount) (player)"
+  give-usage: "&#FF5555Usage: /give <player> <item> (amount)"
   item-unknown: "&#FF5555Unknown item: &#FFFFFF%item%"
   item-self: "&#00FC88Gave yourself &#38C1FC%amount%x %item%&#00FC88."
   item-other: "&#00FC88Gave &#38C1FC%player% %amount%x %item%&#00FC88."
