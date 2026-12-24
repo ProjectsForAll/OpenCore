@@ -103,6 +103,8 @@
   + For example, donuthomes.5 is now opencore.homes.5.
   + Wildcards like donutsmpcore.* keep working too.
   + Old negated permissions still block, e.g. -donutrtp.use.
++ /enchant, /repair and /rename are no longer open to everyone.
+  + Grant opencore.commands.<command>.default to allow one.
 + Permissions renamed to opencore.commands.<command>.<sub> and opencore.<feature>.<sub>.
   + Old opencore.* names still work, e.g. opencore.rtp.use.
   + Each command has its own node, e.g. opencore.commands.anvil.default.
