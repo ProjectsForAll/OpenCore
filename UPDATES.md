@@ -201,3 +201,14 @@
 + Added /give <player> <item> (amount), with the same item list.
   + Replaces Minecraft's /give; selectors and item data still work.
   + Needs opencore.commands.give.default.
++ Make your own menus in the new custom-guis folder.
+  + Start one with /customgui create <gui>.
+  + Apply edits with /customgui reload.
+    + The console lists any mistakes in your files.
+  + Open one for anyone with /customgui open <gui> (player).
+  + Give each menu its own commands and permission.
+  + Buttons run commands, charge money or open other menus.
+    + They use the same lines as aliases.yml.
+  + Show items only to players meeting a permission or condition.
+  + Needs opencore.commands.customgui.default, which operators have.
++ OpenCore placeholders work in aliases without PlaceholderAPI.
