@@ -19,6 +19,7 @@ import gg.drak.opencore.credits.CreditsModule;
 import gg.drak.opencore.crates.CratesModule;
 import gg.drak.opencore.currency.GemsModule;
 import gg.drak.opencore.currency.VoteCreditsModule;
+import gg.drak.opencore.customgui.CustomGuiModule;
 import gg.drak.opencore.database.Database;
 import gg.drak.opencore.display.DisplayModule;
 import gg.drak.opencore.economy.EconomyModule;
@@ -162,6 +163,10 @@ public abstract class OpenCore extends BetterPlugin {
     private ServerSettingsModule serverSettings;
     @Getter
     private FfaModule ffa;
+    @Getter
+    private AliasModule aliases;
+    @Getter
+    private CustomGuiModule customGuis;
 
     @Override
     public void onBaseLoad() {
@@ -240,7 +245,8 @@ public abstract class OpenCore extends BetterPlugin {
         add(new AdminModule());
         add(new StrictOpModule());
         add(new StreamingModule());
-        add(new AliasModule());
+        aliases = add(new AliasModule());
+        customGuis = add(new CustomGuiModule());
         addSurvival(RecipesModule::new);
         addSurvival(ShardedItemsModule::new);
         crates = addSurvival(CratesModule::new);

@@ -387,6 +387,11 @@ commands:
     description: Turn maintenance mode on or off and manage who may still join
     usage: /maintenance <on (kick message)|off|status|users <add|remove> <player-name|player-uuid>>
     permission: opencore.commands.maintenance.default
+  customgui:
+    description: Create, reload and open your own menus
+    usage: /customgui <list|reload|create <gui>|open <gui> (player)>
+    aliases: [customguis, cgui]
+    permission: opencore.commands.customgui.default
   donutguis:
     description: List, reload or reset menu layouts
     usage: /donutguis (list|reload|reset <all|<gui-id>>)
@@ -593,6 +598,9 @@ permissions:
     default: op
   opencore.maintenance.bypass:
     description: Not kicked when maintenance mode is turned on (joining still needs the allow list or operator status)
+    default: op
+  opencore.commands.customgui.default:
+    description: Create, reload and open custom GUIs with /customgui
     default: op
   opencore.commands.donutguis.default:
     description: Reload and reset menu layouts with /donutguis

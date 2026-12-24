@@ -1,9 +1,9 @@
 package gg.drak.opencore.aliases;
 
 import gg.drak.opencore.util.PermissionHelper;
-import gg.drak.opencore.util.Compat;
 import gg.drak.opencore.OpenCore;
 import gg.drak.opencore.command.OcCommand;
+import gg.drak.opencore.command.RuntimeCommands;
 import gg.drak.opencore.config.YamlFile;
 import gg.drak.opencore.core.Module;
 import gg.drak.opencore.util.ChatPrompt;
@@ -13,11 +13,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
-import org.bukkit.command.CommandMap;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -36,10 +33,8 @@ import org.jetbrains.annotations.NotNull;
  * {@code default} for {@code opencore.alias.use.<alias>}, or any node.
  */
 public final class AliasModule implements Module {
-    private static final String FALLBACK = "opencorealias";
-
     private final OpenCore plugin = OpenCore.getInstance();
-    private final List<Command> registered = new ArrayList<>();
+    private final RuntimeCommands registered = new RuntimeCommands("opencorealias");
     private YamlFile file;
     /**
      * Whether {@link AliasScript} has been loaded. Until an alias runs it has no pending
@@ -60,7 +55,8 @@ public final class AliasModule implements Module {
         if (scriptsUsed) {
             AliasScript.cancelAll();
         }
-        unregisterAll();
+        registered.unregisterAll();
+        registered.sync();
     }
 
     @Override
@@ -80,37 +76,40 @@ public final class AliasModule implements Module {
     }
 
     private void registerAll() {
-        unregisterAll();
-        if (!plugin.getConf().feature("aliases")) {
-            return;
-        }
-        CommandMap map = Compat.commandMap();
-        for (String name : aliases().getKeys(false)) {
-            ConfigurationSection alias = aliases().getConfigurationSection(name);
-            if (alias == null || !alias.getBoolean("enabled", true)) {
-                continue;
+        registered.unregisterAll();
+        if (plugin.getConf().feature("aliases")) {
+            for (String name : aliases().getKeys(false)) {
+                ConfigurationSection alias = aliases().getConfigurationSection(name);
+                if (alias != null && alias.getBoolean("enabled", true)) {
+                    registered.register(new AliasCommand(name.toLowerCase(Locale.ROOT)));
+                }
             }
-            AliasCommand command = new AliasCommand(name.toLowerCase(Locale.ROOT));
-            map.register(FALLBACK, command);
-            registered.add(command);
         }
-        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
+        registered.sync();
     }
 
-    private void unregisterAll() {
-        if (registered.isEmpty()) {
+    /**
+     * Runs alias lines that come from somewhere other than {@code aliases.yml}, such as a
+     * custom GUI's button. {@code source} names them for cooldowns and delays. While lines of
+     * the same source are waiting on a delay for {@code player}, nothing runs.
+     */
+    public void run(Player player, List<String> lines, String source) {
+        scriptsUsed = true;
+        if (AliasScript.busy(player, source)) {
+            plugin.getMessages().send(player, "custom-guis.busy");
             return;
         }
-        CommandMap map = Compat.commandMap();
-        Map<String, Command> known = Compat.knownCommands(map);
-        for (Command command : registered) {
-            command.unregister(map);
-            known.values().removeIf(existing -> existing == command);
-        }
-        registered.clear();
-        Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
+        AliasScript.run(lines, player, new String[0], source);
     }
 
+    /**
+     * Whether {@code player} meets every condition on {@code line}, such as
+     * {@code perm:vip! hasmoney:500!}, without charging anything. A line that holds anything
+     * other than conditions is never met.
+     */
+    public boolean meets(Player player, String line) {
+        return AliasScript.meets(line, player);
+    }
     String permissionOf(String name) {
         String permission = aliases().getString(name + ".permission", "");
         if (permission.equalsIgnoreCase("default")) {

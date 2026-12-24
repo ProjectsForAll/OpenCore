@@ -87,6 +87,21 @@ final class AliasScript {
         new AliasScript(List.copyOf(lines), sender, args, source).runFrom(0);
     }
 
+    /** Whether {@code player} meets every condition on {@code raw}, which must hold only conditions. Charges nothing. */
+    static boolean meets(String raw, Player player) {
+        AliasLine line = AliasLine.parse(raw);
+        if (!line.onlyConditions()) {
+            return false;
+        }
+        AliasScript script = new AliasScript(List.of(), player, new String[0], "");
+        for (Token token : line.tokens()) {
+            if (script.test(token, script.fill(token.value(), player, true), player, raw) == token.invert()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Whether {@code sender} has delayed lines of {@code source} still waiting to run. */
     static boolean busy(CommandSender sender, String source) {
         return BUSY.containsKey(busyKey(sender, source));
@@ -394,7 +409,8 @@ final class AliasScript {
 
     /**
      * Fills {@code [playerName]}, {@code [currentX|Y|Z|World]}, {@code [randomPlayer]},
-     * {@code $N} and {@code $N-}, then PlaceholderAPI for the target when {@code placeholders}.
+     * {@code $N} and {@code $N-}, then OpenCore's and PlaceholderAPI's placeholders for the
+     * target when {@code placeholders}.
      */
     private String fill(String text, Player target, boolean placeholders) {
         if (text == null || text.isEmpty()) {
@@ -431,7 +447,7 @@ final class AliasScript {
             matcher.appendReplacement(builder, Matcher.quoteReplacement(replacement));
         }
         out = matcher.appendTail(builder).toString();
-        return placeholders && subject != null ? Integrations.placeholders(subject, out) : out;
+        return placeholders && subject != null ? Integrations.placeholders(subject, plugin.getValues().apply(subject, out)) : out;
     }
 
     /**

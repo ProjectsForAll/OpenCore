@@ -1,0 +1,87 @@
+# A custom GUI. Every .yml file in this folder is one GUI, named after the file.
+# Copy this file, or run /customgui create <gui>, to make another.
+# Run /customgui reload after editing. Mistakes are listed in the console.
+#
+# Text may use colours, %player%, %opencore_...% and PlaceholderAPI placeholders.
+
+title: "&#38C1FCExample Menu"
+rows: 3                      # 1 to 6
+
+# Commands that open this GUI, such as [shop, store]. Leave empty for none.
+# /customgui open <gui> (player) always works for staff and the console.
+commands: []
+
+# Who may open it: "" for everyone, default for opencore.custom-guis.<gui>, or any permission.
+permission: default
+
+border: true                 # black border with coloured corners. Your items replace it.
+# corner-color: LIGHT_BLUE   # a glass pane colour. Without it, picked from the title.
+
+# Slots count from 0 at the top left, 9 per row. Later items cover earlier ones.
+#
+# Look of an item:
+#   material, name, lore, amount, glow, custom-model-data
+#   leather-color: "FA409D"      leather armour only
+#   head: "%player%"             a player's head, used instead of material
+#   slot: 13                     or several, like slots: [10, 12, "14-16"]
+#
+# Who sees an item (both are optional):
+#   permission: some.permission
+#   condition: "hasmoney:500!"   conditions from aliases.yml lines, each ending in !
+#
+# What a click does (all are optional):
+#   commands: [...]              on any click
+#   left-commands: [...]         on left click only
+#   right-commands: [...]        on right click only
+#   open-gui: example            opens another custom GUI
+#   open-url: "https://..."      closes the menu and sends a clickable link
+#   close: true                  closes the menu
+#
+# Commands are written like the lines in aliases.yml:
+#   spawn                                  run as the player
+#   console: give [playerName] diamond 1   run from the console
+#   msg: &aHello!                          a message to the player
+#   moneycost:100?#! asConsole! give [playerName] diamond 1
+#                                          charge money first (asConsole!, not console:)
+# A ? tells the player when a condition fails, and a # stops the lines after it.
+items:
+  profile:
+    head: "%player%"
+    slot: 10
+    name: "&#38C1FC%player%"
+    lore:
+      - "&#AAAAAAPlaytime: &#FFFFFF%opencore_playtime%"
+      - "&#AAAAAAPing: &#FFFFFF%opencore_ping%"
+  spawn:
+    material: COMPASS
+    slot: 12
+    name: "&#38C1FCSpawn"
+    lore:
+      - "&#FFFFFFClick to teleport to spawn."
+    close: true
+    commands:
+      - spawn
+  clicks:
+    material: LEVER
+    slot: 14
+    name: "&#38C1FCTwo Actions"
+    lore:
+      - "&#FFFFFFLeft click for one message,"
+      - "&#FFFFFFright click for another."
+    left-commands:
+      - "msg: &#00FC88You left clicked."
+    right-commands:
+      - "msg: &#00FC88You right clicked."
+  staff:
+    material: DIAMOND
+    slot: 16
+    name: "&#38C1FCStaff Only"
+    lore:
+      - "&#FFFFFFOnly staff can see this item."
+    glow: true
+    permission: opencore.commands.customgui.default
+  close:
+    material: BARRIER
+    slot: 22
+    name: "&#FF5555Close"
+    close: true

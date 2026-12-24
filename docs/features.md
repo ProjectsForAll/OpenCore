@@ -447,6 +447,12 @@ with that name and take the same flags. `/time add|remove <amount>` takes the sa
 `_12hr_minutes`, `_12hr_seconds`, `_12hr_formatted`, `_12hr_full`, the same for `24hr`, and
 `_ticks`, `_daytime`, `_day`.
 
+## Custom GUIs
+
+Make your own menus in `custom-guis/`, one YAML file each, with their own commands,
+permissions and buttons that run commands, charge money or open other menus. See
+[Custom GUIs](configuration.md#custom-guis).
+
 ## Admin
 
 `/opencore reload|version`, `/serversettings`, `/aliaseditor` (custom commands in

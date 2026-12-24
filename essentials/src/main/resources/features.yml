@@ -88,6 +88,8 @@ features:
     enabled: true
   aliases:
     enabled: true
+  custom-guis:
+    enabled: true              # your own menus in the custom-guis folder, and /customgui
   streaming:
     enabled: true
   reports:

@@ -80,6 +80,11 @@ record AliasLine(List<Token> tokens, String command) {
         return tokens.isEmpty() && command.isEmpty();
     }
 
+    /** Whether the line is made of conditions alone, with at least one. */
+    boolean onlyConditions() {
+        return command.isEmpty() && !tokens.isEmpty() && tokens.stream().allMatch(Token::isCondition);
+    }
+
     /** The first token with this keyword, or null. */
     Token find(String keyword) {
         for (Token token : tokens) {

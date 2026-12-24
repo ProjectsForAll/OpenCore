@@ -96,4 +96,13 @@ class AliasLineTest {
         assertEquals(AliasLine.SENDER_MESSAGE, message.action());
         assertEquals("#00FC88Vote for us!", message.command());
     }
+
+    @Test
+    void onlyConditionsRejectsActionsAndCommands() {
+        assertTrue(AliasLine.parse("perm:vip! hasmoney:500@!").onlyConditions());
+        assertFalse(AliasLine.parse("perm:vip! asConsole! say hi").onlyConditions());
+        assertFalse(AliasLine.parse("perm:vip! closeinv!").onlyConditions());
+        assertFalse(AliasLine.parse("hasmoney:500").onlyConditions());
+        assertFalse(AliasLine.parse("").onlyConditions());
+    }
 }

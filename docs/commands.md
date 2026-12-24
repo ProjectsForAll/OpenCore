@@ -162,6 +162,7 @@ Commands that belong to a feature answer "This command is currently disabled." w
 | `/maintenance users <add\|remove> <player-name\|player-uuid>` | - | `opencore.commands.maintenance.default` | Edit the maintenance allow list |
 | `/streamer <add\|remove\|list> (player)` | streamers | `opencore.commands.streamer.default` | Manage registered streamers |
 | `/aliaseditor (list (page)\|info <alias>\|add <alias> <line>\|set <alias> <line#> <line>\|remove <alias> (line#)\|toggle <alias>\|perm <alias> <node\|default\|none>\|tab <alias> <suggestions\|none>\|reload)` | - | `opencore.commands.aliaseditor.default` | Manage custom command aliases; with no arguments, opens a clickable chat editor |
+| `/customgui <list\|reload\|create <gui>\|open <gui> (player)>` | customguis, cgui | `opencore.commands.customgui.default` | Create, reload and open your own menus from `custom-guis/` |
 | `/placeholders (<page>\|<search> (page))` | - | `opencore.commands.placeholders.default` | List every `%opencore_*%` placeholder with your own value; click one to copy it |
 
 ## Permissions
@@ -335,6 +336,8 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.ffa.admin` | op | Manage FFA spawns and regions with /ffa |
 | `opencore.commands.maintenance.default` | op | Use /maintenance |
 | `opencore.maintenance.bypass` | op | Not kicked when maintenance mode is turned on (joining still needs the allow list or operator status) |
+| `opencore.commands.customgui.default` | op | Create, reload and open custom GUIs with /customgui |
+| `opencore.custom-guis.<gui>` | op | Open a custom GUI whose `permission` is `default` |
 | `opencore.commands.donutguis.default` | op | Reload and reset menu layouts with /donutguis |
 | `opencore.commands.imlive.default` | false | Announce yourself as live |
 | `opencore.commands.imlive.others` | op | Announce another streamer as live |
