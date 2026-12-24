@@ -737,7 +737,7 @@ permissions:
     default: op
   opencore.commands.repair.default:
     description: Repair the held item
-    default: true
+    default: false
   opencore.commands.repair.all:
     description: Repair everything in your inventory
     default: false
@@ -927,13 +927,13 @@ permissions:
     default: true
   opencore.commands.rename.default:
     description: Rename the held item
-    default: true
+    default: false
   opencore.commands.rename.color.hex:
     description: Use hex colours in /rename
     default: false
   opencore.commands.enchant.default:
     description: Enchant the held item
-    default: true
+    default: false
   opencore.commands.enchant.unsafe:
     description: Enchant above vanilla levels or onto items that do not fit
     default: false

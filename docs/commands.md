@@ -252,7 +252,7 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.commands.enderchest.default` | true | Open your ender chest with /ec |
 | `opencore.commands.enderchest.others` | op | View another player's ender chest |
 | `opencore.commands.enderchest.edit` | op | Edit another player's ender chest, including while they are offline |
-| `opencore.commands.repair.default` | true | Repair the held item |
+| `opencore.commands.repair.default` | false | Repair the held item |
 | `opencore.commands.repair.all` | false | Repair everything in your inventory |
 | `opencore.commands.repair.others` | false | Repair another player's items |
 | `opencore.commands.compact.default` | op | Use /compact |
@@ -317,9 +317,9 @@ Declared defaults (anything not listed defaults to operators). `opencore.homes.<
 | `opencore.homes.50` | false | Allow 50 homes |
 | `opencore.homes.100` | false | Allow 100 homes |
 | `opencore.lobby.doublejump.max.1` | true | One double jump per air time where double jump is allowed |
-| `opencore.commands.rename.default` | true | Rename the held item |
+| `opencore.commands.rename.default` | false | Rename the held item |
 | `opencore.commands.rename.color.hex` | false | Use hex colours in /rename |
-| `opencore.commands.enchant.default` | true | Enchant the held item |
+| `opencore.commands.enchant.default` | false | Enchant the held item |
 | `opencore.commands.enchant.unsafe` | false | Enchant above vanilla levels or onto items that do not fit |
 | `opencore.staff.others` | false | Use staff commands on other players |
 | `opencore.commands.invsee.edit` | false | Edit inventories opened with /invsee |
